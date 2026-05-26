@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 11
+**Review Counter:** 12
 **Iteration:** 1
 **Size:** M
 
@@ -71,13 +71,13 @@
 
 > ⚠️ Hydrate: Expand based on current CLI command parser and fixture patterns.
 
-- [ ] Add local fixture patch-bundle loading
-- [ ] Implement `khanect patch preview <artifact_id>` and `khanect patch apply <artifact_id>`
-- [ ] Ensure safe defaults for unconfirmed apply and dry-run behavior
-- [ ] Add CLI command tests
-- [ ] Add `@khanect/patches` dependency to `packages/cli-core` and update lockfile if needed
-- [ ] Include patch commands in help output and stable JSON/human error mapping
-- [ ] Add fixture coverage for safe create/modify, missing artifact, unsafe bundle, blocked unconfirmed apply, and dry-run no-write
+- [x] Add local fixture patch-bundle loading
+- [x] Implement `khanect patch preview <artifact_id>` and `khanect patch apply <artifact_id>`
+- [x] Ensure safe defaults for unconfirmed apply and dry-run behavior
+- [x] Add CLI command tests
+- [x] Add `@khanect/patches` dependency to `packages/cli-core` and update lockfile if needed
+- [x] Include patch commands in help output and stable JSON/human error mapping
+- [x] Add fixture coverage for safe create/modify, missing artifact, unsafe bundle, blocked unconfirmed apply, and dry-run no-write
 - [x] R011: Validate artifact IDs, confine fixture resolution to linked `artifact_dir/patches`, and require bundle/requested ID match
 
 **Step 3 CLI Plan Notes:**
@@ -121,6 +121,7 @@
 | R009 | code | 2 | REVISE | `.reviews/R009-code-step2.md` |
 | R010 | code | 2 | APPROVE | `.reviews/R010-code-step2.md` |
 | R011 | plan | 3 | REVISE | `.reviews/R011-plan-step3.md` |
+| R012 | plan | 3 | APPROVE | `.reviews/R012-plan-step3.md` |
 
 ---
 
@@ -164,3 +165,4 @@ R011 suggestions: add project-link resolution checkbox/error semantics; consider
 | 2026-05-26 19:14 | Review R009 | code Step 2: REVISE |
 | 2026-05-26 19:16 | Review R010 | code Step 2: APPROVE |
 | 2026-05-26 19:17 | Review R011 | plan Step 3: REVISE |
+| 2026-05-26 19:18 | Review R012 | plan Step 3: APPROVE |

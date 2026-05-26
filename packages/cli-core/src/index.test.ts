@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -127,6 +128,88 @@ test('redacts sensitive URL query parameters in JSON output and persisted config
   assert.match(projectText, /safe=ok/);
 });
 
+test('patch preview loads linked local fixture with stable JSON output', async () => {
+  const { cwd, env } = await tempWorkspace();
+  await linkProject(cwd, env);
+  await writeFile(join(cwd, 'existing.txt'), 'before\n', 'utf8');
+  await writeMockPatchBundle(cwd, 'art_patch_safe');
+
+  const result = await runKhanectCli({ argv: ['patch', 'preview', 'art_patch_safe', '--json'], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  const body = JSON.parse(result.stdout) as { ok: boolean; data: { artifact_id: string; totals: { create: number; modify: number }; files: Array<{ path: string }> } };
+  assert.equal(body.ok, true);
+  assert.equal(body.data.artifact_id, 'art_patch_safe');
+  assert.deepEqual(body.data.totals, { create: 1, modify: 1, bytes: 14 });
+  assert.deepEqual(body.data.files.map((file) => file.path), ['generated.txt', 'existing.txt']);
+});
+
+test('patch apply blocks without confirmation and dry-run writes nothing', async () => {
+  const { cwd, env } = await tempWorkspace();
+  await linkProject(cwd, env);
+  await writeFile(join(cwd, 'existing.txt'), 'before\n', 'utf8');
+  await writeMockPatchBundle(cwd, 'art_patch_safe');
+
+  const blocked = await runKhanectCli({ argv: ['patch', 'apply', 'art_patch_safe', '--json'], cwd, env });
+  const dryRun = await runKhanectCli({ argv: ['patch', 'apply', 'art_patch_safe', '--dry-run', '--json'], cwd, env });
+
+  assert.equal(blocked.exitCode, 2);
+  assert.match(blocked.stderr, /CONFIRMATION_REQUIRED/);
+  assert.equal(dryRun.exitCode, 0);
+  assert.match(dryRun.stdout, /"dry_run": true/);
+  assert.equal(await readFile(join(cwd, 'existing.txt'), 'utf8'), 'before\n');
+  await assert.rejects(stat(join(cwd, 'generated.txt')));
+});
+
+test('patch apply with confirmation writes safe local fixture', async () => {
+  const { cwd, env } = await tempWorkspace();
+  await linkProject(cwd, env);
+  await writeFile(join(cwd, 'existing.txt'), 'before\n', 'utf8');
+  await writeMockPatchBundle(cwd, 'art_patch_safe');
+
+  const result = await runKhanectCli({ argv: ['patch', 'apply', 'art_patch_safe', '--yes', '--json'], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  assert.match(result.stdout, /"wrote": \[/);
+  assert.equal(await readFile(join(cwd, 'existing.txt'), 'utf8'), 'after\n');
+  assert.equal(await readFile(join(cwd, 'generated.txt'), 'utf8'), 'created\n');
+});
+
+test('patch commands reject missing link, missing fixture, unsafe bundle, path-like IDs, and mismatched IDs', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const noProject = await runKhanectCli({ argv: ['patch', 'preview', 'art_patch_safe', '--json'], cwd, env });
+  assert.equal(noProject.exitCode, 3);
+  assert.match(noProject.stderr, /PROJECT_REQUIRED/);
+
+  await linkProject(cwd, env);
+  const pathId = await runKhanectCli({ argv: ['patch', 'preview', '../evil', '--json'], cwd, env });
+  assert.equal(pathId.exitCode, 2);
+  assert.match(pathId.stderr, /INVALID_ARTIFACT_ID/);
+
+  const missing = await runKhanectCli({ argv: ['patch', 'preview', 'art_missing', '--json'], cwd, env });
+  assert.equal(missing.exitCode, 4);
+  assert.match(missing.stderr, /ARTIFACT_NOT_FOUND/);
+
+  await writeMockPatchBundle(cwd, 'art_safe_name', { artifact_id: 'art_other' });
+  const mismatch = await runKhanectCli({ argv: ['patch', 'preview', 'art_safe_name', '--json'], cwd, env });
+  assert.equal(mismatch.exitCode, 2);
+  assert.match(mismatch.stderr, /ARTIFACT_ID_MISMATCH/);
+
+  await writeMockPatchBundle(cwd, 'art_unsafe', { files: [{ path: '../evil.txt', operation: 'create', content: 'x', checksum: sha256('x') }] });
+  const unsafe = await runKhanectCli({ argv: ['patch', 'preview', 'art_unsafe', '--json'], cwd, env });
+  assert.equal(unsafe.exitCode, 4);
+  assert.match(unsafe.stderr, /UNSAFE_PATH/);
+});
+
+test('help lists patch preview and apply commands', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const result = await runKhanectCli({ argv: ['--help'], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  assert.match(result.stdout, /patch preview/);
+  assert.match(result.stdout, /patch apply/);
+});
+
 test('mcp tools lists mock bundle tools with stable JSON output', async () => {
   const { cwd, env } = await tempWorkspace();
   const bundlePath = await writeMockMcpBundle(cwd);
@@ -177,6 +260,34 @@ test('unsupported commands produce deterministic error code', async () => {
   assert.match(result.stderr, /UNKNOWN_COMMAND/);
   assert.match(result.stderr, /khanect --help/);
 });
+
+async function linkProject(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
+  await runKhanectCli({ argv: ['login'], cwd, env, now: new Date('2026-05-26T00:00:00.000Z') });
+  const link = await runKhanectCli({ argv: ['project', 'link', '--website', 'web_123'], cwd, env, now: new Date('2026-05-26T00:00:00.000Z') });
+  assert.equal(link.exitCode, 0);
+}
+
+async function writeMockPatchBundle(cwd: string, artifactId: string, overrides: Record<string, unknown> = {}): Promise<string> {
+  const patchDir = join(cwd, '.khanect', 'generated', 'patches');
+  await mkdir(patchDir, { recursive: true });
+  const bundle = {
+    schema_version: '2026-05',
+    artifact_id: artifactId,
+    summary: 'Safe local fixture patch',
+    files: [
+      { path: 'generated.txt', operation: 'create', content: 'created\n', checksum: sha256('created\n') },
+      { path: 'existing.txt', operation: 'modify', content: 'after\n', checksum: sha256('after\n'), expected_existing_checksum: sha256('before\n') },
+    ],
+    ...overrides,
+  };
+  const path = join(patchDir, `${artifactId}.json`);
+  await writeFile(path, `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
+  return path;
+}
+
+function sha256(content: string): `sha256:${string}` {
+  return `sha256:${createHash('sha256').update(content, 'utf8').digest('hex')}`;
+}
 
 async function writeMockMcpBundle(cwd: string): Promise<string> {
   const bundlePath = join(cwd, 'mock-mcp-bundle.json');

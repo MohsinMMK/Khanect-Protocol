@@ -1,9 +1,10 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { chmodSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { homedir, platform, release } from 'node:os';
 import { createHash } from 'node:crypto';
 import { invokeRuntimeTool, listRuntimeTools, loadMcpRuntimeBundle, McpRuntimeError, type JsonObject } from '@khanect/mcp-runtime';
+import { applyPatchBundle, PatchSafetyError, previewPatchBundle } from '@khanect/patches';
 
 export const CLI_CORE_DESCRIPTOR = {
   name: '@khanect/cli-core',
@@ -152,6 +153,8 @@ async function executeCommand(parsed: ParsedArgs, context: { env: NodeJS.Process
   if (primary === 'project' && secondary === 'unlink') return projectUnlinkOutcome(parsed, context);
   if (primary === 'mcp' && secondary === 'tools') return mcpToolsOutcome(parsed, context);
   if (primary === 'mcp' && secondary === 'run') return mcpRunOutcome(parsed, context);
+  if (primary === 'patch' && secondary === 'preview') return patchPreviewOutcome(parsed, context);
+  if (primary === 'patch' && secondary === 'apply') return patchApplyOutcome(parsed, context);
 
   throw new CliError('UNKNOWN_COMMAND', `Unsupported command: ${parsed.command.join(' ')}`, 2, {
     next_action: 'Run khanect --help for supported mock commands.',
@@ -159,7 +162,7 @@ async function executeCommand(parsed: ParsedArgs, context: { env: NodeJS.Process
 }
 
 function helpOutcome(): CommandOutcome {
-  const commands = ['version', 'doctor', 'login', 'logout', 'whoami', 'project link', 'project unlink', 'mcp tools', 'mcp run'];
+  const commands = ['version', 'doctor', 'login', 'logout', 'whoami', 'project link', 'project unlink', 'patch preview', 'patch apply', 'mcp tools', 'mcp run'];
   return {
     message: 'Khanect CLI mock-first foundation',
     data: { commands },
@@ -305,6 +308,103 @@ async function projectUnlinkOutcome(parsed: ParsedArgs, context: { env: NodeJS.P
     data: { removed: paths.projectPath, remote_unlinked: false },
     lines: ['Removed local project link', 'Remote unlink: skipped in mock mode'],
   };
+}
+
+async function patchPreviewOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  const artifactId = readPatchArtifactId(parsed);
+  const bundle = await loadPatchBundle(artifactId, paths);
+  try {
+    const preview = previewPatchBundle(bundle);
+    return {
+      message: `Patch preview ${artifactId}`,
+      data: preview as unknown as JsonValue,
+      lines: formatPatchPreviewLines(preview),
+    };
+  } catch (error) {
+    throw mapPatchError(error, artifactId);
+  }
+}
+
+async function patchApplyOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  const artifactId = readPatchArtifactId(parsed);
+  const bundle = await loadPatchBundle(artifactId, paths);
+  try {
+    const result = await applyPatchBundle(bundle, { targetRoot: paths.commandCwd, dryRun: parsed.flags.has('dry-run'), confirmed: parsed.flags.has('yes') || parsed.flags.has('confirm') });
+    return {
+      message: result.dry_run ? `Patch dry-run ${artifactId}` : `Patch applied ${artifactId}`,
+      data: result as unknown as JsonValue,
+      lines: [
+        result.dry_run ? `Patch dry-run ${artifactId}` : `Patch applied ${artifactId}`,
+        `Files: ${result.preview.files.length}`,
+        ...(result.dry_run ? ['Writes: none (dry run)'] : result.wrote.map((path) => `Wrote: ${path}`)),
+        'Rollback:',
+        ...result.rollback_guidance.map((line) => `  ${line}`),
+      ],
+    };
+  } catch (error) {
+    throw mapPatchError(error, artifactId);
+  }
+}
+
+async function loadPatchBundle(artifactId: string, paths: ReturnType<typeof resolvePaths>): Promise<unknown> {
+  const project = await readJson<ProjectLinkState>(paths.projectPath);
+  if (project === null) throw new CliError('PROJECT_REQUIRED', 'Local project is not linked. Run khanect project link first.', 3, { next_action: 'Run khanect project link --website <web_id|url>.' });
+  const patchDir = resolve(paths.commandCwd, project.artifact_dir, 'patches');
+  const artifactPath = resolve(patchDir, `${artifactId}.json`);
+  assertInsideDirectory(patchDir, artifactPath, artifactId);
+  try {
+    const bundle = JSON.parse(await readFile(artifactPath, 'utf8')) as unknown;
+    if (!isRecord(bundle) || bundle.artifact_id !== artifactId) throw new CliError('ARTIFACT_ID_MISMATCH', `Patch bundle artifact_id must match requested artifact: ${artifactId}`, 2);
+    return bundle;
+  } catch (error) {
+    if (error instanceof CliError) throw error;
+    if (error instanceof SyntaxError) throw new CliError('INVALID_ARTIFACT', `Patch artifact ${artifactId} is not valid JSON.`, 2);
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') throw new CliError('ARTIFACT_NOT_FOUND', `Patch artifact not found: ${artifactId}`, 4, { next_action: `Create ${artifactPath} or run khanect patch preview with an existing artifact ID.` });
+    throw error;
+  }
+}
+
+function readPatchArtifactId(parsed: ParsedArgs): string {
+  const artifactId = parsed.command[2];
+  if (artifactId === undefined || artifactId.length === 0) throw new CliError('INVALID_ARGS', 'Missing patch artifact ID. Use khanect patch preview <artifact_id>.', 2);
+  if (!/^[A-Za-z0-9_-]+$/.test(artifactId) || artifactId.endsWith('.json') || artifactId.includes('..')) {
+    throw new CliError('INVALID_ARTIFACT_ID', 'Patch artifact ID must be an opaque ID, not a path.', 2);
+  }
+  return artifactId;
+}
+
+function formatPatchPreviewLines(preview: ReturnType<typeof previewPatchBundle>): string[] {
+  const creates = preview.files.filter((file) => file.operation === 'create');
+  const modifies = preview.files.filter((file) => file.operation === 'modify');
+  return [
+    `Patch preview ${preview.artifact_id}`,
+    preview.summary,
+    `Creates: ${creates.length}`,
+    ...creates.map((file) => `  ${file.path}`),
+    `Modifies: ${modifies.length}`,
+    ...modifies.map((file) => `  ${file.path}`),
+    `Bytes: ${preview.totals.bytes}`,
+    'Rollback:',
+    ...preview.rollback_guidance.map((line) => `  ${line}`),
+    `Next: khanect patch apply ${preview.artifact_id} --yes`,
+  ];
+}
+
+function assertInsideDirectory(directory: string, file: string, artifactId: string): void {
+  const directoryRelative = relative(directory, file);
+  if (directoryRelative.startsWith('..') || directoryRelative.length === 0 || directoryRelative.startsWith('/') || /^[A-Za-z]:/.test(directoryRelative)) {
+    throw new CliError('INVALID_ARTIFACT_ID', `Patch artifact ID escapes artifact directory: ${artifactId}`, 2);
+  }
+}
+
+function mapPatchError(error: unknown, artifactId: string): CliError {
+  if (error instanceof PatchSafetyError) {
+    const exitCode = error.code === 'CONFIRMATION_REQUIRED' ? 2 : 4;
+    return new CliError(error.code, error.message, exitCode, { next_action: `Run khanect patch preview ${artifactId} before applying.` });
+  }
+  return error instanceof CliError ? error : new CliError('PATCH_FAILED', error instanceof Error ? error.message : 'Patch command failed.', 1);
 }
 
 async function mcpToolsOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
@@ -485,6 +585,10 @@ function detectFramework(repoRoot: string): string {
 
 function authRequiredError(message: string): CliError {
   return new CliError('AUTH_REQUIRED', message, 3, { next_action: 'Run khanect login.' });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 class CliError extends Error {

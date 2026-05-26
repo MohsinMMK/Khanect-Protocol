@@ -111,6 +111,9 @@ importers:
       '@khanect/mcp-runtime':
         specifier: workspace:*
         version: link:../mcp-runtime
+      '@khanect/patches':
+        specifier: workspace:*
+        version: link:../patches
 
   packages/generative-ui:
     dependencies:

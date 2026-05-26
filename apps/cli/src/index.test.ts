@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -35,6 +36,24 @@ test('runCli delegates command behavior and honors isolated config home', async 
   assert.doesNotMatch(project, /token|secret|password|cookie/i);
 });
 
+test('runCli previews and dry-runs local patch bundle fixtures safely', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'khanect-cli-patch-app-'));
+  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, 'config') };
+  await runCli(['login'], env, cwd);
+  await runCli(['project', 'link', '--website', 'web_123'], env, cwd);
+  await writeFile(join(cwd, 'existing.txt'), 'before\n', 'utf8');
+  await writeCliPatchBundle(cwd, 'art_patch_app');
+
+  const preview = await runCli(['patch', 'preview', 'art_patch_app', '--json'], env, cwd);
+  const dryRun = await runCli(['patch', 'apply', 'art_patch_app', '--dry-run', '--json'], env, cwd);
+
+  assert.equal(preview.exitCode, 0);
+  assert.match(preview.stdout, /art_patch_app/);
+  assert.equal(dryRun.exitCode, 0);
+  assert.match(dryRun.stdout, /"dry_run": true/);
+  assert.equal(await readFile(join(cwd, 'existing.txt'), 'utf8'), 'before\n');
+});
+
 test('runCli exposes mcp tools from mock bundle fixture', async () => {
   const cwd = process.cwd();
   const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, '.tmp-test-config') };
@@ -56,6 +75,24 @@ test('runCli returns structured errors without throwing', async () => {
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /AUTH_REQUIRED/);
 });
+
+async function writeCliPatchBundle(cwd: string, artifactId: string): Promise<void> {
+  const patchDir = join(cwd, '.khanect', 'generated', 'patches');
+  await mkdir(patchDir, { recursive: true });
+  const bundle = {
+    schema_version: '2026-05',
+    artifact_id: artifactId,
+    files: [
+      { path: 'generated.txt', operation: 'create', content: 'created\n', checksum: sha256('created\n') },
+      { path: 'existing.txt', operation: 'modify', content: 'after\n', checksum: sha256('after\n'), expected_existing_checksum: sha256('before\n') },
+    ],
+  };
+  await writeFile(join(patchDir, `${artifactId}.json`), `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
+}
+
+function sha256(content: string): `sha256:${string}` {
+  return `sha256:${createHash('sha256').update(content, 'utf8').digest('hex')}`;
+}
 
 test('built CLI entrypoint runs when repo path contains spaces', async () => {
   const { stdout } = await execFileAsync(process.execPath, ['dist/index.js', 'version'], { cwd: process.cwd() });
