@@ -1,6 +1,6 @@
 # TP-014: MCP And Generative UI Artifact Generation — Status
 
-**Current Step:** Step 0: Preflight
+**Current Step:** Step 1: Plan concrete implementation
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -13,7 +13,7 @@
 ---
 
 ### Step 0: Preflight
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Required files and paths exist
 - [x] Dependencies satisfied
@@ -22,11 +22,11 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -94,3 +94,9 @@
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 1 plan:
+- Add `packages/generators/src/mcp.ts` plus tests; generator consumes TP-013 OpenAPI documents, curates operations into MCP tool manifest/bundle, derives snake_case <=64-char names, side-effect/confirmation defaults, scopes, policy config, hosted/local manifests, lineage metadata, and validation.
+- Extend `packages/generative-ui/src/index.ts` plus tests with UI metadata schemas, example component generation, validation, and policy metadata for tool response envelopes.
+- Extend `packages/artifacts/src/index.ts` plus tests for MCP/generative-ui default content types and artifact summaries so registry can store generated bundles/examples predictably.
+- Update docs/06 and docs/05 with current implementation notes after code lands; review check-if-affected docs during delivery.
