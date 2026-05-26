@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -35,7 +35,7 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement MCP generator with bundle/manifest validation, side-effect policy metadata, and artifact helpers
+- [ ] Resolve generator scope discrepancy by implementing MCP module in compiled package path `packages/generators/src/mcp.ts`, exporting from `packages/generators/src/index.ts`, and testing in `packages/generators/src/mcp.test.ts` (task scope listed `packages/generators/mcp/*`, but existing package only builds `src/**/*.ts`; reviewer accepted explicit resolution path)
 - [ ] Implement generative UI schemas/examples with validation and policy metadata
 - [ ] Add tests covering MCP tool naming, side-effect envelopes, UI schema validation, artifact content types, and policy metadata
 - [ ] Run targeted tests for generators, generative-ui, and artifacts packages
@@ -97,7 +97,11 @@
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 
 Step 1 plan:
-- Add `packages/generators/src/mcp.ts` plus tests; generator consumes TP-013 OpenAPI documents, curates operations into MCP tool manifest/bundle, derives snake_case <=64-char names, side-effect/confirmation defaults, scopes, policy config, hosted/local manifests, lineage metadata, and validation.
-- Extend `packages/generative-ui/src/index.ts` plus tests with UI metadata schemas, example component generation, validation, and policy metadata for tool response envelopes.
-- Extend `packages/artifacts/src/index.ts` plus tests for MCP/generative-ui default content types and artifact summaries so registry can store generated bundles/examples predictably.
+- Add `packages/generators/src/mcp.ts`, export from `packages/generators/src/index.ts`, and test in `packages/generators/src/mcp.test.ts`. File-scope discrepancy: PROMPT lists `packages/generators/mcp/*`, but existing `@khanect/generators` package compiles/tests only `packages/generators/src/**/*.ts`; implementation uses compiled `src/` path with reviewer-visible note.
+- MCP generator contract: consumes `OpenApiDocument` from TP-013 plus optional artifact/runtime metadata; emits MCP bundle with `manifest`, `tools`, `tool_map`, `schemas`, `policy_config`, `hosted_manifest`, `local_manifest`, and `x_khanect` artifact lineage.
+- MCP validation rules: tool names lowercase snake_case <=64 and unique; required manifest fields present; side_effect enum valid; confirmation defaults match docs (`read_only/create_record` false, risky/unknown true or blocked); readiness valid; required scopes present; `x_khanect` includes workflow/scan/openapi/mcp artifact IDs; output envelope schema present.
+- Extend `packages/generative-ui/src/index.ts` and `packages/generative-ui/src/index.test.ts` with deterministic local schemas/examples/validators, no external schema validator dependency.
+- Extend `packages/artifacts/src/index.ts` plus `packages/artifacts/src/index.test.ts`/`registry.test.ts` for MCP/generative-ui content types and summaries.
+- Targeted checks: `pnpm --filter @khanect/generators test`, `pnpm --filter @khanect/generative-ui test`, `pnpm --filter @khanect/artifacts test`; run matching lint/typecheck if failures suggest type drift.
 - Update docs/06 and docs/05 with current implementation notes after code lands; review check-if-affected docs during delivery.
+| 2026-05-26 15:30 | Review R002 | plan Step 2: REVISE |
