@@ -1,6 +1,6 @@
 # TP-005: Repo Foundation, Workspace, And Test Harness — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -33,12 +33,13 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Create pnpm/TypeScript workspace with apps and packages matching architecture docs
-- [ ] Add lint, test, build, typecheck scripts with smoke tests
+- [ ] Create pnpm/TypeScript workspace root files and lockfile
+- [ ] Create mock-safe app/package scaffolds at canonical downstream paths
+- [ ] Add lint, test, build, typecheck scripts with source-based smoke tests
 - [ ] Create shared coding standards and mock-first environment conventions
 - [ ] Run targeted tests for changed packages/apps
 
