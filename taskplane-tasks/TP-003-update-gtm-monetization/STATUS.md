@@ -1,11 +1,11 @@
 # TP-003: Update GTM And Monetization — Status
 
-**Current Step:** Step 2: Refine GTM and monetization document
+**Current Step:** Step 3: Consistency check against roadmap/backlog/docs
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
 **Review Counter:** 1
-**Iteration:** 1
+**Iteration:** 2
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it — aim for 2-5 outcome-level items per step, not exhaustive implementation scripts.
@@ -34,18 +34,18 @@
 ---
 
 ### Step 2: Refine GTM and monetization document
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Rewrite/refine `docs/11-gtm-monetization.md` as a full GTM spec
-- [ ] Include Free Developer, Pro, Growth/Enterprise, and hosted MCP usage-based monetization
-- [ ] Include activation funnel from website connect to hosted MCP usage analytics
-- [ ] Include security/compliance messaging guardrails
-- [ ] Align with roadmap phases and readiness statuses
+- [x] Rewrite/refine `docs/11-gtm-monetization.md` as a full GTM spec
+- [x] Include Free Developer, Pro, Growth/Enterprise, and hosted MCP usage-based monetization
+- [x] Include activation funnel from website connect to hosted MCP usage analytics
+- [x] Include security/compliance messaging guardrails
+- [x] Align with roadmap phases and readiness statuses
 
 ---
 
 ### Step 3: Consistency check against roadmap/backlog/docs
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 - [ ] Check `docs/10-roadmap.md` for GTM/launch phase consistency
 - [ ] Check `docs/12-implementation-backlog.md` for obvious GTM/backlog mismatch
@@ -99,6 +99,7 @@
 | 2026-05-26 01:00 | Preflight scan | Required docs exist; current GTM doc covers positioning, ICP, pricing, channels, activation, retention, expansion, differentiation, guardrails, but lacks full metric model, experiments, launch gates, objections, readiness statuses, and deeper hosted MCP monetization detail. |
 | 2026-05-26 01:10 | GTM gap analysis | Missing: ICP segmentation beyond founders, beta package hypotheses with usage gates, website-to-hosted activation funnel detail, retention/expansion metrics, sales/support motion, objection handling, launch gates, experiments, and phase/readiness alignment. Guardrails: local-first, no unearned compliance claims, hosted MCP requires policy/audit/billing gates. |
 | 2026-05-26 01:15 | GTM plan recorded | Plan captured in Notes: strategy/spec structure, beta pricing hypotheses, hosted MCP metering, funnel, metrics, experiments, gates, risks, objections, no backlog duplication. |
+| 2026-05-26 00:57 | Worker iter 1 | done in 133s, tools: 40 |
 
 ---
 
