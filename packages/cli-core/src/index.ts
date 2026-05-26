@@ -266,7 +266,7 @@ async function projectLinkOutcome(parsed: ParsedArgs, context: { env: NodeJS.Pro
   const websiteInput = readStringFlag(parsed, 'website');
   if (websiteInput === undefined) throw new CliError('INVALID_ARGS', 'Missing required --website <web_id|url> flag.', 2);
 
-  const repoRoot = resolve(context.cwd, readStringFlag(parsed, 'repo-root') ?? '.');
+  const repoRoot = resolve(paths.commandCwd, readStringFlag(parsed, 'repo-root') ?? '.');
   const projectId = readStringFlag(parsed, 'project') ?? deriveProjectId(websiteInput);
   const websiteId = websiteInput.startsWith('web_') ? websiteInput : deriveWebsiteId(websiteInput);
   const defaultUrl = websiteInput.startsWith('http://') || websiteInput.startsWith('https://') ? sanitizeUrlForPersistence(websiteInput) : null;
@@ -304,11 +304,12 @@ async function projectUnlinkOutcome(parsed: ParsedArgs, context: { env: NodeJS.P
   };
 }
 
-function resolvePaths(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): { configHome: string; sessionPath: string; projectPath: string } {
+function resolvePaths(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): { configHome: string; commandCwd: string; sessionPath: string; projectPath: string } {
   const configHome = resolve(context.env.KHANECT_CONFIG_HOME ?? join(homedir(), '.khanect'));
   const commandCwd = resolve(context.cwd, readStringFlag(parsed, 'cwd') ?? '.');
   return {
     configHome,
+    commandCwd,
     sessionPath: join(configHome, 'session.json'),
     projectPath: join(commandCwd, '.khanect', 'project.json'),
   };

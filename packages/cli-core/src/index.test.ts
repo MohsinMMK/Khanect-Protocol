@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
@@ -90,6 +90,21 @@ test('project link and unlink persist only safe repository metadata', async () =
   assert.equal(unlink.exitCode, 0);
   const doctor = await runKhanectCli({ argv: ['doctor', '--json'], cwd, env });
   assert.match(doctor.stdout, /"project_link": "missing"/);
+});
+
+test('project link honors global --cwd for metadata and project file path', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const projectCwd = join(cwd, 'vite-customer-app');
+  await mkdir(projectCwd, { recursive: true });
+  await runKhanectCli({ argv: ['login'], cwd, env });
+
+  const result = await runKhanectCli({ argv: ['project', 'link', '--website', 'web_123', '--cwd', projectCwd, '--json'], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  const projectText = await readFile(join(projectCwd, '.khanect', 'project.json'), 'utf8');
+  const project = JSON.parse(projectText) as { framework: string; repo_fingerprint: string };
+  assert.equal(project.framework, 'vite-react');
+  assert.equal(project.repo_fingerprint.length, 64);
 });
 
 test('redacts sensitive URL query parameters in JSON output and persisted config', async () => {

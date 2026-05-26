@@ -45,7 +45,7 @@
 - [x] R006: Sanitize persisted project-link default URLs so sensitive query params never enter `.khanect/project.json`
 - [x] R007: Sanitize persisted `--api-url` values in session and project-link files
 - [x] R008: Preserve inline `--flag=value` values containing `=` and cover inline URL flags
-- [ ] R009: Apply global `--cwd` consistently to project-link repo metadata and path handling
+- [x] R009: Apply global `--cwd` consistently to project-link repo metadata and path handling
 
 ---
 
