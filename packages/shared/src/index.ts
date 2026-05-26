@@ -11,3 +11,9 @@ export type KhanectDescriptor = typeof SHARED_DESCRIPTOR;
 export function describeWorkspace(): KhanectDescriptor {
   return SHARED_DESCRIPTOR;
 }
+
+export * from './ids.js';
+export * from './statuses.js';
+export * from './entities.js';
+export * from './validation.js';
+export * from './serialization.js';

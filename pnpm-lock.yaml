@@ -78,7 +78,11 @@ importers:
 
   packages/shared: {}
 
-  packages/storage: {}
+  packages/storage:
+    dependencies:
+      '@khanect/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/ui: {}
 

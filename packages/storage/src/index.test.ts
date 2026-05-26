@@ -7,5 +7,5 @@ test('@khanect/storage exposes mock-safe workspace descriptor', () => {
 
   assert.equal(descriptor.name, '@khanect/storage');
   assert.equal(descriptor.mockSafe, true);
-  assert.equal(descriptor.readiness, 'needs_setup');
+  assert.equal(descriptor.readiness, 'ready_local');
 });
