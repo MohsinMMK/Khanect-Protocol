@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 2
+**Review Counter:** 3
 **Iteration:** 1
 **Size:** M
 
@@ -36,10 +36,10 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement `packages/cli-core/src/index.ts` with parser, result formatting, config/project paths, redaction, mock auth, and project link/unlink operations
-- [ ] Implement `apps/cli/src/index.ts` wrapper and `apps/cli/package.json` bin/dependency wiring
-- [ ] Replace CLI/core tests for command behavior, config persistence, JSON/error output, unsupported commands, and safe secret handling
-- [ ] Run targeted tests for `@khanect/cli-core` and `@khanect/cli`
+- [x] Implement `packages/cli-core/src/index.ts` with parser, result formatting, config/project paths, redaction, mock auth, and project link/unlink operations
+- [x] Implement `apps/cli/src/index.ts` wrapper and `apps/cli/package.json` bin/dependency wiring
+- [x] Replace CLI/core tests for command behavior, config persistence, JSON/error output, unsupported commands, and safe secret handling
+- [x] Run targeted tests for `@khanect/cli-core` and `@khanect/cli`
 
 ---
 
@@ -107,3 +107,4 @@ Step 1 plan:
 - Update in-scope must-update docs `docs/04-cli-and-installation.md` and `docs/09-security-compliance.md` with implemented mock-first behavior and production auth/keychain/API limitations.
 | 2026-05-26 12:41 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 12:43 | Review R002 | plan Step 1: APPROVE |
+| 2026-05-26 12:43 | Review R003 | plan Step 2: APPROVE |

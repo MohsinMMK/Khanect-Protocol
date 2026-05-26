@@ -1,8 +1,14 @@
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmodSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { homedir, platform, release } from 'node:os';
+import { createHash } from 'node:crypto';
+
 export const CLI_CORE_DESCRIPTOR = {
   name: '@khanect/cli-core',
   summary: 'CLI command primitives',
   layer: 'local package',
-  readiness: 'needs_setup',
+  readiness: 'ready_local',
   mockSafe: true,
 } as const;
 
@@ -10,4 +16,389 @@ export type KhanectDescriptor = typeof CLI_CORE_DESCRIPTOR;
 
 export function describeWorkspace(): KhanectDescriptor {
   return CLI_CORE_DESCRIPTOR;
+}
+
+export interface CliOptions {
+  argv: readonly string[];
+  env?: NodeJS.ProcessEnv;
+  cwd?: string;
+  now?: Date;
+}
+
+export interface CliResult {
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+  json: boolean;
+}
+
+type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
+type CommandOutcome = {
+  code?: string;
+  message: string;
+  data?: JsonValue;
+  lines?: string[];
+};
+
+type ParsedArgs = {
+  command: string[];
+  flags: Map<string, string | boolean>;
+};
+
+interface SessionState {
+  schema_version: '2026-05';
+  profile: string;
+  api_url: string;
+  user: {
+    id: string;
+    email: string;
+    name: string;
+  };
+  token_storage: 'mock-file-redacted';
+  token_hint: 'mock-token-redacted';
+  created_at: string;
+  updated_at: string;
+}
+
+interface ProjectLinkState {
+  schema_version: '2026-05';
+  project_id: string;
+  website_id: string;
+  default_url: string | null;
+  api_url: string;
+  repo_root: string;
+  repo_fingerprint: string;
+  framework: string;
+  artifact_dir: string;
+  created_at: string;
+  updated_at: string;
+}
+
+const API_COMPATIBILITY = '2026-05';
+const CLI_VERSION = '0.1.0-beta';
+const DEFAULT_API_URL = 'https://api.khanect.dev';
+const DEFAULT_PROFILE = 'default';
+const REDACTED = '[redacted]';
+const SENSITIVE_KEY_PATTERN = /(token|secret|password|cookie|authorization|key)/i;
+const TOKEN_VALUE_PATTERN = /(Bearer\s+)?[A-Za-z0-9_-]{20,}\.[A-Za-z0-9._-]+|mock_[A-Za-z0-9_-]*token[A-Za-z0-9_-]*/gi;
+
+export async function runKhanectCli(options: CliOptions): Promise<CliResult> {
+  const env = options.env ?? process.env;
+  const cwd = resolve(options.cwd ?? process.cwd());
+  const now = options.now ?? new Date();
+  const parsed = parseArgs(options.argv);
+  const json = Boolean(parsed.flags.get('json'));
+
+  try {
+    const outcome = await executeCommand(parsed, { env, cwd, now });
+    return formatSuccess(outcome, json);
+  } catch (error) {
+    return formatError(error, json);
+  }
+}
+
+function parseArgs(argv: readonly string[]): ParsedArgs {
+  const command: string[] = [];
+  const flags = new Map<string, string | boolean>();
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === undefined) continue;
+
+    if (arg === '-y') {
+      flags.set('yes', true);
+      continue;
+    }
+
+    if (arg.startsWith('--')) {
+      const [rawKey, inlineValue] = arg.slice(2).split('=', 2) as [string, string?];
+      if (rawKey.length === 0) throw new CliError('INVALID_ARGS', 'Empty flag name', 2);
+      if (inlineValue !== undefined) {
+        flags.set(rawKey, inlineValue);
+        continue;
+      }
+      const next = argv[index + 1];
+      if (next !== undefined && !next.startsWith('-')) {
+        flags.set(rawKey, next);
+        index += 1;
+      } else {
+        flags.set(rawKey, true);
+      }
+      continue;
+    }
+
+    command.push(arg);
+  }
+
+  return { command, flags };
+}
+
+async function executeCommand(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string; now: Date }): Promise<CommandOutcome> {
+  const [primary, secondary] = parsed.command;
+
+  if (primary === undefined || primary === 'help' || parsed.flags.has('help')) return helpOutcome();
+  if (primary === 'version') return versionOutcome();
+  if (primary === 'doctor') return doctorOutcome(parsed, context);
+  if (primary === 'login') return loginOutcome(parsed, context);
+  if (primary === 'logout') return logoutOutcome(parsed, context);
+  if (primary === 'whoami') return whoamiOutcome(parsed, context);
+  if (primary === 'project' && secondary === 'link') return projectLinkOutcome(parsed, context);
+  if (primary === 'project' && secondary === 'unlink') return projectUnlinkOutcome(parsed, context);
+
+  throw new CliError('UNKNOWN_COMMAND', `Unsupported command: ${parsed.command.join(' ')}`, 2, {
+    next_action: 'Run khanect --help for supported mock commands.',
+  });
+}
+
+function helpOutcome(): CommandOutcome {
+  const commands = ['version', 'doctor', 'login', 'logout', 'whoami', 'project link', 'project unlink'];
+  return {
+    message: 'Khanect CLI mock-first foundation',
+    data: { commands },
+    lines: ['Khanect CLI mock-first foundation', `Commands: ${commands.join(', ')}`],
+  };
+}
+
+function versionOutcome(): CommandOutcome {
+  const data = {
+    cli_version: CLI_VERSION,
+    api_compatibility: API_COMPATIBILITY,
+    runtime: `node ${process.version}`,
+    platform: `${platform()}-${process.arch}`,
+    update_channel: 'beta',
+  };
+  return {
+    message: `Khanect CLI ${CLI_VERSION}`,
+    data,
+    lines: [`Khanect CLI ${CLI_VERSION}`, `API compatibility: ${API_COMPATIBILITY}`, `Runtime: ${data.runtime}`, `Platform: ${data.platform}`],
+  };
+}
+
+async function doctorOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  const session = await readJson<SessionState>(paths.sessionPath);
+  const project = await readJson<ProjectLinkState>(paths.projectPath);
+  const data = {
+    cli_version: CLI_VERSION,
+    api_compatibility: API_COMPATIBILITY,
+    runtime: `node ${process.version}`,
+    node_release: release(),
+    config_home: paths.configHome,
+    project_file: paths.projectPath,
+    auth: session === null ? 'missing' : 'mock_authenticated',
+    project_link: project === null ? 'missing' : 'linked',
+    mock_mode: true,
+  };
+  return {
+    message: 'Doctor completed',
+    data,
+    lines: ['Doctor completed', `Auth: ${data.auth}`, `Project link: ${data.project_link}`, `Config: ${paths.configHome}`],
+  };
+}
+
+async function loginOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string; now: Date }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  const profile = readStringFlag(parsed, 'profile') ?? DEFAULT_PROFILE;
+  const apiUrl = readStringFlag(parsed, 'api-url') ?? DEFAULT_API_URL;
+  const timestamp = context.now.toISOString();
+  const session: SessionState = {
+    schema_version: API_COMPATIBILITY,
+    profile,
+    api_url: apiUrl,
+    user: {
+      id: 'usr_mock_cli',
+      email: 'mock.user@khanect.local',
+      name: 'Mock Khanect User',
+    },
+    token_storage: 'mock-file-redacted',
+    token_hint: 'mock-token-redacted',
+    created_at: timestamp,
+    updated_at: timestamp,
+  };
+  await writeJson(paths.sessionPath, session, true);
+
+  return {
+    message: 'Mock login complete',
+    data: { user: session.user, profile, api_url: apiUrl, token_storage: session.token_storage, token_hint: REDACTED },
+    lines: ['Mock login complete', `User: ${session.user.email}`, `Profile: ${profile}`, `Token storage: ${session.token_storage}`, `Token: ${REDACTED}`],
+  };
+}
+
+async function logoutOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  await rm(paths.sessionPath, { force: true });
+  return {
+    message: 'Logged out locally',
+    data: { revoked_remote: false, local_only: true },
+    lines: ['Logged out locally', 'Remote revocation: skipped in mock mode'],
+  };
+}
+
+async function whoamiOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  const session = await readJson<SessionState>(paths.sessionPath);
+  if (session === null) throw new CliError('AUTH_REQUIRED', 'Not logged in. Run khanect login.', 1);
+  const project = await readJson<ProjectLinkState>(paths.projectPath);
+  return {
+    message: `Authenticated as ${session.user.email}`,
+    data: {
+      user: session.user,
+      api_url: session.api_url,
+      profile: session.profile,
+      token_storage: session.token_storage,
+      token_hint: REDACTED,
+      project: project === null ? null : { project_id: project.project_id, website_id: project.website_id },
+    },
+    lines: [`Authenticated as ${session.user.email}`, `API URL: ${session.api_url}`, `Profile: ${session.profile}`, `Token storage: ${session.token_storage}`],
+  };
+}
+
+async function projectLinkOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string; now: Date }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  const session = await readJson<SessionState>(paths.sessionPath);
+  if (session === null) throw new CliError('AUTH_REQUIRED', 'Not logged in. Run khanect login before project link.', 1);
+
+  const websiteInput = readStringFlag(parsed, 'website');
+  if (websiteInput === undefined) throw new CliError('INVALID_ARGS', 'Missing required --website <web_id|url> flag.', 2);
+
+  const repoRoot = resolve(context.cwd, readStringFlag(parsed, 'repo-root') ?? '.');
+  const projectId = readStringFlag(parsed, 'project') ?? deriveProjectId(websiteInput);
+  const websiteId = websiteInput.startsWith('web_') ? websiteInput : deriveWebsiteId(websiteInput);
+  const defaultUrl = websiteInput.startsWith('http://') || websiteInput.startsWith('https://') ? websiteInput : null;
+  const framework = readStringFlag(parsed, 'framework') ?? detectFramework(repoRoot);
+  const timestamp = context.now.toISOString();
+  const link: ProjectLinkState = {
+    schema_version: API_COMPATIBILITY,
+    project_id: projectId,
+    website_id: websiteId,
+    default_url: defaultUrl,
+    api_url: readStringFlag(parsed, 'api-url') ?? session.api_url,
+    repo_root: '.',
+    repo_fingerprint: fingerprint(repoRoot),
+    framework,
+    artifact_dir: '.khanect/generated',
+    created_at: timestamp,
+    updated_at: timestamp,
+  };
+  await writeJson(paths.projectPath, link, false);
+
+  return {
+    message: 'Linked local repository to Khanect',
+    data: { project: link, wrote: paths.projectPath, next_action: 'khanect scan create --name "Describe workflow"' },
+    lines: ['Linked local repository to Khanect', `Project: ${link.project_id}`, `Website: ${link.website_id}${defaultUrl ? ` ${defaultUrl}` : ''}`, `Repo: ${repoRoot}`, `Framework: ${framework}`, `Wrote ${paths.projectPath}`, 'Next: khanect scan create --name "Describe workflow"'],
+  };
+}
+
+async function projectUnlinkOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  await rm(paths.projectPath, { force: true });
+  return {
+    message: 'Removed local project link',
+    data: { removed: paths.projectPath, remote_unlinked: false },
+    lines: ['Removed local project link', 'Remote unlink: skipped in mock mode'],
+  };
+}
+
+function resolvePaths(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): { configHome: string; sessionPath: string; projectPath: string } {
+  const configHome = resolve(context.env.KHANECT_CONFIG_HOME ?? join(homedir(), '.khanect'));
+  const commandCwd = resolve(context.cwd, readStringFlag(parsed, 'cwd') ?? '.');
+  return {
+    configHome,
+    sessionPath: join(configHome, 'session.json'),
+    projectPath: join(commandCwd, '.khanect', 'project.json'),
+  };
+}
+
+function readStringFlag(parsed: ParsedArgs, key: string): string | undefined {
+  const value = parsed.flags.get(key);
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+async function readJson<T>(path: string): Promise<T | null> {
+  try {
+    return JSON.parse(await readFile(path, 'utf8')) as T;
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+async function writeJson(path: string, value: unknown, secretFile: boolean): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, `${JSON.stringify(value, null, 2)}\n`, { mode: secretFile ? 0o600 : 0o644 });
+  if (secretFile) {
+    try {
+      chmodSync(path, 0o600);
+    } catch {
+      // Some filesystems ignore chmod; tests verify best-effort behavior where supported.
+    }
+  }
+}
+
+function formatSuccess(outcome: CommandOutcome, json: boolean): CliResult {
+  if (json) {
+    return {
+      exitCode: 0,
+      stdout: `${JSON.stringify(redactJson({ ok: true, message: outcome.message, data: outcome.data ?? null }), null, 2)}\n`,
+      stderr: '',
+      json: true,
+    };
+  }
+  return { exitCode: 0, stdout: `${redactText((outcome.lines ?? [outcome.message]).join('\n'))}\n`, stderr: '', json: false };
+}
+
+function formatError(error: unknown, json: boolean): CliResult {
+  const cliError = error instanceof CliError ? error : new CliError('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 1);
+  const body = { ok: false, error: { code: cliError.code, message: cliError.message, ...cliError.details } };
+  if (json) {
+    return { exitCode: cliError.exitCode, stdout: '', stderr: `${JSON.stringify(redactJson(body), null, 2)}\n`, json: true };
+  }
+  return { exitCode: cliError.exitCode, stdout: '', stderr: `${cliError.code}: ${redactText(cliError.message)}\n`, json: false };
+}
+
+function redactJson<T extends JsonValue | Record<string, unknown>>(value: T): T {
+  if (Array.isArray(value)) return value.map((item) => redactJson(item as JsonValue)) as T;
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value).map(([key, item]) => [key, SENSITIVE_KEY_PATTERN.test(key) ? REDACTED : redactJson(item as JsonValue)]);
+    return Object.fromEntries(entries) as T;
+  }
+  if (typeof value === 'string') return redactText(value) as T;
+  return value;
+}
+
+function redactText(value: string): string {
+  return value.replace(TOKEN_VALUE_PATTERN, REDACTED);
+}
+
+function deriveProjectId(input: string): string {
+  if (input.startsWith('proj_')) return input;
+  return `proj_${fingerprint(input).slice(0, 12)}`;
+}
+
+function deriveWebsiteId(input: string): string {
+  if (input.startsWith('web_')) return input;
+  return `web_${fingerprint(input).slice(0, 12)}`;
+}
+
+function fingerprint(input: string): string {
+  return createHash('sha256').update(input).digest('hex');
+}
+
+function detectFramework(repoRoot: string): string {
+  const lower = repoRoot.toLowerCase();
+  if (lower.includes('next')) return 'next';
+  if (lower.includes('vite')) return 'vite-react';
+  return 'unknown';
+}
+
+class CliError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly exitCode: number,
+    readonly details: Record<string, JsonValue> = {},
+  ) {
+    super(message);
+  }
 }

@@ -25,6 +25,10 @@ importers:
         version: link:../../packages/shared
 
   apps/cli:
+    dependencies:
+      '@khanect/cli-core':
+        specifier: workspace:*
+        version: link:../../packages/cli-core
     devDependencies:
       '@khanect/shared':
         specifier: workspace:*
