@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 3
+**Review Counter:** 4
 **Iteration:** 1
 **Size:** M
 
@@ -46,11 +46,11 @@
 
 > ⚠️ Hydrate: Expand based on current web view models and chosen serving approach.
 
-- [ ] Add web dev-server config and localhost-only host validation
-- [ ] Add web HTML renderer using existing web shell view models
-- [ ] Add runnable web dev entrypoint with HTML, shell JSON, and health routes
-- [ ] Add package/root scripts and root orchestration helper for API + web dev
-- [ ] Add web dev-surface tests for HTML/content, JSON route, defaults, and host safety
+- [x] Add web dev-server config and localhost-only host validation
+- [x] Add web HTML renderer using existing web shell view models
+- [x] Add runnable web dev entrypoint with HTML, shell JSON, and health routes
+- [x] Add package/root scripts and root orchestration helper for API + web dev
+- [x] Add web dev-surface tests for HTML/content, JSON route, defaults, and host safety
 
 ---
 
@@ -80,6 +80,7 @@
 | 1 | Plan | Step 1 | APPROVE | inline review_step |
 | 2 | Plan | Step 2 | APPROVE | inline review_step |
 | 3 | Code | Step 2 | APPROVE | inline review_step |
+| 4 | Plan | Step 3 | APPROVE | inline review_step |
 
 ---
 
@@ -121,3 +122,4 @@ Step 1 plan decisions:
 | 2026-05-26 19:42 | Review R001 | plan Step 1: APPROVE |
 | 2026-05-26 19:43 | Review R002 | plan Step 2: APPROVE |
 | 2026-05-26 19:48 | Review R003 | code Step 2: APPROVE |
+| 2026-05-26 19:49 | Review R004 | plan Step 3: APPROVE |
