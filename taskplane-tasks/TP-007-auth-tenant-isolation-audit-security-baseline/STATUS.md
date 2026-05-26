@@ -1,6 +1,6 @@
 # TP-007: Auth, Tenant Isolation, Audit, And Security Baseline — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -22,7 +22,7 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Inspect current code/doc state and identify exact files to create or modify
   - Files to create: `packages/auth/package.json`, `packages/auth/tsconfig.json`, `packages/auth/README.md`, `packages/auth/src/index.ts`, `packages/auth/src/index.test.ts`, `packages/shared/src/security.ts`, `packages/shared/src/security.test.ts`, `apps/api/src/auth.ts`, `apps/api/src/auth.test.ts`.
@@ -43,7 +43,7 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
