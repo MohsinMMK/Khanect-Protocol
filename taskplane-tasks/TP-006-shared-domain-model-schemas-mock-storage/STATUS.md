@@ -32,14 +32,15 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement typed domain entities, IDs, lifecycle statuses, and validation schemas
-- [ ] Implement in-memory/mock persistence with tenant-aware query boundaries
-- [ ] Add schema/storage tests for constraints, isolation, and serialization
-- [ ] Run targeted tests for changed packages/apps
+- [ ] Implement shared domain modules for IDs, statuses, entities, validation, serialization, and safe metadata
+- [ ] Implement in-memory/mock persistence module with tenant-aware CRUD/list boundaries
+- [ ] Add shared schema tests for ID prefixes, required fields/statuses, metadata safety, and serialization
+- [ ] Add storage tests for CRUD/list isolation and cross-tenant denial
+- [ ] Run targeted tests for changed shared/storage packages
 
 ---
 
