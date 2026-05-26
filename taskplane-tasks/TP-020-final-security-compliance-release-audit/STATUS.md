@@ -1,11 +1,11 @@
 # TP-020: Final Security, Compliance, And Release Audit — Status
 
-**Current Step:** Step 0: Preflight
+**Current Step:** Step 1: Plan concrete implementation
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
 **Review Counter:** 0
-**Iteration:** 1
+**Iteration:** 2
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it.
@@ -13,11 +13,11 @@
 ---
 
 ### Step 0: Preflight
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Required files and paths exist
-- [ ] Dependencies satisfied
-- [ ] Relevant docs reviewed and current repo state inspected
+- [x] Dependencies satisfied (satisfied-with-exception: TP-016 supervisor-skipped; audit continues but release readiness must treat TP-016 as blocker/deferred risk)
+- [x] Relevant docs reviewed and current repo state inspected
 
 ---
 
@@ -72,6 +72,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| TP-016 patch packaging/local apply safety was supervisor-skipped, not completed | Treat as release blocker/deferred risk; do not claim packaging/local apply safety release-ready until TP-016 rerun/fixed | taskplane-tasks/TP-016-patch-packaging-local-apply-safety/STATUS.md |
 
 ---
 
@@ -82,12 +83,14 @@
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-05-26 18:07 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 18:07 | Step 0 started | Preflight |
+| 2026-05-26 18:08 | Agent escalate | Blocked in TP-020 Step 0 preflight: dependency TP-016 is not complete in lane worktree. Evidence: `taskplane-tasks/TP-016-patch-packaging-local-apply-safety/STATUS.md` top-level status is 🟡 In Progre |
+| 2026-05-26 18:08 | Worker iter 1 | done in 55s, tools: 16 |
 
 ---
 
 ## Blockers
 
-- 2026-05-26: Preflight dependency check failed. TP-016 is not complete in this worktree (`STATUS.md` top-level status `🟡 In Progress`, Step 2 unchecked items remain, `.DONE` absent). TP-017 and TP-019 are complete with `.DONE` files. Cannot satisfy PROMPT dependency `TP-016 must be complete` or proceed with final release audit until TP-016 completes.
+- 2026-05-26: Preflight dependency exception approved by supervisor steering. TP-016 is not complete in this worktree (`STATUS.md` top-level status `🟡 In Progress`, Step 2 unchecked items remain, `.DONE` absent) because it was supervisor-skipped during wave recovery after repeated no-progress exits. Continue TP-020 audit over completed work, but final readiness must list TP-016 patch packaging/local apply safety as not release-ready until rerun/fixed.
 
 ---
 
