@@ -46,12 +46,15 @@ test('extractUrlEvidence parses fixture HTML without network or destructive acti
 });
 
 test('extractUrlEvidence blocks private and invalid start URLs for SSRF safety', () => {
+  const publicFcDomain = extractUrlEvidence({ startUrl: 'https://fc.example.com/app', html: '<h1>public</h1>' });
   const metadata = extractUrlEvidence({ startUrl: 'http://169.254.169.254/latest/meta-data', html: '<h1>nope</h1>' });
   const ipv6Ula = extractUrlEvidence({ startUrl: 'http://[fc00::1]/admin', html: '<h1>nope</h1>' });
   const ipv6LinkLocal = extractUrlEvidence({ startUrl: 'http://[fe80::1]/admin', html: '<h1>nope</h1>' });
   const ipv4Mapped = extractUrlEvidence({ startUrl: 'http://[::ffff:192.168.1.1]/admin', html: '<h1>nope</h1>' });
   const invalid = extractUrlEvidence({ startUrl: 'file:///etc/passwd', html: '<h1>nope</h1>' });
 
+  assert.equal(publicFcDomain.safetyBlocks.length, 0);
+  assert.equal(publicFcDomain.confidence, 'high');
   assert.equal(metadata.confidence, 'low');
   assert.equal(metadata.safetyBlocks[0]?.code, 'start_url_private_host');
   assert.equal(ipv6Ula.safetyBlocks[0]?.code, 'start_url_private_host');
@@ -68,6 +71,7 @@ test('analyzeRepositoryFixture emits deterministic evidence and skips ignored/fo
       'package.json': '{"dependencies":{"next":"15.0.0"}}',
       'pnpm-lock.yaml': 'lockfile secret token must not matter',
       '.env': 'API_TOKEN=secret-canary',
+      'config/.env.local': 'Authorization=Bearer secret-canary',
       'node_modules/pkg/index.js': 'router.post("/unsafe")',
       'src/app/api/deals/route.ts': 'export async function POST() { return requireAuth() }',
       'src/app/deals/page.tsx': 'export default function DealsPage(){ return <form><input name="company" /></form> }',
@@ -79,9 +83,11 @@ test('analyzeRepositoryFixture emits deterministic evidence and skips ignored/fo
 
   assert.equal(result.packageManager, 'pnpm');
   assert.equal(result.framework, 'nextjs_or_react');
-  assert.equal(result.fingerprint.fileCount, 9);
-  assert.equal(result.fingerprint.skippedFileCount, 4);
+  assert.equal(result.fingerprint.fileCount, 10);
+  assert.equal(result.fingerprint.skippedFileCount, 5);
   assert.ok(result.skippedPaths.some((path) => path.path === '.env' && path.reason === 'default_ignored_path'));
+  assert.ok(result.skippedPaths.some((path) => path.path === 'config/.env.local' && path.reason === 'default_ignored_path'));
+  assert.ok(!result.evidence.some((evidence) => evidence.source === 'config/.env.local'));
   assert.ok(result.skippedPaths.some((path) => path.path === 'src/private/[REDACTED]' && path.reason === 'caller_forbidden_path'));
   assert.ok(result.apiHandlers.some((handler) => handler.method === 'POST' && handler.path === 'src/app/api/deals/route.ts'));
   assert.ok(result.routes.some((route) => route.path === 'src/app/deals/page.tsx'));

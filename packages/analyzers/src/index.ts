@@ -310,6 +310,7 @@ function destructiveBlocks(values: readonly string[]): SafetyBlock[] {
 }
 
 function skippedReason(path: string, forbiddenPaths: readonly string[]): string | null {
+  if (/(^|\/)\.env[^/]*$/.test(path)) return 'default_ignored_path';
   if (DEFAULT_IGNORED_PATHS.some((ignored) => path === ignored || path.startsWith(ignored) || path.endsWith(`/${ignored}`))) return 'default_ignored_path';
   if (forbiddenPaths.some((forbidden) => path === normalizePath(forbidden) || path.startsWith(`${normalizePath(forbidden).replace(/\/$/, '')}/`))) return 'caller_forbidden_path';
   if (SECRET_KEY_RE.test(path) && /(^|\/)\.env|secret|token|cookie/i.test(path)) return 'secret_like_path';
@@ -416,7 +417,7 @@ function sanitizeUrl(raw: string): string {
 function isPrivateOrLocalHost(rawHost: string): boolean {
   const host = rawHost.toLowerCase().replace(/^\[/, '').replace(/\]$/, '');
   if (/^(localhost|127\.|10\.|0\.|169\.254\.|172\.(1[6-9]|2\d|3[0-1])\.|192\.168\.)/.test(host)) return true;
-  if (host === '::1' || host.startsWith('fe80:') || host.startsWith('fc') || host.startsWith('fd')) return true;
+  if (host === '::1' || host.startsWith('fe80:') || (host.includes(':') && (host.startsWith('fc') || host.startsWith('fd')))) return true;
   const mapped = host.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i)?.[1];
   if (mapped) return isPrivateOrLocalHost(mapped);
   const hexMapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);

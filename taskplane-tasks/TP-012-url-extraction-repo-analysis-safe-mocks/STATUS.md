@@ -44,8 +44,8 @@
 - [x] Run targeted tests for changed packages/apps
 - [x] R004: Expand SSRF guards/tests for IPv6 private/link-local/ULA and IPv4-mapped private hosts in start URLs and links
 - [x] R004: Redact secret-like values in benign form fields and query params with tests
-- [ ] R005: Restrict IPv6 ULA SSRF checks to IP literals so public fc/fd hostnames remain valid
-- [ ] R005: Skip nested `.env*` paths before repository content heuristics with tests
+- [x] R005: Restrict IPv6 ULA SSRF checks to IP literals so public fc/fd hostnames remain valid
+- [x] R005: Skip nested `.env*` paths before repository content heuristics with tests
 
 ---
 
