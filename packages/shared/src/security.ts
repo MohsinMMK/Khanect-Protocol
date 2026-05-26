@@ -2,7 +2,7 @@ import type { AuditLog, JsonObject, JsonValue } from './entities.js';
 import type { AuditSeverity } from './statuses.js';
 import { createMockId, type KhanectId } from './ids.js';
 
-const SECRET_KEY_PATTERN = /(password|passwd|secret|token|api[_-]?key|cookie|authorization|auth[_-]?header|session)/i;
+const SECRET_KEY_PATTERN = /(^|[_-])(password|passwd|secret|token|key|cookie|authorization|session)([_-]|$)|api[_-]?key|auth[_-]?header|private[_-]?key|access[_-]?key/i;
 const SECRET_VALUE_PATTERN = /(bearer\s+[a-z0-9._-]+|mock_[a-z0-9._-]+|sk_live_[a-z0-9._-]*|ghp_[a-z0-9._-]+|-----BEGIN\s+(RSA\s+)?PRIVATE KEY-----)/i;
 const REDACTED = '[REDACTED]';
 
@@ -54,12 +54,13 @@ export class InMemoryAuditSink {
 
   write(input: AuditLog | AuditLogInput): AuditLog {
     const event = isAuditLog(input) ? { ...input, metadata: redactJsonObject(input.metadata) } : buildAuditLog(input);
-    this.#events.push(Object.freeze(event));
-    return event;
+    const stored = deepFreeze(cloneJson(event)) as AuditLog;
+    this.#events.push(stored);
+    return cloneJson(stored) as AuditLog;
   }
 
   list(): readonly AuditLog[] {
-    return [...this.#events];
+    return this.#events.map((event) => cloneJson(event) as AuditLog);
   }
 
   clear(): void {
@@ -86,6 +87,18 @@ function redactUnknown(value: unknown, key: string): unknown {
     redacted[nestedKey] = redactUnknown(nestedValue, nestedKey) as JsonValue;
   }
   return redacted;
+}
+
+function cloneJson<T extends JsonValue>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function deepFreeze<T extends JsonValue>(value: T): T {
+  if (typeof value !== 'object' || value === null) return value;
+  Object.freeze(value);
+  const entries = Array.isArray(value) ? value : Object.values(value);
+  for (const nested of entries) deepFreeze(nested);
+  return value;
 }
 
 function isAuditLog(value: AuditLog | AuditLogInput): value is AuditLog {

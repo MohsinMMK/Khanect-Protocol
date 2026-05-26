@@ -42,6 +42,10 @@ test('@khanect/auth blocks cross-tenant resources and redacts error responses', 
   assert.equal(response.status, 403);
   assert.equal(response.body.error.code, 'FORBIDDEN');
   assert.equal(response.body.error.metadata.authorization, '[REDACTED]');
+
+  const unknown = toAuthErrorResponse(new Error('boom'));
+  assert.equal(unknown.status, 500);
+  assert.equal(unknown.body.error.code, 'INTERNAL_ERROR');
 });
 
 test('@khanect/auth creates redacted audit events', () => {

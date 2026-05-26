@@ -52,9 +52,9 @@
 - [x] Add `apps/api` framework-neutral auth middleware helpers and descriptor exports
 - [x] Add tests for auth failures, tenant isolation, audit logging, and redaction
 - [x] Run targeted tests for changed packages/apps
-- [ ] R004: make audit sink deep-cloned/deep-frozen append-only snapshots with mutation test
-- [ ] R004: broaden redaction key matching for `key` variants with tests
-- [ ] R004: fix unknown auth error mapping/rethrow behavior with test
+- [x] R004: make audit sink deep-cloned/deep-frozen append-only snapshots with mutation test
+- [x] R004: broaden redaction key matching for `key` variants with tests
+- [x] R004: fix unknown auth error mapping/rethrow behavior with test
 
 ---
 

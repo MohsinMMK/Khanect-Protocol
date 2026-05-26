@@ -7,11 +7,17 @@ const now = new Date('2026-05-26T00:00:00.000Z');
 test('@khanect/shared redacts secret-like keys and values recursively', () => {
   const redacted = redactJsonObject({
     authorization: 'Bearer mock_usr_123',
+    key: 'plain-secret-key',
+    privateKey: 'plain-private-key',
+    access_key: 'plain-access-key',
     nested: { apiKey: 'sk_live_secret', safe: 'ok' },
     list: ['hello', 'ghp_secretvalue'],
   });
 
   assert.equal(redacted.authorization, '[REDACTED]');
+  assert.equal(redacted.key, '[REDACTED]');
+  assert.equal(redacted.privateKey, '[REDACTED]');
+  assert.equal(redacted.access_key, '[REDACTED]');
   assert.deepEqual(redacted.nested, { apiKey: '[REDACTED]', safe: 'ok' });
   assert.deepEqual(redacted.list, ['hello', '[REDACTED]']);
 });
@@ -35,7 +41,11 @@ test('@khanect/shared builds redacted audit logs and stores append-only snapshot
   assert.equal(event.metadata.safe, 'visible');
 
   const sink = new InMemoryAuditSink();
-  sink.write(event);
+  const returned = sink.write(event);
+  returned.metadata.token = 'mutated';
+  const listed = sink.list()[0];
   assert.equal(sink.list().length, 1);
+  assert.equal(listed?.metadata.token, '[REDACTED]');
+  if (listed) listed.metadata.token = 'mutated_again';
   assert.equal(sink.list()[0]?.metadata.token, '[REDACTED]');
 });

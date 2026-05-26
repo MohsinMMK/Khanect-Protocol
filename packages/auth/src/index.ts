@@ -1,7 +1,7 @@
 import type { AuditLog, JsonObject, KhanectId, User } from '@khanect/shared';
 import { buildAuditLog, redactJsonValue, type AuditLogInput } from '@khanect/shared';
 
-export type AuthErrorCode = 'AUTH_REQUIRED' | 'FORBIDDEN';
+export type AuthErrorCode = 'AUTH_REQUIRED' | 'FORBIDDEN' | 'INTERNAL_ERROR';
 
 export class AuthError extends Error {
   readonly code: AuthErrorCode;
@@ -147,7 +147,7 @@ export function toAuthErrorResponse(error: unknown): { status: number; body: { e
       body: { error: { code: error.code, message: error.message, metadata: redactJsonValue(error.auditMetadata) as JsonObject } },
     };
   }
-  return { status: 500, body: { error: { code: 'FORBIDDEN', message: 'Unexpected auth failure.', metadata: {} } } };
+  return { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Unexpected auth failure.', metadata: {} } } };
 }
 
 function firstHeader(headers: AuthenticatedRequestLike['headers'], key: string): string | undefined {
