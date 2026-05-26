@@ -63,8 +63,8 @@
 - [x] "Must Update" docs modified
 - [x] "Check If Affected" docs reviewed
 - [x] Discoveries/deferred work logged
-- [ ] R006: Align API docs publish and usage summary samples with implemented deterministic mock response contracts
-- [ ] R006: Keep Step 4 delivery status consistent while revisions remain open
+- [x] R006: Align API docs publish and usage summary samples with implemented deterministic mock response contracts
+- [x] R006: Keep Step 4 delivery status consistent while revisions remain open
 
 ---
 

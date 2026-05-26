@@ -1245,12 +1245,10 @@ Response:
 Request:
 
 ```json
-{
-  "version": "v3",
-  "confirm_readiness": true,
-  "confirm_scopes": ["contacts.create"]
-}
+{}
 ```
+
+Current mock ignores publish request body fields; `active_version` remains artifact version captured when draft server was created.
 
 Success response:
 
@@ -1259,8 +1257,8 @@ Success response:
   "data": {
     "id": "mcp_123",
     "status": "active",
-    "active_version": "v3",
-    "endpoint_url": "https://mcp.khanect.dev/s/mcp_123"
+    "active_version": "v1",
+    "endpoint_url": "https://mcp.khanect.mock/s/mcp_123"
   },
   "request_id": "req_123"
 }
@@ -1305,15 +1303,22 @@ Usage summary response:
     "project_id": "proj_123",
     "period_start": "2026-05-01T00:00:00.000Z",
     "period_end": "2026-06-01T00:00:00.000Z",
-    "plan": { "id": "pro", "name": "Pro" },
-    "total_calls": 3,
+    "plan": {
+      "id": "pro",
+      "name": "Pro",
+      "hostedPublishAllowed": true,
+      "includedHostedCalls": 1000,
+      "alertThresholdRatio": 0.8,
+      "overageUnitCents": 2,
+      "maxHostedServers": 5
+    },
+    "attempted_calls": 3,
+    "billable_calls": 1,
     "successful_calls": 1,
     "failed_calls": 1,
     "blocked_calls": 1,
-    "billable_calls": 1,
-    "included_calls": 1000,
-    "remaining_calls": 999,
-    "usage_ratio": 0.001,
+    "remaining_included_calls": 999,
+    "overage_calls": 0,
     "limit_status": "ok",
     "overage_risk": false
   },
