@@ -1,3 +1,4 @@
+import type { BillingSubscriptionMock, UsageSummary } from '@khanect/billing';
 import type { ArtifactType, ReadinessStatus, ScanStage, ScanStatus, WebsiteStatus, WorkflowStatus } from '@khanect/shared';
 import { createAction, createBadge, createCard, createEmptyState, type ActionViewModel, type BadgeViewModel, type CardViewModel, type EmptyStateViewModel } from '@khanect/ui';
 
@@ -115,6 +116,28 @@ export interface ReadinessReportViewModel {
   warnings: readonly string[];
   nextActions: readonly ActionViewModel[];
   artifactPreviews: readonly ArtifactPreviewViewModel[];
+}
+
+export interface HostedMcpServerViewModel {
+  id: string;
+  label: string;
+  status: 'draft' | 'publishing' | 'active' | 'paused' | 'failed' | 'rolled_back' | 'archived';
+  readiness: ReadinessStatus;
+  endpointLabel: string;
+  badge: BadgeViewModel;
+  actions: readonly ActionViewModel[];
+}
+
+export interface BillingUsageDashboardViewModel {
+  title: string;
+  planName: string;
+  usageLabel: string;
+  limitBadge: BadgeViewModel;
+  invoiceLabel: string;
+  hostedPublishEntitled: boolean;
+  serverCards: readonly CardViewModel[];
+  recentUsage: readonly { id: string; label: string; badge: BadgeViewModel }[];
+  nextAction: EmptyStateViewModel;
 }
 
 export interface WebShellViewModel {
@@ -355,6 +378,68 @@ export function createArtifactPreviewViewModel(input: {
     });
   }
   return viewModel;
+}
+
+export function createHostedMcpServerViewModel(input: {
+  id: string;
+  label: string;
+  status: HostedMcpServerViewModel['status'];
+  readiness: ReadinessStatus;
+  endpoint_url: string | null;
+}): HostedMcpServerViewModel {
+  const canPublish = input.status === 'draft' && input.readiness === 'ready_hosted';
+  const canPause = input.status === 'active';
+  return {
+    id: input.id,
+    label: input.label,
+    status: input.status,
+    readiness: input.readiness,
+    endpointLabel: input.endpoint_url ?? 'Endpoint not provisioned in mock preview',
+    badge: createBadge(input.status, input.status === 'active' ? 'ready_hosted' : input.readiness, `Hosted MCP status: ${input.status}`),
+    actions: [
+      createAction('Publish hosted mock', 'primary', `/mcp-servers/${input.id}/publish`, !canPublish),
+      createAction('Pause hosted mock', 'secondary', `/mcp-servers/${input.id}/pause`, !canPause),
+      createAction('View usage', 'outline', `/mcp-servers/${input.id}/usage`),
+    ],
+  };
+}
+
+export function createBillingUsageDashboardViewModel(input: {
+  subscription: BillingSubscriptionMock;
+  servers?: readonly Parameters<typeof createHostedMcpServerViewModel>[0][];
+  usage_events?: readonly { id: string; tool_name: string; outcome: string; billable: boolean }[];
+}): BillingUsageDashboardViewModel {
+  const usage: UsageSummary = input.subscription.usage;
+  const usageLabel = `${usage.billable_calls}/${usage.plan.includedHostedCalls} included hosted calls used`;
+  const serverCards = (input.servers ?? []).map((server) => {
+    const vm = createHostedMcpServerViewModel(server);
+    return createCard({
+      title: vm.label,
+      description: `${vm.status} · ${vm.endpointLabel}`,
+      status: vm.status === 'active' ? 'ready_hosted' : vm.readiness,
+      actions: vm.actions,
+    });
+  });
+  return {
+    title: 'Hosted MCP usage and billing',
+    planName: input.subscription.plan.name,
+    usageLabel,
+    limitBadge: createBadge(usage.limit_status, usage.limit_status === 'exceeded' ? 'blocked' : usage.limit_status === 'warning' ? 'partial' : 'ready_hosted', `Usage limit status: ${usage.limit_status}`),
+    invoiceLabel: `$${(input.subscription.latest_invoice.total_cents / 100).toFixed(2)} mock invoice · ${input.subscription.latest_invoice.status}`,
+    hostedPublishEntitled: input.subscription.hosted_publish_entitled,
+    serverCards,
+    recentUsage: (input.usage_events ?? []).map((event) => ({
+      id: event.id,
+      label: `${event.tool_name} · ${event.outcome}`,
+      badge: createBadge(event.billable ? 'Billable' : 'Not billable', event.billable ? 'ready_hosted' : 'partial'),
+    })),
+    nextAction: createEmptyState({
+      title: input.subscription.hosted_publish_entitled ? 'Publish a ready hosted MCP workflow' : 'Upgrade required for hosted MCP',
+      description: input.subscription.hosted_publish_entitled ? 'Only ready_hosted mock servers can be published; no infrastructure is provisioned.' : 'Free Developer includes local MCP only in mock billing.',
+      primaryAction: createAction(input.subscription.hosted_publish_entitled ? 'Review hosted servers' : 'Review plan limits', 'primary', '/settings/billing'),
+      iconLabel: 'Hosted MCP billing status',
+    }),
+  };
 }
 
 export function createReadinessReportViewModel(input: {

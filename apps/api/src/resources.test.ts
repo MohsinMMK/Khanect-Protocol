@@ -255,3 +255,113 @@ test('scan readiness and report endpoints score same-tenant artifact evidence on
   const bobReport = await request(api, 'GET', `/scans/${ids.scanId}/report`, undefined, bob);
   assert.equal(bobReport.status, 404);
 });
+
+test('hosted MCP mock endpoints publish, pause, usage, and billing with deterministic gates', async () => {
+  const registry = createArtifactRegistry();
+  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
+  const project = await request(api, 'POST', '/projects', { name: 'Hosted Demo', metadata: { billing_plan: 'pro' } });
+  const website = await request(api, 'POST', '/websites', { project_id: data<{ id: string }>(project).id, name: 'Site', url: 'https://hosted.test' });
+  const workflow = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/workflows`, { name: 'Contact Intake', goal: 'Create contact' });
+  const scan = await request(api, 'POST', `/workflows/${data<{ id: string }>(workflow).id}/scans`, {});
+  const artifact = registry.createArtifact({
+    projectId: data<{ id: string }>(project).id as never,
+    websiteId: data<{ id: string }>(website).id as never,
+    workflowId: data<{ id: string }>(workflow).id as never,
+    scanId: data<{ id: string }>(scan).id as never,
+    ownerUserId: 'usr_alice',
+    type: 'mcp_bundle',
+    content: { tools: [{ name: 'crm_create_contact' }] },
+    readiness: 'ready_hosted',
+    now: now.toISOString(),
+  });
+
+  const created = await request(api, 'POST', '/mcp-servers', { artifact_id: artifact.id, scopes: ['contacts.create'], label: 'CRM hosted mock' });
+  assert.equal(created.status, 201);
+  assert.equal(data<{ status: string; endpoint_url: string | null }>(created).status, 'draft');
+  assert.equal(data<{ endpoint_url: string | null }>(created).endpoint_url, null);
+
+  const published = await request(api, 'POST', `/mcp-servers/${data<{ id: string }>(created).id}/publish`, {});
+  assert.equal(published.status, 200);
+  assert.equal(data<{ status: string; endpoint_url: string }>(published).status, 'active');
+  assert.equal(data<{ endpoint_url: string }>(published).endpoint_url, `https://mcp.khanect.mock/s/${data<{ id: string }>(created).id}`);
+
+  const usage = await request(api, 'GET', `/mcp-servers/${data<{ id: string }>(created).id}/usage`);
+  assert.equal(usage.status, 200);
+  assert.equal(data<{ billable_calls: number; blocked_calls: number; events: unknown[] }>(usage).billable_calls, 1);
+  assert.equal(data<{ blocked_calls: number }>(usage).blocked_calls, 1);
+  assert.equal(data<{ events: unknown[] }>(usage).events.length, 3);
+
+  const summary = await request(api, 'GET', '/usage/summary', undefined, auth, { project_id: data<{ id: string }>(project).id });
+  assert.equal(data<{ plan: { id: string }; billable_calls: number }>(summary).plan.id, 'pro');
+  assert.equal(data<{ billable_calls: number }>(summary).billable_calls, 1);
+
+  const events = await request(api, 'GET', '/usage/events', undefined, auth, { project_id: data<{ id: string }>(project).id });
+  assert.equal(events.status, 200);
+  assert.equal((events.body as { data: Array<{ mcp_server_id: string }> }).data[0]?.mcp_server_id, data<{ id: string }>(created).id);
+
+  const secondArtifact = registry.createArtifact({
+    projectId: data<{ id: string }>(project).id as never,
+    websiteId: data<{ id: string }>(website).id as never,
+    workflowId: data<{ id: string }>(workflow).id as never,
+    scanId: data<{ id: string }>(scan).id as never,
+    ownerUserId: 'usr_alice',
+    type: 'mcp_bundle',
+    content: { tools: [{ name: 'crm_update_contact' }] },
+    readiness: 'ready_hosted',
+    now: now.toISOString(),
+  });
+  const secondCreated = await request(api, 'POST', '/mcp-servers', { artifact_id: secondArtifact.id, scopes: ['contacts.update'], label: 'CRM update hosted mock' });
+  assert.equal(secondCreated.status, 201);
+  const secondPublished = await request(api, 'POST', `/mcp-servers/${data<{ id: string }>(secondCreated).id}/publish`, {});
+  assert.equal(secondPublished.status, 200);
+
+  const pagedEvents: Array<{ id: string; mcp_server_id: string }> = [];
+  let cursor: string | null = null;
+  do {
+    const page = await request(api, 'GET', '/usage/events', undefined, auth, { project_id: data<{ id: string }>(project).id, limit: '1', ...(cursor ? { cursor } : {}) });
+    assert.equal(page.status, 200);
+    pagedEvents.push(...(page.body as { data: Array<{ id: string; mcp_server_id: string }> }).data);
+    cursor = (page.body as { pagination: { next_cursor: string | null } }).pagination.next_cursor;
+  } while (cursor);
+  assert.equal(pagedEvents.length, 6);
+  assert.equal(new Set(pagedEvents.map((event) => event.id)).size, 6);
+  assert.deepEqual(new Set(pagedEvents.map((event) => event.mcp_server_id)), new Set([data<{ id: string }>(created).id, data<{ id: string }>(secondCreated).id]));
+
+  const billing = await request(api, 'GET', '/billing/subscription', undefined, auth, { project_id: data<{ id: string }>(project).id });
+  assert.equal(data<{ hosted_publish_entitled: boolean; latest_invoice: { status: string } }>(billing).hosted_publish_entitled, true);
+  assert.equal(data<{ latest_invoice: { status: string } }>(billing).latest_invoice.status, 'draft');
+
+  const paused = await request(api, 'POST', `/mcp-servers/${data<{ id: string }>(created).id}/pause`, {});
+  assert.equal(data<{ status: string; paused_at: string }>(paused).status, 'paused');
+  assert.equal(data<{ paused_at: string }>(paused).paused_at, now.toISOString());
+});
+
+test('hosted MCP mocks block unready publish and enforce tenant isolation', async () => {
+  const registry = createArtifactRegistry();
+  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
+  const project = await request(api, 'POST', '/projects', { name: 'Blocked Hosted', metadata: { billing_plan: 'free_developer' } });
+  const website = await request(api, 'POST', '/websites', { project_id: data<{ id: string }>(project).id, name: 'Site', url: 'https://blocked-hosted.test' });
+  const workflow = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/workflows`, { name: 'Flow', goal: 'Do thing' });
+  const scan = await request(api, 'POST', `/workflows/${data<{ id: string }>(workflow).id}/scans`, {});
+  const artifact = registry.createArtifact({
+    projectId: data<{ id: string }>(project).id as never,
+    websiteId: data<{ id: string }>(website).id as never,
+    workflowId: data<{ id: string }>(workflow).id as never,
+    scanId: data<{ id: string }>(scan).id as never,
+    ownerUserId: 'usr_alice',
+    type: 'mcp_bundle',
+    content: { tools: [{ name: 'crm_create_contact' }] },
+    readiness: 'ready_local',
+    now: now.toISOString(),
+  });
+
+  const created = await request(api, 'POST', '/mcp-servers', { artifact_id: artifact.id, scopes: ['contacts.create'] });
+  const blocked = await request(api, 'POST', `/mcp-servers/${data<{ id: string }>(created).id}/publish`, {});
+  assert.equal(blocked.status, 403);
+  assert.equal((blocked.body as { error: { code: string } }).error.code, 'HOSTED_MCP_NOT_ALLOWED');
+
+  const bobRead = await request(api, 'GET', `/mcp-servers/${data<{ id: string }>(created).id}`, undefined, bob);
+  assert.equal(bobRead.status, 404);
+  const bobUsage = await request(api, 'GET', '/usage/events', undefined, bob, { project_id: data<{ id: string }>(project).id });
+  assert.equal(bobUsage.status, 404);
+});

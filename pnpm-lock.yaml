@@ -26,6 +26,9 @@ importers:
       '@khanect/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@khanect/billing':
+        specifier: workspace:*
+        version: link:../../packages/billing
       '@khanect/generators':
         specifier: workspace:*
         version: link:../../packages/generators
@@ -67,6 +70,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@khanect/billing':
+        specifier: workspace:*
+        version: link:../../packages/billing
       '@khanect/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -94,7 +100,11 @@ importers:
         specifier: workspace:*
         version: link:../shared
 
-  packages/billing: {}
+  packages/billing:
+    dependencies:
+      '@khanect/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/cli-core:
     dependencies:
