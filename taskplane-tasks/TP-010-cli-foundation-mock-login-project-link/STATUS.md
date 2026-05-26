@@ -1,6 +1,6 @@
 # TP-010: CLI Foundation, Mock Login, And Project Link — Status
 
-**Current Step:** Step 0: Preflight
+**Current Step:** Step 1: Plan concrete implementation
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
@@ -22,11 +22,11 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -72,6 +72,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Production PKCE/device auth, OS keychain integration, and remote project-link API are specified but unavailable in current mock-first local scope. | Implement deterministic local mock session/link flows only; document production auth/keychain/API work as deferred. | Step 1 plan |
 
 ---
 
@@ -94,3 +95,9 @@
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 1 plan:
+- Modify `packages/cli-core/src/index.ts` into dependency-free CLI core: argument parser, global flags, config/project path helpers, secret redaction, mock session/project state operations, JSON/human result formatting.
+- Modify `apps/cli/src/index.ts` into executable-facing wrapper exporting `main/runCli` and preserving descriptor; add `bin` entry in `apps/cli/package.json` if needed.
+- Replace CLI/core scaffold tests with behavior tests covering `version`, `doctor`, `login`, `logout`, `whoami`, `project link`, `project unlink`, config persistence under isolated temp dirs, `--json`, error exit codes, and no raw token leakage.
+- Update `docs/04-cli-and-installation.md` and `docs/09-security-compliance.md` with implemented mock-first behavior and secret-storage limitations.
