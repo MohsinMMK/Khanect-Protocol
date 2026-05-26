@@ -47,6 +47,9 @@ importers:
       '@khanect/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@khanect/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
 
   apps/worker:
     devDependencies:

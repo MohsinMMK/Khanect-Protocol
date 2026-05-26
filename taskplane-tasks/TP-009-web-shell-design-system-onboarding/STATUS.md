@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 2
+**Review Counter:** 3
 **Iteration:** 1
 **Size:** M
 
@@ -36,9 +36,9 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement `@khanect/ui` framework-neutral design tokens, component helpers, and tests
-- [ ] Implement `@khanect/web` shell/navigation/dashboard/onboarding contracts with UI/shared package wiring and tests
-- [ ] Run targeted tests for changed packages/apps
+- [x] Implement `@khanect/ui` framework-neutral design tokens, component helpers, and tests
+- [x] Implement `@khanect/web` shell/navigation/dashboard/onboarding contracts with UI/shared package wiring and tests
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
@@ -104,3 +104,4 @@ Step 1 implementation plan:
 - Acceptance boundary: TP-009 deliverable is typed, framework-neutral shell/design/onboarding contract because current repo has no browser framework dependency. Browser-rendered app, routing library, hydration/runtime styling, and visual screenshots are explicitly deferred to future app-framework work; do not invent React/Vite/Next setup here.
 | 2026-05-26 12:06 | Review R001 | code Step 1: REVISE |
 | 2026-05-26 12:12 | Review R002 | code Step 1: APPROVE |
+| 2026-05-26 12:13 | Review R003 | plan Step 2: APPROVE |
