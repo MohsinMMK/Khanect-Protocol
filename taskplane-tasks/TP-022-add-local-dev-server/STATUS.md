@@ -46,9 +46,11 @@
 
 > ⚠️ Hydrate: Expand based on current web view models and chosen serving approach.
 
-- [ ] Add local web HTML/static mock dashboard surface
-- [ ] Add package/root scripts to run web dev surface/root dev command
-- [ ] Add web dev-surface tests
+- [ ] Add web dev-server config and localhost-only host validation
+- [ ] Add web HTML renderer using existing web shell view models
+- [ ] Add runnable web dev entrypoint with HTML, shell JSON, and health routes
+- [ ] Add package/root scripts and root orchestration helper for API + web dev
+- [ ] Add web dev-surface tests for HTML/content, JSON route, defaults, and host safety
 
 ---
 
