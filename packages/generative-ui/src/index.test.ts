@@ -35,16 +35,19 @@ test('generative UI examples include schemas, safe props, and policy metadata', 
   const preview = createGenerativeUiExample(readTool);
   const confirm = createGenerativeUiExample(sendTool);
 
-  assert.equal(preview.component, 'record_preview');
+  assert.equal(preview.component, 'record_card');
   assert.equal(preview.schema.type, 'object');
   assert.deepEqual(preview.policy.required_scopes, ['contacts.read']);
   assert.equal(preview.policy.confirmation_required, false);
   assert.equal(preview.x_khanect.workflow_id, 'wf_demo');
+  assert.equal(typeof preview.fallback_text, 'string');
+  assert.equal(typeof preview.accessibility.hint, 'string');
 
-  assert.equal(confirm.component, 'confirmation_prompt');
+  assert.equal(confirm.component, 'confirmation');
   assert.equal(confirm.policy.side_effect, 'send_message');
   assert.equal(confirm.policy.confirmation_required, true);
-  assert.equal(typeof confirm.example_props.confirm_label, 'string');
+  assert.equal(typeof confirm.example_props.fallback_text, 'string');
+  assert.equal(Array.isArray(confirm.example_props.actions), true);
 });
 
 test('generative UI artifact validates schema requirements and risky policy metadata', () => {

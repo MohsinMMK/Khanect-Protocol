@@ -37,7 +37,7 @@
 
 - [x] Resolve generator scope discrepancy by implementing MCP module in compiled package path `packages/generators/src/mcp.ts`, exporting from `packages/generators/src/index.ts`, and testing in `packages/generators/src/mcp.test.ts` (task scope listed `packages/generators/mcp/*`, but existing package only builds `src/**/*.ts`; reviewer accepted explicit resolution path)
 - [x] Implement generative UI schemas/examples with validation and policy metadata
-- [ ] R004: Align generative UI component enum, schemas, examples, and tests to docs/06 stable component names plus fallback text/accessibility hints
+- [x] R004: Align generative UI component enum, schemas, examples, and tests to docs/06 stable component names plus fallback text/accessibility hints
 - [x] Add tests covering MCP tool naming, side-effect envelopes, UI schema validation, artifact content types, and policy metadata
 - [x] Run targeted tests for generators, generative-ui, and artifacts packages
 
