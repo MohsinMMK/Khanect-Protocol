@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** M
 
@@ -27,6 +27,7 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
+- [ ] R001: Add exact Step 2 file set and explicit browser-framework deferral boundary to plan
 
 ---
 
@@ -101,3 +102,4 @@ Step 1 implementation plan:
 - `apps/web/src/index.ts` becomes mock-first web shell/dashboard/onboarding model using shared statuses and UI helpers; routes include dashboard, websites, workflows, scans, artifacts, settings; tests verify navigation, dashboard metrics/actions, onboarding demo contract, no secrets/external calls.
 - Docs update later: `docs/07-design-system.md` with implemented package helpers and `docs/01-prd.md` with mock-first beta dashboard scope.
 - Keep no runtime framework dependency in this task; current repo packages are TypeScript libraries, so shell is represented as typed render/model contracts until app framework task exists.
+| 2026-05-26 12:06 | Review R001 | code Step 1: REVISE |
