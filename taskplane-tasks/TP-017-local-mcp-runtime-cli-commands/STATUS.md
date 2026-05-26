@@ -1,6 +1,6 @@
 # TP-017: Local MCP Runtime And CLI Commands — Status
 
-**Current Step:** Step 0: Preflight
+**Current Step:** Step 1: Plan concrete implementation
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -13,7 +13,7 @@
 ---
 
 ### Step 0: Preflight
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Required files and paths exist
 - [x] Dependencies satisfied
@@ -22,11 +22,11 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -89,8 +89,22 @@
 
 *None*
 
+## Deferred Ambiguities
+
+| Ambiguity | Disposition | Reason |
+|-----------|-------------|--------|
+| Real MCP wire protocol server process/stdin transport | Deferred | Task scope asks local runtime + CLI commands with mocks; no MCP SDK dependency or hosted/client protocol integration specified. Implement deterministic in-process loader/invoker and CLI smoke path. |
+| Real target SaaS HTTP execution/auth secrets | Deferred | Roadmap says mock external services and no real secrets/deploys. Runtime returns mock envelopes with lineage/audit metadata only. |
+
 ---
 
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 1 implementation plan:
+- Create real `@khanect/mcp-runtime` APIs in `packages/mcp-runtime/src/index.ts`: bundle validation/loading from object or JSON file, tool listing, mock invocation envelopes, policy gate requiring confirmation for risky side effects, beta block for destructive delete/billing actions, and no secret persistence/logging.
+- Wire `apps/local-mcp/src/index.ts` as thin local app facade over runtime package and update descriptors/tests.
+- Extend `packages/cli-core/src/index.ts` with `khanect mcp tools` and `khanect mcp run` using local JSON bundle fixture paths (`--bundle`/`--artifact`), stable `--json`, `--input` JSON, `--confirm`/`-y` confirmation handling, deterministic exit codes, redacted errors.
+- Add mock MCP bundle fixtures under `apps/cli/src/fixtures/` or `packages/mcp-runtime/src/fixtures/` and tests across `packages/mcp-runtime`, `apps/local-mcp`, `packages/cli-core`, `apps/cli`.
+- Update `docs/06-mcp-generative-ui.md` and `docs/04-cli-and-installation.md`; review listed affected docs only for behavior drift.
