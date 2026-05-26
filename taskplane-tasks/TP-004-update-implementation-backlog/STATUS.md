@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -26,11 +26,11 @@
 
 **Plan-review checkpoint**
 
-- [ ] Address R001 plan review: record proposed backlog structure, epic map, dependencies, task template fields, and deferred/open-question wording
-- [ ] Review `docs/12-implementation-backlog.md` and context docs `01`–`11`
-- [ ] Identify missing epics, stale sequencing, vague acceptance criteria, and roadmap mismatches
-- [ ] Decide backlog model: epics, tasks, dependencies, phases, priority, acceptance criteria, test gates
-- [ ] Record concise backlog plan in STATUS.md before editing
+- [x] Address R001 plan review: record proposed backlog structure, epic map, dependencies, task template fields, and deferred/open-question wording
+- [x] Review `docs/12-implementation-backlog.md` and context docs `01`–`11`
+- [x] Identify missing epics, stale sequencing, vague acceptance criteria, and roadmap mismatches
+- [x] Decide backlog model: epics, tasks, dependencies, phases, priority, acceptance criteria, test gates
+- [x] Record concise backlog plan in STATUS.md before editing
 
 ---
 
@@ -86,6 +86,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Existing backlog has useful epics but lacks task template fields, source-doc traceability, phase/priority/status model, explicit security-control tasks, and open/deferred questions section. | Incorporated into Step 1 plan. | docs/12-implementation-backlog.md |
 
 ---
 
@@ -107,5 +108,29 @@
 
 ## Notes
 
+### Step 1 Backlog Plan (R001)
+
+Top-level structure: purpose + readiness wording guardrails; backlog operating model; task template; phase/epic map; dependency graph; detailed epics with task candidates; verification gates; deferred/open questions; first vertical slice.
+
+Backlog model fields per task: ID candidate, phase, priority, status (`planned`/`blocked`/`deferred` only), source docs, inputs, outputs, dependencies, acceptance criteria, verification gates, implementation notes. Avoid words implying shipped/completed; use `Target outcome`, `Done when`, and `Not implemented yet`.
+
+Epic map by roadmap phase/docs:
+- Phase 1: SaaS shell, design system shell, data model/RLS/security baseline, auth/session, audit/log redaction (`01`, `02`, `03`, `07`, `08`, `09`).
+- Phase 2: CLI install/login/project link/status/JSON envelopes/config safety (`04`, `05`, `09`).
+- Phase 3: website/repo linking, workflow intake, scan lifecycle, Firecrawl URL extraction, repo signal analysis, evidence/events (`01`, `02`, `03`, `04`, `08`, `09`, `10`).
+- Phase 4: OpenAPI, MCP manifest/tools, generative UI metadata, patch packaging, artifact versioning/previews, reports (`05`, `06`, `07`, `08`).
+- Phase 5: browser verification, readiness scoring, non-destructive checks, SSRF/consent/secrets controls (`02`, `09`, `10`).
+- Phase 6: local MCP runtime and patch apply/rollback via CLI (`04`, `06`, `10`).
+- Phase 7: hosted MCP runtime, publish/pause/rollback, usage metering, billing, audit/rate limits/scopes (`05`, `06`, `09`, `11`).
+- Phase 8: beta launch hardening, docs/support/analytics/security review/GTM claims (`09`, `10`, `11`).
+- Phase 9: explicitly deferred post-beta expansion: teams, enterprise controls, marketplace, deeper compliance evidence.
+
+Dependency ordering: tooling/design/auth/data/security foundation → CLI/device/project link → workflow + scan persistence → URL/repo evidence → artifact generation (OpenAPI/MCP/patch/UI metadata) → reports + previews → browser verification + readiness gates → local runtime/apply → hosted runtime/billing/audit → beta hardening/GTM.
+
+Acceptance/verification approach: each epic lists task candidates with concrete acceptance bullets and gates: unit/schema/migration tests, RLS/authz tests, CLI command tests, OpenAPI/MCP schema validation, Playwright/non-destructive verification transcript, security checklist, `git diff --check` for docs. Security/compliance controls become tasks, not notes.
+
+Deferred/open questions: collect unresolved provider/architecture/product choices in dedicated section with owner, impact, decision needed, and affected phases. Mark expansion work deferred, not missing. Do not claim implementation complete.
+
 *Reserved for execution notes*
 | 2026-05-26 09:55 | Review R001 | plan Step 1: REVISE |
+| 2026-05-26 09:56 | Review R002 | plan Step 1: APPROVE |
