@@ -146,4 +146,4 @@ Commits happen at **step boundaries**. All commits for this task MUST include th
 
 ## Amendments (Added During Execution)
 
-<!-- Workers add amendments here if issues discovered during execution. -->
+- 2026-05-26 / R001: Existing repo has workspace package `packages/generators` with `src/**/*.ts` build/test includes; no `packages/generators/openapi` workspace exists. TP-013 OpenAPI generator implementation may live in `packages/generators/src/openapi.ts` and exported from `packages/generators/src/index.ts`, with tests in `packages/generators/src/openapi.test.ts`, to preserve current workspace conventions. This is treated as satisfying `packages/generators/openapi/*` intent without creating nested non-workspace package drift.
