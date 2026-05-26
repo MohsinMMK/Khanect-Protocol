@@ -91,7 +91,11 @@ importers:
 
   packages/cli-core: {}
 
-  packages/generative-ui: {}
+  packages/generative-ui:
+    dependencies:
+      '@khanect/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/generators:
     dependencies:
