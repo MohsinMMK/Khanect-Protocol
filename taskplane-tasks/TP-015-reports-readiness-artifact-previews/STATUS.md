@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 3
+**Review Counter:** 4
 **Iteration:** 1
 **Size:** M
 
@@ -43,6 +43,8 @@
 - [x] Implement metadata-only artifact preview summaries and framework-neutral web report/preview view models
 - [x] Add tests for scoring rules, report rendering, API tenant scope, and preview fallbacks
 - [x] Run targeted tests for changed packages/apps
+- [ ] R004: Redact or omit raw scan event messages from readiness report and add secret-like regression test
+- [ ] R004: Add confidence, artifact refs, and generated commands to readiness report schema with tests
 
 ---
 
@@ -71,6 +73,8 @@
 |---|------|------|---------|------|
 | R001 | Plan | 1 | REVISE | `.reviews/R001-plan-step1.md` |
 | R002 | Plan | 1 | APPROVE | inline |
+| R003 | Plan | 2 | APPROVE | `.reviews/R003-plan-step2.md` |
+| R004 | Code | 2 | REVISE | `.reviews/R004-code-step2.md` |
 
 ---
 
@@ -114,3 +118,4 @@ Step 1 plan:
 | 2026-05-26 16:34 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 16:35 | Review R002 | plan Step 1: APPROVE |
 | 2026-05-26 16:36 | Review R003 | plan Step 2: APPROVE |
+| 2026-05-26 16:43 | Review R004 | code Step 2: REVISE |
