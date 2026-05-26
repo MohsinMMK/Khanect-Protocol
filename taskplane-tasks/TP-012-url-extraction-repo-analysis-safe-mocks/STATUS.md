@@ -1,6 +1,6 @@
 # TP-012: URL Extraction And Repository Analysis With Safe Mocks — Status
 
-**Current Step:** Step 0: Preflight
+**Current Step:** Step 1: Plan concrete implementation
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -13,7 +13,7 @@
 ---
 
 ### Step 0: Preflight
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Required files and paths exist
 - [x] Dependencies satisfied
@@ -22,7 +22,7 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 - [ ] Inspect current code/doc state and identify exact files to create or modify
 - [ ] Record concise implementation plan in STATUS.md
