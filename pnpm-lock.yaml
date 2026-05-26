@@ -29,6 +29,9 @@ importers:
       '@khanect/generators':
         specifier: workspace:*
         version: link:../../packages/generators
+      '@khanect/readiness':
+        specifier: workspace:*
+        version: link:../../packages/readiness
       '@khanect/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -109,7 +112,11 @@ importers:
 
   packages/patches: {}
 
-  packages/readiness: {}
+  packages/readiness:
+    dependencies:
+      '@khanect/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/redaction: {}
 

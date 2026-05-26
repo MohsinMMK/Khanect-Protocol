@@ -15,6 +15,7 @@ import {
   type Workflow,
 } from '@khanect/shared';
 import { ArtifactRegistry, createArtifactRegistry, type ArtifactContent, type ArtifactDownload, type ArtifactPreview } from '@khanect/artifacts';
+import { createReadinessReport, evaluateReadiness, readinessReportToArtifactContent } from '@khanect/readiness';
 import { createInMemoryKhanectStore, TenantAccessError, type InMemoryKhanectStore } from '@khanect/storage';
 import { AuthError, type AuthenticatedRequestLike, type TenantContext } from '@khanect/auth';
 import { requireApiAuth } from './auth.js';
@@ -147,6 +148,8 @@ export class KhanectResourceApi {
     }
     if (root === 'scans' && id && child === 'events' && !childId && request.method === 'GET') return this.listScanEvents(context, request, id as KhanectId<'scan'>);
     if (root === 'scans' && id && child === 'artifacts' && !childId && request.method === 'GET') return this.listScanArtifacts(context, request, id as KhanectId<'scan'>);
+    if (root === 'scans' && id && child === 'readiness' && !childId && request.method === 'GET') return this.getScanReadiness(context, id as KhanectId<'scan'>);
+    if (root === 'scans' && id && child === 'report' && !childId && request.method === 'GET') return this.getScanReport(context, id as KhanectId<'scan'>);
     if (root === 'scans' && id && child === 'rerun' && !childId && request.method === 'POST') return this.rerunScan(context, request, id as KhanectId<'scan'>);
     if (root === 'artifacts' && id && !child && request.method === 'GET') return this.getArtifact(context, id as KhanectId<'artifact'>);
     if (root === 'artifacts' && id && child === 'preview' && !childId && request.method === 'GET') return this.previewArtifact(context, id as KhanectId<'artifact'>);
@@ -411,6 +414,21 @@ export class KhanectResourceApi {
     const scan = this.requireScan(context, scanId);
     const records = this.artifactRegistry.listArtifacts({ scanId: scan.id, projectId: scan.project_id });
     return listResponse(this.paginate(records, request), context.requestId);
+  }
+
+  private getScanReadiness(context: TenantContext, scanId: KhanectId<'scan'>): ApiResponse<ResourceEnvelope<ReturnType<typeof evaluateReadiness>>> {
+    const scan = this.requireScan(context, scanId);
+    const artifacts = this.artifactRegistry.listArtifacts({ scanId: scan.id, projectId: scan.project_id });
+    const events = this.store.list(scanEventStoreContext(context, scan.project_id), 'scan_events', { filter: { scan_id: scan.id } });
+    return ok(evaluateReadiness({ scan, artifacts, events, generatedAt: this.isoNow() }), context.requestId);
+  }
+
+  private getScanReport(context: TenantContext, scanId: KhanectId<'scan'>): ApiResponse<ResourceEnvelope<ReturnType<typeof readinessReportToArtifactContent>>> {
+    const scan = this.requireScan(context, scanId);
+    const artifacts = this.artifactRegistry.listArtifacts({ scanId: scan.id, projectId: scan.project_id });
+    const events = this.store.list(scanEventStoreContext(context, scan.project_id), 'scan_events', { filter: { scan_id: scan.id } });
+    const report = createReadinessReport({ scan, artifacts, events, generatedAt: this.isoNow() });
+    return ok(readinessReportToArtifactContent(report), context.requestId);
   }
 
   private getArtifact(context: TenantContext, artifactId: KhanectId<'artifact'>): ApiResponse<ResourceEnvelope<Artifact>> {

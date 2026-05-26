@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 2
+**Review Counter:** 3
 **Iteration:** 1
 **Size:** M
 
@@ -38,11 +38,11 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement readiness scoring model and report artifact content from scan/artifact evidence
-- [ ] Implement API dependencies and `GET /scans/:id/readiness` / `GET /scans/:id/report` route contracts
-- [ ] Implement metadata-only artifact preview summaries and framework-neutral web report/preview view models
-- [ ] Add tests for scoring rules, report rendering, API tenant scope, and preview fallbacks
-- [ ] Run targeted tests for changed packages/apps
+- [x] Implement readiness scoring model and report artifact content from scan/artifact evidence
+- [x] Implement API dependencies and `GET /scans/:id/readiness` / `GET /scans/:id/report` route contracts
+- [x] Implement metadata-only artifact preview summaries and framework-neutral web report/preview view models
+- [x] Add tests for scoring rules, report rendering, API tenant scope, and preview fallbacks
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
@@ -113,3 +113,4 @@ Step 1 plan:
 - Update required docs: `docs/01-prd.md`, `docs/07-design-system.md`, `docs/10-roadmap.md`; review `docs/02-trd.md`, `docs/03-architecture.md`, and `docs/12-implementation-backlog.md` as check-if-affected unless behavior/scope requires edits.
 | 2026-05-26 16:34 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 16:35 | Review R002 | plan Step 1: APPROVE |
+| 2026-05-26 16:36 | Review R003 | plan Step 2: APPROVE |

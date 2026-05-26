@@ -177,14 +177,33 @@ function summarizeContent(content: ArtifactContent): JsonObject {
   const paths = content.paths && typeof content.paths === 'object' && !Array.isArray(content.paths) ? Object.keys(content.paths as JsonObject) : [];
   const tools = Array.isArray(content.tools) ? content.tools : [];
   const components = Array.isArray(content.components) ? content.components : [];
+  if (content.kind === 'khanect.readiness_report') {
+    return {
+      kind: 'readiness_report',
+      status: typeof content.status === 'string' ? content.status : 'unknown',
+      score: typeof content.score === 'number' ? content.score : 0,
+      max_score: typeof content.max_score === 'number' ? content.max_score : 0,
+      blocker_count: Array.isArray(content.blockers) ? content.blockers.length : 0,
+      warning_count: Array.isArray(content.warnings) ? content.warnings.length : 0,
+    };
+  }
   return {
     kind: 'json',
     top_level_keys: Object.keys(content),
     path_count: paths.length,
+    operation_count: countOpenApiOperations(content),
     tool_count: tools.length,
     component_count: components.length,
     title: typeof content.info === 'object' && content.info && !Array.isArray(content.info) ? String((content.info as JsonObject).title ?? '') : '',
   };
+}
+
+function countOpenApiOperations(content: JsonObject): number {
+  if (!content.paths || typeof content.paths !== 'object' || Array.isArray(content.paths)) return 0;
+  return Object.values(content.paths as Record<string, JsonValue>).reduce<number>((count, pathItem) => {
+    if (!pathItem || typeof pathItem !== 'object' || Array.isArray(pathItem)) return count;
+    return count + Object.keys(pathItem).filter((method) => ['get', 'post', 'put', 'patch', 'delete'].includes(method.toLowerCase())).length;
+  }, 0);
 }
 
 function cloneContent<T extends ArtifactContent>(value: T): T {

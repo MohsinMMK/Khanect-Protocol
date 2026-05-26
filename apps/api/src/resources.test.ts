@@ -218,3 +218,37 @@ test('artifact endpoints list, preview, download, export OpenAPI, and enforce te
   const bobDetail = await request(api, 'GET', `/artifacts/${artifact.id}`, undefined, bob);
   assert.equal(bobDetail.status, 404);
 });
+
+test('scan readiness and report endpoints score same-tenant artifact evidence only', async () => {
+  const registry = createArtifactRegistry();
+  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
+  const project = await request(api, 'POST', '/projects', { name: 'Report Demo' });
+  const website = await request(api, 'POST', '/websites', { project_id: data<{ id: string }>(project).id, name: 'Site', url: 'https://report.test' });
+  const workflow = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/workflows`, { name: 'Contact Intake', goal: 'Create contact' });
+  const scan = await request(api, 'POST', `/workflows/${data<{ id: string }>(workflow).id}/scans`, {});
+  const ids = {
+    projectId: data<{ id: string }>(project).id as never,
+    websiteId: data<{ id: string }>(website).id as never,
+    workflowId: data<{ id: string }>(workflow).id as never,
+    scanId: data<{ id: string }>(scan).id as never,
+    ownerUserId: 'usr_alice' as const,
+    now: now.toISOString(),
+  };
+
+  registry.createArtifact({ ...ids, type: 'openapi_spec', content: { openapi: '3.1.0', paths: { '/contacts': {} } } });
+  registry.createArtifact({ ...ids, type: 'mcp_bundle', content: { tools: [{ name: 'crm_create_contact' }] } });
+  registry.createArtifact({ ...ids, type: 'generative_ui_examples', content: { components: [{ component: 'status_panel' }] } });
+
+  const readiness = await request(api, 'GET', `/scans/${ids.scanId}/readiness`);
+  assert.equal(readiness.status, 200);
+  assert.equal(data<{ score: number; status: string; gates: unknown[] }>(readiness).score, 60);
+  assert.equal(data<{ status: string }>(readiness).status, 'partial');
+
+  const report = await request(api, 'GET', `/scans/${ids.scanId}/report`);
+  assert.equal(report.status, 200);
+  assert.equal(data<{ kind: string; evidence: { artifact_counts: { openapi_spec: number } } }>(report).kind, 'khanect.readiness_report');
+  assert.equal(data<{ evidence: { artifact_counts: { openapi_spec: number } } }>(report).evidence.artifact_counts.openapi_spec, 1);
+
+  const bobReport = await request(api, 'GET', `/scans/${ids.scanId}/report`, undefined, bob);
+  assert.equal(bobReport.status, 404);
+});
