@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 4
+**Review Counter:** 5
 **Iteration:** 1
 **Size:** L
 
@@ -37,11 +37,11 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Create pnpm/TypeScript workspace root files and lockfile
-- [ ] Create mock-safe app/package scaffolds at canonical downstream paths
-- [ ] Add lint, test, build, typecheck scripts with source-based smoke tests
-- [ ] Create shared coding standards and mock-first environment conventions
-- [ ] Run targeted tests for changed packages/apps
+- [x] Create pnpm/TypeScript workspace root files and lockfile
+- [x] Create mock-safe app/package scaffolds at canonical downstream paths
+- [x] Add lint, test, build, typecheck scripts with source-based smoke tests
+- [x] Create shared coding standards and mock-first environment conventions
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
@@ -114,3 +114,4 @@ Step 1 plan (R001 revised):
 | 2026-05-26 11:26 | Review R002 | plan Step 1: REVISE |
 | 2026-05-26 11:28 | Review R003 | plan Step 1: APPROVE |
 | 2026-05-26 11:28 | Review R004 | code Step 1: APPROVE |
+| 2026-05-26 11:34 | Review R005 | plan Step 2: APPROVE |

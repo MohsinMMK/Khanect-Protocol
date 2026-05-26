@@ -1,30 +1,7 @@
-.DS_Store
+node_modules/
+dist/
+coverage/
 .env
 .env.*
 !.env.example
-node_modules/
-dist/
-build/
-coverage/
-.pi/sessions/
-
-# Taskplane runtime artifacts (machine-specific, do not commit)
-.pi/diagnostics/
-.pi/runtime/
-.pi/supervisor/
-.pi/telemetry/
-.pi/verification/
-.pi/batch-state.json
-.pi/batch-history.json
-.pi/lane-state-*
-.pi/merge-result-*
-.pi/merge-request-*
-.pi/worker-conversation-*
-.pi/orch-logs/
-.pi/orch-abort-signal
-.pi/settings.json
-.worktrees/
-.taskplane-tasks/
-
-# Pi project-local packages (if using pi install -l)
-.pi/npm/
+.DS_Store
