@@ -22,7 +22,7 @@
 ---
 
 ### Step 1: Align backlog structure to docs and roadmap
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 **Plan-review checkpoint**
 
