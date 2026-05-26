@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
@@ -127,6 +127,32 @@ test('redacts sensitive URL query parameters in JSON output and persisted config
   assert.match(projectText, /safe=ok/);
 });
 
+test('mcp tools lists mock bundle tools with stable JSON output', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const bundlePath = await writeMockMcpBundle(cwd);
+  const result = await runKhanectCli({ argv: ['mcp', 'tools', '--bundle', bundlePath, '--json'], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  const body = JSON.parse(result.stdout) as { ok: boolean; data: { tools: Array<{ name: string; side_effect: string; confirmation_required: boolean }> } };
+  assert.equal(body.ok, true);
+  assert.deepEqual(body.data.tools.map((tool) => tool.name), ['crm_lookup_contact', 'crm_send_message']);
+  assert.equal(body.data.tools[1]!.confirmation_required, true);
+});
+
+test('mcp run returns policy confirmation and confirmed mock envelopes', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const bundlePath = await writeMockMcpBundle(cwd);
+  const needsConfirmation = await runKhanectCli({ argv: ['mcp', 'run', 'crm_send_message', '--bundle', bundlePath, '--input', '{"body":"hello"}', '--json'], cwd, env });
+  const confirmed = await runKhanectCli({ argv: ['mcp', 'run', 'crm_send_message', '--bundle', bundlePath, '--input', '{"body":"hello"}', '--confirm', '--json'], cwd, env });
+
+  assert.equal(needsConfirmation.exitCode, 0);
+  assert.match(needsConfirmation.stdout, /CONFIRMATION_REQUIRED/);
+  assert.match(needsConfirmation.stdout, /needs_confirmation/);
+  assert.equal(confirmed.exitCode, 0);
+  assert.match(confirmed.stdout, /"status": "success"/);
+  assert.doesNotMatch(confirmed.stdout, /token|secret|password|cookie/i);
+});
+
 test('unsupported commands produce deterministic error code', async () => {
   const { cwd, env } = await tempWorkspace();
   const result = await runKhanectCli({ argv: ['scan', 'create', '--json'], cwd, env });
@@ -136,3 +162,43 @@ test('unsupported commands produce deterministic error code', async () => {
   assert.match(result.stderr, /UNKNOWN_COMMAND/);
   assert.match(result.stderr, /khanect --help/);
 });
+
+async function writeMockMcpBundle(cwd: string): Promise<string> {
+  const bundlePath = join(cwd, 'mock-mcp-bundle.json');
+  await writeFile(bundlePath, `${JSON.stringify({
+    kind: 'khanect.mcp_bundle',
+    version: 'v1',
+    manifest: { name: 'demo', tool_count: 2 },
+    tools: [
+      {
+        name: 'crm_lookup_contact',
+        title: 'Lookup contact',
+        description: 'Read contact',
+        version: '1.0.0',
+        input_schema: { type: 'object' },
+        output_schema: { type: 'object' },
+        required_scopes: ['contacts.read'],
+        side_effect: 'read_only',
+        confirmation_required: false,
+        readiness: 'ready_local',
+        x_khanect: { workflow_id: 'wf_demo', scan_id: 'scan_demo', mcp_artifact_id: 'art_mcp_demo' },
+      },
+      {
+        name: 'crm_send_message',
+        title: 'Send message',
+        description: 'Send message',
+        version: '1.0.0',
+        input_schema: { type: 'object' },
+        output_schema: { type: 'object' },
+        required_scopes: ['messages.send'],
+        side_effect: 'send_message',
+        confirmation_required: true,
+        readiness: 'ready_local',
+        x_khanect: { workflow_id: 'wf_demo', scan_id: 'scan_demo', mcp_artifact_id: 'art_mcp_demo' },
+      },
+    ],
+    policy_config: { beta_destructive_actions_blocked: true },
+    x_khanect: { workflow_id: 'wf_demo' },
+  }, null, 2)}\n`);
+  return bundlePath;
+}

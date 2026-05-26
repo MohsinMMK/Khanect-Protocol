@@ -35,6 +35,17 @@ test('runCli delegates command behavior and honors isolated config home', async 
   assert.doesNotMatch(project, /token|secret|password|cookie/i);
 });
 
+test('runCli exposes mcp tools from mock bundle fixture', async () => {
+  const cwd = process.cwd();
+  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, '.tmp-test-config') };
+  const result = await runCli(['mcp', 'tools', '--bundle', 'src/fixtures/mock-mcp-bundle.json', '--json'], env, cwd);
+
+  assert.equal(result.exitCode, 0);
+  assert.match(result.stdout, /crm_lookup_contact/);
+  assert.match(result.stdout, /crm_send_message/);
+  assert.doesNotMatch(result.stdout, /access_token|refresh_token|Bearer|secret|password|cookie/i);
+});
+
 test('runCli returns structured errors without throwing', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'khanect-cli-app-error-'));
   const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, 'config') };

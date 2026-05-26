@@ -56,6 +56,10 @@ importers:
         version: link:../../packages/shared
 
   apps/local-mcp:
+    dependencies:
+      '@khanect/mcp-runtime':
+        specifier: workspace:*
+        version: link:../../packages/mcp-runtime
     devDependencies:
       '@khanect/shared':
         specifier: workspace:*
@@ -92,7 +96,11 @@ importers:
 
   packages/billing: {}
 
-  packages/cli-core: {}
+  packages/cli-core:
+    dependencies:
+      '@khanect/mcp-runtime':
+        specifier: workspace:*
+        version: link:../mcp-runtime
 
   packages/generative-ui:
     dependencies:

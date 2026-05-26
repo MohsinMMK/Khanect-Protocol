@@ -3,6 +3,7 @@ import { chmodSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { homedir, platform, release } from 'node:os';
 import { createHash } from 'node:crypto';
+import { invokeRuntimeTool, listRuntimeTools, loadMcpRuntimeBundle, McpRuntimeError, type JsonObject } from '@khanect/mcp-runtime';
 
 export const CLI_CORE_DESCRIPTOR = {
   name: '@khanect/cli-core',
@@ -149,6 +150,8 @@ async function executeCommand(parsed: ParsedArgs, context: { env: NodeJS.Process
   if (primary === 'whoami') return whoamiOutcome(parsed, context);
   if (primary === 'project' && secondary === 'link') return projectLinkOutcome(parsed, context);
   if (primary === 'project' && secondary === 'unlink') return projectUnlinkOutcome(parsed, context);
+  if (primary === 'mcp' && secondary === 'tools') return mcpToolsOutcome(parsed, context);
+  if (primary === 'mcp' && secondary === 'run') return mcpRunOutcome(parsed, context);
 
   throw new CliError('UNKNOWN_COMMAND', `Unsupported command: ${parsed.command.join(' ')}`, 2, {
     next_action: 'Run khanect --help for supported mock commands.',
@@ -156,7 +159,7 @@ async function executeCommand(parsed: ParsedArgs, context: { env: NodeJS.Process
 }
 
 function helpOutcome(): CommandOutcome {
-  const commands = ['version', 'doctor', 'login', 'logout', 'whoami', 'project link', 'project unlink'];
+  const commands = ['version', 'doctor', 'login', 'logout', 'whoami', 'project link', 'project unlink', 'mcp tools', 'mcp run'];
   return {
     message: 'Khanect CLI mock-first foundation',
     data: { commands },
@@ -302,6 +305,61 @@ async function projectUnlinkOutcome(parsed: ParsedArgs, context: { env: NodeJS.P
     data: { removed: paths.projectPath, remote_unlinked: false },
     lines: ['Removed local project link', 'Remote unlink: skipped in mock mode'],
   };
+}
+
+async function mcpToolsOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  const bundle = await loadCliBundle(parsed, paths.commandCwd);
+  const tools = listRuntimeTools(bundle);
+  return {
+    message: `Loaded ${tools.length} local MCP tools`,
+    data: { bundle: bundle.manifest, tools: tools as unknown as JsonValue },
+    lines: ['Local MCP tools', ...tools.map((tool) => `${tool.name} — ${tool.side_effect}${tool.confirmation_required ? ' (confirmation required)' : ''}`)],
+  };
+}
+
+async function mcpRunOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  const toolName = parsed.command[2] ?? readStringFlag(parsed, 'tool');
+  if (toolName === undefined) throw new CliError('INVALID_ARGS', 'Missing MCP tool name. Use khanect mcp run <tool> --bundle <file>.', 2);
+  const bundle = await loadCliBundle(parsed, paths.commandCwd);
+  const input = parseInputJson(parsed);
+  const envelope = await invokeRuntimeTool(bundle, { toolName, input, confirmed: parsed.flags.has('confirm') || parsed.flags.has('yes') });
+  const exitStatus = envelope.status === 'success' ? 'completed' : envelope.status;
+  const outcome: CommandOutcome = {
+    message: `MCP tool ${exitStatus}`,
+    data: envelope as unknown as JsonValue,
+    lines: [
+      `MCP tool ${exitStatus}: ${toolName}`,
+      `Request: ${envelope.meta.request_id}`,
+      `Side effect: ${envelope.meta.side_effect}`,
+      ...(envelope.error ? [`Policy: ${envelope.error.code} — ${envelope.error.message}`, `Next: ${envelope.error.next_action ?? 'Review MCP policy.'}`] : ['Mock invocation complete']),
+    ],
+  };
+  if (envelope.status !== 'success' && envelope.error?.code !== undefined) outcome.code = envelope.error.code;
+  return outcome;
+}
+
+async function loadCliBundle(parsed: ParsedArgs, commandCwd: string) {
+  const bundlePath = readStringFlag(parsed, 'bundle') ?? readStringFlag(parsed, 'artifact');
+  if (bundlePath === undefined) throw new CliError('INVALID_ARGS', 'Missing --bundle <mcp-bundle.json> flag.', 2);
+  try {
+    return await loadMcpRuntimeBundle({ bundlePath, cwd: commandCwd });
+  } catch (error) {
+    if (error instanceof McpRuntimeError) throw new CliError(error.code, error.message, 4);
+    throw error;
+  }
+}
+
+function parseInputJson(parsed: ParsedArgs): JsonObject {
+  const raw = readStringFlag(parsed, 'input') ?? '{}';
+  try {
+    const parsedInput = JSON.parse(raw) as unknown;
+    if (parsedInput === null || typeof parsedInput !== 'object' || Array.isArray(parsedInput)) throw new Error('object required');
+    return parsedInput as JsonObject;
+  } catch {
+    throw new CliError('INVALID_INPUT', '--input must be a JSON object string.', 2);
+  }
 }
 
 function resolvePaths(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): { configHome: string; commandCwd: string; sessionPath: string; projectPath: string } {

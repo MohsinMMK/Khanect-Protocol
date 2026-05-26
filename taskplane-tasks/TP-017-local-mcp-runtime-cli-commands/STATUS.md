@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -35,14 +35,14 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement local MCP runtime loader for generated bundles and policy envelopes
-  - [ ] Runtime loads/validates generated bundle JSON and exposes safe tool summaries
-  - [ ] Runtime invokes mock tool envelopes with policy confirmations/destructive blocking
-- [ ] Add CLI mcp run/tools commands with mock bundle fixtures
-  - [ ] CLI tools command lists bundle tools in human and JSON formats
-  - [ ] CLI run command invokes tool with JSON input plus confirmation flags
-- [ ] Add tests for runtime tool listing, invocation envelopes, policy confirmations, and CLI output
-- [ ] Run targeted tests for changed packages/apps
+- [x] Implement local MCP runtime loader for generated bundles and policy envelopes
+  - [x] Runtime loads/validates generated bundle JSON and exposes safe tool summaries
+  - [x] Runtime invokes mock tool envelopes with policy confirmations/destructive blocking
+- [x] Add CLI mcp run/tools commands with mock bundle fixtures
+  - [x] CLI tools command lists bundle tools in human and JSON formats
+  - [x] CLI run command invokes tool with JSON input plus confirmation flags
+- [x] Add tests for runtime tool listing, invocation envelopes, policy confirmations, and CLI output
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
@@ -114,3 +114,4 @@ Step 1 implementation plan:
 - Add mock MCP bundle fixtures under `apps/cli/src/fixtures/` or `packages/mcp-runtime/src/fixtures/` and tests across `packages/mcp-runtime`, `apps/local-mcp`, `packages/cli-core`, `apps/cli`.
 - Update `docs/06-mcp-generative-ui.md` and `docs/04-cli-and-installation.md`; review listed affected docs only for behavior drift.
 | 2026-05-26 16:54 | Review R001 | code Step 1: APPROVE |
+| 2026-05-26 16:55 | Review R002 | plan Step 2: APPROVE |
