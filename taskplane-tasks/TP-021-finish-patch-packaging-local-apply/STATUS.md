@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 6
+**Review Counter:** 7
 **Iteration:** 1
 **Size:** M
 
@@ -60,6 +60,7 @@
 - [x] R004: Add symlink escape tests plus explicit oversize payload policy test
 - [x] R005: Reject ancestor/descendant target path collisions before any write and test zero filesystem changes
 - [x] R006: Block exact protected directories and nested `.env*` basenames with tests
+- [ ] R007: Reject hardlinked modify targets and test outside hardlink target remains unchanged
 
 ---
 
@@ -104,6 +105,7 @@
 | R004 | code | 2 | REVISE | `.reviews/R004-code-step2.md` |
 | R005 | code | 2 | REVISE | `.reviews/R005-code-step2.md` |
 | R006 | code | 2 | REVISE | `.reviews/R006-code-step2.md` |
+| R007 | code | 2 | REVISE | `.reviews/R007-code-step2.md` |
 
 ---
 
@@ -141,3 +143,4 @@ R001 suggestions: define exact payload size/binary policy; decide apply-log impl
 | 2026-05-26 18:56 | Review R004 | code Step 2: REVISE |
 | 2026-05-26 18:59 | Review R005 | code Step 2: REVISE |
 | 2026-05-26 19:02 | Review R006 | code Step 2: REVISE |
+| 2026-05-26 19:05 | Review R007 | code Step 2: REVISE |
