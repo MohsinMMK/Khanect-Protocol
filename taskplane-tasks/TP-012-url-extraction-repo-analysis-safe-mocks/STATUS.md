@@ -42,8 +42,8 @@
 - [x] Integrate analyzer fixtures into mock worker stage metadata/events without external side effects
 - [x] Add analyzer and worker tests for extraction quality, safety blocks, deterministic evidence, skipped paths, and fixture metadata
 - [x] Run targeted tests for changed packages/apps
-- [ ] R004: Expand SSRF guards/tests for IPv6 private/link-local/ULA and IPv4-mapped private hosts in start URLs and links
-- [ ] R004: Redact secret-like values in benign form fields and query params with tests
+- [x] R004: Expand SSRF guards/tests for IPv6 private/link-local/ULA and IPv4-mapped private hosts in start URLs and links
+- [x] R004: Redact secret-like values in benign form fields and query params with tests
 
 ---
 

@@ -17,9 +17,12 @@ test('extractUrlEvidence parses fixture HTML without network or destructive acti
       <title>CRM Dashboard</title>
       <h1>Deals</h1>
       <a href="/deals/123?api_key=secret-canary">Deal detail</a>
+      <a href="/search?q=token=secret-canary">Search token</a>
       <a href="https://evil.example.net/export">External export</a>
+      <a href="http://[fe80::1]/metadata">Private IPv6 metadata</a>
       <form method="post" action="/deals/delete">
         <input name="email" value="buyer@example.com" />
+        <input name="company" value="secret-canary" />
         <input name="password" value="secret-canary" />
         <button>Delete deal</button>
       </form>
@@ -32,19 +35,28 @@ test('extractUrlEvidence parses fixture HTML without network or destructive acti
   assert.deepEqual(result.headings, ['Deals']);
   assert.equal(result.forms.length, 1);
   assert.equal(result.forms[0]?.inputs.find((input) => input.name === 'password')?.valuePreview, '[REDACTED]');
+  assert.equal(result.forms[0]?.inputs.find((input) => input.name === 'company')?.valuePreview, '[REDACTED]');
   assert.ok(result.safetyBlocks.some((block) => block.code === 'destructive_action_blocked'));
   assert.ok(result.safetyBlocks.some((block) => block.code === 'form_submission_not_performed'));
   assert.ok(result.links.some((link) => link.href === 'https://app.example.com/deals/123?api_key=%5BREDACTED%5D' && !link.blocked));
+  assert.ok(result.links.some((link) => link.href === 'https://app.example.com/search?q=%5BREDACTED%5D' && !link.blocked));
   assert.ok(result.links.some((link) => link.href === 'https://evil.example.net/export' && link.blocked));
+  assert.ok(result.links.some((link) => link.href === 'http://[fe80::1]/metadata' && link.blocked));
   assert.deepEqual(result.safeCrawlLog, ['fixture_html_parsed', 'no_network_fetch', 'no_form_submit', 'no_click_actions']);
 });
 
 test('extractUrlEvidence blocks private and invalid start URLs for SSRF safety', () => {
   const metadata = extractUrlEvidence({ startUrl: 'http://169.254.169.254/latest/meta-data', html: '<h1>nope</h1>' });
+  const ipv6Ula = extractUrlEvidence({ startUrl: 'http://[fc00::1]/admin', html: '<h1>nope</h1>' });
+  const ipv6LinkLocal = extractUrlEvidence({ startUrl: 'http://[fe80::1]/admin', html: '<h1>nope</h1>' });
+  const ipv4Mapped = extractUrlEvidence({ startUrl: 'http://[::ffff:192.168.1.1]/admin', html: '<h1>nope</h1>' });
   const invalid = extractUrlEvidence({ startUrl: 'file:///etc/passwd', html: '<h1>nope</h1>' });
 
   assert.equal(metadata.confidence, 'low');
   assert.equal(metadata.safetyBlocks[0]?.code, 'start_url_private_host');
+  assert.equal(ipv6Ula.safetyBlocks[0]?.code, 'start_url_private_host');
+  assert.equal(ipv6LinkLocal.safetyBlocks[0]?.code, 'start_url_private_host');
+  assert.equal(ipv4Mapped.safetyBlocks[0]?.code, 'start_url_private_host');
   assert.equal(invalid.safetyBlocks[0]?.code, 'start_url_invalid_scheme');
   assert.equal(metadata.evidence.length, 0);
 });

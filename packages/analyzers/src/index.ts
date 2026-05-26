@@ -112,7 +112,7 @@ export interface SkippedPath {
 }
 
 const SECRET_KEY_RE = /(?:password|passwd|token|secret|api[_-]?key|cookie|session|authorization|auth)/i;
-const PRIVATE_HOST_RE = /^(localhost|127\.|10\.|0\.|169\.254\.|172\.(1[6-9]|2\d|3[0-1])\.|192\.168\.|::1$|\[::1\]$)/i;
+const SECRET_VALUE_RE = /(?:secret|token|api[_-]?key|password|session|bearer|authorization)[\w:=._-]*/i;
 const DEFAULT_IGNORED_PATHS = [
   '.git/',
   'node_modules/',
@@ -247,7 +247,7 @@ function parseSafeUrl(input: string, blocks: SafetyBlock[]): URL | null {
       blocks.push({ code: 'start_url_invalid_scheme', message: 'Only HTTP(S) URLs may be analyzed.', evidence: sanitizeUrl(input) });
       return null;
     }
-    if (PRIVATE_HOST_RE.test(url.hostname)) {
+    if (isPrivateOrLocalHost(url.hostname)) {
       blocks.push({ code: 'start_url_private_host', message: 'Private, localhost, and metadata hosts are blocked for SSRF safety.', evidence: sanitizeUrl(input) });
       return null;
     }
@@ -278,7 +278,7 @@ function extractInputs(html: string): ExtractedInput[] {
     const name = attr(attrs, 'name') ?? attr(attrs, 'id');
     const type = attr(attrs, 'type') ?? match[1]?.toLowerCase() ?? 'text';
     const value = attr(attrs, 'value');
-    const redacted = SECRET_KEY_RE.test(`${name ?? ''} ${type}`);
+    const redacted = SECRET_KEY_RE.test(`${name ?? ''} ${type}`) || isSecretLikeValue(value);
     return { name: name ?? null, type, label: name ? humanize(name) : null, valuePreview: redacted ? '[REDACTED]' : value ?? null, redacted };
   });
 }
@@ -291,7 +291,7 @@ function extractLinks(html: string, baseUrl: URL, allowedOrigins: ReadonlySet<st
     const parsed = safeUrlOrNull(href);
     const sameOrigin = parsed ? parsed.origin === baseUrl.origin : false;
     const allowed = parsed ? allowedOrigins.has(parsed.origin) : false;
-    const privateHost = parsed ? PRIVATE_HOST_RE.test(parsed.hostname) : false;
+    const privateHost = parsed ? isPrivateOrLocalHost(parsed.hostname) : false;
     const blocked = !parsed || privateHost || !allowed;
     const reason = blocked ? (privateHost ? 'Private host link blocked.' : 'Cross-origin or invalid link blocked by default.') : undefined;
     return reason ? { href: parsed ? sanitizeUrl(parsed.href) : href, text, sameOrigin, blocked, reason } : { href: parsed ? sanitizeUrl(parsed.href) : href, text, sameOrigin, blocked };
@@ -403,11 +403,34 @@ function safeUrlOrNull(raw: string): URL | null {
 function sanitizeUrl(raw: string): string {
   try {
     const url = new URL(raw);
-    for (const key of [...url.searchParams.keys()]) if (SECRET_KEY_RE.test(key)) url.searchParams.set(key, '[REDACTED]');
+    for (const key of [...url.searchParams.keys()]) {
+      const value = url.searchParams.get(key) ?? '';
+      if (SECRET_KEY_RE.test(key) || isSecretLikeValue(value)) url.searchParams.set(key, '[REDACTED]');
+    }
     return url.toString();
   } catch {
-    return raw.replace(/(token|secret|api[_-]?key|password|session)=([^&\s]+)/gi, '$1=[REDACTED]');
+    return raw.replace(/((?:token|secret|api[_-]?key|password|session)[^=\s]*)=([^&\s]+)/gi, '$1=[REDACTED]').replace(SECRET_VALUE_RE, '[REDACTED]');
   }
+}
+
+function isPrivateOrLocalHost(rawHost: string): boolean {
+  const host = rawHost.toLowerCase().replace(/^\[/, '').replace(/\]$/, '');
+  if (/^(localhost|127\.|10\.|0\.|169\.254\.|172\.(1[6-9]|2\d|3[0-1])\.|192\.168\.)/.test(host)) return true;
+  if (host === '::1' || host.startsWith('fe80:') || host.startsWith('fc') || host.startsWith('fd')) return true;
+  const mapped = host.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i)?.[1];
+  if (mapped) return isPrivateOrLocalHost(mapped);
+  const hexMapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);
+  if (hexMapped) {
+    const first = Number.parseInt(hexMapped[1] ?? '0', 16);
+    const second = Number.parseInt(hexMapped[2] ?? '0', 16);
+    const ipv4 = `${(first >> 8) & 255}.${first & 255}.${(second >> 8) & 255}.${second & 255}`;
+    return isPrivateOrLocalHost(ipv4);
+  }
+  return false;
+}
+
+function isSecretLikeValue(value: string | null | undefined): boolean {
+  return value ? SECRET_VALUE_RE.test(value) : false;
 }
 
 function redactPath(path: string): string {
