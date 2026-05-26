@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
+    "@khanect/analyzers": "workspace:*",
     "@khanect/shared": "workspace:*",
     "@khanect/storage": "workspace:*"
   }

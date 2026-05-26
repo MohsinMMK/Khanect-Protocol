@@ -1,11 +1,81 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { describeWorkspace } from './index.js';
+import { analyzeRepositoryFixture, describeWorkspace, extractUrlEvidence } from './index.js';
 
-test('@khanect/analyzers exposes mock-safe workspace descriptor', () => {
+test('@khanect/analyzers exposes ready-local mock-safe workspace descriptor', () => {
   const descriptor = describeWorkspace();
 
   assert.equal(descriptor.name, '@khanect/analyzers');
   assert.equal(descriptor.mockSafe, true);
-  assert.equal(descriptor.readiness, 'partial');
+  assert.equal(descriptor.readiness, 'ready_local');
+});
+
+test('extractUrlEvidence parses fixture HTML without network or destructive actions', () => {
+  const result = extractUrlEvidence({
+    startUrl: 'https://app.example.com/dashboard?access_token=secret-canary',
+    html: `
+      <title>CRM Dashboard</title>
+      <h1>Deals</h1>
+      <a href="/deals/123?api_key=secret-canary">Deal detail</a>
+      <a href="https://evil.example.net/export">External export</a>
+      <form method="post" action="/deals/delete">
+        <input name="email" value="buyer@example.com" />
+        <input name="password" value="secret-canary" />
+        <button>Delete deal</button>
+      </form>
+      <div role="status">Saved draft</div>
+    `,
+  });
+
+  assert.equal(result.startUrl, 'https://app.example.com/dashboard?access_token=%5BREDACTED%5D');
+  assert.equal(result.title, 'CRM Dashboard');
+  assert.deepEqual(result.headings, ['Deals']);
+  assert.equal(result.forms.length, 1);
+  assert.equal(result.forms[0]?.inputs.find((input) => input.name === 'password')?.valuePreview, '[REDACTED]');
+  assert.ok(result.safetyBlocks.some((block) => block.code === 'destructive_action_blocked'));
+  assert.ok(result.safetyBlocks.some((block) => block.code === 'form_submission_not_performed'));
+  assert.ok(result.links.some((link) => link.href === 'https://app.example.com/deals/123?api_key=%5BREDACTED%5D' && !link.blocked));
+  assert.ok(result.links.some((link) => link.href === 'https://evil.example.net/export' && link.blocked));
+  assert.deepEqual(result.safeCrawlLog, ['fixture_html_parsed', 'no_network_fetch', 'no_form_submit', 'no_click_actions']);
+});
+
+test('extractUrlEvidence blocks private and invalid start URLs for SSRF safety', () => {
+  const metadata = extractUrlEvidence({ startUrl: 'http://169.254.169.254/latest/meta-data', html: '<h1>nope</h1>' });
+  const invalid = extractUrlEvidence({ startUrl: 'file:///etc/passwd', html: '<h1>nope</h1>' });
+
+  assert.equal(metadata.confidence, 'low');
+  assert.equal(metadata.safetyBlocks[0]?.code, 'start_url_private_host');
+  assert.equal(invalid.safetyBlocks[0]?.code, 'start_url_invalid_scheme');
+  assert.equal(metadata.evidence.length, 0);
+});
+
+test('analyzeRepositoryFixture emits deterministic evidence and skips ignored/forbidden paths', () => {
+  const result = analyzeRepositoryFixture({
+    forbiddenPaths: ['src/private'],
+    files: {
+      'package.json': '{"dependencies":{"next":"15.0.0"}}',
+      'pnpm-lock.yaml': 'lockfile secret token must not matter',
+      '.env': 'API_TOKEN=secret-canary',
+      'node_modules/pkg/index.js': 'router.post("/unsafe")',
+      'src/app/api/deals/route.ts': 'export async function POST() { return requireAuth() }',
+      'src/app/deals/page.tsx': 'export default function DealsPage(){ return <form><input name="company" /></form> }',
+      'src/schema/deal.ts': 'export interface Deal { id: string }',
+      'src/openapi.yaml': 'openapi: 3.1.0',
+      'src/private/token.ts': 'export const token = "secret-canary"',
+    },
+  });
+
+  assert.equal(result.packageManager, 'pnpm');
+  assert.equal(result.framework, 'nextjs_or_react');
+  assert.equal(result.fingerprint.fileCount, 9);
+  assert.equal(result.fingerprint.skippedFileCount, 4);
+  assert.ok(result.skippedPaths.some((path) => path.path === '.env' && path.reason === 'default_ignored_path'));
+  assert.ok(result.skippedPaths.some((path) => path.path === 'src/private/[REDACTED]' && path.reason === 'caller_forbidden_path'));
+  assert.ok(result.apiHandlers.some((handler) => handler.method === 'POST' && handler.path === 'src/app/api/deals/route.ts'));
+  assert.ok(result.routes.some((route) => route.path === 'src/app/deals/page.tsx'));
+  assert.ok(result.schemas.some((schema) => schema.path === 'src/schema/deal.ts'));
+  assert.ok(result.authGuards.some((guard) => guard.path === 'src/app/api/deals/route.ts'));
+  assert.ok(result.forms.some((form) => form.path === 'src/app/deals/page.tsx'));
+  assert.ok(result.openApiClues.some((clue) => clue.path === 'src/openapi.yaml'));
+  assert.deepEqual(result.evidence.map((evidence) => evidence.source), [...result.evidence.map((evidence) => evidence.source)].sort());
 });

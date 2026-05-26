@@ -107,6 +107,9 @@ importers:
 
   packages/workers:
     devDependencies:
+      '@khanect/analyzers':
+        specifier: workspace:*
+        version: link:../analyzers
       '@khanect/shared':
         specifier: workspace:*
         version: link:../shared

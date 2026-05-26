@@ -4,8 +4,8 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 2
-**Iteration:** 1
+**Review Counter:** 3
+**Iteration:** 2
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it.
@@ -37,11 +37,11 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement safe URL extraction contract with SSRF/non-destructive guardrails, redaction, and fixture-only parsing
-- [ ] Implement repository analyzer for routes/actions/OpenAPI clues with ignored/forbidden path filtering
-- [ ] Integrate analyzer fixtures into mock worker stage metadata/events without external side effects
-- [ ] Add analyzer and worker tests for extraction quality, safety blocks, deterministic evidence, skipped paths, and fixture metadata
-- [ ] Run targeted tests for changed packages/apps
+- [x] Implement safe URL extraction contract with SSRF/non-destructive guardrails, redaction, and fixture-only parsing
+- [x] Implement repository analyzer for routes/actions/OpenAPI clues with ignored/forbidden path filtering
+- [x] Integrate analyzer fixtures into mock worker stage metadata/events without external side effects
+- [x] Add analyzer and worker tests for extraction quality, safety blocks, deterministic evidence, skipped paths, and fixture metadata
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
@@ -86,6 +86,7 @@
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-05-26 14:20 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 14:20 | Step 0 started | Preflight |
+| 2026-05-26 14:40 | Worker iter 1 | done in 1185s, tools: 80 |
 
 ---
 
@@ -104,3 +105,4 @@ Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests
 Step 1 plan: implement `packages/analyzers/src/index.ts` as mock-safe local-only analyzer library exporting URL validation/extraction and repository analysis contracts. URL extraction will parse supplied fixture HTML/content without network fetches, block invalid/private/localhost/link-local URLs, stay within same origin by default, redact secret-like query/form evidence, avoid form submission/click behavior, and emit deterministic evidence/confidence/safety blocks. Repository analysis will inspect caller-supplied fixture file maps only, infer package manager/framework, routes/API handlers/schemas/auth/OpenAPI clues from paths/content heuristics, emit file-path evidence references not sensitive snippets, and never mutate repo. Repo analyzer input will accept optional `forbiddenPaths` plus default ignored/forbidden path filters for `.env*`, `.git/`, `node_modules/`, `dist/`, `coverage/`, cache/build output, lockfiles where evidence value is low, and caller-forbidden prefixes/globs; skipped paths emit counts/reasons only with secret-like names redacted and no snippets. Update `packages/analyzers/src/index.test.ts` for extraction quality, SSRF/safety blocks, redaction, ignored/forbidden path skips, and deterministic repo evidence. Wire `packages/workers/src/index.ts` to attach deterministic analyzer stage evidence metadata during `url_extracting` and `repo_analyzing` advances without external side effects. Worker fixtures will come from explicit `MockWorkerOptions.analysisFixtures` keyed by scan ID (`url` fixture with startUrl/html and `repo` fixture with files/forbiddenPaths) and optional `advance(scanId, { analysisFixtures })` override; absent fixtures produce empty safe metadata, never hard-coded network/repo reads. Worker tests will assert URL/repo stage events plus scan progress metadata include deterministic analyzer summaries from fixtures and skipped-path counts. Docs: update `docs/02-trd.md` and `docs/09-security-compliance.md`; review architecture/backlog/roadmap docs for affected behavior.
 | 2026-05-26 14:23 | Review R001 | code Step 1: REVISE |
 | 2026-05-26 14:29 | Review R002 | code Step 1: APPROVE |
+| 2026-05-26 14:35 | Review R003 | plan Step 2: APPROVE |
