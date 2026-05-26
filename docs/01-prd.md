@@ -206,6 +206,8 @@ The beta should support:
 - usage and billing foundation,
 - dashboard for websites, workflows, scans, artifacts, and MCP servers.
 
+Current implementation note: the repository now includes mock-first, framework-neutral web shell contracts for dashboard navigation, website/workflow summary cards, onboarding steps, and demo API shapes in `apps/web`, backed by shared design-system helpers in `packages/ui`. Browser framework selection and rendered route integration remain future app-shell work.
+
 ### 7.2 Out of scope for first beta
 
 The beta should not attempt:
