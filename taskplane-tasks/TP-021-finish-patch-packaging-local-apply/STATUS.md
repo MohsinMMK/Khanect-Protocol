@@ -1,11 +1,11 @@
 # TP-021: Finish Patch Packaging And Local Apply Safety — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1: Plan concrete implementation
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
 **Review Counter:** 0
-**Iteration:** 0
+**Iteration:** 1
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it.
@@ -13,16 +13,16 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Dependencies satisfied or documented: TP-016 was skipped, TP-021 supersedes it
-- [ ] Current `packages/patches`, `apps/cli`, and relevant docs inspected
+- [x] Required files and paths exist
+- [x] Dependencies satisfied or documented: TP-016 was skipped, TP-021 supersedes it
+- [x] Current `packages/patches`, `apps/cli`, and relevant docs inspected
 
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 - [ ] Compare TP-016 plan against current code and docs
 - [ ] Record concrete implementation plan in STATUS.md, including exact package/CLI files to modify
@@ -93,6 +93,8 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-05-26 18:44 | Task started | Runtime V2 lane-runner execution |
+| 2026-05-26 18:44 | Step 0 started | Preflight |
 
 ---
 
