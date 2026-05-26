@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** M
 
@@ -37,6 +37,9 @@
 - [x] Define deferred scope explicitly: no cloud artifact download, no real third-party services, no deploy/infra, no real secrets
 
 **Deferred Scope:** Cloud artifact download, signed URLs, remote audit events, real third-party services, deploy/infra, real secrets, interactive stdin confirmation, VCS rollback orchestration, binary patch formats, and destructive deletes stay out of TP-021. Local JSON fixtures and temp test directories only.
+- [ ] R001: Add explicit target-file conflict model with expected existing SHA-256/create-only preflight and `--yes` non-bypass guarantee
+- [ ] R001: Add two-phase apply/atomicity plan and zero-partial-write test requirement
+- [ ] R001: Resolve new workspace dependency plan with `pnpm-lock.yaml` scope/update or dependency-free design
 
 ---
 
@@ -118,3 +121,5 @@
 ## Notes
 
 TP-021 supersedes skipped TP-016. Goal: close release blocker with concrete tests and docs.
+R001 suggestions: define exact payload size/binary policy; decide apply-log implementation or explicit deferral/doc update; include help coverage for patch commands.
+| 2026-05-26 18:48 | Review R001 | plan Step 1: REVISE |
