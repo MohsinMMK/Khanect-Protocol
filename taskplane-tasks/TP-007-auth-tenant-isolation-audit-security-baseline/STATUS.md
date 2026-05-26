@@ -47,9 +47,10 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement mock user/session auth and tenant context middleware
-- [ ] Add authorization helpers, audit event writer, and redaction utilities
-- [ ] Add security tests for tenant isolation, auth failures, and audit logging
+- [ ] Create `@khanect/auth` mock session, tenant context, and authorization helper package with workspace dependencies wired
+- [ ] Add shared redaction, audit event builder, append-only audit sink, and exports
+- [ ] Add `apps/api` framework-neutral auth middleware helpers and descriptor exports
+- [ ] Add tests for auth failures, tenant isolation, audit logging, and redaction
 - [ ] Run targeted tests for changed packages/apps
 
 ---
