@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 11
+**Review Counter:** 12
 **Iteration:** 1
 **Size:** M
 
@@ -53,8 +53,8 @@
 **Status:** 🟨 In Progress
 
 - [ ] Run full gate `pnpm lint && pnpm test && pnpm build` and capture pass/fail evidence
-- [ ] Run built CLI smoke checks with temp `KHANECT_CONFIG_HOME` and temp `--cwd`: `version --json`, `doctor --json`, `login --json`, `whoami --json`, `project link --json`, `project unlink --json`, and auth-required error path
-- [ ] Verify smoke output and persisted files do not contain raw token/API URL query secrets
+- [ ] Run built CLI smoke checks with temp `KHANECT_CONFIG_HOME` and temp `--cwd`: `version --json`, `doctor --json`, `login --json --api-url 'https://api.example.test?token=raw-api-secret&client_secret=raw-client-secret'`, `whoami --json`, `project link --json --api-url 'https://api.example.test?token=raw-link-secret'`, `project unlink --json`, and auth-required error path
+- [ ] Verify smoke stdout/stderr and persisted session/project files do not contain `raw-api-secret`, `raw-client-secret`, `raw-link-secret`, or mock raw token values
 - [ ] Fix all failures or document pre-existing/blocking failures with exact command evidence
 
 ---
@@ -124,3 +124,4 @@ Step 1 plan:
 | 2026-05-26 12:58 | Review R009 | code Step 2: REVISE |
 | 2026-05-26 13:00 | Review R010 | code Step 2: APPROVE |
 | 2026-05-26 13:00 | Review R011 | plan Step 3: REVISE |
+| 2026-05-26 13:01 | Review R012 | plan Step 3: REVISE |
