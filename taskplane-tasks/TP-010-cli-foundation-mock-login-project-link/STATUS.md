@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** M
 
@@ -27,6 +27,7 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
+- [ ] R001: Resolve review plan issues: doc scope note, exact package/test file list, and sharper mock token/file-permission security constraints
 
 ---
 
@@ -73,6 +74,7 @@
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
 | Production PKCE/device auth, OS keychain integration, and remote project-link API are specified but unavailable in current mock-first local scope. | Implement deterministic local mock session/link flows only; document production auth/keychain/API work as deferred. | Step 1 plan |
+| Plan review flagged possible `docs/09-security-compliance.md` file-scope conflict. | Verified PROMPT File Scope and Documentation Requirements both include `docs/09-security-compliance.md`; safe to update alongside `docs/04-cli-and-installation.md`. | R001 plan review |
 
 ---
 
@@ -101,3 +103,4 @@ Step 1 plan:
 - Modify `apps/cli/src/index.ts` into executable-facing wrapper exporting `main/runCli` and preserving descriptor; add `bin` entry in `apps/cli/package.json` if needed.
 - Replace CLI/core scaffold tests with behavior tests covering `version`, `doctor`, `login`, `logout`, `whoami`, `project link`, `project unlink`, config persistence under isolated temp dirs, `--json`, error exit codes, and no raw token leakage.
 - Update `docs/04-cli-and-installation.md` and `docs/09-security-compliance.md` with implemented mock-first behavior and secret-storage limitations.
+| 2026-05-26 12:41 | Review R001 | plan Step 1: REVISE |
