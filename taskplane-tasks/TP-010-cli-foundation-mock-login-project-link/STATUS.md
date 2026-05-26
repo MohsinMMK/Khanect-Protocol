@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 7
+**Review Counter:** 8
 **Iteration:** 1
 **Size:** M
 
@@ -44,6 +44,7 @@
 - [x] R005: Fix built CLI entrypoint guard, AUTH_REQUIRED exit code, auth next actions, and URL query secret redaction coverage
 - [x] R006: Sanitize persisted project-link default URLs so sensitive query params never enter `.khanect/project.json`
 - [x] R007: Sanitize persisted `--api-url` values in session and project-link files
+- [ ] R008: Preserve inline `--flag=value` values containing `=` and cover inline URL flags
 
 ---
 
@@ -116,3 +117,4 @@ Step 1 plan:
 | 2026-05-26 12:50 | Review R005 | code Step 2: REVISE |
 | 2026-05-26 12:52 | Review R006 | code Step 2: REVISE |
 | 2026-05-26 12:54 | Review R007 | code Step 2: REVISE |
+| 2026-05-26 12:55 | Review R008 | code Step 2: REVISE |
