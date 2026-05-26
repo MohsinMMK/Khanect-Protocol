@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -24,18 +24,20 @@
 ### Step 1: Plan concrete implementation
 **Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
+- [x] Inspect current code/doc state and identify exact files to create or modify
   - Files to create: `packages/auth/package.json`, `packages/auth/tsconfig.json`, `packages/auth/README.md`, `packages/auth/src/index.ts`, `packages/auth/src/index.test.ts`, `packages/shared/src/security.ts`, `packages/shared/src/security.test.ts`, `apps/api/src/auth.ts`, `apps/api/src/auth.test.ts`.
-  - Files to modify: `packages/shared/src/index.ts`, `apps/api/src/index.ts`, `apps/api/src/index.test.ts`, root workspace/package config only if package discovery requires it, `docs/09-security-compliance.md`, `docs/05-api-auth-openapi.md`, `taskplane-tasks/TP-007-auth-tenant-isolation-audit-security-baseline/STATUS.md`.
+  - Files to modify: `packages/shared/src/index.ts`, `apps/api/package.json`, `apps/api/src/index.ts`, `apps/api/src/index.test.ts`, `docs/09-security-compliance.md`, `docs/05-api-auth-openapi.md`, `taskplane-tasks/TP-007-auth-tenant-isolation-audit-security-baseline/STATUS.md`.
+  - Package dependencies: create `@khanect/auth` with dependency on `@khanect/shared`; add `@khanect/auth` dependency to `@khanect/api`; no root workspace config expected because `packages/*` already matched.
   - Existing state: `apps/api` descriptor only; `packages/shared` has domain schemas/secret-safe metadata; no `packages/auth` package yet.
-- [ ] Record concise implementation plan in STATUS.md
-  - Plan: add framework-neutral `@khanect/auth` mock session primitives that parse `Authorization: Bearer mock_<user>`, reject missing/expired/disabled sessions with stable 401/403 errors, and expose tenant context derived only from authenticated user/session plus optional trusted resource lookup.
-  - Plan: add authz helpers for owner/project/website/resource lineage checks; deny cross-tenant access by default with `AUTHZ_DENIED` and audit denial metadata.
+- [x] Record concise implementation plan in STATUS.md
+  - Plan: add framework-neutral `@khanect/auth` mock session primitives that parse `Authorization: Bearer mock_<user>`, reject missing/expired sessions with documented `AUTH_REQUIRED` 401, reject disabled users and cross-tenant access with documented `FORBIDDEN` 403, and expose tenant context derived only from authenticated user/session plus optional trusted resource lookup.
+  - Plan: add authz helpers for owner/project/website/resource lineage checks; deny cross-tenant access by default with `FORBIDDEN` and audit denial metadata to stay compatible with current API error contract.
   - Plan: add shared security utilities for recursive redaction, audit event construction, append-only in-memory audit sink, and secret-key/value scrubbing; re-export from `@khanect/shared`.
   - Plan: add `apps/api` middleware-style helpers showing route protection, request tenant context, audit writes, and denial behavior without choosing a web framework.
+  - Docs plan: update `docs/09-security-compliance.md` and `docs/05-api-auth-openapi.md` with current mock auth baseline, tenant isolation boundaries, audit/redaction behavior, and deferred production security controls.
   - Security posture: mock-only credentials, no real secrets/provider calls, no client-supplied `owner_user_id`/tenant trust, deterministic request IDs, raw bearer/session/token/cookie/API-key values redacted from audits/errors.
-  - Test plan: targeted node tests for `packages/auth`, `packages/shared`, and `apps/api`; cases cover auth success/failure, disabled/expired sessions, tenant isolation allow/deny, audit write fields, redaction of secret-like keys/values, and API helper behavior.
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+  - Test plan: targeted commands `pnpm --filter @khanect/auth test`, `pnpm --filter @khanect/shared test`, `pnpm --filter @khanect/api test`; full gate later `pnpm lint && pnpm test && pnpm build`. Cases cover auth success/failure, disabled/expired sessions, tenant isolation allow/deny, audit write fields, redaction of secret-like keys/values, and API helper behavior.
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
   - Deferred: production OAuth/OIDC provider, PKCE/device endpoints, cookie/CSRF implementation, Postgres RLS migrations, workspace membership RBAC, admin/support access, gateway rate limiting, durable audit retention, secret manager/IAM policies, and hosted MCP runtime enforcement. These need later tasks/vendor choices; this task implements mock-first baseline contracts and tests.
 
 ---
@@ -105,3 +107,4 @@
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 | 2026-05-26 13:13 | Review R001 | plan Step 1: REVISE |
+| 2026-05-26 13:14 | Review R002 | plan Step 1: REVISE |
