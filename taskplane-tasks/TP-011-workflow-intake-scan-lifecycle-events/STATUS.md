@@ -1,6 +1,6 @@
 # TP-011: Workflow Intake, Scan Lifecycle, And Event Stream — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -31,13 +31,14 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement workflow intake hints, scan creation, scan status, and event stream contracts
-- [ ] Implement mock worker job leasing and deterministic scan state transitions
-- [ ] Add tests for scan lifecycle, retries, events, and UI/API consumption
+- [ ] Implement API scan lifecycle contracts in `apps/api/src/resources.ts` with existing auth, tenancy, validation, idempotency, and event-listing patterns
+- [ ] Implement mock worker job leasing and deterministic scan state transitions in `packages/workers/src/index.ts`
+- [ ] Implement framework-neutral UI/API consumption contracts for scan intake/progress in `apps/web/src/index.ts`
+- [ ] Add tests for API scan lifecycle/retries/events, worker leasing/transitions, and web consumption contracts
 - [ ] Run targeted tests for changed packages/apps
 
 ---
