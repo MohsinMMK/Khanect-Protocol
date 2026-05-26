@@ -247,6 +247,9 @@ test('scan readiness and report endpoints score same-tenant artifact evidence on
   const report = await request(api, 'GET', `/scans/${ids.scanId}/report`);
   assert.equal(report.status, 200);
   assert.equal(data<{ kind: string; evidence: { artifact_counts: { openapi_spec: number } } }>(report).kind, 'khanect.readiness_report');
+  assert.equal(data<{ confidence: string }>(report).confidence, 'low');
+  assert.equal(data<{ artifacts: Array<{ preview_href: string }> }>(report).artifacts[0]?.preview_href, `/artifacts/${data<{ artifacts: Array<{ artifact_id: string }> }>(report).artifacts[0]?.artifact_id}/preview`);
+  assert.ok(data<{ generated_commands: string[] }>(report).generated_commands.some((command) => command.includes('khanect mcp run')));
   assert.equal(data<{ evidence: { artifact_counts: { openapi_spec: number } } }>(report).evidence.artifact_counts.openapi_spec, 1);
 
   const bobReport = await request(api, 'GET', `/scans/${ids.scanId}/report`, undefined, bob);

@@ -97,12 +97,19 @@ test('readiness scoring maps missing and failed evidence to blockers and actions
   assert.ok(evaluation.next_actions.some((action) => action.includes('mcp_bundle validation failed')));
 });
 
-test('readiness report serializes deterministic artifact content with counts and latest events', () => {
-  const report = createReadinessReport({ scan, artifacts: [artifact('openapi_spec'), artifact('mcp_bundle')], events: [verificationEvent], generatedAt: '2026-05-26T00:02:00.000Z' });
+test('readiness report serializes deterministic artifact content with refs, commands, and safe latest events', () => {
+  const secretEvent = { ...verificationEvent, message: 'Browser failed with Authorization: Bearer mock_super_secret_token' } satisfies ScanEvent;
+  const report = createReadinessReport({ scan, artifacts: [artifact('openapi_spec'), artifact('mcp_bundle')], events: [secretEvent], generatedAt: '2026-05-26T00:02:00.000Z' });
   const content = readinessReportToArtifactContent(report);
+  const serialized = JSON.stringify(content);
 
   assert.equal(report.kind, 'khanect.readiness_report');
+  assert.equal(report.confidence, 'high');
+  assert.equal(report.artifacts[0]?.href, '/artifacts/art_openapi_spec');
+  assert.ok(report.generated_commands.includes('khanect mcp run --scan scan_demo'));
   assert.equal(report.evidence.artifact_counts.openapi_spec, 1);
   assert.equal(report.evidence.latest_events[0]?.event_type, 'browser.verification_passed');
+  assert.equal(serialized.includes('mock_super_secret_token'), false);
+  assert.equal(serialized.includes('Bearer mock_'), false);
   assert.equal(content.kind, 'khanect.readiness_report');
 });

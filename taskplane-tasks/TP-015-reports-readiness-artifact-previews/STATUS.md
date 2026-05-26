@@ -43,8 +43,8 @@
 - [x] Implement metadata-only artifact preview summaries and framework-neutral web report/preview view models
 - [x] Add tests for scoring rules, report rendering, API tenant scope, and preview fallbacks
 - [x] Run targeted tests for changed packages/apps
-- [ ] R004: Redact or omit raw scan event messages from readiness report and add secret-like regression test
-- [ ] R004: Add confidence, artifact refs, and generated commands to readiness report schema with tests
+- [x] R004: Redact or omit raw scan event messages from readiness report and add secret-like regression test
+- [x] R004: Add confidence, artifact refs, and generated commands to readiness report schema with tests
 
 ---
 

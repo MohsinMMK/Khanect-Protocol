@@ -1,4 +1,4 @@
-import type { Artifact, JsonObject, ReadinessStatus, Scan, ScanEvent, ValidationStatus } from '@khanect/shared';
+import { redactJsonValue, type Artifact, type ArtifactType, type JsonObject, type ReadinessStatus, type Scan, type ScanEvent, type ValidationStatus } from '@khanect/shared';
 
 export const READINESS_DESCRIPTOR = {
   name: '@khanect/readiness',
@@ -36,16 +36,29 @@ export interface ReadinessEvaluation {
   generated_at: string;
 }
 
+export interface ReadinessArtifactRef {
+  artifact_id: Artifact['id'];
+  type: ArtifactType;
+  version: string;
+  readiness: ReadinessStatus;
+  validation_status: ValidationStatus;
+  href: string;
+  preview_href: string;
+}
+
 export interface ReadinessReport extends ReadinessEvaluation {
   kind: 'khanect.readiness_report';
   schema_version: 'v1';
   summary: string;
+  confidence: 'low' | 'medium' | 'high';
+  artifacts: ReadinessArtifactRef[];
+  generated_commands: string[];
   evidence: {
     scan_stage: Scan['stage'];
     scan_status: Scan['status'];
     artifact_counts: Record<string, number>;
     validation_counts: Partial<Record<ValidationStatus, number>>;
-    latest_events: Array<Pick<ScanEvent, 'stage' | 'level' | 'event_type' | 'message' | 'created_at'>>;
+    latest_events: Array<Pick<ScanEvent, 'stage' | 'level' | 'event_type' | 'created_at'> & { message: string }>;
   };
 }
 
@@ -116,18 +129,51 @@ export function createReadinessReport(input: ReadinessInput): ReadinessReport {
     schema_version: 'v1',
     ...evaluation,
     summary: `${evaluation.status} with ${evaluation.score}/${evaluation.max_score} readiness points`,
+    confidence: confidenceForScore(evaluation.score, evaluation.blockers),
+    artifacts: artifacts.map(toArtifactRef),
+    generated_commands: generatedCommands(input.scan, artifacts),
     evidence: {
       scan_stage: input.scan.stage,
       scan_status: input.scan.status,
       artifact_counts: countBy(artifacts, (artifact) => artifact.type),
       validation_counts: countBy(artifacts, (artifact) => artifact.validation_status),
-      latest_events: events.slice(-5).map((event) => ({ stage: event.stage, level: event.level, event_type: event.event_type, message: event.message, created_at: event.created_at })),
+      latest_events: events.slice(-5).map((event) => ({ stage: event.stage, level: event.level, event_type: event.event_type, message: safeEventMessage(event.message), created_at: event.created_at })),
     },
   };
 }
 
 export function readinessReportToArtifactContent(report: ReadinessReport): JsonObject {
   return JSON.parse(JSON.stringify(report)) as JsonObject;
+}
+
+function confidenceForScore(score: number, blockers: readonly string[]): ReadinessReport['confidence'] {
+  if (blockers.length > 0 || score < 50) return 'low';
+  if (score < 90) return 'medium';
+  return 'high';
+}
+
+function toArtifactRef(artifact: Artifact): ReadinessArtifactRef {
+  return {
+    artifact_id: artifact.id,
+    type: artifact.type,
+    version: artifact.version,
+    readiness: artifact.readiness,
+    validation_status: artifact.validation_status,
+    href: `/artifacts/${artifact.id}`,
+    preview_href: `/artifacts/${artifact.id}/preview`,
+  };
+}
+
+function generatedCommands(scan: Scan, artifacts: readonly Artifact[]): string[] {
+  const commands = [`khanect scan report ${scan.id}`];
+  if (artifacts.some((artifact) => artifact.type === 'mcp_bundle')) commands.push(`khanect mcp run --scan ${scan.id}`);
+  if (artifacts.some((artifact) => artifact.type === 'cli_patch')) commands.push(`khanect patch preview --scan ${scan.id}`);
+  return commands;
+}
+
+function safeEventMessage(message: string): string {
+  const redacted = redactJsonValue(message);
+  return typeof redacted === 'string' ? redacted : '[REDACTED]';
 }
 
 function artifactGate(id: ReadinessGateId, label: string, points: number, artifacts: readonly Artifact[], type: Artifact['type']): ReadinessGate {
