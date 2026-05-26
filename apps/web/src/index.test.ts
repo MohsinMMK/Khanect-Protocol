@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createBillingSubscriptionMock, createMockUsageEvent, getBillingPlan } from '@khanect/billing';
 import {
   createArtifactPreviewViewModel,
+  createBillingUsageDashboardViewModel,
   createDashboardViewModel,
   createDemoApiContracts,
+  createHostedMcpServerViewModel,
   createOnboardingSteps,
   createReadinessReportViewModel,
   createScanProgressSummary,
@@ -122,4 +125,42 @@ test('readiness report view model renders score, blockers, actions, and artifact
   assert.equal(report.blockers[0], 'verification evidence missing');
   assert.equal(report.nextActions[0]?.href, '/scans/scan_report/report/actions/0');
   assert.equal(report.artifactPreviews[0]?.title, 'Readiness report v1');
+});
+
+
+test('hosted MCP view model exposes publish, pause, status, and endpoint mock states', () => {
+  const draft = createHostedMcpServerViewModel({ id: 'mcp_demo', label: 'CRM hosted mock', status: 'draft', readiness: 'ready_hosted', endpoint_url: null });
+  const active = createHostedMcpServerViewModel({ id: 'mcp_demo', label: 'CRM hosted mock', status: 'active', readiness: 'ready_hosted', endpoint_url: 'https://mcp.khanect.mock/s/mcp_demo' });
+
+  assert.equal(draft.badge.label, 'draft');
+  assert.equal(draft.endpointLabel, 'Endpoint not provisioned in mock preview');
+  assert.equal(draft.actions.find((action) => action.label === 'Publish hosted mock')?.disabled, false);
+  assert.equal(draft.actions.find((action) => action.label === 'Pause hosted mock')?.disabled, true);
+  assert.equal(active.actions.find((action) => action.label === 'Pause hosted mock')?.disabled, false);
+});
+
+test('billing dashboard view model renders plan limits, usage risk, invoice, servers, and recent usage', () => {
+  const event = createMockUsageEvent({
+    sequence: 1,
+    project_id: 'proj_demo',
+    website_id: 'web_demo',
+    workflow_id: 'wf_demo',
+    mcp_server_id: 'mcp_demo',
+    tool_name: 'crm_create_contact',
+  });
+  const subscription = createBillingSubscriptionMock({ project_id: 'proj_demo', plan: { ...getBillingPlan('pro'), includedHostedCalls: 1 }, events: [event, { ...event, id: 'use_mock_2' }] });
+  const dashboard = createBillingUsageDashboardViewModel({
+    subscription,
+    servers: [{ id: 'mcp_demo', label: 'CRM hosted mock', status: 'active', readiness: 'ready_hosted', endpoint_url: 'https://mcp.khanect.mock/s/mcp_demo' }],
+    usage_events: [event],
+  });
+
+  assert.equal(dashboard.title, 'Hosted MCP usage and billing');
+  assert.equal(dashboard.planName, 'Pro');
+  assert.equal(dashboard.usageLabel, '2/1 included hosted calls used');
+  assert.equal(dashboard.limitBadge.label, 'exceeded');
+  assert.equal(dashboard.invoiceLabel, '$0.02 mock invoice · draft');
+  assert.equal(dashboard.hostedPublishEntitled, true);
+  assert.equal(dashboard.serverCards[0]?.title, 'CRM hosted mock');
+  assert.equal(dashboard.recentUsage[0]?.label, 'crm_create_contact · success');
 });

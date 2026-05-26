@@ -1,11 +1,11 @@
 # TP-018: Hosted MCP Control Mock, Usage, And Billing Mocks — Status
 
-**Current Step:** Step 2: Implement deliverables
+**Current Step:** Step 3: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 2
-**Iteration:** 1
+**Review Counter:** 3
+**Iteration:** 8
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it.
@@ -34,25 +34,25 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement billing fixture/model helpers for plans, usage events, limits, subscriptions, invoices, and summaries
-- [ ] Implement API hosted MCP server mock endpoints, usage routes, billing route, gates, state transitions, and tenant isolation
-- [ ] Implement framework-neutral web hosted MCP and billing dashboard view models
-- [ ] Add tests for publish/pause/status mocks, blocked gates, tenant isolation, usage events/limits, billing subscription, and billing UI
-- [ ] Run targeted tests for changed packages/apps
+- [x] Implement billing fixture/model helpers for plans, usage events, limits, subscriptions, invoices, and summaries
+- [x] Implement API hosted MCP server mock endpoints, usage routes, billing route, gates, state transitions, and tenant isolation
+- [x] Implement framework-neutral web hosted MCP and billing dashboard view models
+- [x] Add tests for publish/pause/status mocks, blocked gates, tenant isolation, usage events/limits, billing subscription, and billing UI
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] FULL test suite passing
-- [ ] Integration/smoke checks complete where applicable
-- [ ] All failures fixed or documented with evidence
-- [ ] Build passes
+- [x] FULL test suite passing
+- [x] Integration/smoke checks complete where applicable
+- [x] All failures fixed or documented with evidence
+- [x] Build passes
 
 ---
 
@@ -86,6 +86,20 @@
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-05-26 17:08 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 17:08 | Step 0 started | Preflight |
+| 2026-05-26 17:20 | Worker iter 1 | done in 723s, tools: 113 |
+| 2026-05-26 17:20 | Step 3 started | Testing & Verification |
+| 2026-05-26 17:20 | Worker iter 2 | done in 10s, tools: 0 |
+| 2026-05-26 17:20 | Soft progress | Iteration 2: 0 new checkboxes but uncommitted source changes detected — not counting as stall |
+| 2026-05-26 17:21 | Worker iter 3 | done in 10s, tools: 0 |
+| 2026-05-26 17:21 | Soft progress | Iteration 3: 0 new checkboxes but uncommitted source changes detected — not counting as stall |
+| 2026-05-26 17:21 | Worker iter 4 | done in 10s, tools: 0 |
+| 2026-05-26 17:21 | Soft progress | Iteration 4: 0 new checkboxes but uncommitted source changes detected — not counting as stall |
+| 2026-05-26 17:21 | Worker iter 5 | done in 10s, tools: 0 |
+| 2026-05-26 17:21 | Soft progress | Iteration 5: 0 new checkboxes but uncommitted source changes detected — not counting as stall |
+| 2026-05-26 17:21 | Worker iter 6 | done in 10s, tools: 0 |
+| 2026-05-26 17:21 | Soft progress | Iteration 6: 0 new checkboxes but uncommitted source changes detected — not counting as stall |
+| 2026-05-26 17:21 | Worker iter 7 | done in 10s, tools: 0 |
+| 2026-05-26 17:21 | Soft progress | Iteration 7: 0 new checkboxes but uncommitted source changes detected — not counting as stall |
 
 ---
 
@@ -112,3 +126,4 @@ Step 1 plan (2026-05-26):
 - Update `docs/05-api-auth-openapi.md` and `docs/11-gtm-monetization.md` to mark implemented mock behavior and remaining production deferrals. Tests required: publish/pause/status success, blocked publish gates, tenant isolation for server/usage, usage event summary/limits, billing subscription contract, and billing/hosted dashboard view model.
 | 2026-05-26 17:11 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 17:12 | Review R002 | plan Step 1: APPROVE |
+| 2026-05-26 17:13 | Review R003 | plan Step 2: APPROVE |

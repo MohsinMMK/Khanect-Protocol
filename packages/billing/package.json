@@ -10,5 +10,8 @@
     "lint": "tsc --noEmit -p tsconfig.json",
     "test": "tsx --test src/**/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@khanect/shared": "workspace:*"
   }
 }

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@khanect/shared": "workspace:*",
-    "@khanect/ui": "workspace:*"
+    "@khanect/ui": "workspace:*",
+    "@khanect/billing": "workspace:*"
   }
 }

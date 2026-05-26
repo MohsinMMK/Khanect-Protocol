@@ -7,6 +7,7 @@ import {
   type JsonValue,
   type KhanectId,
   type Project,
+  type ReadinessStatus,
   type Repository,
   type Scan,
   type ScanEvent,
@@ -16,12 +17,13 @@ import {
 } from '@khanect/shared';
 import { ArtifactRegistry, createArtifactRegistry, type ArtifactContent, type ArtifactDownload, type ArtifactPreview } from '@khanect/artifacts';
 import { createReadinessReport, evaluateReadiness, readinessReportToArtifactContent } from '@khanect/readiness';
+import { createBillingSubscriptionMock, createMockUsageEvent, evaluateHostedPublishEntitlement, getBillingPlan, summarizeUsage, type BillingPlanId, type HostedUsageEvent } from '@khanect/billing';
 import { createInMemoryKhanectStore, TenantAccessError, type InMemoryKhanectStore } from '@khanect/storage';
 import { AuthError, type AuthenticatedRequestLike, type TenantContext } from '@khanect/auth';
 import { requireApiAuth } from './auth.js';
 
 export type ApiMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
-export type ApiErrorCode = 'AUTH_REQUIRED' | 'FORBIDDEN' | 'NOT_FOUND' | 'VALIDATION_FAILED' | 'IDEMPOTENCY_CONFLICT' | 'CONFLICT' | 'INTERNAL_ERROR';
+export type ApiErrorCode = 'AUTH_REQUIRED' | 'FORBIDDEN' | 'NOT_FOUND' | 'VALIDATION_FAILED' | 'IDEMPOTENCY_CONFLICT' | 'CONFLICT' | 'HOSTED_MCP_NOT_ALLOWED' | 'INTERNAL_ERROR';
 
 export interface ApiRequest extends AuthenticatedRequestLike {
   method: ApiMethod;
@@ -63,6 +65,26 @@ interface IdempotencyEntry {
   response: ApiResponse;
 }
 
+export type HostedMcpServerStatus = 'draft' | 'publishing' | 'active' | 'paused' | 'failed' | 'rolled_back' | 'archived';
+
+export interface HostedMcpServerMock {
+  id: KhanectId<'mcpServer'>;
+  project_id: KhanectId<'project'>;
+  website_id: KhanectId<'website'>;
+  workflow_id: KhanectId<'workflow'>;
+  artifact_id: KhanectId<'artifact'>;
+  active_version: string;
+  endpoint_url: string | null;
+  status: HostedMcpServerStatus;
+  scopes: string[];
+  readiness: ReadinessStatus;
+  label: string;
+  published_at: string | null;
+  paused_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 interface ParsedPath {
   parts: string[];
   normalizedPath: string;
@@ -77,6 +99,7 @@ export class KhanectResourceApi {
   readonly artifactRegistry: ArtifactRegistry;
   readonly #now: () => Date;
   readonly #idempotency = new Map<string, IdempotencyEntry>();
+  readonly #mcpServers = new Map<string, HostedMcpServerMock>();
   #sequence = 0;
 
   constructor(options: KhanectResourceApiOptions = {}) {
@@ -155,6 +178,17 @@ export class KhanectResourceApi {
     if (root === 'artifacts' && id && child === 'preview' && !childId && request.method === 'GET') return this.previewArtifact(context, id as KhanectId<'artifact'>);
     if (root === 'artifacts' && id && child === 'download' && !childId && request.method === 'GET') return this.downloadArtifact(context, id as KhanectId<'artifact'>);
     if (root === 'artifacts' && id && child === 'openapi' && !childId && request.method === 'GET') return this.getOpenApiArtifact(context, id as KhanectId<'artifact'>);
+    if (root === 'mcp-servers' && !id) {
+      if (request.method === 'GET') return this.listMcpServers(context, request);
+      if (request.method === 'POST') return this.createMcpServer(context, request);
+    }
+    if (root === 'mcp-servers' && id && !child && request.method === 'GET') return this.getMcpServer(context, id as KhanectId<'mcpServer'>);
+    if (root === 'mcp-servers' && id && child === 'publish' && !childId && request.method === 'POST') return this.publishMcpServer(context, id as KhanectId<'mcpServer'>);
+    if (root === 'mcp-servers' && id && child === 'pause' && !childId && request.method === 'POST') return this.pauseMcpServer(context, id as KhanectId<'mcpServer'>);
+    if (root === 'mcp-servers' && id && child === 'usage' && !childId && request.method === 'GET') return this.getMcpServerUsage(context, id as KhanectId<'mcpServer'>);
+    if (root === 'usage' && id === 'summary' && !child && request.method === 'GET') return this.getUsageSummary(context, request);
+    if (root === 'usage' && id === 'events' && !child && request.method === 'GET') return this.listUsageEvents(context, request);
+    if (root === 'billing' && id === 'subscription' && !child && request.method === 'GET') return this.getBillingSubscription(context, request);
 
     throw new ApiRouteError('NOT_FOUND', 'Route not found.', 404);
   }
@@ -458,6 +492,91 @@ export class KhanectResourceApi {
     return ok(content, context.requestId);
   }
 
+  private listMcpServers(context: TenantContext, request: ApiRequest): ApiResponse<ListEnvelope<HostedMcpServerMock>> {
+    const projectId = request.query?.project_id as KhanectId<'project'> | undefined;
+    if (projectId) this.requireProject(context, projectId);
+    const servers = [...this.#mcpServers.values()].filter((server) => (projectId ? server.project_id === projectId : true)).filter((server) => this.canAccessMcpServer(context, server));
+    return listResponse(this.paginate(servers, request), context.requestId);
+  }
+
+  private createMcpServer(context: TenantContext, request: ApiRequest): ApiResponse<ResourceEnvelope<HostedMcpServerMock>> {
+    const body = expectObject(request.body);
+    const artifact = this.requireArtifact(context, requiredId(body, 'artifact_id', 'art_') as KhanectId<'artifact'>);
+    if (artifact.type !== 'mcp_bundle') throw new ApiRouteError('VALIDATION_FAILED', 'artifact_id must reference an MCP bundle artifact.', 422, { artifact_id: artifact.id });
+    const now = this.isoNow();
+    const scopes = stringArray(body.scopes);
+    const server: HostedMcpServerMock = {
+      id: this.nextId('mcpServer'),
+      project_id: artifact.project_id,
+      website_id: artifact.website_id,
+      workflow_id: artifact.workflow_id,
+      artifact_id: artifact.id,
+      active_version: artifact.version,
+      endpoint_url: null,
+      status: 'draft',
+      scopes,
+      readiness: artifact.readiness,
+      label: optionalString(body.label) ?? `Hosted MCP ${artifact.version}`,
+      published_at: null,
+      paused_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    this.#mcpServers.set(server.id, server);
+    return created({ ...server }, context.requestId);
+  }
+
+  private getMcpServer(context: TenantContext, id: KhanectId<'mcpServer'>): ApiResponse<ResourceEnvelope<HostedMcpServerMock>> {
+    return ok(this.requireMcpServer(context, id), context.requestId);
+  }
+
+  private publishMcpServer(context: TenantContext, id: KhanectId<'mcpServer'>): ApiResponse<ResourceEnvelope<HostedMcpServerMock>> {
+    const server = this.requireMcpServer(context, id);
+    const planId = this.billingPlanId(context, server.project_id);
+    const plan = getBillingPlan(planId);
+    const activeCount = [...this.#mcpServers.values()].filter((candidate) => candidate.project_id === server.project_id && candidate.status === 'active').length;
+    const entitlement = evaluateHostedPublishEntitlement(plan, activeCount);
+    if (server.readiness !== 'ready_hosted') throw new ApiRouteError('HOSTED_MCP_NOT_ALLOWED', 'Hosted MCP publish requires ready_hosted artifact readiness.', 403, { readiness: server.readiness });
+    if (server.scopes.length === 0) throw new ApiRouteError('HOSTED_MCP_NOT_ALLOWED', 'Hosted MCP publish requires at least one scope.', 403, { scopes: server.scopes });
+    if (!entitlement.allowed) throw new ApiRouteError('HOSTED_MCP_NOT_ALLOWED', entitlement.reason, 403, { plan_id: plan.id });
+    const now = this.isoNow();
+    const published: HostedMcpServerMock = { ...server, status: 'active', endpoint_url: `https://mcp.khanect.mock/s/${server.id}`, published_at: server.published_at ?? now, paused_at: null, updated_at: now };
+    this.#mcpServers.set(server.id, published);
+    return ok({ ...published }, context.requestId);
+  }
+
+  private pauseMcpServer(context: TenantContext, id: KhanectId<'mcpServer'>): ApiResponse<ResourceEnvelope<HostedMcpServerMock>> {
+    const server = this.requireMcpServer(context, id);
+    if (server.status !== 'active' && server.status !== 'publishing') throw new ApiRouteError('CONFLICT', 'Only active or publishing MCP servers can be paused.', 409, { status: server.status });
+    const now = this.isoNow();
+    const paused: HostedMcpServerMock = { ...server, status: 'paused', paused_at: now, updated_at: now };
+    this.#mcpServers.set(server.id, paused);
+    return ok({ ...paused }, context.requestId);
+  }
+
+  private getMcpServerUsage(context: TenantContext, id: KhanectId<'mcpServer'>): ApiResponse<ResourceEnvelope<ReturnType<typeof summarizeUsage> & { events: HostedUsageEvent[] }>> {
+    const server = this.requireMcpServer(context, id);
+    const events = this.usageEventsForServer(server);
+    return ok({ ...summarizeUsage({ project_id: server.project_id, plan: getBillingPlan(this.billingPlanId(context, server.project_id)), events }), events }, context.requestId);
+  }
+
+  private getUsageSummary(context: TenantContext, request: ApiRequest): ApiResponse<ResourceEnvelope<ReturnType<typeof summarizeUsage>>> {
+    const projectId = this.requireUsageProject(context, request);
+    const events = this.usageEventsForProject(context, projectId);
+    return ok(summarizeUsage({ project_id: projectId, plan: getBillingPlan(this.billingPlanId(context, projectId)), events }), context.requestId);
+  }
+
+  private listUsageEvents(context: TenantContext, request: ApiRequest): ApiResponse<ListEnvelope<HostedUsageEvent>> {
+    const projectId = this.requireUsageProject(context, request);
+    return listResponse(this.paginate(this.usageEventsForProject(context, projectId), request), context.requestId);
+  }
+
+  private getBillingSubscription(context: TenantContext, request: ApiRequest): ApiResponse<ResourceEnvelope<ReturnType<typeof createBillingSubscriptionMock>>> {
+    const projectId = this.requireUsageProject(context, request);
+    const events = this.usageEventsForProject(context, projectId);
+    return ok(createBillingSubscriptionMock({ project_id: projectId, plan: getBillingPlan(this.billingPlanId(context, projectId)), events }), context.requestId);
+  }
+
   private rerunScan(context: TenantContext, request: ApiRequest, scanId: KhanectId<'scan'>): ApiResponse<ResourceEnvelope<Scan>> {
     const source = this.requireScan(context, scanId);
     const body = expectObject(request.body ?? {});
@@ -551,6 +670,57 @@ export class KhanectResourceApi {
     return artifact;
   }
 
+  private requireMcpServer(context: TenantContext, id: KhanectId<'mcpServer'>): HostedMcpServerMock {
+    const server = this.#mcpServers.get(id);
+    if (!server || !this.canAccessMcpServer(context, server)) throw new ApiRouteError('NOT_FOUND', 'MCP server not found.', 404);
+    return { ...server, scopes: [...server.scopes] };
+  }
+
+  private canAccessMcpServer(context: TenantContext, server: HostedMcpServerMock): boolean {
+    try {
+      this.requireArtifact(context, server.artifact_id);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private requireUsageProject(context: TenantContext, request: ApiRequest): KhanectId<'project'> {
+    const queryProjectId = request.query?.project_id;
+    const projectId = (queryProjectId ?? this.store.list(storeContext(context), 'projects')[0]?.id) as KhanectId<'project'> | undefined;
+    if (!projectId) throw new ApiRouteError('VALIDATION_FAILED', 'project_id is required when no project exists.', 422, { field: 'project_id' });
+    this.requireProject(context, projectId);
+    return projectId;
+  }
+
+  private usageEventsForProject(context: TenantContext, projectId: KhanectId<'project'>): HostedUsageEvent[] {
+    return [...this.#mcpServers.values()]
+      .filter((server) => server.project_id === projectId && this.canAccessMcpServer(context, server))
+      .flatMap((server) => this.usageEventsForServer(server));
+  }
+
+  private usageEventsForServer(server: HostedMcpServerMock): HostedUsageEvent[] {
+    const tool = server.scopes[0]?.replace('.', '_') ?? 'mock_tool_call';
+    const outcomes = server.status === 'active' ? ['success', 'failure', 'policy_blocked'] as const : ['policy_blocked'] as const;
+    return outcomes.map((outcome, index) => createMockUsageEvent({
+      sequence: index + 1,
+      project_id: server.project_id,
+      website_id: server.website_id,
+      workflow_id: server.workflow_id,
+      mcp_server_id: server.id,
+      tool_name: tool,
+      outcome,
+      request_id: `${server.id}_req_${index + 1}`,
+      occurred_at: this.isoNow(),
+    }));
+  }
+
+  private billingPlanId(context: TenantContext, projectId: KhanectId<'project'>): BillingPlanId {
+    const raw = this.requireProject(context, projectId).metadata.billing_plan;
+    if (raw === 'free_developer' || raw === 'growth_enterprise' || raw === 'pro') return raw;
+    return 'pro';
+  }
+
   private paginate<T extends { id: string }>(records: T[], request: ApiRequest): { data: T[]; limit: number; next_cursor: string | null } {
     const limit = Math.min(Number(request.query?.limit ?? DEFAULT_LIMIT), MAX_LIMIT);
     if (!Number.isInteger(limit) || limit < 1) throw new ApiRouteError('VALIDATION_FAILED', 'limit must be integer between 1 and 100.', 422);
@@ -584,7 +754,7 @@ export class KhanectResourceApi {
     return errorResponse(requestId, 500, 'INTERNAL_ERROR', message, {});
   }
 
-  private nextId<K extends 'project' | 'website' | 'repository' | 'workflow' | 'scan' | 'scanEvent'>(kind: K): KhanectId<K> {
+  private nextId<K extends 'project' | 'website' | 'repository' | 'workflow' | 'scan' | 'scanEvent' | 'mcpServer'>(kind: K): KhanectId<K> {
     this.#sequence += 1;
     return createMockId(kind, `mock_${this.#sequence}`) as KhanectId<K>;
   }
