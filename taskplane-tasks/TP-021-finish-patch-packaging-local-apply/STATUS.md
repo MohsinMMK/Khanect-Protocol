@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 3
+**Review Counter:** 4
 **Iteration:** 1
 **Size:** M
 
@@ -56,6 +56,8 @@
 - [x] Define exported patch bundle types, safety error codes, and payload policy (`create`/`modify` text writes only; deletes/binary/oversize rejected)
 - [x] Implement target conflict preflight with create-only and expected existing checksum semantics before any write
 - [x] Update `packages/patches/README.md` for public API and local-only safety contract
+- [ ] R004: Block symlink ancestor/target escapes with realpath-aware parent/root checks for create and modify writes
+- [ ] R004: Add symlink escape tests plus explicit oversize payload policy test
 
 ---
 
@@ -97,6 +99,7 @@
 |---|------|------|---------|------|
 | R001 | plan | 1 | REVISE → APPROVE | `.reviews/R001-plan-step1.md` |
 | R003 | plan | 2 | APPROVE | `.reviews/R003-plan-step2.md` |
+| R004 | code | 2 | REVISE | `.reviews/R004-code-step2.md` |
 
 ---
 
@@ -131,3 +134,4 @@ R001 suggestions: define exact payload size/binary policy; decide apply-log impl
 | 2026-05-26 18:48 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 18:50 | Review R002 | plan Step 1: APPROVE |
 | 2026-05-26 18:51 | Review R003 | plan Step 2: APPROVE |
+| 2026-05-26 18:56 | Review R004 | code Step 2: REVISE |
