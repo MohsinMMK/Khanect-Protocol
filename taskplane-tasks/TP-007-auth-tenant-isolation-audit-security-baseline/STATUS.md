@@ -56,7 +56,7 @@
 - [x] R004: broaden redaction key matching for `key` variants with tests
 - [x] R004: fix unknown auth error mapping/rethrow behavior with test
 - [x] R005: fix audit clone/freeze helper typing and rerun package typechecks
-- [ ] R006: redact camelCase secret keys and sensitive URL query parameters with tests
+- [x] R006: redact camelCase secret keys and sensitive URL query parameters with tests
 
 ---
 

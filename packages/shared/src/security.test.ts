@@ -10,6 +10,9 @@ test('@khanect/shared redacts secret-like keys and values recursively', () => {
     key: 'plain-secret-key',
     privateKey: 'plain-private-key',
     access_key: 'plain-access-key',
+    sessionToken: 'plain-session-token',
+    csrfToken: 'plain-csrf-token',
+    callbackUrl: 'https://example.com/cb?access_token=abc123&safe=ok&api_key=secret',
     nested: { apiKey: 'sk_live_secret', safe: 'ok' },
     list: ['hello', 'ghp_secretvalue'],
   });
@@ -18,6 +21,9 @@ test('@khanect/shared redacts secret-like keys and values recursively', () => {
   assert.equal(redacted.key, '[REDACTED]');
   assert.equal(redacted.privateKey, '[REDACTED]');
   assert.equal(redacted.access_key, '[REDACTED]');
+  assert.equal(redacted.sessionToken, '[REDACTED]');
+  assert.equal(redacted.csrfToken, '[REDACTED]');
+  assert.equal(redacted.callbackUrl, 'https://example.com/cb?access_token=%5BREDACTED%5D&safe=ok&api_key=%5BREDACTED%5D');
   assert.deepEqual(redacted.nested, { apiKey: '[REDACTED]', safe: 'ok' });
   assert.deepEqual(redacted.list, ['hello', '[REDACTED]']);
 });
