@@ -91,17 +91,28 @@ Khanect starts as a modular service architecture, not a large microservice mesh.
 
 ```text
 apps/
-  dashboard        web UI
+  web              dashboard/web UI (canonical path for dashboard work)
   api              control API
   worker           scan/generation workers
   cli              local developer CLI
+  local-mcp        local MCP runtime
   hosted-runtime   hosted MCP runtime service
 packages/
-  contracts        shared schemas/types
+  shared           shared schemas/types/contracts (canonical path)
+  storage          mock persistence contracts
+  ui               design-system helpers
+  cli-core         CLI primitives
+  workers          worker stage helpers
+  analyzers        URL/repo analysis helpers
+  artifacts        artifact metadata helpers
   readiness        readiness gates and policy checks
   generators       OpenAPI/MCP/patch generation helpers
+  generative-ui    generative UI metadata helpers
   redaction        secret detection/redaction utilities
   observability    shared logging/metrics/tracing helpers
+  patches          patch manifest/apply helpers
+  mcp-runtime      local/hosted MCP runtime helpers
+  billing          usage/billing mock helpers
 ```
 
 Recommended deployment split:
