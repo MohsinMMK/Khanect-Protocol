@@ -188,6 +188,8 @@ export function validatePatchBundle(input: unknown): NormalizedPatchBundle {
     };
   });
 
+  assertNoPathPrefixCollisions(files);
+
   return {
     schema_version: '2026-05',
     artifact_id: input.artifact_id,
@@ -349,6 +351,21 @@ async function readTextIfExists(path: string): Promise<string | null> {
     if (error instanceof PatchSafetyError) throw error;
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null;
     throw error;
+  }
+}
+
+function assertNoPathPrefixCollisions(files: NormalizedPatchFile[]): void {
+  const sorted = [...files].sort((left, right) => left.normalized_path.localeCompare(right.normalized_path));
+  for (let index = 0; index < sorted.length - 1; index += 1) {
+    const current = sorted[index];
+    const next = sorted[index + 1];
+    if (current === undefined || next === undefined) continue;
+    if (next.normalized_path.startsWith(`${current.normalized_path}/`)) {
+      throw new PatchSafetyError('DUPLICATE_PATH', `Patch target path conflicts with descendant target: ${current.normalized_path}`, {
+        path: current.normalized_path,
+        descendant: next.normalized_path,
+      });
+    }
   }
 }
 

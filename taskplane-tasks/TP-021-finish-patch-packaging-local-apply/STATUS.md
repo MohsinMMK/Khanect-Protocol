@@ -58,7 +58,7 @@
 - [x] Update `packages/patches/README.md` for public API and local-only safety contract
 - [x] R004: Block symlink ancestor/target escapes with realpath-aware parent/root checks for create and modify writes
 - [x] R004: Add symlink escape tests plus explicit oversize payload policy test
-- [ ] R005: Reject ancestor/descendant target path collisions before any write and test zero filesystem changes
+- [x] R005: Reject ancestor/descendant target path collisions before any write and test zero filesystem changes
 
 ---
 
