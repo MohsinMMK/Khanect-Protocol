@@ -4,8 +4,8 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
-**Review Counter:** 2
-**Iteration:** 2
+**Review Counter:** 3
+**Iteration:** 3
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it — aim for 2-5 outcome-level items per step, not exhaustive implementation scripts.
@@ -57,10 +57,11 @@
 ### Step 4: Testing & Verification
 **Status:** 🟨 In Progress
 
-- [ ] Docs verification completed
-- [ ] Local doc references checked
+- [ ] Docs verifier command defined with required GTM term/section list and pass criteria
+- [ ] Docs verification completed: Python check reports heading count, table row count, and zero missing required terms/sections
+- [ ] Local doc references checked: markdown relative links scanned and all referenced local files/anchors resolved or no local links found
 - [ ] `git diff --check` passes
-- [ ] All verification failures fixed
+- [ ] All verification failures fixed and exact output summary logged
 
 ---
 
@@ -104,6 +105,7 @@
 | 2026-05-26 01:30 | Backlog consistency check | Backlog already contains local MCP, hosted MCP runtime, billing/analytics, beta launch hardening, usage, audit, security, and vertical-slice sequence matching GTM. No obvious mismatch found. |
 | 2026-05-26 01:32 | Backlog update decision | Conditional backlog update not needed; changing backlog would duplicate GTM package/launch content rather than fix mismatch. |
 | 2026-05-26 01:35 | Terminology check | GTM uses canonical terms from product/API/MCP/security docs: OpenAPI, MCP, Generative UI, hosted MCP, local MCP, readiness statuses, policy gate, audit, usage, billing, CLI, workflow. |
+| 2026-05-26 01:02 | Worker iter 2 | done in 283s, tools: 43 |
 
 ---
 
@@ -118,3 +120,4 @@
 Step 1 GTM structure: rewrite `docs/11-gtm-monetization.md` as strategy/spec, not implementation backlog. Sections should cover source alignment, positioning, ICP/personas, use cases/JTBD, packaging/pricing hypotheses, hosted MCP metering, acquisition/channels, activation funnel, retention/expansion, sales/support motion, messaging/security guardrails, metrics, experiments, launch readiness gates by roadmap phase, objections, risks, and acceptance criteria. Keep prices labeled beta hypotheses and avoid task-level backlog duplication.
 | 2026-05-26 00:57 | Review R001 | plan Step 1: APPROVE |
 | 2026-05-26 01:00 | Review R002 | plan Step 3: APPROVE |
+| 2026-05-26 01:02 | Review R003 | plan Step 4: REVISE |
