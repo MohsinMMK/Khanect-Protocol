@@ -7,6 +7,9 @@ import {
   type KhanectId,
   type Project,
   type Repository,
+  type Scan,
+  type ScanEvent,
+  type ScanStage,
   type Website,
   type Workflow,
 } from '@khanect/shared';
@@ -130,6 +133,15 @@ export class KhanectResourceApi {
       if (request.method === 'PATCH') return this.patchWorkflow(context, id as KhanectId<'workflow'>, request);
       if (request.method === 'DELETE') return this.deleteWorkflow(context, id as KhanectId<'workflow'>, request);
     }
+    if (root === 'workflows' && id && child === 'scans' && !childId) {
+      if (request.method === 'GET') return this.listScans(context, request, id as KhanectId<'workflow'>);
+      if (request.method === 'POST') return this.createScan(context, request, id as KhanectId<'workflow'>);
+    }
+    if (root === 'scans' && id && !child) {
+      if (request.method === 'GET') return this.getScan(context, id as KhanectId<'scan'>, request);
+    }
+    if (root === 'scans' && id && child === 'events' && !childId && request.method === 'GET') return this.listScanEvents(context, request, id as KhanectId<'scan'>);
+    if (root === 'scans' && id && child === 'rerun' && !childId && request.method === 'POST') return this.rerunScan(context, request, id as KhanectId<'scan'>);
 
     throw new ApiRouteError('NOT_FOUND', 'Route not found.', 404);
   }
@@ -333,6 +345,110 @@ export class KhanectResourceApi {
     return ok({ ...existing, ...archived }, context.requestId);
   }
 
+  private listScans(context: TenantContext, request: ApiRequest, workflowId: KhanectId<'workflow'>): ApiResponse<ListEnvelope<Scan>> {
+    this.requireWorkflow(context, workflowId);
+    const records = this.store.list(storeContext(context), 'scans', { filter: { workflow_id: workflowId } });
+    return listResponse(this.paginate(records, request), context.requestId);
+  }
+
+  private createScan(context: TenantContext, request: ApiRequest, workflowId: KhanectId<'workflow'>): ApiResponse<ResourceEnvelope<Scan>> {
+    const body = expectObject(request.body ?? {});
+    const workflow = this.requireWorkflow(context, workflowId);
+    const now = this.isoNow();
+    const scan: Scan = {
+      id: this.nextId('scan'),
+      project_id: workflow.project_id,
+      website_id: workflow.website_id,
+      workflow_id: workflow.id,
+      owner_user_id: context.ownerUserId,
+      repository_id: optionalScanRepositoryId(body.repository_id),
+      status: 'queued',
+      stage: 'queued',
+      readiness: 'needs_setup',
+      mode: optionalScanMode(body.mode) ?? 'full',
+      priority: optionalScanPriority(body.priority) ?? 'normal',
+      progress: { percent: 0, stage: 'queued', queued_at: now },
+      failure: null,
+      retry_count: 0,
+      source_scan_id: optionalScanId(body.source_scan_id),
+      worker_id: null,
+      request_id: context.requestId,
+      metadata: safeObject(body.metadata),
+      started_at: null,
+      completed_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    if (scan.repository_id) this.requireRepository(context, scan.repository_id);
+    const createdScan = this.store.create(storeContext(context), 'scans', scan);
+    this.store.update(storeContext(context), 'workflows', workflow.id, { status: 'scanning', latest_scan_id: scan.id, updated_at: now });
+    this.store.update(storeContext(context), 'websites', workflow.website_id, { latest_scan_id: scan.id, status: 'scan_ready', updated_at: now });
+    this.createScanEvent(context, createdScan, 'info', 'scan.queued', 'Scan queued for mock worker lease.', { mode: scan.mode, priority: scan.priority });
+    return created(createdScan, context.requestId);
+  }
+
+  private getScan(context: TenantContext, id: KhanectId<'scan'>, _request: ApiRequest): ApiResponse<ResourceEnvelope<Scan>> {
+    return ok(this.requireScan(context, id), context.requestId);
+  }
+
+  private listScanEvents(context: TenantContext, request: ApiRequest, scanId: KhanectId<'scan'>): ApiResponse<ListEnvelope<ScanEvent>> {
+    const scan = this.requireScan(context, scanId);
+    const records = this.store.list(scanEventStoreContext(context, scan.project_id), 'scan_events', { filter: { scan_id: scanId } });
+    return listResponse(this.paginate(records, request), context.requestId);
+  }
+
+  private rerunScan(context: TenantContext, request: ApiRequest, scanId: KhanectId<'scan'>): ApiResponse<ResourceEnvelope<Scan>> {
+    const source = this.requireScan(context, scanId);
+    const body = expectObject(request.body ?? {});
+    const workflow = this.requireWorkflow(context, source.workflow_id);
+    const now = this.isoNow();
+    const scan: Scan = {
+      ...source,
+      id: this.nextId('scan'),
+      status: 'queued',
+      stage: 'queued',
+      readiness: 'needs_setup',
+      mode: optionalScanMode(body.mode) ?? 'rerun',
+      priority: optionalScanPriority(body.priority) ?? source.priority,
+      progress: { percent: 0, stage: 'queued', queued_at: now, rerun_of: source.id },
+      failure: null,
+      retry_count: source.retry_count + 1,
+      source_scan_id: source.id,
+      worker_id: null,
+      request_id: context.requestId,
+      metadata: safeObject(body.metadata),
+      started_at: null,
+      completed_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    const createdScan = this.store.create(storeContext(context), 'scans', scan);
+    this.store.update(storeContext(context), 'workflows', workflow.id, { status: 'scanning', latest_scan_id: scan.id, updated_at: now });
+    this.store.update(storeContext(context), 'websites', workflow.website_id, { latest_scan_id: scan.id, updated_at: now });
+    this.createScanEvent(context, createdScan, 'info', 'scan.rerun_queued', 'Scan rerun queued for mock worker lease.', { source_scan_id: source.id });
+    return created(createdScan, context.requestId);
+  }
+
+  private createScanEvent(context: TenantContext, scan: Scan, level: ScanEvent['level'], eventType: string, message: string, metadata: JsonObject): ScanEvent {
+    const event: ScanEvent = {
+      id: this.nextId('scanEvent'),
+      scan_id: scan.id,
+      project_id: scan.project_id,
+      website_id: scan.website_id,
+      workflow_id: scan.workflow_id,
+      stage: scan.stage,
+      level,
+      event_type: eventType,
+      message,
+      metadata,
+      duration_ms: null,
+      retry_count: scan.retry_count,
+      request_id: context.requestId,
+      created_at: this.isoNow(),
+    };
+    return this.store.create(scanEventStoreContext(context, scan.project_id), 'scan_events', event);
+  }
+
   private requireProject(context: TenantContext, id: KhanectId<'project'>): Project {
     const project = this.store.get(storeContext(context), 'projects', id);
     if (!project) throw new ApiRouteError('NOT_FOUND', 'Project not found.', 404);
@@ -358,6 +474,13 @@ export class KhanectResourceApi {
     if (!workflow) throw new ApiRouteError('NOT_FOUND', 'Workflow not found.', 404);
     this.requireWebsite(context, workflow.website_id);
     return workflow;
+  }
+
+  private requireScan(context: TenantContext, id: KhanectId<'scan'>): Scan {
+    const scan = this.store.get(storeContext(context), 'scans', id);
+    if (!scan) throw new ApiRouteError('NOT_FOUND', 'Scan not found.', 404);
+    this.requireWorkflow(context, scan.workflow_id);
+    return scan;
   }
 
   private paginate<T extends { id: string }>(records: T[], request: ApiRequest): { data: T[]; limit: number; next_cursor: string | null } {
@@ -393,7 +516,7 @@ export class KhanectResourceApi {
     return errorResponse(requestId, 500, 'INTERNAL_ERROR', message, {});
   }
 
-  private nextId<K extends 'project' | 'website' | 'repository' | 'workflow'>(kind: K): KhanectId<K> {
+  private nextId<K extends 'project' | 'website' | 'repository' | 'workflow' | 'scan' | 'scanEvent'>(kind: K): KhanectId<K> {
     this.#sequence += 1;
     return createMockId(kind, `mock_${this.#sequence}`) as KhanectId<K>;
   }
@@ -421,6 +544,10 @@ function parsePath(path: string): ParsedPath {
 
 function storeContext(context: TenantContext): { ownerUserId: KhanectId<'user'> } {
   return { ownerUserId: context.ownerUserId };
+}
+
+function scanEventStoreContext(context: TenantContext, projectId: KhanectId<'project'>): { ownerUserId: KhanectId<'user'>; projectId: KhanectId<'project'> } {
+  return { ownerUserId: context.ownerUserId, projectId };
 }
 
 function ok<T>(data: T, requestId: string): ApiResponse<ResourceEnvelope<T>> {
@@ -545,4 +672,28 @@ function optionalWorkflowStatus(value: unknown): Workflow['status'] | undefined 
   if (value === undefined || value === null) return undefined;
   if (value === 'draft' || value === 'scanning' || value === 'active' || value === 'blocked' || value === 'archived') return value;
   throw new ApiRouteError('VALIDATION_FAILED', 'Invalid workflow status.', 422);
+}
+
+function optionalScanMode(value: unknown): Scan['mode'] | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (value === 'full' || value === 'quick' || value === 'rerun' || value === 'verification_only') return value;
+  throw new ApiRouteError('VALIDATION_FAILED', 'Invalid scan mode.', 422);
+}
+
+function optionalScanPriority(value: unknown): Scan['priority'] | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (value === 'low' || value === 'normal' || value === 'high') return value;
+  throw new ApiRouteError('VALIDATION_FAILED', 'Invalid scan priority.', 422);
+}
+
+function optionalScanId(value: unknown): KhanectId<'scan'> | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'string' && value.startsWith('scan_')) return value as KhanectId<'scan'>;
+  throw new ApiRouteError('VALIDATION_FAILED', 'Invalid scan id.', 422, { field: 'source_scan_id' });
+}
+
+function optionalScanRepositoryId(value: unknown): KhanectId<'repository'> | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'string' && value.startsWith('repo_')) return value as KhanectId<'repository'>;
+  throw new ApiRouteError('VALIDATION_FAILED', 'Invalid repository id.', 422, { field: 'repository_id' });
 }

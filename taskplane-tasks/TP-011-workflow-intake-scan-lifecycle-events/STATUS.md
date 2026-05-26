@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -35,11 +35,11 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement API scan lifecycle contracts in `apps/api/src/resources.ts` with existing auth, tenancy, validation, idempotency, and event-listing patterns
-- [ ] Implement mock worker job leasing and deterministic scan state transitions in `packages/workers/src/index.ts`
-- [ ] Implement framework-neutral UI/API consumption contracts for scan intake/progress in `apps/web/src/index.ts`
-- [ ] Add tests for API scan lifecycle/retries/events, worker leasing/transitions, and web consumption contracts
-- [ ] Run targeted tests for changed packages/apps
+- [x] Implement API scan lifecycle contracts in `apps/api/src/resources.ts` with existing auth, tenancy, validation, idempotency, and event-listing patterns
+- [x] Implement mock worker job leasing and deterministic scan state transitions in `packages/workers/src/index.ts`
+- [x] Implement framework-neutral UI/API consumption contracts for scan intake/progress in `apps/web/src/index.ts`
+- [x] Add tests for API scan lifecycle/retries/events, worker leasing/transitions, and web consumption contracts
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
@@ -107,3 +107,4 @@ Ambiguity policy: production queue, real HTTP server adapter, SSE transport, can
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 | 2026-05-26 14:04 | Review R001 | code Step 1: APPROVE |
+| 2026-05-26 14:05 | Review R002 | plan Step 2: APPROVE |

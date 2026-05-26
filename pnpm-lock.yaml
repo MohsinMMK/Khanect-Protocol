@@ -105,7 +105,14 @@ importers:
 
   packages/ui: {}
 
-  packages/workers: {}
+  packages/workers:
+    devDependencies:
+      '@khanect/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@khanect/storage':
+        specifier: workspace:*
+        version: link:../storage
 
 packages:
 

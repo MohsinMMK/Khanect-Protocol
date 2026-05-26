@@ -115,3 +115,52 @@ test('resource API fingerprints repositories and archives workflows', async () =
   assert.equal(data<{ status: string; archived_at: string }>(deleted).status, 'archived');
   assert.equal(data<{ archived_at: string }>(deleted).archived_at, now.toISOString());
 });
+
+
+test('resource API creates scans, exposes status, events, and reruns', async () => {
+  const api = createKhanectResourceApi({ now: () => now });
+  const project = await request(api, 'POST', '/projects', { name: 'Scan Demo' });
+  const website = await request(api, 'POST', '/websites', { project_id: data<{ id: string }>(project).id, name: 'Site', url: 'https://scan.test' });
+  const workflow = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/workflows`, {
+    name: 'Lead intake',
+    goal: 'Capture a qualified lead',
+    safe_inputs: { email: 'lead@example.test' },
+    forbidden_actions: ['charge_card'],
+    success_signals: ['lead appears in CRM'],
+  });
+
+  const scan = await request(api, 'POST', `/workflows/${data<{ id: string }>(workflow).id}/scans`, { mode: 'quick', priority: 'high', metadata: { source: 'test' } });
+  assert.equal(scan.status, 201);
+  assert.equal(data<{ status: string; stage: string; priority: string }>(scan).status, 'queued');
+  assert.equal(data<{ stage: string }>(scan).stage, 'queued');
+  assert.equal(data<{ priority: string }>(scan).priority, 'high');
+
+  const read = await request(api, 'GET', `/scans/${data<{ id: string }>(scan).id}`);
+  assert.equal(read.status, 200);
+  assert.equal(data<{ workflow_id: string }>(read).workflow_id, data<{ id: string }>(workflow).id);
+
+  const events = await request(api, 'GET', `/scans/${data<{ id: string }>(scan).id}/events`);
+  assert.equal(events.status, 200);
+  assert.equal((events.body as { data: Array<{ event_type: string }> }).data[0]?.event_type, 'scan.queued');
+
+  const rerun = await request(api, 'POST', `/scans/${data<{ id: string }>(scan).id}/rerun`, { priority: 'low' });
+  assert.equal(rerun.status, 201);
+  assert.equal(data<{ mode: string; source_scan_id: string; retry_count: number }>(rerun).mode, 'rerun');
+  assert.equal(data<{ source_scan_id: string }>(rerun).source_scan_id, data<{ id: string }>(scan).id);
+  assert.equal(data<{ retry_count: number }>(rerun).retry_count, 1);
+});
+
+test('scan lifecycle endpoints preserve tenant boundaries and validation', async () => {
+  const api = createKhanectResourceApi({ now: () => now });
+  const project = await request(api, 'POST', '/projects', { name: 'Tenant Scan' });
+  const website = await request(api, 'POST', '/websites', { project_id: data<{ id: string }>(project).id, name: 'Site', url: 'https://tenant-scan.test' });
+  const workflow = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/workflows`, { name: 'Flow', goal: 'Do safe thing' });
+
+  const invalid = await request(api, 'POST', `/workflows/${data<{ id: string }>(workflow).id}/scans`, { mode: 'unsafe' });
+  assert.equal(invalid.status, 422);
+  assert.equal((invalid.body as { error: { code: string } }).error.code, 'VALIDATION_FAILED');
+
+  const scan = await request(api, 'POST', `/workflows/${data<{ id: string }>(workflow).id}/scans`, {});
+  const bobRead = await request(api, 'GET', `/scans/${data<{ id: string }>(scan).id}`, undefined, bob);
+  assert.equal(bobRead.status, 404);
+});
