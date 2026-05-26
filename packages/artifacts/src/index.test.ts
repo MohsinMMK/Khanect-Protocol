@@ -7,5 +7,5 @@ test('@khanect/artifacts exposes mock-safe workspace descriptor', () => {
 
   assert.equal(descriptor.name, '@khanect/artifacts');
   assert.equal(descriptor.mockSafe, true);
-  assert.equal(descriptor.readiness, 'partial');
+  assert.equal(descriptor.readiness, 'ready_local');
 });

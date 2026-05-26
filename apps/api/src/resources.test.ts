@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createArtifactRegistry } from '@khanect/artifacts';
+import { generateWorkflowOpenApi } from '@khanect/generators';
 import { createKhanectResourceApi, type ApiResponse } from './resources.js';
 
 const auth = { authorization: 'Bearer mock_alice' };
@@ -163,4 +165,56 @@ test('scan lifecycle endpoints preserve tenant boundaries and validation', async
   const scan = await request(api, 'POST', `/workflows/${data<{ id: string }>(workflow).id}/scans`, {});
   const bobRead = await request(api, 'GET', `/scans/${data<{ id: string }>(scan).id}`, undefined, bob);
   assert.equal(bobRead.status, 404);
+});
+
+test('artifact endpoints list, preview, download, export OpenAPI, and enforce tenant boundaries', async () => {
+  const registry = createArtifactRegistry();
+  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
+  const project = await request(api, 'POST', '/projects', { name: 'Artifact Demo' });
+  const website = await request(api, 'POST', '/websites', { project_id: data<{ id: string }>(project).id, name: 'Site', url: 'https://artifact.test' });
+  const workflow = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/workflows`, { name: 'Contact Intake', goal: 'Create contact' });
+  const scan = await request(api, 'POST', `/workflows/${data<{ id: string }>(workflow).id}/scans`, {});
+
+  const artifactId = 'art_openapi_seed' as const;
+  const spec = generateWorkflowOpenApi({
+    workflowId: data<{ id: typeof artifactId }>(workflow).id as never,
+    scanId: data<{ id: typeof artifactId }>(scan).id as never,
+    artifactId,
+    name: 'Contact Intake',
+    goal: 'Create contact',
+    startUrl: 'https://artifact.test/contact',
+    generatedAt: now.toISOString(),
+    repoAnalysis: { apiHandlers: [{ path: 'src/routes/contact.ts', route: '/api/contact', method: 'POST' }] },
+  });
+  const artifact = registry.createArtifact({
+    projectId: data<{ id: string }>(project).id as never,
+    websiteId: data<{ id: string }>(website).id as never,
+    workflowId: data<{ id: string }>(workflow).id as never,
+    scanId: data<{ id: string }>(scan).id as never,
+    ownerUserId: 'usr_alice',
+    type: 'openapi_spec',
+    content: spec,
+    metadata: { operation_count: 1 },
+    now: now.toISOString(),
+  });
+
+  const list = await request(api, 'GET', `/scans/${data<{ id: string }>(scan).id}/artifacts`);
+  assert.equal(list.status, 200);
+  assert.equal((list.body as { data: Array<{ id: string }> }).data[0]?.id, artifact.id);
+
+  const detail = await request(api, 'GET', `/artifacts/${artifact.id}`);
+  assert.equal(detail.status, 200);
+  assert.equal(data<{ checksum: string }>(detail).checksum.startsWith('sha256:'), true);
+
+  const preview = await request(api, 'GET', `/artifacts/${artifact.id}/preview`);
+  assert.equal(data<{ summary: { path_count: number } }>(preview).summary.path_count, 1);
+
+  const download = await request(api, 'GET', `/artifacts/${artifact.id}/download`);
+  assert.equal(data<{ checksum: string }>(download).checksum, data<{ checksum: string }>(detail).checksum);
+
+  const openapi = await request(api, 'GET', `/artifacts/${artifact.id}/openapi`);
+  assert.equal(data<{ openapi: string }>(openapi).openapi, '3.1.0');
+
+  const bobDetail = await request(api, 'GET', `/artifacts/${artifact.id}`, undefined, bob);
+  assert.equal(bobDetail.status, 404);
 });
