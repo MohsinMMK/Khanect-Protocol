@@ -1,6 +1,6 @@
 # TP-009: Web Shell, Design System, And Onboarding Dashboard — Status
 
-**Current Step:** Step 2: Implement deliverables
+**Current Step:** Step 3: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
@@ -44,8 +44,9 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
+- [ ] Verify R004 fixes with targeted web build/lint/test before full suite
 - [ ] FULL test suite passing
 - [ ] Integration/smoke checks complete where applicable
 - [ ] All failures fixed or documented with evidence
