@@ -1,10 +1,10 @@
 # TP-010: CLI Foundation, Mock Login, And Project Link — Status
 
-**Current Step:** Step 2: Implement deliverables
+**Current Step:** Step 3: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 10
+**Review Counter:** 11
 **Iteration:** 1
 **Size:** M
 
@@ -50,12 +50,12 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] FULL test suite passing
-- [ ] Integration/smoke checks complete where applicable
-- [ ] All failures fixed or documented with evidence
-- [ ] Build passes
+- [ ] Run full gate `pnpm lint && pnpm test && pnpm build` and capture pass/fail evidence
+- [ ] Run built CLI smoke checks with temp `KHANECT_CONFIG_HOME` and temp `--cwd`: `version --json`, `doctor --json`, `login --json`, `whoami --json`, `project link --json`, `project unlink --json`, and auth-required error path
+- [ ] Verify smoke output and persisted files do not contain raw token/API URL query secrets
+- [ ] Fix all failures or document pre-existing/blocking failures with exact command evidence
 
 ---
 
@@ -123,3 +123,4 @@ Step 1 plan:
 | 2026-05-26 12:55 | Review R008 | code Step 2: REVISE |
 | 2026-05-26 12:58 | Review R009 | code Step 2: REVISE |
 | 2026-05-26 13:00 | Review R010 | code Step 2: APPROVE |
+| 2026-05-26 13:00 | Review R011 | plan Step 3: REVISE |
