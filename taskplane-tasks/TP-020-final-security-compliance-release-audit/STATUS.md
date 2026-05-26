@@ -31,13 +31,15 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-> ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
+> ⚠️ Hydrate: Expanded on 2026-05-26 based on repo inspection, docs, and TP-016 dependency exception.
 
 - [ ] Run whole-repo security/compliance audit against documented controls and implemented behavior
+- [ ] Add typed final release audit model/tests in `packages/readiness` that converts audited controls, dependency exceptions, and validation evidence into launch decision
 - [ ] Fix release-blocking security/test/docs issues or defer with explicit blockers
 - [ ] Produce release readiness summary with remaining risks, test evidence, and launch decision
+- [ ] Update required release/security/backlog docs with implemented behavior and TP-016 blocker
 - [ ] Run targeted tests for changed packages/apps
 
 ---
