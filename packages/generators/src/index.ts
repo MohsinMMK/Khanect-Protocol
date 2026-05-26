@@ -13,3 +13,4 @@ export function describeWorkspace(): KhanectDescriptor {
 }
 
 export * from './openapi.js';
+export * from './mcp.js';

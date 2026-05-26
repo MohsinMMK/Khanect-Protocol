@@ -43,3 +43,14 @@ test('artifact registry increments versions per scan and type', () => {
   assert.equal(second.version, 'v2');
   assert.deepEqual(registry.listArtifacts({ scanId: base.scanId }).map((artifact) => artifact.id), [first.id, second.id]);
 });
+
+test('artifact registry uses MCP and generative UI content types and summaries', () => {
+  const registry = createArtifactRegistry();
+  const mcp = registry.createArtifact({ ...base, type: 'mcp_bundle', content: { kind: 'khanect.mcp_bundle', tools: [{ name: 'crm_create_contact' }], policy_config: {} } });
+  const ui = registry.createArtifact({ ...base, type: 'generative_ui_examples', content: { kind: 'khanect.generative_ui_examples', components: [{ component: 'action_result' }] } });
+
+  assert.equal(mcp.content_type, 'application/vnd.khanect.mcp-bundle+json');
+  assert.equal(ui.content_type, 'application/vnd.khanect.generative-ui+json');
+  assert.equal(registry.previewArtifact(mcp.id)!.summary.tool_count, 1);
+  assert.equal(registry.previewArtifact(ui.id)!.summary.component_count, 1);
+});

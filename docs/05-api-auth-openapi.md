@@ -657,6 +657,7 @@ Current implementation note:
 
 - `packages/artifacts` provides a mock-first per-instance `ArtifactRegistry` used by tests and the local API. It stores immutable cloned content plus metadata, assigns `vN` per `(scan_id, type)`, computes `sha256:` checksums from canonical JSON, and exposes preview/download helpers without global mutable state.
 - Generated OpenAPI artifacts use `type: "openapi_spec"`, `content_type: "application/vnd.oai.openapi+json"`, and `schema_version: "v1"` unless caller overrides.
+- Generated MCP bundle artifacts use `type: "mcp_bundle"`, default `content_type: "application/vnd.khanect.mcp-bundle+json"`, and previews summarize `tool_count`; Generative UI example artifacts use `type: "generative_ui_examples"`, default `content_type: "application/vnd.khanect.generative-ui+json"`, and previews summarize `component_count`.
 
 ### 10.9 OAuth / Target Auth Connection
 
@@ -1385,6 +1386,7 @@ Current implementation note:
 
 - `packages/generators` exports `generateWorkflowOpenApi` and `validateGeneratedOpenApi` for deterministic mock-first generation. It accepts workflow/scan/artifact IDs, start URL, workflow goal, optional URL evidence, optional repository route/API/schema evidence, confidence/readiness, and required scopes.
 - Generated specs use OpenAPI `3.1.0`, stable unique operation IDs, a `targetAuth` bearer security scheme, request/response schemas, synthetic examples, and root plus per-operation `x-khanect` metadata containing workflow, scan, artifact, confidence, readiness, scopes, evidence refs, timestamp, and version.
+- `packages/generators` also exports `generateMcpBundle` and `validateMcpBundle`. The MCP generator consumes a generated `OpenApiDocument` plus source/target artifact IDs and emits a mock-safe bundle with manifest, tool definitions, tool map, schemas, policy config, hosted/local runtime manifests, and `x_khanect` lineage. Tool names are normalized to unique lowercase snake_case names no longer than 64 characters; side effects, confirmation defaults, scopes, readiness, and the docs-aligned `status`/`meta` output envelope are validated locally without external services.
 
 ### 21.1 Operation example
 

@@ -166,6 +166,8 @@ export function canonicalize(value: ArtifactContent): string {
 
 function defaultContentType(type: ArtifactType): string {
   if (type === 'openapi_spec') return 'application/vnd.oai.openapi+json';
+  if (type === 'mcp_bundle') return 'application/vnd.khanect.mcp-bundle+json';
+  if (type === 'generative_ui_examples') return 'application/vnd.khanect.generative-ui+json';
   return 'application/json';
 }
 
@@ -173,10 +175,14 @@ function summarizeContent(content: ArtifactContent): JsonObject {
   if (typeof content === 'string') return { kind: 'text', length: content.length };
   if (Array.isArray(content)) return { kind: 'array', items: content.length };
   const paths = content.paths && typeof content.paths === 'object' && !Array.isArray(content.paths) ? Object.keys(content.paths as JsonObject) : [];
+  const tools = Array.isArray(content.tools) ? content.tools : [];
+  const components = Array.isArray(content.components) ? content.components : [];
   return {
     kind: 'json',
     top_level_keys: Object.keys(content),
     path_count: paths.length,
+    tool_count: tools.length,
+    component_count: components.length,
     title: typeof content.info === 'object' && content.info && !Array.isArray(content.info) ? String((content.info as JsonObject).title ?? '') : '',
   };
 }
