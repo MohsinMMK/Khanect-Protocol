@@ -1,6 +1,6 @@
 # TP-012: URL Extraction And Repository Analysis With Safe Mocks — Status
 
-**Current Step:** Step 3: Testing & Verification
+**Current Step:** Step 4: Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -61,11 +61,11 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -81,6 +81,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Production Firecrawl/browser extraction, DNS-resolved SSRF, authenticated target-site wrapper, remote repo cloning, object storage, and production queue adapters remain out of TP-012 safe-mock scope. | Deferred to future owning tasks; current implementation is fixture-only and non-destructive. | STATUS Blockers/Notes, docs/02-trd.md, docs/09-security-compliance.md |
 
 ---
 
