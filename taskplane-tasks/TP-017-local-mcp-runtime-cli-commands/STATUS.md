@@ -1,6 +1,6 @@
 # TP-017: Local MCP Runtime And CLI Commands — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -31,12 +31,16 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
 - [ ] Implement local MCP runtime loader for generated bundles and policy envelopes
+  - [ ] Runtime loads/validates generated bundle JSON and exposes safe tool summaries
+  - [ ] Runtime invokes mock tool envelopes with policy confirmations/destructive blocking
 - [ ] Add CLI mcp run/tools commands with mock bundle fixtures
+  - [ ] CLI tools command lists bundle tools in human and JSON formats
+  - [ ] CLI run command invokes tool with JSON input plus confirmation flags
 - [ ] Add tests for runtime tool listing, invocation envelopes, policy confirmations, and CLI output
 - [ ] Run targeted tests for changed packages/apps
 
