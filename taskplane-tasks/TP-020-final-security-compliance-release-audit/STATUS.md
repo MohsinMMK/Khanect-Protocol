@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 2
+**Review Counter:** 3
 **Iteration:** 2
 **Size:** M
 
@@ -41,6 +41,7 @@
 - [x] Produce release readiness summary with remaining risks, test evidence, and launch decision
 - [x] Update required release/security/backlog docs with implemented behavior and TP-016 blocker
 - [x] Run targeted tests for changed packages/apps
+- [ ] Add release-ready, validation-blocked, and unsupported-claims guard test coverage requested by R003
 
 ---
 
@@ -68,6 +69,8 @@
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
 | 1 | plan | Step 1 | APPROVE | `.reviews/` |
+| 2 | plan | Step 2 | APPROVE | `.reviews/R002-plan-step2.md` |
+| 3 | code | Step 2 | REVISE | `.reviews/R003-code-step2.md` |
 
 ---
 
@@ -112,3 +115,4 @@ Step 1 defer policy: do not invent production OAuth/OIDC, real secret manager/KM
 Release readiness summary: launch decision is `not_release_ready` for external beta/release while TP-016 remains skipped/incomplete. Mock-first beta foundation has implemented auth/tenant audit, redaction, artifact/readiness helpers, local MCP runtime, billing/usage/audit UI contracts, and docs-aligned launch gates. Remaining risks: TP-016 patch apply safety blocker; hosted runtime production controls deferred; real browser/SSRF sandbox deferred; public security/support contact and formal sign-off deferred. Test evidence so far: `pnpm --filter @khanect/readiness lint && pnpm --filter @khanect/readiness test` passed (6 tests) after adding final release audit model; full `pnpm lint && pnpm test && pnpm build` pending Step 3.
 | 2026-05-26 18:11 | Review R001 | plan Step 1: APPROVE |
 | 2026-05-26 18:12 | Review R002 | plan Step 2: APPROVE |
+| 2026-05-26 18:17 | Review R003 | code Step 2: REVISE |
