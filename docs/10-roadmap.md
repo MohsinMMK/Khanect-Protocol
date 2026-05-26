@@ -364,6 +364,11 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 - Beta feedback loop, support triage process, request ID search, known-limitations page.
 - GTM launch materials aligned with local-first and hosted-gated claims.
 
+**Current implementation note**
+
+- Mock-first control API exposes same-tenant activation analytics, funnel summaries, and redacted audit event listing from scan events, hosted usage mocks, and audit sink records. Dashboard view-model contracts render activation metrics, readiness distribution, request-ID support traces, audit filters, and a beta launch checklist without raw sensitive payloads.
+- Production analytics warehouse, real support contact/rota, immutable audit storage, and public beta demo app selection remain deferred launch-readiness decisions.
+
 **Dependencies**
 
 - Phases 1-7 exit gates.

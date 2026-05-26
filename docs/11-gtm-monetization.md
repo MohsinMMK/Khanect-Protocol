@@ -246,6 +246,8 @@ Support must be able to trace:
 - audit events,
 - readiness status and blocker reason.
 
+Current mock support UI contracts show redacted audit events, request IDs, failure/policy-block counts, and beta checklist gates. Public support contact, incident rota, and support drill evidence remain launch blockers before external beta.
+
 Support posture: diagnose evidence and next action, not promise black-box automation.
 
 ## 10. Messaging Guardrails
@@ -310,6 +312,8 @@ GTM can launch external beta only when:
 - marketing copy states beta limits and avoids certification claims.
 
 ## 12. Metrics Model
+
+Current mock implementation exposes activation analytics and funnel summaries for connected websites, linked repositories, workflow scans, artifact review, local MCP readiness, hosted publish, usage visibility, readiness distribution, failed scans, policy-blocked calls, and support request IDs. These metrics are in-memory/control-plane derived for beta validation; warehouse instrumentation, export format, retention windows, and attribution vendor are deferred until production analytics decisions.
 
 | Metric | Stage | Owner | Why it matters |
 | --- | --- | --- | --- |

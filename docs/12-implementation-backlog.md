@@ -509,6 +509,8 @@ Task candidates:
 
 **Target outcome:** Plans, Stripe billing, hosted usage metering, quotas, and outcome analytics support monetization without bypassing security gates.
 
+**Current implementation note:** Mock control API and dashboard contracts expose activation analytics, funnel stages, hosted usage summaries, readiness distribution, and support signals from in-memory scan/audit/usage state. Real Stripe metering persistence, analytics warehouse export, and retention policy remain deferred.
+
 | Field | Value |
 | --- | --- |
 | Phase | 7 Hosted MCP, billing, usage, and audit |
@@ -566,6 +568,8 @@ Task candidates:
 ### E19 — Beta Launch Hardening, Support, And GTM Readiness
 
 **Target outcome:** External beta only starts when product, security, support, docs, analytics, and GTM claims match actual readiness.
+
+**Current implementation note:** Dashboard view models now render a beta launch checklist covering product path, hosted gates, docs/onboarding, support traceability, and GTM claim review. Public support contact, incident rota, canonical CRM demo app, and external launch approval evidence remain explicit deferred decisions.
 
 | Field | Value |
 | --- | --- |

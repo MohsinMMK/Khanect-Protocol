@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createBillingSubscriptionMock, createMockUsageEvent, getBillingPlan } from '@khanect/billing';
 import {
+  createAnalyticsDashboardViewModel,
   createArtifactPreviewViewModel,
+  createAuditLogReviewViewModel,
+  createBetaLaunchChecklistViewModel,
   createBillingUsageDashboardViewModel,
   createDashboardViewModel,
   createDemoApiContracts,
@@ -30,7 +33,7 @@ test('web shell includes required navigation routes and active badge', () => {
 
   assert.deepEqual(
     routes.map((route) => route.id),
-    ['dashboard', 'websites', 'workflows', 'scans', 'artifacts', 'settings'],
+    ['dashboard', 'websites', 'workflows', 'scans', 'artifacts', 'analytics', 'audit', 'settings'],
   );
   assert.equal(routes.find((route) => route.id === 'workflows')?.badge?.ariaLabel, 'Workflows navigation: Current');
 });
@@ -163,4 +166,38 @@ test('billing dashboard view model renders plan limits, usage risk, invoice, ser
   assert.equal(dashboard.hostedPublishEntitled, true);
   assert.equal(dashboard.serverCards[0]?.title, 'CRM hosted mock');
   assert.equal(dashboard.recentUsage[0]?.label, 'crm_create_contact · success');
+});
+
+test('analytics dashboard view model summarizes launch metrics, readiness, funnel, and support signals', () => {
+  const dashboard = createAnalyticsDashboardViewModel({
+    generated_at: '2026-05-26T00:00:00.000Z',
+    metrics: [
+      { label: 'Connected websites', value: 1, status: 'ready_local', description: 'One website ready' },
+      { label: 'Recovery events', value: 2, status: 'warning', description: 'Needs support review' },
+    ],
+    readiness_distribution: { needs_setup: 1, blocked: 0, partial: 1, ready_local: 2, ready_hosted: 1 },
+    support_signals: { failed_scans: 1, policy_blocked_calls: 1, request_ids: ['req_one'] },
+    funnel_stages: [{ id: 'hosted_publish', label: 'Hosted published', count: 1, dropoff_risk: 'medium', next_action: 'Publish only ready_hosted workflows' }],
+  });
+
+  assert.equal(dashboard.title, 'Activation analytics');
+  assert.equal(dashboard.metricCards[0]?.title, 'Connected websites: 1');
+  assert.equal(dashboard.readinessCards.find((card) => card.title === 'ready_hosted: 1')?.tone, 'success');
+  assert.match(dashboard.supportCard.description ?? '', /req_one/);
+  assert.equal(dashboard.funnelCards[0]?.tone, 'warning');
+});
+
+test('audit review and beta launch checklist avoid secrets and expose support gates', () => {
+  const audit = createAuditLogReviewViewModel({
+    events: [{ id: 'aud_one', action: 'support.trace_viewed', resource_type: 'support_trace', severity: 'warning', request_id: 'req_one', metadata: { api_key: '[REDACTED]', note: 'safe' }, created_at: '2026-05-26T00:00:00.000Z' }],
+  });
+  const emptyAudit = createAuditLogReviewViewModel({ events: [] });
+  const checklist = createBetaLaunchChecklistViewModel({ localMcpReady: true, hostedGatesReady: true, docsReady: true, supportReady: false, gtmClaimsReviewed: true });
+
+  assert.equal(audit.eventCards[0]?.requestIdLabel, 'req_one');
+  assert.deepEqual(audit.eventCards[0]?.metadataKeys, ['api_key', 'note']);
+  assert.equal(emptyAudit.emptyState?.title, 'No audit events match filters');
+  assert.equal(checklist.launchGateBadge.label, '4/5 gates ready');
+  assert.equal(checklist.sections.find((section) => section.title === 'Support traceability')?.tone, 'danger');
+  assert.equal(checklist.supportReadiness.primaryAction.href, '/audit');
 });

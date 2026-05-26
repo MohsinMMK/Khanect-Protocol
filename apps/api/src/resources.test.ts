@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createArtifactRegistry } from '@khanect/artifacts';
 import { generateWorkflowOpenApi } from '@khanect/generators';
+import { apiAuditSink } from './auth.js';
 import { createKhanectResourceApi, type ApiResponse } from './resources.js';
 
 const auth = { authorization: 'Bearer mock_alice' };
@@ -364,4 +365,68 @@ test('hosted MCP mocks block unready publish and enforce tenant isolation', asyn
   assert.equal(bobRead.status, 404);
   const bobUsage = await request(api, 'GET', '/usage/events', undefined, bob, { project_id: data<{ id: string }>(project).id });
   assert.equal(bobUsage.status, 404);
+});
+
+test('analytics and audit endpoints aggregate activation signals and preserve tenant-safe redaction', async () => {
+  apiAuditSink.clear();
+  const registry = createArtifactRegistry();
+  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
+  const project = await request(api, 'POST', '/projects', { name: 'Analytics Demo', metadata: { billing_plan: 'pro' } });
+  const projectId = data<{ id: string }>(project).id;
+  const website = await request(api, 'POST', '/websites', { project_id: projectId, name: 'Analytics Site', url: 'https://analytics.test' });
+  const websiteId = data<{ id: string }>(website).id;
+  const repo = await request(api, 'POST', `/websites/${websiteId}/repositories`, { provider: 'github', repo_url: 'https://github.com/acme/analytics' });
+  assert.equal(repo.status, 201);
+  const workflow = await request(api, 'POST', `/websites/${websiteId}/workflows`, { name: 'Lead intake', goal: 'Create contact' });
+  const workflowId = data<{ id: string }>(workflow).id;
+  const scan = await request(api, 'POST', `/workflows/${workflowId}/scans`, {});
+  const scanId = data<{ id: string }>(scan).id;
+  await request(api, 'PATCH', `/workflows/${workflowId}`, { readiness: 'ready_local' });
+  const artifact = registry.createArtifact({
+    projectId: projectId as never,
+    websiteId: websiteId as never,
+    workflowId: workflowId as never,
+    scanId: scanId as never,
+    ownerUserId: 'usr_alice',
+    type: 'mcp_bundle',
+    content: { tools: [{ name: 'crm_create_contact' }] },
+    readiness: 'ready_hosted',
+    now: now.toISOString(),
+  });
+  const created = await request(api, 'POST', '/mcp-servers', { artifact_id: artifact.id, scopes: ['contacts.create'], label: 'Analytics hosted mock' });
+  await request(api, 'POST', `/mcp-servers/${data<{ id: string }>(created).id}/publish`, {});
+  apiAuditSink.write({
+    actorUserId: 'usr_alice',
+    projectId: projectId as never,
+    websiteId: websiteId as never,
+    resourceType: 'support_trace',
+    resourceId: 'req_secret',
+    action: 'support.trace_viewed',
+    severity: 'warning',
+    requestId: 'req_secret',
+    metadata: { api_key: 'sk_live_should_redact', note: 'safe' },
+    now,
+  });
+
+  const analytics = await request(api, 'GET', '/analytics/activation', undefined, auth, { project_id: projectId });
+  assert.equal(analytics.status, 200);
+  const metrics = data<{ metrics: Array<{ label: string; value: number }>; hosted_usage: { billable_calls: number }; support_signals: { policy_blocked_calls: number; request_ids: string[] } }>(analytics);
+  assert.equal(metrics.metrics.find((metric) => metric.label === 'Connected websites')?.value, 1);
+  assert.equal(metrics.metrics.find((metric) => metric.label === 'Linked repositories')?.value, 1);
+  assert.equal(metrics.hosted_usage.billable_calls, 1);
+  assert.equal(metrics.support_signals.policy_blocked_calls, 1);
+  assert.ok(metrics.support_signals.request_ids.includes('req_test'));
+
+  const funnel = await request(api, 'GET', '/analytics/funnel', undefined, auth, { project_id: projectId });
+  assert.equal(data<{ stages: Array<{ id: string; count: number }> }>(funnel).stages.find((stage) => stage.id === 'hosted_publish')?.count, 1);
+
+  const audit = await request(api, 'GET', '/audit/events', undefined, auth, { project_id: projectId, action: 'support.trace_viewed' });
+  assert.equal(audit.status, 200);
+  const event = (audit.body as { data: Array<{ action: string; metadata: Record<string, unknown>; request_id: string }> }).data[0];
+  assert.equal(event?.action, 'support.trace_viewed');
+  assert.equal(event?.metadata.api_key, '[REDACTED]');
+  assert.equal(event?.metadata.note, 'safe');
+
+  const bobAudit = await request(api, 'GET', '/audit/events', undefined, bob, { project_id: projectId });
+  assert.equal(bobAudit.status, 404);
 });

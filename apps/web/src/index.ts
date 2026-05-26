@@ -12,7 +12,7 @@ export const WEB_DESCRIPTOR = {
 
 export type KhanectDescriptor = typeof WEB_DESCRIPTOR;
 
-export type ShellRouteId = 'dashboard' | 'websites' | 'workflows' | 'scans' | 'artifacts' | 'settings';
+export type ShellRouteId = 'dashboard' | 'websites' | 'workflows' | 'scans' | 'artifacts' | 'analytics' | 'audit' | 'settings';
 
 export interface ShellRoute {
   id: ShellRouteId;
@@ -140,6 +140,45 @@ export interface BillingUsageDashboardViewModel {
   nextAction: EmptyStateViewModel;
 }
 
+export interface AnalyticsMetricInput {
+  label: string;
+  value: number;
+  status: string;
+  description: string;
+}
+
+export interface AnalyticsDashboardViewModel {
+  title: string;
+  generatedAt: string;
+  metricCards: readonly CardViewModel[];
+  readinessCards: readonly CardViewModel[];
+  supportCard: CardViewModel;
+  funnelCards: readonly CardViewModel[];
+}
+
+export interface AuditEventViewModel {
+  id: string;
+  title: string;
+  badge: BadgeViewModel;
+  description: string;
+  requestIdLabel: string;
+  metadataKeys: readonly string[];
+}
+
+export interface AuditLogReviewViewModel {
+  title: string;
+  filterSummary: string;
+  eventCards: readonly AuditEventViewModel[];
+  emptyState?: EmptyStateViewModel;
+}
+
+export interface BetaLaunchChecklistViewModel {
+  title: string;
+  launchGateBadge: BadgeViewModel;
+  sections: readonly CardViewModel[];
+  supportReadiness: EmptyStateViewModel;
+}
+
 export interface WebShellViewModel {
   descriptor: KhanectDescriptor;
   routes: readonly ShellRoute[];
@@ -205,6 +244,8 @@ export function createShellRoutes(activeRoute: ShellRouteId): readonly ShellRout
     { id: 'workflows', label: 'Workflows', href: '/workflows', icon: 'workflow', description: 'Workflow scans and intake' },
     { id: 'scans', label: 'Scans', href: '/scans', icon: 'activity', description: 'Scan progress and logs' },
     { id: 'artifacts', label: 'Artifacts', href: '/artifacts', icon: 'package', description: 'OpenAPI, MCP, patches, reports' },
+    { id: 'analytics', label: 'Analytics', href: '/analytics', icon: 'chart-line', description: 'Activation, readiness, hosted usage, and support signals' },
+    { id: 'audit', label: 'Audit', href: '/audit', icon: 'shield-check', description: 'Redacted request ID and control-plane audit trail' },
     { id: 'settings', label: 'Settings', href: '/settings', icon: 'settings', description: 'Workspace and local setup' },
   ];
 
@@ -442,6 +483,111 @@ export function createBillingUsageDashboardViewModel(input: {
   };
 }
 
+export function createAnalyticsDashboardViewModel(input: {
+  generated_at: string;
+  metrics: readonly AnalyticsMetricInput[];
+  readiness_distribution: Record<string, number>;
+  support_signals: { failed_scans: number; policy_blocked_calls: number; request_ids: readonly string[] };
+  funnel_stages?: readonly { id: string; label: string; count: number; dropoff_risk: 'low' | 'medium' | 'high'; next_action: string }[];
+}): AnalyticsDashboardViewModel {
+  const metricCards = input.metrics.map((metric) => createCard({
+    title: `${metric.label}: ${metric.value}`,
+    description: metric.description,
+    status: metric.status,
+    actions: [createAction('Inspect metric', 'outline', `/analytics?metric=${encodeURIComponent(metric.label)}`)],
+  }));
+  const readinessCards = Object.entries(input.readiness_distribution).map(([status, count]) => createCard({
+    title: `${status}: ${count}`,
+    description: 'Workflow and scan readiness distribution for launch triage.',
+    status,
+    actions: [createAction('Filter readiness', 'outline', `/analytics/readiness/${status}`)],
+  }));
+  const supportRequestIds = input.support_signals.request_ids.join(', ') || 'No request IDs yet';
+  return {
+    title: 'Activation analytics',
+    generatedAt: input.generated_at,
+    metricCards,
+    readinessCards,
+    supportCard: createCard({
+      title: `${input.support_signals.failed_scans} failed scans · ${input.support_signals.policy_blocked_calls} policy blocks`,
+      description: `Recent support request IDs: ${supportRequestIds}`,
+      status: input.support_signals.failed_scans > 0 ? 'blocked' : 'ready_local',
+      actions: [createAction('Open support trace', 'primary', '/audit?source=analytics')],
+    }),
+    funnelCards: (input.funnel_stages ?? []).map((stage) => createCard({
+      title: `${stage.label}: ${stage.count}`,
+      description: `${stage.dropoff_risk} drop-off risk · ${stage.next_action}`,
+      status: stage.dropoff_risk === 'high' ? 'blocked' : stage.dropoff_risk === 'medium' ? 'partial' : 'ready_local',
+      actions: [createAction('Open funnel stage', 'outline', `/analytics/funnel/${stage.id}`)],
+    })),
+  };
+}
+
+export function createAuditLogReviewViewModel(input: {
+  events: readonly { id: string; action: string; resource_type: string; severity: string; request_id?: string | null; metadata?: Record<string, unknown>; created_at: string }[];
+  filterSummary?: string;
+}): AuditLogReviewViewModel {
+  const eventCards = input.events.map((event) => ({
+    id: event.id,
+    title: `${event.action} · ${event.resource_type}`,
+    badge: createBadge(event.severity, event.severity, `Audit severity for ${event.action}`),
+    description: `${event.created_at} · ${Object.keys(event.metadata ?? {}).length} redacted metadata fields`,
+    requestIdLabel: event.request_id ?? 'No request ID',
+    metadataKeys: Object.keys(event.metadata ?? {}).sort(),
+  }));
+  const viewModel: AuditLogReviewViewModel = {
+    title: 'Audit trail review',
+    filterSummary: input.filterSummary ?? 'Showing same-tenant redacted audit events',
+    eventCards,
+  };
+  if (eventCards.length === 0) {
+    return {
+      ...viewModel,
+      emptyState: createEmptyState({
+        title: 'No audit events match filters',
+        description: 'Try another request ID, action, severity, or project filter.',
+        primaryAction: createAction('Clear filters', 'primary', '/audit'),
+        iconLabel: 'Empty audit search',
+      }),
+    };
+  }
+  return viewModel;
+}
+
+export function createBetaLaunchChecklistViewModel(input: {
+  localMcpReady: boolean;
+  hostedGatesReady: boolean;
+  docsReady: boolean;
+  supportReady: boolean;
+  gtmClaimsReviewed: boolean;
+}): BetaLaunchChecklistViewModel {
+  const sections = [
+    { title: 'Product path', description: 'Website → workflow scan → artifacts → local MCP story can repeat.', ready: input.localMcpReady, href: '/analytics/funnel/local_mcp' },
+    { title: 'Hosted gates', description: 'Hosted publish requires ready_hosted, scopes, audit, usage, pause/rollback, and billing controls.', ready: input.hostedGatesReady, href: '/mcp-servers' },
+    { title: 'Docs and onboarding', description: 'CLI install, local MCP, artifact preview, hosted publish, troubleshooting, and known limits are documented.', ready: input.docsReady, href: '/settings/docs' },
+    { title: 'Support traceability', description: 'Support can search request IDs across scans, artifacts, usage, and audit events without secrets.', ready: input.supportReady, href: '/audit' },
+    { title: 'GTM claim review', description: 'Marketing copy avoids unsupported production safety or compliance certification claims.', ready: input.gtmClaimsReviewed, href: '/settings/launch' },
+  ];
+  const readyCount = sections.filter((section) => section.ready).length;
+  return {
+    title: 'Beta launch checklist',
+    launchGateBadge: createBadge(`${readyCount}/${sections.length} gates ready`, readyCount === sections.length ? 'ready_hosted' : 'partial', 'Beta launch readiness'),
+    sections: sections.map((section) => createCard({
+      title: section.title,
+      description: section.description,
+      status: section.ready ? 'ready_local' : 'blocked',
+      actions: [createAction(section.ready ? 'Review evidence' : 'Resolve gate', section.ready ? 'outline' : 'primary', section.href)],
+    })),
+    supportReadiness: createEmptyState({
+      title: input.supportReady ? 'Support traceability ready' : 'Support drill required',
+      description: input.supportReady ? 'Request IDs, audit events, usage events, and failure taxonomy are linked for beta support.' : 'Run support request-ID drill before external beta.',
+      primaryAction: createAction('Open audit trail', 'primary', '/audit'),
+      secondaryAction: createAction('Review known limits', 'link', '/settings/launch/known-limits'),
+      iconLabel: 'Beta support readiness',
+    }),
+  };
+}
+
 export function createReadinessReportViewModel(input: {
   scan_id: string;
   status: ReadinessStatus;
@@ -482,8 +628,8 @@ export function createWebShell(activeRoute: ShellRouteId = 'dashboard'): WebShel
     },
     securityNotes: [
       'Mock contracts never call external websites or third-party APIs.',
-      'Secret values are not rendered in dashboard state.',
-      'Publish and hosted runtime actions stay disabled until later readiness gates exist.',
+      'Secret values are not rendered in dashboard, analytics, or audit state.',
+      'Publish and hosted runtime actions stay disabled unless readiness, usage, audit, and billing gates pass.',
     ],
   };
 }
