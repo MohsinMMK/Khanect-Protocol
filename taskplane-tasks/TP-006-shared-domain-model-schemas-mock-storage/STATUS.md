@@ -22,11 +22,11 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -89,8 +89,17 @@
 
 *None*
 
+Deferred by Step 1 plan: external DB/RLS migrations, real secret manager integration, workspace membership authorization, billing provider IDs, and hosted runtime deployment are outside TP-006 scope; this task implements mock-first schemas/storage only and preserves those features as future integration points.
+
 ---
 
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 1 implementation plan:
+- Modify `packages/shared/src/index.ts` and tests to export dependency-free TypeScript domain models, branded prefixed IDs, lifecycle/status unions, lightweight validators/parsers, serialization helpers, and safe metadata validation matching `docs/08-data-model.md` + `docs/05-api-auth-openapi.md`.
+- Modify `packages/storage/src/index.ts` and tests to provide in-memory mock persistence over shared schemas, including CRUD/list helpers for core beta entities and mandatory tenant/owner/project boundaries.
+- Update `packages/storage/package.json` if package needs explicit workspace dependency on `@khanect/shared`; avoid adding external runtime deps unless required.
+- Update `docs/08-data-model.md` and `docs/05-api-auth-openapi.md` with implemented mock schema/storage behavior; only review other listed docs for affected scope.
+- Run targeted package tests during implementation, then full `pnpm lint && pnpm test && pnpm build` in verification.
