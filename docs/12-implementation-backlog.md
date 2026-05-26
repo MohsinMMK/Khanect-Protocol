@@ -1,330 +1,688 @@
 # Implementation Backlog
 
-## 1. Build Strategy
-
-Build Khanect Protocol in vertical slices. Each slice should produce a working capability that can be demoed and verified. Avoid building all dashboard screens before workers exist or all workers before the CLI can consume outputs.
-
-Suggested sequence:
-
-1. SaaS shell and data model.
-2. CLI login/project linking.
-3. Workflow scan lifecycle.
-4. URL and repo signal extraction.
-5. Artifact generation.
-6. Verification and reports.
-7. Local MCP runtime.
-8. Hosted MCP and billing.
-9. Beta polish and launch.
-
-## 2. Epic 1: SaaS Shell
-
-Goal: create the baseline app, API, auth, database, and dashboard shell.
-
-Stories:
-
-- As a user, I can sign up with email or OAuth.
-- As a user, I can see a website portfolio dashboard.
-- As a user, I can create a website record with a URL.
-- As a developer, I can view FastAPI Swagger docs.
-- As an operator, I can see audit records for sensitive actions.
-- As a frontend developer, I can use Vite+ as the unified JavaScript/TypeScript toolchain for create, install, dependency updates, env setup, upgrades, dev, check, test, build, preview, package scripts, hooks, staged checks, shadcn commands, and future npm-distributed CLI workflows.
-- As a frontend developer, I can initialize the dashboard UI from root `DESIGN.md` using shadcn preset `b7qSYDHIyh` with Base UI primitives.
-
-Acceptance criteria:
-
-- Authenticated routes require session.
-- Website records are scoped to owner.
-- Dashboard home shows empty and connected states.
-- JavaScript/TypeScript tooling uses Vite+ (`vp`) instead of standalone Vite or Bun-first scripts.
-- `vp test` is used for the built-in Vite+ test path, while `vp run test` is reserved for package scripts or configured tasks.
-- FastAPI, Python workers, database migrations, and infrastructure commands keep native tooling unless explicitly wrapped by a repo script.
-- Frontend styling follows root `DESIGN.md`: `base-luma`, olive semantic tokens, Hugeicons, Outfit, Instrument Sans, and `--base base`.
-- API exposes OpenAPI docs.
-- Basic RLS/ownership checks are implemented.
-
-## 3. Epic 2: Data Model And Security Foundation
-
-Goal: implement schema and security boundaries needed before generation.
-
-Stories:
-
-- As a system, I can store websites, workflows, scans, events, artifacts, and usage.
-- As a user, I cannot access another user's records.
-- As a user, I can add target-site auth metadata without exposing secrets.
-- As an operator, logs redact sensitive data.
-
-Acceptance criteria:
-
-- Core tables exist.
-- Owner checks are enforced.
-- Secret references are separate from normal metadata.
-- Audit logs are written for website and credential actions.
-
-## 4. Epic 3: CLI Foundation
-
-Goal: make CLI the first-class developer path.
-
-Stories:
-
-- As a developer, I can authenticate with `khanect login`.
-- As a developer, I can inspect CLI health with `khanect doctor`.
-- As a developer, I can link a local repo with `khanect project link`.
-- As a developer, I can connect a website from the CLI.
-- As a developer, I can check website/project status.
-- As an IDE agent, I can request JSON output from supported commands.
-
-Acceptance criteria:
-
-- CLI token is stored safely.
-- `.khanect/project.json` contains no secrets.
-- Project linking records repo fingerprint.
-- Global flags include API URL, profile, project, website, output, verbosity, and color controls.
-- CLI supports stable text and JSON output envelopes.
-- CLI exposes version, update, doctor, completion, and non-secret config commands.
-- CLI errors include next actions.
-
-## 5. Epic 4: Workflow Intake
-
-Goal: capture one workflow and guided hints.
-
-Stories:
-
-- As a user, I can create a workflow from the dashboard.
-- As a developer, I can create a workflow from the CLI.
-- As a user, I can provide start URL, entities, safe inputs, and forbidden actions.
-- As a user, I can edit workflow hints before a scan.
-
-Acceptance criteria:
-
-- Workflow is tied to one website.
-- Hints are stored as structured data.
-- Forbidden actions are visible in scan reports.
-- The UI and CLI use the same API.
-
-## 6. Epic 5: Scan Lifecycle
-
-Goal: create asynchronous scan jobs with progress.
-
-Stories:
-
-- As a user, I can start a scan for a workflow.
-- As a user, I can see scan stage and progress.
-- As a system, I can store scan events.
-- As a system, I can move scans/readiness to `needs_setup` or `blocked`.
-
-Acceptance criteria:
-
-- Scan states match documented lifecycle.
-- Events are visible through API and dashboard.
-- Retry count is recorded.
-- Failed scans explain cause and next action.
-
-## 7. Epic 6: URL Extraction
-
-Goal: integrate Firecrawl for workflow page extraction.
-
-Stories:
-
-- As a system, I can extract markdown and structured page data from the start URL.
-- As a system, I can store page maps and forms.
-- As a user, I can see what pages/routes were inspected.
-
-Acceptance criteria:
-
-- Firecrawl failures are handled and retried.
-- Extracted data is stored with scan id.
-- Reports show extracted route evidence.
-- Crawl respects workflow scope and forbidden actions.
-
-## 8. Epic 7: Repo Analysis
-
-Goal: analyze repository signals needed for generation.
-
-Stories:
-
-- As a system, I can detect framework and package manager.
-- As a system, I can identify routes, APIs, auth guards, schemas, and forms.
-- As a user, I can see repo signals used in the report.
-
-Acceptance criteria:
-
-- Repo analysis does not require full code intelligence.
-- Detected signals are stored structurally.
-- Missing repo access moves readiness to `needs_setup`.
-- Framework detection can be overridden.
-
-## 9. Epic 8: OpenAPI Generation
-
-Goal: generate valid OpenAPI specs.
-
-Stories:
-
-- As a user, I receive an OpenAPI artifact for a workflow.
-- As a system, I validate generated schemas.
-- As a system, I repair formatting errors when possible.
-- As a user, I can preview and download the spec.
-
-Acceptance criteria:
-
-- Spec validates before readiness.
-- Operations include auth scopes.
-- Examples are included for key requests/responses.
-- Invalid specs produce actionable errors.
-
-## 10. Epic 9: MCP Generation
-
-Goal: generate MCP tools and server scaffold.
-
-Stories:
-
-- As a user, I receive an MCP bundle.
-- As an agent, I can see typed tool schemas.
-- As a system, I map tool scopes to OAuth wrapper scopes.
-- As a user, I can inspect generated tools.
-
-Acceptance criteria:
-
-- Tool names follow conventions.
-- Input/output schemas are valid.
-- Side-effect level is declared.
-- Bundle references artifact version.
-
-## 11. Epic 10: Patch Packaging
-
-Goal: generate CLI-installable patches.
-
-Stories:
-
-- As a developer, I can preview changed files.
-- As a developer, I can apply generated artifacts locally.
-- As a developer, I am warned before overwriting local changes.
-- As a developer, I receive rollback notes.
-
-Acceptance criteria:
-
-- Patch preview lists all created/modified files.
-- Apply requires confirmation.
-- Dirty touched files stop the apply by default.
-- Generated files are placed predictably.
-
-## 12. Epic 11: Browser Verification And Readiness
-
-Goal: verify workflows safely and produce readiness evidence.
-
-Stories:
-
-- As a system, I can perform non-destructive browser checks.
-- As a user, I can see verification transcript.
-- As a system, I can auto-retry transient failures.
-- As a user, I can understand why readiness failed.
-
-Acceptance criteria:
-
-- Verification avoids production mutation.
-- Confidence score is computed.
-- Readiness requires validation and evidence.
-- Auto-retry history is visible.
-
-## 13. Epic 12: Reports
-
-Goal: present executive and technical scan reports.
-
-Stories:
-
-- As a founder, I can understand readiness at a glance.
-- As a developer, I can inspect routes, schemas, tools, and patch.
-- As a user, I can see next recommended action.
-
-Acceptance criteria:
-
-- Report has Summary, Evidence, OpenAPI, MCP, Patch, and Logs tabs.
-- Summary shows readiness, confidence, outputs, and next action.
-- Technical tabs show validation and verification evidence.
-- Report handles `needs_setup` and `blocked` states clearly.
-
-## 14. Epic 13: Local MCP Runtime
-
-Goal: allow users to run generated MCP locally.
-
-Stories:
-
-- As a developer, I can run `khanect mcp run`.
-- As a developer, I can list generated tools.
-- As a developer, I can see sanitized local runtime logs.
-
-Acceptance criteria:
-
-- Local server starts from generated bundle.
-- Missing env/config produces clear errors.
-- Tool listing includes names, schemas, scopes, and readiness.
-- Local runtime does not require hosted plan.
-
-## 15. Epic 14: Hosted MCP Runtime
-
-Goal: provide paid hosted production MCP servers.
-
-Stories:
-
-- As a user, I can publish a ready workflow.
-- As a user, I can pause, resume, and roll back.
-- As a system, I can meter traffic.
-- As a system, I can enforce rate limits and scopes.
-
-Acceptance criteria:
-
-- Hosted publish requires eligible plan.
-- Hosted runtime references immutable artifact version.
-- Usage events are recorded.
-- Pause and rollback work from dashboard and CLI.
-
-## 16. Epic 15: Billing And Analytics
-
-Goal: monetize hosted usage and show product value.
-
-Stories:
-
-- As a user, I can upgrade through Stripe.
-- As a user, I can see agent traffic usage.
-- As a founder, I can see business outcomes.
-- As a system, I can emit billing usage events.
-
-Acceptance criteria:
-
-- Stripe checkout and portal work.
-- Plan state controls hosted MCP access.
-- Agent traffic is metered.
-- Dashboard shows active websites and outcomes.
-
-## 17. Epic 16: Beta Launch Hardening
-
-Goal: make the product usable by early external users.
-
-Stories:
-
-- As a user, I receive useful errors.
-- As support, I can trace request ids.
-- As an operator, I can monitor scan failures.
-- As a security reviewer, I can verify key controls.
-
-Acceptance criteria:
-
-- Logs redact secrets.
-- Request ids appear in errors.
-- Launch gates from roadmap are satisfied.
-- Example CRM demo workflow works end to end.
-
-## 18. Suggested First Vertical Slice
-
-Build the smallest meaningful end-to-end path:
-
-1. Sign in.
-2. Connect website.
-3. Link repo through CLI.
-4. Create one CRM contact workflow.
-5. Start scan with mocked extraction.
-6. Generate a simple OpenAPI artifact.
-7. Generate a simple MCP bundle.
-8. Preview patch.
-9. Show readiness report.
-
-Then replace mocks with Firecrawl, repo analysis, browser-use verification, and hosted runtime in sequence.
+## 1. Purpose And Guardrails
+
+This backlog translates docs `01`–`11` into implementation-ready work for Khanect Protocol. It is a planning artifact, not evidence that implementation exists.
+
+Guardrails:
+
+- Use roadmap phases from `docs/10-roadmap.md` as sequence authority.
+- Treat security and compliance controls from `docs/09-security-compliance.md` as backlog work, not launch notes.
+- Prefer vertical slices that produce demoable, verifiable capability.
+- Keep generated OpenAPI/MCP scope workflow-first, not endpoint-dump-first.
+- Mark future expansion as `Deferred` instead of implying beta scope.
+- Avoid “completed”, “shipped”, or “implemented” wording unless future work proves it in code.
+
+## 2. Backlog Operating Model
+
+### 2.1 Statuses
+
+| Status | Meaning |
+| --- | --- |
+| `Planned` | In beta or pre-beta scope, not yet implemented. |
+| `Blocked` | Requires upstream decision or dependency. |
+| `Deferred` | Explicitly out of beta or later roadmap phase. |
+
+### 2.2 Priorities
+
+| Priority | Meaning |
+| --- | --- |
+| `P0` | Required for vertical slice, security launch gate, or beta readiness. |
+| `P1` | Required for complete beta experience after first vertical slice. |
+| `P2` | Useful hardening, scale, or post-beta expansion. |
+
+### 2.3 Task Candidate Template
+
+Future Taskplane packets should preserve these fields:
+
+- **Phase:** Roadmap phase number/name.
+- **Priority:** P0/P1/P2.
+- **Status:** Planned/Blocked/Deferred.
+- **Source docs:** Requirements source.
+- **Inputs:** Docs, schemas, prior artifacts, API endpoints, or user data needed.
+- **Outputs:** Files, endpoints, migrations, UI screens, CLI commands, artifacts, or runbooks produced.
+- **Dependencies:** Earlier task candidates or external provider decisions.
+- **Acceptance criteria:** User/system-visible done criteria.
+- **Verification gates:** Tests, validation, review, security checks, or manual evidence required.
+- **Notes:** Constraints, risks, and “not implemented yet” caveats.
+
+### 2.4 Dependency Spine
+
+1. Tooling, app shell, design tokens, API service, database, auth, RLS, audit, and redaction.
+2. CLI install/login/config plus project/website linking.
+3. Workflow intake, scan orchestration, event persistence, URL extraction, repo analysis, and evidence storage.
+4. OpenAPI generation, MCP generation, generative UI metadata, patch packaging, artifact registry, and reports.
+5. Browser verification and readiness scoring with non-destructive/security gates.
+6. Local MCP runtime and patch apply/rollback.
+7. Hosted MCP runtime, billing, usage, audit, rate limits, scopes, and publish controls.
+8. Beta launch readiness, support, GTM claims, docs, metrics, and feedback loop.
+9. Post-beta expansion: teams, enterprise controls, marketplace, deeper compliance evidence.
+
+## 3. Phase And Epic Map
+
+| Roadmap phase | Backlog epics | Primary source docs | Exit theme |
+| --- | --- | --- | --- |
+| 1 Core SaaS shell and baseline | E01, E02, E03 | `01`, `02`, `03`, `07`, `08`, `09` | Authenticated shell, data model, tenant isolation. |
+| 2 CLI and project linking | E04 | `04`, `05`, `08`, `09` | CLI can authenticate, link repo/website, show safe status. |
+| 3 Workflow scan and evidence MVP | E05, E06, E07, E08 | `01`, `02`, `03`, `08`, `09`, `10` | Workflow produces scan progress and evidence/report skeleton. |
+| 4 Artifact generation and reports | E09, E10, E11, E12, E13 | `05`, `06`, `07`, `08` | OpenAPI/MCP/patch/report artifacts are valid and previewable. |
+| 5 Browser verification and readiness | E14 | `02`, `06`, `09`, `10` | Non-destructive verification creates readiness evidence. |
+| 6 Local MCP runtime and patch apply | E15 | `04`, `06`, `10` | Developer can run local MCP and apply patch safely. |
+| 7 Hosted MCP, billing, usage, audit | E16, E17, E18 | `05`, `06`, `08`, `09`, `11` | Hosted calls are gated, metered, auditable, and plan-controlled. |
+| 8 Beta launch readiness | E19 | `09`, `10`, `11` | Security/support/GTM gates pass for external beta. |
+| 9 Post-beta expansion | E20 | `01`, `08`, `10`, `11` | Expansion is explicitly deferred until beta evidence exists. |
+
+## 4. Detailed Epics And Task Candidates
+
+### E01 — SaaS Shell And Product Navigation
+
+**Target outcome:** Baseline authenticated product shell for managing websites, workflows, scans, artifacts, MCP servers, usage, billing, and audit.
+
+| Field | Value |
+| --- | --- |
+| Phase | 1 Core SaaS shell and data/security baseline |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `01-prd`, `02-trd`, `03-architecture`, `07-design-system`, `10-roadmap` |
+| Dependencies | None |
+
+Task candidates:
+
+1. **Create frontend app shell and route inventory**
+   - Inputs: design tokens and navigation requirements.
+   - Outputs: Vite+ React/TypeScript app shell, protected route placeholders, layout primitives.
+   - Acceptance criteria: authenticated shell includes dashboard, websites, workflows, scans, artifacts, MCP servers, billing, audit/settings navigation.
+   - Verification gates: frontend build/check, route smoke tests, accessibility smoke pass.
+2. **Implement design-system foundation**
+   - Inputs: root `DESIGN.md`, `docs/07-design-system.md`.
+   - Outputs: shadcn/Base UI primitives, semantic Tailwind tokens, Hugeicons, fonts, status badges.
+   - Acceptance criteria: readiness/status/risk colors use tokens; no raw custom color scatter.
+   - Verification gates: component stories or screenshots, lint/check, dark/light token review.
+3. **Create dashboard home and empty states**
+   - Inputs: PRD personas and design empty-state copy.
+   - Outputs: dashboard cards for connected websites, workflows, readiness, hosted usage, blockers.
+   - Acceptance criteria: empty and connected states explain next action without claiming scans exist.
+   - Verification gates: UI tests for empty/loaded states.
+
+### E02 — Data Model, Migrations, And RLS Baseline
+
+**Target outcome:** Core relational model exists with tenant ownership, lifecycle statuses, immutable artifact lineage, and future workspace path.
+
+| Field | Value |
+| --- | --- |
+| Phase | 1 Core SaaS shell and data/security baseline |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `08-data-model`, `05-api-auth-openapi`, `09-security-compliance` |
+| Dependencies | E01 shell/tooling choices |
+
+Task candidates:
+
+1. **Create core schema migrations**
+   - Outputs: tables for users, projects, websites, repositories, workflows, scans, scan events, artifacts, OAuth connections, MCP servers, usage events, billing accounts, audit logs.
+   - Acceptance criteria: IDs use documented prefixes; entities include ownership and lifecycle fields.
+   - Verification gates: migration test, schema lint, relationship/index review.
+2. **Implement RLS and ownership enforcement**
+   - Outputs: RLS policies or equivalent authz helpers for tenant-owned tables.
+   - Acceptance criteria: user cannot read/update another user's project, website, scan, artifact, or MCP server.
+   - Verification gates: cross-tenant SQL/API integration tests for `TI-01`–`TI-05`.
+3. **Implement immutable artifact metadata model**
+   - Outputs: artifact versions, checksum, validation status, evidence refs, signed-download metadata.
+   - Acceptance criteria: corrections create new versions; hosted MCP points at exact artifact version.
+   - Verification gates: artifact lineage unit/integration tests.
+
+### E03 — Auth, API Foundation, Audit, And Secret Safety
+
+**Target outcome:** Control API exposes predictable authenticated resources with request IDs, error envelope, object authorization, redaction, and audit hooks.
+
+| Field | Value |
+| --- | --- |
+| Phase | 1 Core SaaS shell and data/security baseline |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `05-api-auth-openapi`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E02 schema baseline |
+
+Task candidates:
+
+1. **Implement API base conventions**
+   - Outputs: FastAPI service, versioned `/v1`, response/error envelopes, cursor pagination, request IDs, rate-limit headers scaffolding.
+   - Acceptance criteria: API docs expose conventions; validation errors use documented envelope.
+   - Verification gates: API contract tests, OpenAPI generation check.
+2. **Implement user auth and object authorization middleware**
+   - Outputs: session/JWT auth, auth context, owner derivation, object-level auth helper.
+   - Acceptance criteria: unauthenticated requests fail; foreign IDs return `403`/`404`.
+   - Verification gates: `AC-01`, `AC-02`, `AC-04` tests.
+3. **Implement secret reference model and redaction**
+   - Outputs: secret manager adapter interface, `secret_ref` persistence, log/error/artifact redaction filters.
+   - Acceptance criteria: API never returns raw secret; canary secret absent from logs/artifacts.
+   - Verification gates: `SC-01`–`SC-07` tests.
+4. **Implement audit event pipeline**
+   - Outputs: audit writer for website, credential, scan, artifact, patch, hosted MCP, billing actions.
+   - Acceptance criteria: sensitive operations emit audit rows with request ID and redacted metadata.
+   - Verification gates: `LOG` control tests, audit immutability review.
+
+### E04 — CLI Foundation And Local Project Linking
+
+**Target outcome:** Developer can install CLI, authenticate, link local repo/website, inspect status, and receive stable text/JSON output without leaking secrets.
+
+| Field | Value |
+| --- | --- |
+| Phase | 2 CLI and project linking |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `04-cli-and-installation`, `05-api-auth-openapi`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E03 auth/API foundation |
+
+Task candidates:
+
+1. **Create CLI package and command grammar**
+   - Outputs: `khanect` CLI with `version`, `update`, `doctor`, `completion`, `config`, `login`, `logout`, `whoami`.
+   - Acceptance criteria: global flags work; text and `--json` envelopes are stable.
+   - Verification gates: CLI command tests and snapshot tests.
+2. **Implement browser/device login and token storage**
+   - Outputs: login flow, secure token storage fallback, revocation-aware logout.
+   - Acceptance criteria: tokens are scoped/revocable; config avoids raw token display.
+   - Verification gates: `AC-03`, token redaction tests, platform storage tests.
+3. **Implement project/website linking**
+   - Outputs: `.khanect/project.json`, repo fingerprint, `website connect/status`, `project link`.
+   - Acceptance criteria: project file contains no secrets; linked resources can be resolved by API.
+   - Verification gates: JSON schema validation, dirty/missing repo diagnostics, API integration tests.
+4. **Implement `khanect doctor`**
+   - Outputs: local environment, auth, project, package manager, artifact cache, local MCP readiness checks.
+   - Acceptance criteria: failures include next action; no secrets in output.
+   - Verification gates: fixture-based doctor tests.
+
+### E05 — Website And Repository Resource Management
+
+**Target outcome:** SaaS target websites and repository linkages can be created, reviewed, scoped, and audited through UI, API, and CLI.
+
+| Field | Value |
+| --- | --- |
+| Phase | 3 Workflow scan and evidence MVP |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `01-prd`, `03-architecture`, `04-cli-and-installation`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E02, E03, E04 |
+
+Task candidates:
+
+1. **Implement website CRUD and consent UX**
+   - Outputs: API endpoints, dashboard screens, CLI commands for connected websites.
+   - Acceptance criteria: ownership/consent captured; audit entries written; target URL validated.
+   - Verification gates: API/UI tests, `SCAN`/SSRF control checks.
+2. **Implement repository metadata and fingerprinting**
+   - Outputs: repository model, framework/package manager detection, override metadata.
+   - Acceptance criteria: repo tokens/credentials are secret refs only; fingerprint visible in status.
+   - Verification gates: repo fixture tests and secret redaction tests.
+
+### E06 — Workflow Intake And Guided Hints
+
+**Target outcome:** User can define one business workflow with safe inputs, forbidden actions, success signals, and target auth metadata.
+
+| Field | Value |
+| --- | --- |
+| Phase | 3 Workflow scan and evidence MVP |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `01-prd`, `05-api-auth-openapi`, `07-design-system`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E05 website/repository resources |
+
+Task candidates:
+
+1. **Implement workflow API and dashboard wizard**
+   - Outputs: workflow create/edit endpoints and scan wizard steps.
+   - Acceptance criteria: workflow ties to one website; captures start URL, goal, entities, safe inputs, forbidden actions, success signals.
+   - Verification gates: API validation tests, UI form tests, accessibility checks.
+2. **Implement CLI workflow creation**
+   - Outputs: `khanect scan create` or workflow intake command path sharing API with dashboard.
+   - Acceptance criteria: CLI and UI produce same structured workflow hints.
+   - Verification gates: CLI/API integration tests.
+3. **Implement target auth metadata setup**
+   - Outputs: OAuth/credential metadata forms and secret-ref write flow.
+   - Acceptance criteria: UI shows configured/last rotated/expires/scopes only; raw secrets never re-render.
+   - Verification gates: `SC-07`, audit tests, UI redaction tests.
+
+### E07 — Scan Lifecycle, Jobs, And Evidence Events
+
+**Target outcome:** Long-running scan jobs progress through documented stages, persist events, classify failures, and expose status through UI/API/CLI.
+
+| Field | Value |
+| --- | --- |
+| Phase | 3 Workflow scan and evidence MVP |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `02-trd`, `03-architecture`, `05-api-auth-openapi`, `08-data-model`, `10-roadmap` |
+| Dependencies | E06 workflow intake |
+
+Task candidates:
+
+1. **Implement scan state machine and job enqueue**
+   - Outputs: scan create/cancel/rerun endpoints, queue/job lease, retry counters.
+   - Acceptance criteria: states match `queued`, `running`, `completed`, `failed`, `cancelled`; readiness can be `needs_setup`, `blocked`, `partial`.
+   - Verification gates: state-transition unit tests, idempotency tests.
+2. **Implement scan event stream and logs**
+   - Outputs: scan events table/API, dashboard timeline, CLI `scan status/logs/report`.
+   - Acceptance criteria: events include stage, progress, request ID, redacted details, next action.
+   - Verification gates: event integration tests, redaction tests.
+3. **Implement failure taxonomy**
+   - Outputs: structured failure reasons for setup, auth, extraction, repo access, validation, verification, transient upstream.
+   - Acceptance criteria: failed scans explain cause and user/system next action.
+   - Verification gates: fixture tests for each failure class.
+
+### E08 — URL Extraction And Repository Analysis
+
+**Target outcome:** Scan pipeline gathers page and repository evidence needed for workflow mapping without destructive target behavior.
+
+| Field | Value |
+| --- | --- |
+| Phase | 3 Workflow scan and evidence MVP |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `01-prd`, `02-trd`, `03-architecture`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E07 scan lifecycle |
+
+Task candidates:
+
+1. **Integrate Firecrawl or extraction adapter**
+   - Outputs: URL extraction worker stage, page maps, form summaries, route evidence.
+   - Acceptance criteria: crawl respects workflow scope and forbidden actions; failures retry/classify.
+   - Verification gates: adapter mocks, SSRF/private IP tests, safe-scope tests.
+2. **Implement repository signal analysis**
+   - Outputs: framework/package manager/routes/API/auth guards/schema/form signals.
+   - Acceptance criteria: no full code intelligence required; detected signals stored structurally; override supported.
+   - Verification gates: fixture repos for Next/React/FastAPI-like patterns, override tests.
+3. **Implement evidence bundle storage**
+   - Outputs: object storage artifacts for extracted pages, repo signals, logs with checksums.
+   - Acceptance criteria: evidence references link to scan and report; artifact ACLs enforced.
+   - Verification gates: signed URL authz tests, checksum tests.
+
+### E09 — OpenAPI Generation
+
+**Target outcome:** Workflow scan evidence can generate a validated workflow-level OpenAPI artifact with auth, examples, and `x-khanect` metadata.
+
+| Field | Value |
+| --- | --- |
+| Phase | 4 Artifact generation and reports |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `05-api-auth-openapi`, `06-mcp-generative-ui`, `02-trd` |
+| Dependencies | E08 evidence gathering |
+
+Task candidates:
+
+1. **Build OpenAPI generation prompt/schema pipeline**
+   - Outputs: generator inputs, output schema, repair loop, validation stage.
+   - Acceptance criteria: spec validates before readiness; invalid specs produce actionable errors.
+   - Verification gates: OpenAPI schema validation, golden fixtures.
+2. **Add auth/scope/example metadata**
+   - Outputs: operations with auth schemes, scopes, examples, `x-khanect` evidence lineage.
+   - Acceptance criteria: operations are workflow-level and not raw endpoint dumps.
+   - Verification gates: metadata lint tests and human review checklist.
+3. **Expose preview/download paths**
+   - Outputs: API, dashboard artifact preview, CLI `artifacts openapi`.
+   - Acceptance criteria: artifact downloads require authz; preview handles validation errors.
+   - Verification gates: artifact ACL and UI/CLI preview tests.
+
+### E10 — MCP Tool And Bundle Generation
+
+**Target outcome:** Validated OpenAPI/evidence can generate MCP tool definitions, server scaffold, manifest, scopes, side effects, and policy metadata.
+
+| Field | Value |
+| --- | --- |
+| Phase | 4 Artifact generation and reports |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `06-mcp-generative-ui`, `05-api-auth-openapi`, `09-security-compliance` |
+| Dependencies | E09 OpenAPI generation |
+
+Task candidates:
+
+1. **Implement MCP manifest and tool schema generator**
+   - Outputs: tool names, descriptions, input/output JSON Schemas, readiness, `x_khanect` lineage.
+   - Acceptance criteria: tool names follow conventions; schemas validate; side-effect level declared.
+   - Verification gates: JSON Schema validation, manifest golden tests.
+2. **Implement scope and policy metadata mapping**
+   - Outputs: required scopes, confirmation flags, blocked reasons, policy gate config.
+   - Acceptance criteria: unknown/destructive actions are blocked or require confirmation per side-effect model.
+   - Verification gates: side-effect policy tests, security review checklist.
+3. **Package MCP server scaffold**
+   - Outputs: local/hosted-compatible bundle structure and runtime instructions.
+   - Acceptance criteria: bundle pins artifact version and target auth requirements.
+   - Verification gates: bundle schema tests, smoke start test with mock adapter.
+
+### E11 — Generative UI Metadata
+
+**Target outcome:** MCP tool responses can include renderer-independent UI metadata aligned to product components and fallbacks.
+
+| Field | Value |
+| --- | --- |
+| Phase | 4 Artifact generation and reports |
+| Priority | P1 |
+| Status | Planned |
+| Source docs | `06-mcp-generative-ui`, `07-design-system` |
+| Dependencies | E10 MCP bundle generation |
+
+Task candidates:
+
+1. **Define and validate UI payload schemas**
+   - Outputs: `record_card`, `records_table`, `confirmation`, `status_panel`, `artifact_preview` schemas.
+   - Acceptance criteria: every payload includes fallback text and accessible labels.
+   - Verification gates: schema tests and design review.
+2. **Generate UI examples for MCP bundle**
+   - Outputs: examples tied to tool outputs and readiness states.
+   - Acceptance criteria: UI metadata maps to product status copy and risk colors.
+   - Verification gates: golden examples and renderer smoke fixtures.
+
+### E12 — Patch Packaging And Local Apply Safety
+
+**Target outcome:** Generated files are packaged into reviewable, reversible patches that CLI can preview/apply safely.
+
+| Field | Value |
+| --- | --- |
+| Phase | 4 Artifact generation and reports; Phase 6 local apply |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `04-cli-and-installation`, `06-mcp-generative-ui`, `09-security-compliance` |
+| Dependencies | E09, E10 |
+
+Task candidates:
+
+1. **Create patch artifact format**
+   - Outputs: patch manifest, created/modified file list, checksums, rollback notes.
+   - Acceptance criteria: generated files placed predictably; preview lists all changes.
+   - Verification gates: manifest schema tests, checksum tests.
+2. **Implement CLI patch preview/apply**
+   - Outputs: `patch preview`, `patch apply`, dirty-file detection, confirmation prompts.
+   - Acceptance criteria: dirty touched files stop apply by default; `--yes` never bypasses security gates.
+   - Verification gates: fixture repo apply tests, rollback-note checks.
+
+### E13 — Readiness Reports And Artifact Previews
+
+**Target outcome:** Users can inspect executive summary, evidence, artifacts, logs, and next actions from dashboard and CLI without misleading claims.
+
+| Field | Value |
+| --- | --- |
+| Phase | 4 Artifact generation and reports |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `01-prd`, `03-architecture`, `07-design-system`, `10-roadmap` |
+| Dependencies | E07 scan events, E09/E10/E12 artifacts |
+
+Task candidates:
+
+1. **Build report data model and API**
+   - Outputs: readiness report artifact, sections, evidence references, next action model.
+   - Acceptance criteria: handles `needs_setup`, `blocked`, `partial`, `ready_local`, `ready_hosted` clearly.
+   - Verification gates: report schema tests, status fixture tests.
+2. **Build dashboard report interface**
+   - Outputs: Summary, Evidence, OpenAPI, MCP, Patch, Logs tabs.
+   - Acceptance criteria: summary shows readiness, confidence, outputs, warnings, next command/action.
+   - Verification gates: UI tests and accessibility checks.
+3. **Build CLI report and artifact commands**
+   - Outputs: `scan report`, `artifacts list/preview/openapi/mcp`.
+   - Acceptance criteria: stable JSON output and safe local downloads.
+   - Verification gates: CLI snapshot and authz tests.
+
+### E14 — Browser Verification And Readiness Scoring
+
+**Target outcome:** Non-destructive browser checks validate workflow assumptions and produce evidence for readiness gates.
+
+| Field | Value |
+| --- | --- |
+| Phase | 5 Browser verification and readiness |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `01-prd`, `02-trd`, `03-architecture`, `09-security-compliance`, `10-roadmap` |
+| Dependencies | E08 evidence, E09/E10 generated artifacts |
+
+Task candidates:
+
+1. **Implement safe browser verification worker stage**
+   - Outputs: browser-use/Playwright adapter, safe input executor, forbidden-action guard.
+   - Acceptance criteria: verification avoids production mutation; destructive or unknown flows block.
+   - Verification gates: non-destructive test fixtures, forbidden-action tests.
+2. **Implement verification transcript and confidence scoring**
+   - Outputs: transcript artifact, screenshots/log refs where safe, confidence score, failure reason.
+   - Acceptance criteria: readiness requires validation/evidence; auto-retry history visible.
+   - Verification gates: transcript redaction tests, scoring fixture tests.
+3. **Connect readiness gates**
+   - Outputs: readiness transition logic for `partial`, `ready_local`, `ready_hosted`.
+   - Acceptance criteria: hosted publish impossible until `ready_hosted` and security gates pass.
+   - Verification gates: gate matrix tests.
+
+### E15 — Local MCP Runtime
+
+**Target outcome:** Developer can run generated MCP locally, inspect tools, and see sanitized logs without hosted plan.
+
+| Field | Value |
+| --- | --- |
+| Phase | 6 Local MCP runtime and patch apply |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `04-cli-and-installation`, `06-mcp-generative-ui`, `09-security-compliance` |
+| Dependencies | E10 bundle generation, E12 patch packaging, E14 `ready_local` path |
+
+Task candidates:
+
+1. **Implement local MCP runner**
+   - Outputs: `khanect mcp run`, artifact cache loading, local config/env validation.
+   - Acceptance criteria: server starts from generated bundle; missing config shows clear next action.
+   - Verification gates: CLI smoke tests and mock MCP client tests.
+2. **Implement local tool listing and logs**
+   - Outputs: `khanect mcp tools`, sanitized runtime logs, readiness display.
+   - Acceptance criteria: listing includes names, schemas, scopes, side effects, readiness.
+   - Verification gates: JSON snapshot tests and redaction tests.
+3. **Document local-first developer path in product UI**
+   - Outputs: report commands, copyable CLI snippets, status badges.
+   - Acceptance criteria: local MCP path does not imply hosted eligibility.
+   - Verification gates: UI copy review.
+
+### E16 — Hosted MCP Runtime And Publish Controls
+
+**Target outcome:** Qualified workflows can publish immutable hosted MCP versions with policy gates, scopes, pause/resume/rollback, and runtime isolation.
+
+| Field | Value |
+| --- | --- |
+| Phase | 7 Hosted MCP, billing, usage, and audit |
+| Priority | P1 |
+| Status | Planned |
+| Source docs | `02-trd`, `03-architecture`, `05-api-auth-openapi`, `06-mcp-generative-ui`, `09-security-compliance` |
+| Dependencies | E10, E14 `ready_hosted`, E17 plan gate |
+
+Task candidates:
+
+1. **Implement hosted MCP control API**
+   - Outputs: publish/status/pause/resume/rollback endpoints and CLI/dashboard controls.
+   - Acceptance criteria: publish requires eligible plan, `ready_hosted`, consent, target auth, immutable artifact version.
+   - Verification gates: readiness/plan/authz integration tests.
+2. **Implement hosted runtime service**
+   - Outputs: isolated runtime worker/container, policy gate, scoped target auth access, request IDs.
+   - Acceptance criteria: runtime resolves tenant from server ID; spoofed tenant ignored/blocked; rate limits enforced.
+   - Verification gates: `MCP`, `TI-05`, rate-limit, policy tests.
+3. **Implement pause/revoke/rollback safety**
+   - Outputs: runtime lifecycle states and audit entries.
+   - Acceptance criteria: paused server rejects calls; rollback pins previous artifact version; revoke prevents target access.
+   - Verification gates: lifecycle integration tests.
+
+### E17 — Billing, Usage Metering, And Analytics
+
+**Target outcome:** Plans, Stripe billing, hosted usage metering, quotas, and outcome analytics support monetization without bypassing security gates.
+
+| Field | Value |
+| --- | --- |
+| Phase | 7 Hosted MCP, billing, usage, and audit |
+| Priority | P1 |
+| Status | Planned |
+| Source docs | `08-data-model`, `09-security-compliance`, `11-gtm-monetization` |
+| Dependencies | E03 API/audit, E16 hosted runtime |
+
+Task candidates:
+
+1. **Implement billing account and Stripe integration**
+   - Outputs: billing accounts, Stripe customer/subscription refs, checkout, portal, webhook processing.
+   - Acceptance criteria: webhook signature verified; idempotency prevents duplicate billing state changes.
+   - Verification gates: Stripe fixture tests, `API`/billing security tests.
+2. **Implement hosted usage event metering**
+   - Outputs: usage events for attempted/blocked/success/failed/mutating calls, latency bands, workflow attribution.
+   - Acceptance criteria: usage links to request IDs and MCP server; plan quotas/rate limits enforced.
+   - Verification gates: metering integration tests and aggregation tests.
+3. **Build billing and usage dashboard**
+   - Outputs: plan state, hosted calls, outcomes, limits, alerts.
+   - Acceptance criteria: plan state controls hosted access; no unsupported compliance claims.
+   - Verification gates: UI tests and GTM copy review.
+
+### E18 — Security, Privacy, Compliance, And Incident Controls
+
+**Target outcome:** Security controls from `docs/09` are explicitly implemented, evidenced, and treated as beta launch gates.
+
+| Field | Value |
+| --- | --- |
+| Phase | 1–8 cross-cutting, required before beta launch |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `09-security-compliance`, `10-roadmap` |
+| Dependencies | E02, E03, E07, E14, E16, E17 as relevant |
+
+Task candidates:
+
+1. **Implement access-control and tenant-isolation control suite**
+   - Covers: `AC-01`–`AC-06`, `TI-01`–`TI-06`.
+   - Acceptance criteria: control evidence exists and tests pass for auth, owner checks, RLS, artifact URLs, support/admin audit.
+   - Verification gates: security integration test suite and checklist.
+2. **Implement secret-handling and target-auth control suite**
+   - Covers: `SC-01`–`SC-07`, consent/ownership controls, rotation/revocation.
+   - Acceptance criteria: no raw secrets in DB/logs/UI/artifacts; target auth metadata only visible.
+   - Verification gates: canary secret scans, credential lifecycle tests.
+3. **Implement safe scanning/artifact/logging/privacy controls**
+   - Covers: SSRF prevention, forbidden actions, artifact ACLs, signed URL TTL, redaction, retention policy.
+   - Acceptance criteria: private IPs blocked; artifacts authorized; logs redacted; retention documented.
+   - Verification gates: `SCAN`, `ART`, `LOG`, `PRV` tests.
+4. **Implement incident response and vendor evidence basics**
+   - Outputs: incident runbook, vendor/data inventory, contact path, backup/restore evidence.
+   - Acceptance criteria: beta launch checklist can be reviewed by security-conscious buyer without SOC 2 claim.
+   - Verification gates: tabletop review and docs check.
+
+### E19 — Beta Launch Hardening, Support, And GTM Readiness
+
+**Target outcome:** External beta only starts when product, security, support, docs, analytics, and GTM claims match actual readiness.
+
+| Field | Value |
+| --- | --- |
+| Phase | 8 Beta launch readiness |
+| Priority | P0 |
+| Status | Planned |
+| Source docs | `10-roadmap`, `11-gtm-monetization`, `09-security-compliance` |
+| Dependencies | E01–E18 launch gates |
+
+Task candidates:
+
+1. **Build CRM-like beta demo workflow**
+   - Outputs: repeatable staged workflow from website connection to local MCP and optional hosted publish.
+   - Acceptance criteria: one CRM-like workflow can be scanned, reviewed, patched, run locally, and reported end to end.
+   - Verification gates: staging E2E script and launch checklist.
+2. **Create support traceability and runbooks**
+   - Outputs: request ID search, support triage guide, known-limitations page, feedback loop.
+   - Acceptance criteria: support can diagnose failed scan/artifact/runtime call from request ID.
+   - Verification gates: support drill.
+3. **Implement product analytics and activation funnel metrics**
+   - Outputs: metrics for website connect, project link, scan, artifact review, local MCP, hosted publish, usage.
+   - Acceptance criteria: metrics avoid raw sensitive payloads and show drop-off risks.
+   - Verification gates: analytics event tests and privacy review.
+4. **Review GTM/security claims**
+   - Outputs: beta positioning, pricing hypotheses, launch materials, customer-facing limits.
+   - Acceptance criteria: no SOC 2/certification or hosted-safety claims beyond implemented controls.
+   - Verification gates: GTM/security copy review.
+
+### E20 — Deferred Post-Beta Expansion
+
+**Target outcome:** Non-beta work is visible but intentionally deferred until beta evidence supports it.
+
+| Field | Value |
+| --- | --- |
+| Phase | 9 Post-beta expansion |
+| Priority | P2 |
+| Status | Deferred |
+| Source docs | `01-prd`, `08-data-model`, `10-roadmap`, `11-gtm-monetization` |
+| Dependencies | Beta metrics and support patterns |
+
+Deferred candidates:
+
+- Multi-user workspaces, roles, SSO/SCIM, and enterprise policy controls.
+- Marketplace distribution and public template gallery.
+- Advanced compliance evidence exports beyond beta security evidence.
+- Multi-workflow orchestration and broad framework customization.
+- Homebrew/standalone binary distribution if npm path proves insufficient.
+- Team billing, advanced retention controls, and analytics warehouse exports.
+
+## 5. First Vertical Slice
+
+Build smallest useful demo path before broad coverage:
+
+1. Authenticated dashboard shell with website connect.
+2. Core schema, ownership/RLS/authz, audit, and redaction tests.
+3. CLI login and project link with safe `.khanect/project.json`.
+4. Workflow intake for one CRM contact workflow with safe inputs and forbidden actions.
+5. Scan lifecycle with mocked extraction/repo evidence, events, and report skeleton.
+6. Generate valid simple OpenAPI artifact with lineage.
+7. Generate valid simple MCP bundle with tool schema, scopes, side effect, and readiness.
+8. Generate patch preview and CLI-safe apply path.
+9. Show readiness report with evidence and clear next action.
+10. Run local MCP with mock adapter.
+
+Replace mocks in order: Firecrawl extraction → repo signal analysis → browser verification → hosted runtime → billing/usage.
+
+## 6. Verification Gates By Workstream
+
+| Workstream | Minimum gates |
+| --- | --- |
+| Frontend/design | Build/check, route smoke tests, accessibility smoke checks, token/status copy review. |
+| API/auth | OpenAPI generation, authz integration tests, error envelope tests, idempotency tests. |
+| Data/RLS | Migration tests, schema lint, cross-tenant SQL/API tests, artifact lineage tests. |
+| CLI | Command tests, JSON snapshot tests, redaction tests, fixture repo tests. |
+| Worker/scan | State-machine tests, job lease tests, retry/failure taxonomy fixtures, adapter mocks. |
+| OpenAPI/MCP | Schema validation, golden fixtures, side-effect/scope policy tests, bundle smoke tests. |
+| Patch/local runtime | Dirty-file conflict tests, rollback manifest checks, local MCP mock-client smoke tests. |
+| Browser verification | Non-destructive fixture runs, forbidden-action tests, transcript redaction, readiness gate tests. |
+| Hosted runtime | Policy gate tests, tenant spoofing tests, rate-limit tests, pause/rollback/revoke tests. |
+| Billing/usage | Stripe webhook signature/idempotency tests, usage aggregation tests, quota/rate-limit tests. |
+| Security/compliance | Canary secret scans, SSRF/private IP tests, artifact ACL tests, audit evidence, incident tabletop. |
+| GTM/beta | Staging E2E demo, support request-ID drill, claims review, beta launch checklist. |
+
+## 7. Open Questions And Blocked Decisions
+
+| Question | Impact | Owner | Needed before |
+| --- | --- | --- | --- |
+| Which auth provider/session model ships first? | Determines API auth, dashboard session, CLI login, CSRF controls. | Engineering/Product | E03/E04 implementation. |
+| Which database/provider and migration tool ships first? | Determines RLS mechanics and migration/test strategy. | Engineering | E02 implementation. |
+| Which queue/job system ships in beta? | Determines worker leases, retries, observability, and local dev setup. | Engineering | E07 implementation. |
+| Which secret manager/KMS is available for beta? | Determines `secret_ref` adapter and rotation/revocation controls. | Engineering/Ops | E03/E06/E16. |
+| Which browser verification adapter is approved? | Determines transcript format, safety model, and CI feasibility. | Engineering/Security | E14. |
+| How much target-site auth is allowed in first beta? | Affects readiness gates, hosted eligibility, and qualification. | Product/Security | E06/E14/E16. |
+| Does first beta include real Stripe billing or gated manual plans? | Affects hosted MCP launch and pricing validation. | Product/Ops | E16/E17. |
+| What exact CRM-like demo app/workflow anchors launch? | Affects E2E fixtures, GTM assets, and support runbooks. | Product/GTM/Engineering | E19. |
+
+## 8. Explicit Out-Of-Scope For First Beta
+
+These items remain backlog-visible but should not block first vertical slice unless customer discovery changes priority:
+
+- Fully automatic end-to-end app refactors.
+- Arbitrary multi-workflow orchestration.
+- Destructive production write tests.
+- Unsupported framework deep customization.
+- Complete SOC 2 compliance or certification claims.
+- Enterprise SSO/SCIM and complex team roles.
+- Marketplace distribution.
+- Universal agent memory or broad agent runtime hosting beyond scoped MCP.
+
+## 9. Backlog Readiness Checklist
+
+Before converting an epic into Taskplane packets, confirm:
+
+- Task has one clear output surface or closely related output set.
+- Dependencies fit dependency spine and roadmap phase.
+- Acceptance criteria are verifiable from UI/API/CLI/artifact behavior.
+- Security/privacy/audit implications are explicit.
+- Tests or manual verification gates are named.
+- Task does not claim implementation already exists.
+- Deferred decisions are captured as blockers/open questions rather than hidden assumptions.
