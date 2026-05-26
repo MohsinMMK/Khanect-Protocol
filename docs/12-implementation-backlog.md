@@ -382,7 +382,7 @@ Task candidates:
 | --- | --- |
 | Phase | 4 Artifact generation and reports; Phase 6 local apply |
 | Priority | P0 |
-| Status | Planned — TP-020 confirms release blocker because TP-016 was supervisor-skipped and `packages/patches` remains descriptor-only. |
+| Status | Implemented locally by TP-021 — TP-016 is superseded; mock-first patch bundle validation, preview, dry-run, confirmed apply, checksum/target preflight, and CLI fixture loading are covered by full-suite tests. |
 | Source docs | `04-cli-and-installation`, `06-mcp-generative-ui`, `09-security-compliance` |
 | Dependencies | E09, E10 |
 
@@ -569,7 +569,7 @@ Task candidates:
 
 **Target outcome:** External beta only starts when product, security, support, docs, analytics, and GTM claims match actual readiness.
 
-**Current implementation note:** Dashboard view models now render a beta launch checklist covering product path, hosted gates, docs/onboarding, support traceability, and GTM claim review. TP-020 adds a final release audit model and records current decision as `not_release_ready` until TP-016 patch apply safety is rerun/fixed and external launch gates pass. Public support contact, incident rota, canonical CRM demo app, hosted runtime production controls, browser/SSRF sandboxing, and external launch approval evidence remain explicit deferred decisions.
+**Current implementation note:** Dashboard view models now render a beta launch checklist covering product path, hosted gates, docs/onboarding, support traceability, and GTM claim review. TP-021 supersedes TP-016 and closes the mock-first patch apply safety blocker with tested local bundle preview/apply controls. Current release decision remains `not_release_ready` until public support contact, incident rota, canonical CRM demo app, hosted runtime production controls, browser/SSRF sandboxing, and external launch approval evidence are complete.
 
 | Field | Value |
 | --- | --- |

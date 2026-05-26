@@ -1,6 +1,6 @@
 # TP-021: Finish Patch Packaging And Local Apply Safety — Status
 
-**Current Step:** Step 4: Testing & Verification
+**Current Step:** Step 5: Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -98,12 +98,12 @@
 ---
 
 ### Step 5: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] CLI docs updated
-- [ ] Security docs updated
-- [ ] Backlog/context release blocker updated if resolved
-- [ ] Discoveries/deferred work logged
+- [x] CLI docs updated
+- [x] Security docs updated
+- [x] Backlog/context release blocker updated if resolved
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -131,6 +131,8 @@
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
 | TP-016 plan remains valid: current `packages/patches` is descriptor-only, CLI routing lives in `packages/cli-core`, `apps/cli` delegates to core, and docs already require conservative local patch preview/apply. | Carry forward TP-016 plan, but implement CLI in `packages/cli-core` with `@khanect/patches` dependency plus `apps/cli` tests/fixtures. | Step 1 pre-implementation comparison |
+| Root `pnpm lint` failed from clean worktree because workspace packages type-checked before dependency `dist` outputs existed. | Fixed root lint/build helper to build workspaces in dependency order before lint; `pnpm lint && pnpm test && pnpm build` passed. | Step 4 verification |
+| Patch apply remains local mock-first: no cloud artifact download, remote audit event, interactive stdin confirmation, VCS rollback orchestration, binary payloads, or deletes. | Deferred in docs/status; local JSON artifact cache and tested text create/modify safety are the TP-021 boundary. | Step 5 documentation |
 
 ---
 
