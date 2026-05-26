@@ -1,7 +1,7 @@
 # TP-011: Workflow Intake, Scan Lifecycle, And Event Stream — Status
 
-**Current Step:** Step 3: Testing & Verification
-**Status:** 🟡 In Progress
+**Current Step:** Step 4: Documentation & Delivery
+**Status:** ✅ Complete
 **Last Updated:** 2026-05-26
 **Review Level:** 3
 **Review Counter:** 5
@@ -54,11 +54,11 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -73,6 +73,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Check-if-affected docs (`docs/01-prd.md`, `docs/10-roadmap.md`, `docs/12-implementation-backlog.md`) remain directionally aligned with mock-first scan lifecycle; must-update docs captured implementation specifics. | Reviewed only; no additional behavior/scope changes required. | Step 4 review |
+| Production queue adapter, real HTTP/SSE transport, scan cancel/log/report endpoints, durable persistence, external analyzer/generator effects, and hosted auth remain deferred beyond TP-011. | Logged in Blockers/Notes as deferred non-blockers; later tasks own expansion. | STATUS Blockers/Notes; `docs/03-architecture.md`, `docs/05-api-auth-openapi.md` |
 
 ---
 
