@@ -4,8 +4,10 @@ import {
   createDashboardViewModel,
   createDemoApiContracts,
   createOnboardingSteps,
+  createScanProgressSummary,
   createShellRoutes,
   createWebShell,
+  createWorkflowIntakeHints,
   describeWorkspace,
   mockWebsites,
 } from './index.js';
@@ -65,4 +67,28 @@ test('composed web shell uses framework-neutral contracts and security notes', (
   assert.equal(shell.header.environmentLabel, 'Mock local preview');
   assert.equal(shell.onboarding.demoContracts.length, 2);
   assert.ok(shell.securityNotes.some((note) => note.includes('never call external websites')));
+});
+
+test('workflow intake hints capture safe scan requirements without secrets', () => {
+  const hints = createWorkflowIntakeHints();
+
+  assert.deepEqual(
+    hints.filter((hint) => hint.required).map((hint) => hint.field),
+    ['name', 'goal', 'start_url', 'safe_inputs', 'forbidden_actions'],
+  );
+  assert.equal(JSON.stringify(hints).toLowerCase().includes('secret'), true);
+  assert.ok(hints.find((hint) => hint.field === 'auth_hints')?.helperText.includes('without raw credentials'));
+});
+
+test('scan progress summary maps API scan/events to UI actions', () => {
+  const running = createScanProgressSummary(
+    { id: 'scan_one', workflow_id: 'wf_one', status: 'running', stage: 'workflow_mapping', retry_count: 1, progress: { percent: 33 } },
+    [{ id: 'ev_one', stage: 'workflow_mapping', level: 'info', message: 'Mapping workflow', createdAt: '2026-05-26T00:00:00.000Z' }],
+  );
+  const completed = createScanProgressSummary({ id: 'scan_done', workflow_id: 'wf_one', status: 'completed', stage: 'completed', retry_count: 0 });
+
+  assert.equal(running.percent, 33);
+  assert.equal(running.events[0]?.message, 'Mapping workflow');
+  assert.equal(running.nextAction.href, '/scans/scan_one');
+  assert.equal(completed.nextAction.href, '/scans/scan_done/report');
 });

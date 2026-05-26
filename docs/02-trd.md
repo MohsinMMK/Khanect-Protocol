@@ -99,9 +99,9 @@ Where docs conflict, use this precedence:
 | Layer | Requirement |
 | --- | --- |
 | Worker runtime | Separate worker process/service from API. |
-| Queue | Durable queue or DB-backed job leasing in beta. |
+| Queue | Durable queue or DB-backed job leasing in beta; current mock worker leases queued scans from in-memory storage with deterministic heartbeats, retries, and completion/failure transitions. |
 | Stages | URL extraction, repo analysis, mapping, OpenAPI generation, MCP generation, patch packaging, browser verification, report generation. |
-| External tools | Firecrawl or equivalent extraction; browser automation for verification; code analysis tools for repo scanning. |
+| External tools | Firecrawl or equivalent extraction; browser automation for verification; code analysis tools for repo scanning. Current TP-011 implementation does not call external tools; later analyzer/generator tasks fill stage outputs. |
 | AI generation | Provider-abstracted LLM calls with structured prompts, schema validation, retries, cost tracking. |
 | State | Workers write progress to DB and artifacts to storage; workers remain mostly stateless. |
 
@@ -197,10 +197,10 @@ Vite+ may be used for:
 
 ### 6.2 Data flow
 
-1. Dashboard/API creates website, workflow, and scan records.
-2. Scan job enters queue.
-3. Worker claims job lease.
-4. Worker writes `scan_events` for stage changes.
+1. Dashboard/API creates website, workflow, and scan records through mock-first resource helpers (`POST /websites/{website_id}/workflows`, `POST /workflows/{workflow_id}/scans`).
+2. Scan job enters in-memory queue state (`status=queued`, `stage=queued`) and emits `scan.queued` event.
+3. Worker claims job lease, records worker ID/lease expiry/heartbeat metadata, and emits lease events.
+4. Worker writes `scan_events` for stage changes, retries, failures, and completion.
 5. Worker extracts website evidence and stores raw/sanitized evidence references.
 6. Worker analyzes repo evidence and stores mappings.
 7. Worker generates artifacts.
@@ -252,7 +252,7 @@ Dashboard should include:
 | Home | Show connected websites, recent scans, readiness stats, and next action. |
 | Website detail | Show status, repo linkage, workflows, scans, hosted endpoints. |
 | Scan wizard | Collect workflow name, start URL, goal, entities, safe inputs, auth hints, forbidden actions, success signals. |
-| Scan progress | Show stage, duration, retries, logs, and current evidence. |
+| Scan progress | Show scan status, stage, percent, retries, recent events, and next action from framework-neutral view-model contracts; raw logs/evidence previews arrive in later artifact/report tasks. |
 | Report | Show readiness status, confidence, artifacts, evidence, failures, next steps. |
 | Artifacts | Preview OpenAPI, MCP bundle, patch, UI examples, transcript. |
 | CLI setup | Show install, login, link, preview/apply, local run commands. |

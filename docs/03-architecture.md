@@ -176,7 +176,7 @@ Control API should remain thin around generation. It orchestrates work, enforces
 
 ### 5.3 Worker service
 
-Workers perform long-running, retryable scan stages.
+Workers perform long-running, retryable scan stages. Current mock implementation in `packages/workers` leases scans from in-memory storage and advances them deterministically for local API/UI integration tests without external network calls.
 
 Responsibilities:
 
@@ -194,11 +194,13 @@ Worker rules:
 
 - claim jobs by lease,
 - heartbeat active leases,
-- write stage events,
+- write stage, retry, failure, and completion events,
 - persist artifacts immutably,
 - classify failures,
 - redact before persistence,
 - avoid destructive target actions.
+
+TP-011 mock lifecycle exposes scan creation/status/event/rerun contracts in `apps/api`, deterministic worker transition helpers in `packages/workers`, and scan intake/progress view-model contracts in `apps/web`. Production queue adapters, SSE transport, cancel endpoint behavior, and external analyzer/generator side effects remain deferred.
 
 ### 5.4 Artifact registry
 

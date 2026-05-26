@@ -1003,9 +1003,9 @@ Response:
 | `POST` | `/workflows/{workflow_id}/scans` | Create scan. |
 | `GET` | `/scans/{scan_id}` | Scan detail. |
 | `GET` | `/scans/{scan_id}/events` | Scan event list. |
-| `GET` | `/scans/{scan_id}/logs` | Sanitized scan logs. |
-| `GET` | `/scans/{scan_id}/report` | Readiness report summary. |
-| `POST` | `/scans/{scan_id}/cancel` | Cancel active scan. |
+| `GET` | `/scans/{scan_id}/logs` | Sanitized scan logs (deferred beyond current mock API). |
+| `GET` | `/scans/{scan_id}/report` | Readiness report summary (deferred beyond current mock API). |
+| `POST` | `/scans/{scan_id}/cancel` | Cancel active scan (deferred beyond current mock API). |
 | `POST` | `/scans/{scan_id}/rerun` | Rerun scan. |
 
 ### `POST /workflows/{workflow_id}/scans`
@@ -1024,7 +1024,7 @@ Request:
 }
 ```
 
-Response `202 Accepted`:
+Current in-process mock response `201 Created` (future HTTP adapter may return `202 Accepted` after durable queue enqueue):
 
 ```json
 {
@@ -1032,12 +1032,24 @@ Response `202 Accepted`:
     "id": "scan_123",
     "workflow_id": "wf_123",
     "status": "queued",
-    "stage": "queued"
+    "stage": "queued",
+    "mode": "full",
+    "priority": "normal",
+    "progress": {
+      "percent": 0,
+      "stage": "queued"
+    }
   },
-  "next_action": "khanect scan status scan_123 --watch",
   "request_id": "req_123"
 }
 ```
+
+Current mock lifecycle behavior:
+
+- `POST /workflows/{workflow_id}/scans` creates a queued scan, stores `request_id`, updates workflow/website latest scan pointers, and emits `scan.queued`.
+- `GET /scans/{scan_id}` returns scan status, stage, progress, retry count, worker ID, and failure metadata when present.
+- `POST /scans/{scan_id}/rerun` creates a new queued scan with `mode=rerun`, `source_scan_id`, and incremented retry count.
+- Worker-owned transitions append `scan.lease_claimed`, `scan.heartbeat`, `scan.stage_changed`, `scan.failed`, `scan.retry_queued`, and `scan.completed` events.
 
 ### `GET /scans/{scan_id}/events`
 
@@ -1058,9 +1070,9 @@ Response:
       "created_at": "2026-05-25T00:00:00Z"
     }
   ],
-  "page": {
-    "next_cursor": null,
-    "has_more": false
+  "pagination": {
+    "limit": 25,
+    "next_cursor": null
   },
   "request_id": "req_123"
 }

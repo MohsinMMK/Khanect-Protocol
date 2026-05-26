@@ -39,6 +39,32 @@ export interface WorkflowSummary {
   lastStage: ScanStage;
 }
 
+export interface WorkflowIntakeHint {
+  field: 'name' | 'goal' | 'start_url' | 'entities' | 'safe_inputs' | 'auth_hints' | 'forbidden_actions' | 'success_signals';
+  label: string;
+  helperText: string;
+  required: boolean;
+}
+
+export interface ScanProgressEventSummary {
+  id: string;
+  stage: ScanStage;
+  level: 'debug' | 'info' | 'warning' | 'error';
+  message: string;
+  createdAt: string;
+}
+
+export interface ScanProgressSummary {
+  id: string;
+  workflowId: string;
+  status: ScanStatus;
+  stage: ScanStage;
+  percent: number;
+  retryCount: number;
+  nextAction: ActionViewModel;
+  events: readonly ScanProgressEventSummary[];
+}
+
 export interface OnboardingStep {
   id: 'connect_website' | 'link_repo' | 'create_workflow' | 'review_report';
   title: string;
@@ -192,6 +218,42 @@ export function createDashboardViewModel(
   };
 }
 
+export function createWorkflowIntakeHints(): readonly WorkflowIntakeHint[] {
+  return [
+    { field: 'name', label: 'Workflow name', helperText: 'Use product language customers recognize.', required: true },
+    { field: 'goal', label: 'Business goal', helperText: 'Describe successful agent outcome, not raw endpoints.', required: true },
+    { field: 'start_url', label: 'Start URL', helperText: 'Begin at safe workflow entrypoint.', required: true },
+    { field: 'entities', label: 'Entities', helperText: 'List domain objects involved, such as lead or invoice.', required: false },
+    { field: 'safe_inputs', label: 'Safe inputs', helperText: 'Use synthetic data only; secrets are rejected by API validation.', required: true },
+    { field: 'auth_hints', label: 'Auth hints', helperText: 'Reference auth shape without raw credentials.', required: false },
+    { field: 'forbidden_actions', label: 'Forbidden actions', helperText: 'Block destructive or production-impacting actions.', required: true },
+    { field: 'success_signals', label: 'Success signals', helperText: 'Define evidence that proves workflow worked safely.', required: false },
+  ];
+}
+
+export function createScanProgressSummary(scan: {
+  id: string;
+  workflow_id: string;
+  status: ScanStatus;
+  stage: ScanStage;
+  retry_count: number;
+  progress?: { percent?: unknown };
+}, events: readonly ScanProgressEventSummary[] = []): ScanProgressSummary {
+  const percent = typeof scan.progress?.percent === 'number' ? scan.progress.percent : stagePercent(scan.stage);
+  return {
+    id: scan.id,
+    workflowId: scan.workflow_id,
+    status: scan.status,
+    stage: scan.stage,
+    percent,
+    retryCount: scan.retry_count,
+    nextAction: scan.status === 'completed'
+      ? createAction('Open readiness report', 'primary', `/scans/${scan.id}/report`)
+      : createAction('Watch scan progress', 'outline', `/scans/${scan.id}`),
+    events,
+  };
+}
+
 export function createOnboardingSteps(): readonly OnboardingStep[] {
   return [
     {
@@ -266,4 +328,12 @@ export function createWebShell(activeRoute: ShellRouteId = 'dashboard'): WebShel
       'Publish and hosted runtime actions stay disabled until later readiness gates exist.',
     ],
   };
+}
+
+function stagePercent(stage: ScanStage): number {
+  const order: ScanStage[] = ['queued', 'url_extracting', 'repo_analyzing', 'workflow_mapping', 'openapi_generating', 'mcp_generating', 'patch_packaging', 'browser_verifying', 'report_generating', 'completed', 'failed'];
+  const index = order.indexOf(stage);
+  if (index < 0) return 0;
+  if (stage === 'failed') return 100;
+  return Math.round((index / (order.length - 2)) * 100);
 }
