@@ -320,6 +320,8 @@ Requirements:
 - Refresh/revocation support.
 - Session/user ID attached to audit events.
 
+Current mock baseline (TP-007): local API helpers accept only deterministic `Authorization: Bearer mock_<subject>` tokens for tests and mock development. Missing/expired/invalid bearer credentials return `AUTH_REQUIRED` (`401`); disabled users and tenant denials return `FORBIDDEN` (`403`). Unknown server errors map to `INTERNAL_ERROR` (`500`) and must not masquerade as authorization denials. Production provider selection, PKCE/device endpoints, cookie sessions, CSRF middleware, refresh rotation, and remote revocation are deferred.
+
 ### 8.2 CLI auth
 
 CLI supports:
@@ -385,6 +387,8 @@ Rules:
 - Signed artifact URLs require prior ownership check.
 - Hosted MCP runtime must resolve tenant from MCP server record, not caller-provided tenant ID.
 - Logs/analytics must avoid cross-tenant joins without aggregation safeguards.
+
+Current mock baseline (TP-007): `@khanect/auth` exposes `authenticateRequest`, tenant context, and `assertTenantAccess`; `apps/api` wraps these in framework-neutral `requireApiAuth` and `requireOwnedResource` helpers. Tenant identity is derived from the authenticated mock session, not caller-provided `owner_user_id`, `project_id`, or `workspace_id`. Denied cross-tenant access writes redacted audit evidence.
 
 ### 9.3 Scope model
 

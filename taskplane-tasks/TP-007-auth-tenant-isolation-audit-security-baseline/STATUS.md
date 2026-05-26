@@ -73,9 +73,9 @@
 ### Step 4: Documentation & Delivery
 **Status:** 🟨 In Progress
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -90,6 +90,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Production OAuth/OIDC, PKCE/device flows, cookie/CSRF, Postgres RLS, workspace RBAC, durable audit retention, and secret-manager/IAM controls remain beyond mock baseline. | Deferred to later auth/data/security tasks; docs updated with mock-first boundaries. | `docs/09-security-compliance.md`, `docs/05-api-auth-openapi.md` |
+| Check-if-affected docs already describe higher-level security/auth roadmap; no behavior/scope change beyond must-update docs needed. | Reviewed; no edits. | `docs/01-prd.md`, `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`, `docs/12-implementation-backlog.md` |
 
 ---
 
