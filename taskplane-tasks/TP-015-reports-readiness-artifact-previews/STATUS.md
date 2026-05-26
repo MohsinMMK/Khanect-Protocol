@@ -27,9 +27,9 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
-- [ ] R001: Add exact dependency manifest changes or no-new-dependency statement to plan
-- [ ] R001: Add concrete source/test/doc file list to plan
-- [ ] R001: Add concrete API route contract and tenant-scope behavior to plan
+- [x] R001: Add exact dependency manifest changes or no-new-dependency statement to plan
+- [x] R001: Add concrete source/test/doc file list to plan
+- [x] R001: Add concrete API route contract and tenant-scope behavior to plan
 
 ---
 
@@ -103,9 +103,10 @@ Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests
 R001 suggestions: keep previews metadata-only; deterministic scoring with blockers/warnings/next actions; hosted publish, durable persistence, real external verification deferred.
 
 Step 1 plan:
-- Modify `packages/readiness/src/index.ts` and tests to compute evidence-based readiness reports from scan, artifact, validation, event, and verification inputs; expose score, status, gates, blockers, warnings, next actions, and report artifact content.
-- Modify `packages/artifacts/src/index.ts` and tests to enrich previews for `openapi_spec`, `mcp_bundle`, `generative_ui_examples`, `readiness_report`, and fallback artifact types without leaking raw content.
-- Modify `apps/api/src/resources.ts` and tests to add authenticated tenant-scoped scan readiness/report endpoints backed by artifact registry/readiness helpers.
-- Modify `apps/web/src/index.ts` and tests to add framework-neutral report and artifact preview view models matching design-system language and fallback states.
-- Update required docs: `docs/01-prd.md`, `docs/07-design-system.md`, `docs/10-roadmap.md`; review listed check-if-affected docs.
+- Modify `packages/readiness/src/index.ts` and `packages/readiness/src/index.test.ts` to compute evidence-based readiness reports from scan, artifact, validation, event, and verification inputs; expose score, status, gates, blockers, warnings, next actions, and report artifact content.
+- Modify `packages/readiness/package.json` to add `@khanect/shared` and `@khanect/artifacts` workspace dependencies only if imports require them; otherwise leave unchanged and keep input types local.
+- Modify `packages/artifacts/src/index.ts`, `packages/artifacts/src/index.test.ts`, and `packages/artifacts/src/registry.test.ts` if needed to enrich previews for `openapi_spec`, `mcp_bundle`, `generative_ui_examples`, `readiness_report`, and fallback artifact types without leaking raw content.
+- Modify `apps/api/package.json` to add `@khanect/readiness`, then modify `apps/api/src/resources.ts` and `apps/api/src/resources.test.ts` to add `GET /scans/:id/readiness` and `GET /scans/:id/report`; responses use `ReadinessEvaluation` / `ReadinessReport`, authenticate through existing `requireScan`, and use only same-tenant scan/events/artifacts.
+- Modify `apps/web/src/index.ts` and `apps/web/src/index.test.ts` to add framework-neutral report and artifact preview view models matching design-system language and fallback states.
+- Update required docs: `docs/01-prd.md`, `docs/07-design-system.md`, `docs/10-roadmap.md`; review `docs/02-trd.md`, `docs/03-architecture.md`, and `docs/12-implementation-backlog.md` as check-if-affected unless behavior/scope requires edits.
 | 2026-05-26 16:34 | Review R001 | plan Step 1: REVISE |
