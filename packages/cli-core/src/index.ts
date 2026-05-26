@@ -62,6 +62,7 @@ interface SessionState {
 }
 
 interface ProjectLinkState {
+  [key: string]: JsonValue;
   schema_version: '2026-05';
   project_id: string;
   website_id: string;

@@ -40,7 +40,7 @@
 - [x] Implement `apps/cli/src/index.ts` wrapper and `apps/cli/package.json` bin/dependency wiring
 - [x] Replace CLI/core tests for command behavior, config persistence, JSON/error output, unsupported commands, and safe secret handling
 - [x] Run targeted tests for `@khanect/cli-core` and `@khanect/cli`
-- [ ] R004: Fix JSON-compatible project-link result typing and package exports so built CLI resolves compiled JS
+- [x] R004: Fix JSON-compatible project-link result typing and package exports so built CLI resolves compiled JS
 
 ---
 
