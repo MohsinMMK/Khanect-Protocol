@@ -1201,15 +1201,17 @@ Rules:
 
 ## 18. MCP Server Control Endpoints
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/mcp-servers` | List hosted MCP servers. |
-| `POST` | `/mcp-servers` | Create draft server from artifact. |
-| `GET` | `/mcp-servers/{mcp_id}` | Server status/detail. |
-| `POST` | `/mcp-servers/{mcp_id}/publish` | Publish active runtime. |
-| `POST` | `/mcp-servers/{mcp_id}/pause` | Pause runtime. |
-| `POST` | `/mcp-servers/{mcp_id}/rollback` | Roll back to version. |
-| `GET` | `/mcp-servers/{mcp_id}/usage` | Usage summary. |
+Current local implementation is deterministic mock control-plane behavior only: it stores MCP servers in the per-instance API mock, derives project/website/workflow ownership from `mcp_bundle` artifacts, never provisions external endpoints, and returns mock endpoint URLs only after publish gates pass. Production hosted runtime deployment, rollback execution, secret storage, OAuth client registration, and paid checkout remain future work.
+
+| Method | Path | Purpose | Current mock status |
+| --- | --- | --- | --- |
+| `GET` | `/mcp-servers` | List hosted MCP servers. | Implemented |
+| `POST` | `/mcp-servers` | Create draft server from artifact. | Implemented |
+| `GET` | `/mcp-servers/{mcp_id}` | Server status/detail. | Implemented |
+| `POST` | `/mcp-servers/{mcp_id}/publish` | Publish active runtime. | Mock publish only; no deployment |
+| `POST` | `/mcp-servers/{mcp_id}/pause` | Pause runtime. | Implemented |
+| `POST` | `/mcp-servers/{mcp_id}/rollback` | Roll back to version. | Deferred |
+| `GET` | `/mcp-servers/{mcp_id}/usage` | Usage summary. | Implemented |
 
 ### `POST /mcp-servers`
 
@@ -1269,18 +1271,21 @@ Blocked response:
 ```json
 {
   "error": {
-    "code": "READINESS_GATE_FAILED",
-    "message": "Hosted publish requires passed browser verification.",
+    "code": "HOSTED_MCP_NOT_ALLOWED",
+    "message": "Hosted MCP publish is not allowed for this server.",
     "details": {
       "readiness": "ready_local",
-      "missing_gates": ["browser_verification", "policy_gate"]
+      "plan": "free_developer",
+      "required": ["ready_hosted", "non_empty_scopes", "hosted_publish_entitlement", "publish_allowed_policy"]
     },
     "retryable": false,
-    "next_action": "Review scan report and rerun verification."
+    "next_action": "Review scan report, plan entitlement, and policy gates before retrying."
   },
   "request_id": "req_123"
 }
 ```
+
+Mock publish succeeds only when same-tenant artifact access is valid, artifact readiness is `ready_hosted`, scopes are non-empty, package policy allows publish, and plan entitlement allows another hosted server. Cross-tenant reads, publish, pause, usage, and billing requests return not found/denied through normal API error envelopes.
 
 ## 19. Usage, Billing, And Audit Endpoints
 
@@ -1297,31 +1302,37 @@ Usage summary response:
 ```json
 {
   "data": {
-    "period_start": "2026-05-01T00:00:00Z",
-    "period_end": "2026-06-01T00:00:00Z",
-    "mcp_calls": 1240,
-    "successful_calls": 1199,
-    "failed_calls": 41,
-    "billable_calls": 1102,
-    "top_tools": [
-      {
-        "tool_name": "crm_create_contact",
-        "calls": 420
-      }
-    ]
+    "project_id": "proj_123",
+    "period_start": "2026-05-01T00:00:00.000Z",
+    "period_end": "2026-06-01T00:00:00.000Z",
+    "plan": { "id": "pro", "name": "Pro" },
+    "total_calls": 3,
+    "successful_calls": 1,
+    "failed_calls": 1,
+    "blocked_calls": 1,
+    "billable_calls": 1,
+    "included_calls": 1000,
+    "remaining_calls": 999,
+    "usage_ratio": 0.001,
+    "limit_status": "ok",
+    "overage_risk": false
   },
   "request_id": "req_123"
 }
 ```
 
+Mock usage events are generated deterministically per MCP server with unique `use_` IDs, project/website/workflow/server attribution, outcome, billable flag, policy status, request ID, and timestamp. `GET /usage/events` supports normal list pagination with `limit` and cursor IDs.
+
 ### 19.2 Billing
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/billing/subscription` | Current plan and limits. |
-| `POST` | `/billing/checkout` | Create checkout session. |
-| `POST` | `/billing/portal` | Create billing portal session. |
-| `POST` | `/billing/webhooks/stripe` | Stripe webhook. |
+| Method | Path | Purpose | Current mock status |
+| --- | --- | --- | --- |
+| `GET` | `/billing/subscription` | Current plan and limits. | Implemented as deterministic mock |
+| `POST` | `/billing/checkout` | Create checkout session. | Deferred |
+| `POST` | `/billing/portal` | Create billing portal session. | Deferred |
+| `POST` | `/billing/webhooks/stripe` | Stripe webhook. | Deferred |
+
+`GET /billing/subscription` returns mock account/subscription data, plan limits, current usage summary, latest draft invoice, and `hosted_publish_entitled`. It is generated from local fixtures and same-tenant project state; it does not call Stripe or persist paid billing records.
 
 ### 19.3 Audit
 

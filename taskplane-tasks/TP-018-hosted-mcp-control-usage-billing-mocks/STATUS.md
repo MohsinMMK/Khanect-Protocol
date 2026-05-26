@@ -1,6 +1,6 @@
 # TP-018: Hosted MCP Control Mock, Usage, And Billing Mocks — Status
 
-**Current Step:** Step 3: Testing & Verification
+**Current Step:** Step 4: Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
@@ -60,9 +60,9 @@
 ### Step 4: Documentation & Delivery
 **Status:** ⬜ Not Started
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -77,6 +77,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Hosted MCP production runtime, rollback execution, Stripe checkout/portal/webhooks, real metering persistence, OAuth registration, and secret storage remain beyond mock scope. | Deferred to future production hosted MCP/billing work; docs updated to distinguish current deterministic mocks from future integrations. | `docs/05-api-auth-openapi.md`, `docs/11-gtm-monetization.md`, Deferred Scope |
 
 ---
 
@@ -117,6 +118,8 @@
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 4 doc review (2026-05-26): Reviewed Check If Affected docs `docs/01-prd.md`, `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`, and `docs/12-implementation-backlog.md` for hosted MCP, usage, billing, and `ready_hosted` language. No source-scope changes required: those docs remain higher-level/future-facing and still align with mock-first implementation plus explicit production deferrals captured in `docs/05-api-auth-openapi.md` and `docs/11-gtm-monetization.md`.
 
 Step 1 plan (2026-05-26):
 - Modify `packages/billing/src/index.ts` and `packages/billing/src/index.test.ts` to expose deterministic plan, usage event, invoice, limit, and dashboard-summary mock models. No new dependencies.

@@ -83,8 +83,8 @@ Prices and limits below are beta hypotheses, not final commercial commitments. P
 | Workflow scans | Low monthly cap | Higher monthly cap | Custom/high volume |
 | Generated OpenAPI/MCP/patch/report | Included with caps | Included with higher caps | Included with priority options |
 | Local MCP | Included | Included | Included |
-| Hosted MCP publish | Not included | Included after `ready_hosted` gates | Included with higher controls |
-| Hosted usage | None | Included calls + overage | Committed volume/custom terms |
+| Hosted MCP publish | Not included; current mock blocks publish | Included after `ready_hosted` gates; current mock allows deterministic publish only | Included with higher controls; current mock uses same gate model |
+| Hosted usage | None | Included calls + overage; current mock uses 1,000 included calls | Committed volume/custom terms; current mock uses 10,000 included calls |
 | Usage analytics | Basic local/report analytics | Hosted usage and outcome analytics | Advanced exports/retention |
 | Audit/support | Basic request IDs | Standard support and audit views | Priority support/security review |
 | Team/workspace controls | Not included | Limited/future | Roles, SSO/SCIM future |
@@ -102,6 +102,8 @@ Primary usage unit: hosted MCP tool call, counted after runtime authentication a
 - workflow/server/project attribution.
 
 Recommended billable basis for beta: successful or policy-allowed hosted tool executions, with blocked abuse/rate-limit events excluded or treated separately. Usage dashboard must show current plan limit, included usage, overage risk, call success/failure, rate-limit events, and recent audit trail.
+
+Current implementation is mock-first: `free_developer` has no hosted publish entitlement, `pro` allows up to 5 hosted servers and 1,000 included hosted calls, and `growth_enterprise` allows up to 50 hosted servers and 10,000 included hosted calls. Mock usage counts one successful hosted call as billable, keeps failed and policy-blocked calls visible but non-billable, and produces deterministic event IDs/request IDs for support traces. Stripe checkout, billing portal, paid invoice collection, real metering persistence, and external runtime costs remain deferred until production hosted MCP work.
 
 Usage controls:
 
