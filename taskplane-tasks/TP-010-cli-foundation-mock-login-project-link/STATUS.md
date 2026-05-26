@@ -1,6 +1,6 @@
 # TP-010: CLI Foundation, Mock Login, And Project Link — Status
 
-**Current Step:** Step 3: Testing & Verification
+**Current Step:** Step 4: Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
@@ -61,11 +61,11 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -111,6 +111,8 @@
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 4 doc review: `docs/01-prd.md`, `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`, and `docs/12-implementation-backlog.md` reviewed for affected behavior; no edits needed because TP-010 implements existing mock-first CLI/auth/link scope without changing product acceptance, architecture, roadmap, or backlog intent.
 
 Step 1 plan:
 - Modify `packages/cli-core/src/index.ts` into dependency-free CLI core: argument parser, global flags, `KHANECT_CONFIG_HOME` and `--cwd` config/project path helpers, secret redaction, mock session/project state operations, JSON/human result formatting, and unsupported-command errors.
