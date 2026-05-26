@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** M
 
@@ -26,6 +26,7 @@
 
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
+- [ ] R001: sharpen plan with exact endpoint coverage, relationship authorization, idempotency semantics, error envelope mapping, and docs/deferred scope
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
@@ -98,3 +99,4 @@ Deferred/ambiguous: real HTTP server/router adapter, database-backed idempotency
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 
 Step 1 plan: implement framework-neutral in-process control API in `apps/api/src/resources.ts` with request/response envelopes, mock bearer auth via TP-007 helpers, tenant isolation via `InMemoryKhanectStore`, cursor pagination, mutation idempotency, validation helpers, and services/routes for projects, websites, repositories, workflows. Export from `apps/api/src/index.ts`; add `apps/api/src/resources.test.ts` for happy paths, validation, authz/tenant isolation, pagination, idempotency conflict; add `@khanect/storage` dependency to API package; update `docs/05-api-auth-openapi.md` and `docs/08-data-model.md` for implemented mock behavior.
+| 2026-05-26 13:34 | Review R001 | plan Step 1: REVISE |
