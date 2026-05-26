@@ -185,6 +185,7 @@ Implementation notes:
 - Prefer short-lived access tokens and refresh rotation.
 - Validate token issuer, audience, expiry, algorithm, and revocation state.
 - Do not authorize using client-provided `owner_user_id`, `project_id`, or `workspace_id` alone; derive from authenticated context and resource graph.
+- Current mock baseline (TP-007): `@khanect/auth` accepts deterministic `Authorization: Bearer mock_<subject>` sessions for local tests only, returns documented `AUTH_REQUIRED`/`FORBIDDEN` responses, derives tenant context from the authenticated user, and records redacted audit metadata. Production OAuth/OIDC, PKCE/device flows, cookie/CSRF enforcement, and remote revocation remain deferred controls.
 
 ## 9. Tenant Isolation Controls
 
@@ -204,6 +205,8 @@ owner_user_id = current_setting('app.current_user_id', true)
 ```
 
 Future workspace policy must check `workspace_members` role and status.
+
+Current mock baseline (TP-007): `@khanect/auth` and `apps/api` expose framework-neutral helpers that require `owner_user_id` match before resource access and audit denied cross-tenant attempts. Workspace RBAC and Postgres RLS remain future implementation work; request bodies are not trusted for tenant identity.
 
 ## 10. Secret Handling Controls
 
@@ -236,6 +239,8 @@ Redaction requirements:
 - redact URL query params likely containing tokens,
 - redact form fields named password/token/secret/key/cookie,
 - redact target-site PII in logs unless explicitly allowed and minimized.
+
+Current mock baseline (TP-007): `@khanect/shared` provides recursive redaction for secret-like keys, camelCase token/session fields, bearer/mock/GitHub/live-key values, and URL query parameters such as `access_token`, `api_key`, `key`, `secret`, `cookie`, and `session`. `InMemoryAuditSink` stores deep-cloned/deep-frozen audit snapshots and returns clones to model append-only application behavior.
 
 ## 11. Consent And Ownership
 
