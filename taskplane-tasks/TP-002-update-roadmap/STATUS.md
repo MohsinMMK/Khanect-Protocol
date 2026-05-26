@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
-**Review Counter:** 3
+**Review Counter:** 4
 **Iteration:** 1
 **Size:** M
 
@@ -45,17 +45,17 @@
 ---
 
 ### Step 3: Consistency check against backlog and docs
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
-- [ ] Check `docs/12-implementation-backlog.md` for conflicts with roadmap phases
-- [ ] Update `docs/12-implementation-backlog.md` only if roadmap creates an obvious mismatch or missing cross-reference
-- [ ] Verify roadmap terminology matches updated API/MCP/data/security/design docs
-- [ ] Verify launch gates include security, artifacts, hosted runtime, billing/usage, support traceability, and docs readiness
-- [ ] R003: Map backlog epics/sequence against roadmap phases and confirm no reorder conflict
-- [ ] R003: Reconcile `needs_input` vs canonical readiness statuses and decide whether backlog needs narrow update
-- [ ] R003: Scan roadmap for non-canonical readiness/status words and clarify setup statuses versus readiness statuses
-- [ ] R003: Cross-check API/MCP/data/security/design terms for auth scopes, policy gates, artifact ACL/versioning, usage/billing/audit, status vocabulary, RLS, and secret refs
-- [ ] R003: Record launch gate checklist outcome in STATUS with source doc references
+- [x] Check `docs/12-implementation-backlog.md` for conflicts with roadmap phases
+- [x] Update `docs/12-implementation-backlog.md` only if roadmap creates an obvious mismatch or missing cross-reference
+- [x] Verify roadmap terminology matches updated API/MCP/data/security/design docs
+- [x] Verify launch gates include security, artifacts, hosted runtime, billing/usage, support traceability, and docs readiness
+- [x] R003: Map backlog epics/sequence against roadmap phases and confirm no reorder conflict
+- [x] R003: Reconcile `needs_input` vs canonical readiness statuses and decide whether backlog needs narrow update
+- [x] R003: Scan roadmap for non-canonical readiness/status words and clarify setup statuses versus readiness statuses
+- [x] R003: Cross-check API/MCP/data/security/design terms for auth scopes, policy gates, artifact ACL/versioning, usage/billing/audit, status vocabulary, RLS, and secret refs
+- [x] R003: Record launch gate checklist outcome in STATUS with source doc references
 
 ---
 
@@ -86,6 +86,7 @@
 | 1 | plan | 1 | APPROVE | review_step inline |
 | 2 | plan | 2 | APPROVE | review_step inline |
 | 3 | plan | 3 | REVISE | .reviews/R003-plan-step3.md |
+| 4 | plan | 3 | APPROVE | review_step inline |
 
 ---
 
@@ -120,6 +121,10 @@
 - Revised phase model: keep 0-8 + post-beta, but make Phase 1 foundation include SaaS shell/data/security baseline; Phase 2 CLI/project link; Phase 3 workflow scan/evidence; Phase 4 artifact generation/reporting; Phase 5 browser verification/readiness; Phase 6 local MCP/patch apply; Phase 7 hosted MCP/billing/usage/audit; Phase 8 beta launch/support/docs/GTM. Use tables for phases, dependencies, gates, metrics, and risks; reference backlog for task detail instead of duplicating stories.
 - Step 2 edit plan: rewrite `docs/10-roadmap.md` into execution roadmap with summary, principles, phase table, phase details, dependency/gate tables, readiness gates, beta launch gates, metrics, risk register, post-beta path, and backlog relationship. Keep implementation tasks in `docs/12-implementation-backlog.md`, not roadmap.
 - Step 3 revised plan after R003: compare backlog epics 1-16 and sequence against roadmap phases; explicitly reconcile `needs_input` as scan job state versus readiness terms; scan roadmap for status vocabulary; cross-check API/MCP/data/security/design terms; record launch gate checklist with source docs. Modify backlog only if mismatch needs cross-reference.
+- Step 3 backlog check: suggested sequence maps to roadmap phases 1-8; backlog has more granular epics (data/security split, workflow intake vs scan, reports split) but no reorder conflict. Found stale `needs_input` terms that conflict with canonical readiness vocabulary and should be narrowly updated to `needs_setup`.
+- Step 3 terminology check: roadmap includes API/MCP/data/security/design terms for auth scopes, policy gate, artifact versioning/ACL, usage/billing/audit, RLS, secret refs/redaction, and canonical readiness statuses. `needs_input` count is now 0 in roadmap and backlog.
+- Step 3 launch gate check: `docs/10-roadmap.md` Beta Launch Gates table includes security (`docs/09`), artifacts (`docs/05`, `docs/08`), hosted runtime (`docs/02`, `docs/06`), billing/usage (`docs/01`, `docs/05`, `docs/08`), support traceability (`docs/09`), and docs/onboarding readiness (`docs/01`, `docs/04`).
 | 2026-05-26 00:37 | Review R001 | plan Step 1: APPROVE |
 | 2026-05-26 00:37 | Review R002 | plan Step 2: APPROVE |
 | 2026-05-26 00:40 | Review R003 | plan Step 3: REVISE |
+| 2026-05-26 00:41 | Review R004 | plan Step 3: APPROVE |

@@ -110,7 +110,7 @@ Stories:
 - As a user, I can start a scan for a workflow.
 - As a user, I can see scan stage and progress.
 - As a system, I can store scan events.
-- As a system, I can move scans to `needs_input` or `blocked`.
+- As a system, I can move scans/readiness to `needs_setup` or `blocked`.
 
 Acceptance criteria:
 
@@ -150,7 +150,7 @@ Acceptance criteria:
 
 - Repo analysis does not require full code intelligence.
 - Detected signals are stored structurally.
-- Missing repo access moves scan to `needs_input`.
+- Missing repo access moves readiness to `needs_setup`.
 - Framework detection can be overridden.
 
 ## 9. Epic 8: OpenAPI Generation
@@ -240,7 +240,7 @@ Acceptance criteria:
 - Report has Summary, Evidence, OpenAPI, MCP, Patch, and Logs tabs.
 - Summary shows readiness, confidence, outputs, and next action.
 - Technical tabs show validation and verification evidence.
-- Report handles `needs_input` and `blocked` states clearly.
+- Report handles `needs_setup` and `blocked` states clearly.
 
 ## 14. Epic 13: Local MCP Runtime
 
