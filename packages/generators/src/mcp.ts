@@ -188,15 +188,60 @@ function requestSchema(operation: JsonObject): JsonObject {
 
 function outputEnvelopeSchema(): JsonObject {
   return {
+    $id: 'https://schemas.khanect.dev/mcp/tool-output-envelope.json',
     type: 'object',
     additionalProperties: false,
-    required: ['ok'],
+    required: ['status', 'meta'],
     properties: {
-      ok: { type: 'boolean' },
-      data: { type: 'object', additionalProperties: true },
-      error: { type: 'object', additionalProperties: true },
-      ui: { type: 'object', additionalProperties: true },
-      audit: { type: 'object', additionalProperties: true },
+      status: { type: 'string', enum: ['success', 'error', 'needs_confirmation', 'partial'] },
+      data: { type: 'object', description: 'Machine-readable normalized result.', additionalProperties: true },
+      ui: { $ref: '#/definitions/GenerativeUI' },
+      error: { $ref: '#/definitions/ToolError' },
+      meta: { $ref: '#/definitions/ToolMeta' },
+    },
+    definitions: {
+      ToolError: {
+        type: 'object',
+        required: ['code', 'message', 'recoverable'],
+        properties: {
+          code: { type: 'string' },
+          message: { type: 'string' },
+          recoverable: { type: 'boolean' },
+          retryable: { type: 'boolean' },
+          fields: { type: 'object', additionalProperties: true },
+          next_action: { type: 'string' },
+        },
+      },
+      ToolMeta: {
+        type: 'object',
+        required: ['tool', 'request_id'],
+        properties: {
+          tool: { type: 'string' },
+          workflow_id: { type: 'string' },
+          scan_id: { type: 'string' },
+          artifact_id: { type: 'string' },
+          artifact_version: { type: 'string' },
+          readiness: { type: 'string', enum: ['needs_setup', 'blocked', 'partial', 'ready_local', 'ready_hosted'] },
+          confidence: { type: 'number', minimum: 0, maximum: 1 },
+          side_effect: { type: 'string' },
+          request_id: { type: 'string' },
+          duration_ms: { type: 'integer', minimum: 0 },
+        },
+      },
+      GenerativeUI: {
+        type: 'object',
+        required: ['type', 'version', 'title'],
+        properties: {
+          type: { type: 'string' },
+          version: { type: 'string' },
+          title: { type: 'string' },
+          subtitle: { type: 'string' },
+          message: { type: 'string' },
+          components: { type: 'array', items: { type: 'object' } },
+          actions: { type: 'array', items: { type: 'object' } },
+          fallback_text: { type: 'string' },
+        },
+      },
     },
   };
 }

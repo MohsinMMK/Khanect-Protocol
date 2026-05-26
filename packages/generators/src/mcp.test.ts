@@ -67,7 +67,9 @@ test('MCP generator assigns side-effect envelopes, confirmations, scopes, and ou
   assert.equal(create.side_effect, 'create_record');
   assert.equal(create.confirmation_required, false);
   assert.deepEqual(create.required_scopes, ['contacts.create']);
-  assert.deepEqual(create.output_schema.required, ['ok']);
+  assert.deepEqual(create.output_schema.required, ['status', 'meta']);
+  assert.deepEqual((create.output_schema.properties as { status: { enum: string[] } }).status.enum, ['success', 'error', 'needs_confirmation', 'partial']);
+  assert.deepEqual((create.output_schema.definitions as { ToolMeta: { required: string[] } }).ToolMeta.required, ['tool', 'request_id']);
 
   assert.equal(send.side_effect, 'send_message');
   assert.equal(send.confirmation_required, true);
