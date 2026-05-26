@@ -396,7 +396,7 @@ Controls:
 | `ART-02` | Artifact content immutable per version. | Backend/Storage | checksum/version tests. | Existing artifact content not overwritten. |
 | `ART-03` | Downloads require authz and short-lived signed URLs or authenticated streaming. | Backend | download tests. | Cross-tenant download blocked. |
 | `ART-04` | Generated artifacts pass redaction scan before availability. | Worker | redaction report. | Secret canary blocked. |
-| `ART-05` | Patch artifacts require preview and confirmation before apply. | CLI/Product | CLI tests. | Apply without confirmation blocked/warned. |
+| `ART-05` | Patch artifacts require local preview and explicit confirmation before apply; patch bundles must block traversal, protected/destructive paths, checksum mismatch, symlink/hardlink escapes, unsupported operations, and partial writes. | CLI/Product | `packages/patches`, `packages/cli-core`, and `apps/cli` tests. | Preview writes nothing; unconfirmed apply is blocked; `--yes` never bypasses safety checks; dry-run writes nothing; unsafe later entries leave zero filesystem changes. |
 | `ART-06` | Verification transcripts retain only safe evidence. | Worker | transcript tests. | Sensitive target fields redacted. |
 
 ## 18. Rate Limits And Abuse Prevention
@@ -665,7 +665,7 @@ Do not launch beta until:
 - incident runbook exists,
 - security acceptance tests pass.
 
-**TP-020 final audit status (2026-05-26):** current repo is **not release-ready** for external beta/release. Mock-first controls pass for auth/tenant audit helpers, recursive redaction, artifact/readiness generation, local MCP runtime, usage/billing mocks, analytics/audit UI contracts, and docs-aligned launch gates. Release blockers/deferred risks remain: TP-016 patch packaging/local apply safety was supervisor-skipped and must be rerun/fixed; hosted runtime isolation/secret/policy/rollback controls are mock/control-plane only; real browser/SSRF sandbox, public security contact/support rota, and formal owner sign-off remain deferred. Do not claim patch apply safety, hosted production safety, or compliance certification until these gates pass.
+**TP-021 follow-up status (2026-05-26):** TP-016 patch packaging/local apply safety is superseded by tested mock-first local patch bundle preview/apply controls. Current repo remains **not release-ready** for external beta/release because hosted runtime isolation/secret/policy/rollback controls are mock/control-plane only; real browser/SSRF sandbox, public security contact/support rota, and formal owner sign-off remain deferred. Do not claim hosted production safety or compliance certification until these gates pass.
 
 ## 28. Security Acceptance Criteria
 

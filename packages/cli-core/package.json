@@ -13,12 +13,13 @@
     }
   },
   "dependencies": {
-    "@khanect/mcp-runtime": "workspace:*"
+    "@khanect/mcp-runtime": "workspace:*",
+    "@khanect/patches": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "lint": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx --test src/**/*.test.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "lint": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json",
+    "test": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/patches build && tsx --test src/**/*.test.ts",
+    "typecheck": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json"
   }
 }

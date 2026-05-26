@@ -843,54 +843,86 @@ Patch commands are high-risk because they modify user repo. They must be conserv
 
 ### 14.1 Patch safety rules
 
-- `preview` never writes.
-- `apply` requires confirmation unless `--yes` is used.
-- `--yes` cannot bypass failed safety checks.
-- Apply stops on conflicts.
-- Apply must not overwrite changed files silently.
-- Apply must show generated file boundaries.
-- Apply records local log and optional cloud audit event.
-- Patch preview must not execute generated code.
+- `preview` validates local bundle metadata and never writes.
+- `apply` requires `--yes` or `--confirm`; current mock-first CLI has no interactive stdin prompt.
+- `--yes` only confirms intent. It cannot bypass artifact ID, checksum, path, payload, protected-file, symlink, hardlink, create-only, or expected-existing-checksum safety checks.
+- `--dry-run` performs the same validation/preflight as apply and writes nothing.
+- Apply is two-phase: validate complete bundle, normalize paths, preflight every target, then write only after all entries pass.
+- Apply supports text `create` and `modify` entries only. Deletes, binary payloads, oversized payloads, traversal, absolute paths, protected paths, and out-of-root writes are blocked.
+- Patch preview/apply must not execute generated code.
+- Cloud artifact download, remote audit events, interactive confirmation, VCS rollback orchestration, and destructive deletes remain deferred.
 
-### 14.2 `khanect patch preview <artifact_id>`
+### 14.2 Local patch bundle contract
+
+Mock-first CLI loads patch bundles from linked project artifact cache:
+
+```text
+<repo>/.khanect/generated/patches/<artifact_id>.json
+```
+
+`artifact_id` is opaque `[A-Za-z0-9_-]+`; path-like IDs, `.json` suffixes, slashes, and `..` are rejected. Bundle `artifact_id` must match requested ID.
+
+Minimal bundle shape:
+
+```json
+{
+  "schema_version": "2026-05",
+  "artifact_id": "art_patch_123",
+  "summary": "Add generated local MCP files",
+  "files": [
+    {
+      "path": "generated/mcp/server.ts",
+      "operation": "create",
+      "content": "export const ready = true;\n",
+      "checksum": "sha256:<64 lowercase hex>"
+    },
+    {
+      "path": "package.json",
+      "operation": "modify",
+      "content": "{\n  \"scripts\": {}\n}\n",
+      "checksum": "sha256:<64 lowercase hex>",
+      "expected_existing_checksum": "sha256:<64 lowercase hex>"
+    }
+  ],
+  "commands_after_apply": ["pnpm install"],
+  "rollback": ["Review git diff and revert generated files if needed."]
+}
+```
+
+`checksum` is SHA-256 of `content`. `modify` entries require `expected_existing_checksum`; `create` entries are create-only and fail if target already exists.
+
+### 14.3 `khanect patch preview <artifact_id>`
 
 ```bash
 khanect patch preview art_patch_123
-khanect patch preview art_patch_123 --check
 khanect patch preview art_patch_123 --json
 ```
 
 Shows:
 
-- files created,
-- files modified,
-- files deleted if any,
-- dependency changes,
-- env vars required,
-- conflict risk,
+- created and modified file counts and paths,
+- total payload bytes,
+- bundle summary,
 - commands to run after apply,
-- rollback guidance.
+- rollback guidance,
+- next apply command.
 
 Example:
 
 ```text
 Patch preview art_patch_123
-Creates:
-  .khanect/generated/openapi.json
-  .khanect/generated/mcp/server.ts
-Modifies:
+Add generated local MCP files
+Creates: 1
+  generated/mcp/server.ts
+Modifies: 1
   package.json
-Requires:
-  npm install @modelcontextprotocol/sdk
-Checks:
-  ✓ git repo detected
-  ✓ working tree clean
-  ✓ no protected file conflict
-Next:
-  khanect patch apply art_patch_123
+Bytes: 2480
+Rollback:
+  Review git diff and revert generated files if needed.
+Next: khanect patch apply art_patch_123 --yes
 ```
 
-### 14.3 `khanect patch apply <artifact_id>`
+### 14.4 `khanect patch apply <artifact_id>`
 
 ```bash
 khanect patch apply art_patch_123
@@ -900,30 +932,27 @@ khanect patch apply art_patch_123 --dry-run
 
 Apply flow:
 
-1. Validate project link.
-2. Validate artifact type/version/checksum.
-3. Check git repo and working tree.
-4. Re-run patch conflict check.
-5. Show summary.
-6. Ask confirmation.
-7. Write files.
-8. Print next commands.
-9. Record local apply log and cloud audit event if authenticated.
+1. Validate project link and artifact cache path.
+2. Validate opaque artifact ID and bundle/requested ID match.
+3. Validate bundle schema, text payload checksums, operations, and protected path rules.
+4. Normalize every relative path and reject traversal, absolute paths, duplicate/case-folded collisions, ancestor/descendant collisions, symlink escapes, hardlink targets, and out-of-root writes.
+5. Preflight create-only or expected-existing-checksum target state for every file.
+6. Block without confirmation unless `--dry-run` or `--yes`/`--confirm` is provided.
+7. Write files only after full preflight passes.
+8. Print written paths and rollback guidance.
 
-Confirmation text:
+Unconfirmed output:
 
 ```text
-Apply generated Khanect patch art_patch_123 to this repository?
-This will create 2 files and modify 1 file.
-Type 'apply' to continue:
+Confirmation is required before applying patch bundle.
+Next: Run khanect patch preview art_patch_123 before applying.
 ```
 
 Conflict output:
 
 ```text
-Patch blocked: local file changed since preview
-File: package.json
-Next: commit/stash local changes or rerun khanect patch preview art_patch_123
+Expected existing checksum mismatch for package.json.
+Next: Run khanect patch preview art_patch_123 before applying.
 ```
 
 ## 15. Local MCP Commands
