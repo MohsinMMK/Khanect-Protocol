@@ -52,7 +52,7 @@
 - [x] Integration/smoke checks complete where applicable
 - [x] All failures fixed or documented with evidence
 - [x] Build passes
-- [ ] R008: Add Step 3 command/pass evidence to STATUS execution log
+- [x] R008: Add Step 3 command/pass evidence to STATUS execution log
 
 ---
 
@@ -89,6 +89,7 @@
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-05-26 11:16 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 11:16 | Step 0 started | Preflight |
+| 2026-05-26 | Step 3 verification | `pnpm lint && pnpm test && pnpm build` passed; workspace check passed; 21 smoke tests passed; TypeScript build passed |
 
 ---
 
