@@ -1,6 +1,6 @@
 # TP-014: MCP And Generative UI Artifact Generation — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -31,14 +31,14 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement MCP tool manifest/bundle generator from generated OpenAPI artifacts
-- [ ] Implement generative UI metadata schemas and example components
-- [ ] Add tests for tool naming, side-effect envelopes, UI schema validation, and policy metadata
-- [ ] Run targeted tests for changed packages/apps
+- [ ] Implement MCP generator with bundle/manifest validation, side-effect policy metadata, and artifact helpers
+- [ ] Implement generative UI schemas/examples with validation and policy metadata
+- [ ] Add tests covering MCP tool naming, side-effect envelopes, UI schema validation, artifact content types, and policy metadata
+- [ ] Run targeted tests for generators, generative-ui, and artifacts packages
 
 ---
 
