@@ -56,7 +56,7 @@
 - [x] Run built CLI smoke checks with temp `KHANECT_CONFIG_HOME` and temp `--cwd`: `version --json`, `doctor --json`, `login --json --api-url 'https://api.example.test?token=raw-api-secret&client_secret=raw-client-secret'`, `whoami --json`, `project link --json --website 'https://app.example.test?token=raw-link-secret' --api-url 'https://api.example.test?token=raw-link-secret'`, `project unlink --json`, and auth-required error path
 - [x] Verify smoke stdout/stderr and persisted session/project files do not contain `raw-api-secret`, `raw-client-secret`, `raw-link-secret`, or mock raw token values
 - [x] Fix all failures or document pre-existing/blocking failures with exact command evidence
-- [ ] R014: Re-run and record valid built CLI smoke commands with required `project link --website` input and leak-check evidence
+- [x] R014: Re-run and record valid built CLI smoke commands with required `project link --website` input and leak-check evidence
 
 ---
 
@@ -96,7 +96,7 @@
 | 2026-05-26 12:38 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 12:38 | Step 0 started | Preflight |
 | 2026-05-26 | Step 3 full gate | `pnpm lint && pnpm test && pnpm build` passed with zero failures. |
-| 2026-05-26 | Step 3 CLI smoke | Built CLI commands passed; auth-required path exited 3; grep found no raw `raw-api-secret`, `raw-client-secret`, `raw-link-secret`, mock raw token, or `Bearer` values in stdout/stderr/session/project files. |
+| 2026-05-26 | Step 3 CLI smoke | Valid built CLI smoke passed: `version --json`, `doctor --json --cwd $TMP/project`, auth-required `whoami --json --cwd $TMP/project` exited 3, `login --json --api-url 'https://api.example.test?token=raw-api-secret&client_secret=raw-client-secret' --cwd $TMP/project`, `whoami --json --cwd $TMP/project`, `project link --json --website 'https://app.example.test/path?token=raw-link-secret' --api-url 'https://api.example.test?token=raw-link-secret' --cwd $TMP/project`, and `project unlink --json --cwd $TMP/project`; project file existed before unlink; grep found no raw sentinel/mock token/Bearer values in stdout/stderr/session/project files. |
 
 ---
 
