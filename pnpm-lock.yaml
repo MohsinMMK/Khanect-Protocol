@@ -20,9 +20,15 @@ importers:
 
   apps/api:
     devDependencies:
+      '@khanect/artifacts':
+        specifier: workspace:*
+        version: link:../../packages/artifacts
       '@khanect/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@khanect/generators':
+        specifier: workspace:*
+        version: link:../../packages/generators
       '@khanect/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -69,7 +75,11 @@ importers:
 
   packages/analyzers: {}
 
-  packages/artifacts: {}
+  packages/artifacts:
+    dependencies:
+      '@khanect/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/auth:
     dependencies:
@@ -83,7 +93,11 @@ importers:
 
   packages/generative-ui: {}
 
-  packages/generators: {}
+  packages/generators:
+    dependencies:
+      '@khanect/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/mcp-runtime: {}
 

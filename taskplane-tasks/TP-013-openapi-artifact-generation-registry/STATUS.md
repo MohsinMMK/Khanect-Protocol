@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 2
+**Review Counter:** 3
 **Iteration:** 1
 **Size:** M
 
@@ -38,11 +38,11 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement artifact registry for immutable generated outputs and preview/download metadata, per-API-instance injection, and workspace package dependencies
-- [ ] Implement OpenAPI generator with x-khanect metadata from workflow/analyzer evidence in existing `@khanect/generators` package
-- [ ] Implement API artifact retrieval endpoints with scan-lineage tenant authorization and no global mutable registry
-- [ ] Add validation tests for OpenAPI schema, metadata, registry immutability, API retrieval, and cross-tenant isolation
-- [ ] Run targeted tests for changed packages/apps
+- [x] Implement artifact registry for immutable generated outputs and preview/download metadata, per-API-instance injection, and workspace package dependencies
+- [x] Implement OpenAPI generator with x-khanect metadata from workflow/analyzer evidence in existing `@khanect/generators` package
+- [x] Implement API artifact retrieval endpoints with scan-lineage tenant authorization and no global mutable registry
+- [x] Add validation tests for OpenAPI schema, metadata, registry immutability, API retrieval, and cross-tenant isolation
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
@@ -71,6 +71,7 @@
 |---|------|------|---------|------|
 | R001 | plan | 1 | REVISE | `.reviews/R001-plan-step1.md` |
 | R002 | plan | 1 | APPROVE | inline reviewer verdict |
+| R003 | plan | 2 | APPROVE | `.reviews/R003-plan-step2.md` |
 
 ---
 
@@ -115,3 +116,4 @@ Step 1 implementation plan (2026-05-26):
 - Update docs `docs/05-api-auth-openapi.md` and `docs/08-data-model.md` in delivery step to match implemented mock registry/generator behavior.
 | 2026-05-26 15:01 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 15:03 | Review R002 | plan Step 1: APPROVE |
+| 2026-05-26 15:04 | Review R003 | plan Step 2: APPROVE |

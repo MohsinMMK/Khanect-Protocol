@@ -7,5 +7,5 @@ test('@khanect/generators exposes mock-safe workspace descriptor', () => {
 
   assert.equal(descriptor.name, '@khanect/generators');
   assert.equal(descriptor.mockSafe, true);
-  assert.equal(descriptor.readiness, 'partial');
+  assert.equal(descriptor.readiness, 'ready_local');
 });

@@ -2,6 +2,7 @@ import {
   createMockId,
   redactJsonValue,
   validateSafeMetadata,
+  type Artifact,
   type JsonObject,
   type JsonValue,
   type KhanectId,
@@ -13,6 +14,7 @@ import {
   type Website,
   type Workflow,
 } from '@khanect/shared';
+import { ArtifactRegistry, createArtifactRegistry, type ArtifactContent, type ArtifactDownload, type ArtifactPreview } from '@khanect/artifacts';
 import { createInMemoryKhanectStore, TenantAccessError, type InMemoryKhanectStore } from '@khanect/storage';
 import { AuthError, type AuthenticatedRequestLike, type TenantContext } from '@khanect/auth';
 import { requireApiAuth } from './auth.js';
@@ -51,6 +53,7 @@ export interface ResourceEnvelope<T> {
 
 export interface KhanectResourceApiOptions {
   store?: InMemoryKhanectStore;
+  artifactRegistry?: ArtifactRegistry;
   now?: () => Date;
 }
 
@@ -70,12 +73,14 @@ const IMMUTABLE_KEYS = new Set(['id', 'owner_user_id', 'project_id', 'website_id
 
 export class KhanectResourceApi {
   readonly store: InMemoryKhanectStore;
+  readonly artifactRegistry: ArtifactRegistry;
   readonly #now: () => Date;
   readonly #idempotency = new Map<string, IdempotencyEntry>();
   #sequence = 0;
 
   constructor(options: KhanectResourceApiOptions = {}) {
     this.store = options.store ?? createInMemoryKhanectStore();
+    this.artifactRegistry = options.artifactRegistry ?? createArtifactRegistry();
     this.#now = options.now ?? (() => new Date());
   }
 
@@ -141,7 +146,12 @@ export class KhanectResourceApi {
       if (request.method === 'GET') return this.getScan(context, id as KhanectId<'scan'>, request);
     }
     if (root === 'scans' && id && child === 'events' && !childId && request.method === 'GET') return this.listScanEvents(context, request, id as KhanectId<'scan'>);
+    if (root === 'scans' && id && child === 'artifacts' && !childId && request.method === 'GET') return this.listScanArtifacts(context, request, id as KhanectId<'scan'>);
     if (root === 'scans' && id && child === 'rerun' && !childId && request.method === 'POST') return this.rerunScan(context, request, id as KhanectId<'scan'>);
+    if (root === 'artifacts' && id && !child && request.method === 'GET') return this.getArtifact(context, id as KhanectId<'artifact'>);
+    if (root === 'artifacts' && id && child === 'preview' && !childId && request.method === 'GET') return this.previewArtifact(context, id as KhanectId<'artifact'>);
+    if (root === 'artifacts' && id && child === 'download' && !childId && request.method === 'GET') return this.downloadArtifact(context, id as KhanectId<'artifact'>);
+    if (root === 'artifacts' && id && child === 'openapi' && !childId && request.method === 'GET') return this.getOpenApiArtifact(context, id as KhanectId<'artifact'>);
 
     throw new ApiRouteError('NOT_FOUND', 'Route not found.', 404);
   }
@@ -397,6 +407,39 @@ export class KhanectResourceApi {
     return listResponse(this.paginate(records, request), context.requestId);
   }
 
+  private listScanArtifacts(context: TenantContext, request: ApiRequest, scanId: KhanectId<'scan'>): ApiResponse<ListEnvelope<Artifact>> {
+    const scan = this.requireScan(context, scanId);
+    const records = this.artifactRegistry.listArtifacts({ scanId: scan.id, projectId: scan.project_id });
+    return listResponse(this.paginate(records, request), context.requestId);
+  }
+
+  private getArtifact(context: TenantContext, artifactId: KhanectId<'artifact'>): ApiResponse<ResourceEnvelope<Artifact>> {
+    const artifact = this.requireArtifact(context, artifactId);
+    return ok(artifact, context.requestId);
+  }
+
+  private previewArtifact(context: TenantContext, artifactId: KhanectId<'artifact'>): ApiResponse<ResourceEnvelope<ArtifactPreview>> {
+    this.requireArtifact(context, artifactId);
+    const preview = this.artifactRegistry.previewArtifact(artifactId);
+    if (!preview) throw new ApiRouteError('NOT_FOUND', 'Artifact not found.', 404);
+    return ok(preview, context.requestId);
+  }
+
+  private downloadArtifact(context: TenantContext, artifactId: KhanectId<'artifact'>): ApiResponse<ResourceEnvelope<ArtifactDownload>> {
+    this.requireArtifact(context, artifactId);
+    const download = this.artifactRegistry.downloadArtifact(artifactId);
+    if (!download) throw new ApiRouteError('NOT_FOUND', 'Artifact not found.', 404);
+    return ok(download, context.requestId);
+  }
+
+  private getOpenApiArtifact(context: TenantContext, artifactId: KhanectId<'artifact'>): ApiResponse<ResourceEnvelope<ArtifactContent>> {
+    const artifact = this.requireArtifact(context, artifactId);
+    if (artifact.type !== 'openapi_spec') throw new ApiRouteError('VALIDATION_FAILED', 'Artifact is not an OpenAPI spec.', 422, { artifact_id: artifactId });
+    const content = this.artifactRegistry.getContent(artifactId);
+    if (!content) throw new ApiRouteError('NOT_FOUND', 'Artifact not found.', 404);
+    return ok(content, context.requestId);
+  }
+
   private rerunScan(context: TenantContext, request: ApiRequest, scanId: KhanectId<'scan'>): ApiResponse<ResourceEnvelope<Scan>> {
     const source = this.requireScan(context, scanId);
     const body = expectObject(request.body ?? {});
@@ -481,6 +524,13 @@ export class KhanectResourceApi {
     if (!scan) throw new ApiRouteError('NOT_FOUND', 'Scan not found.', 404);
     this.requireWorkflow(context, scan.workflow_id);
     return scan;
+  }
+
+  private requireArtifact(context: TenantContext, id: KhanectId<'artifact'>): Artifact {
+    const artifact = this.artifactRegistry.getArtifact(id);
+    if (!artifact) throw new ApiRouteError('NOT_FOUND', 'Artifact not found.', 404);
+    this.requireScan(context, artifact.scan_id);
+    return artifact;
   }
 
   private paginate<T extends { id: string }>(records: T[], request: ApiRequest): { data: T[]; limit: number; next_cursor: string | null } {
