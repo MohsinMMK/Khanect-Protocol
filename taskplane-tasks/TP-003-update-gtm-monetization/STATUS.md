@@ -1,10 +1,10 @@
 # TP-003: Update GTM And Monetization — Status
 
-**Current Step:** Step 3: Consistency check against roadmap/backlog/docs
+**Current Step:** Step 4: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 2
 **Size:** M
 
@@ -45,17 +45,17 @@
 ---
 
 ### Step 3: Consistency check against roadmap/backlog/docs
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
-- [ ] Check `docs/10-roadmap.md` for GTM/launch phase consistency
-- [ ] Check `docs/12-implementation-backlog.md` for obvious GTM/backlog mismatch
-- [ ] Update `docs/12-implementation-backlog.md` only if clearly needed
-- [ ] Verify terminology matches updated product/API/MCP/security docs
+- [x] Check `docs/10-roadmap.md` for GTM/launch phase consistency
+- [x] Check `docs/12-implementation-backlog.md` for obvious GTM/backlog mismatch
+- [x] Update `docs/12-implementation-backlog.md` only if clearly needed
+- [x] Verify terminology matches updated product/API/MCP/security docs
 
 ---
 
 ### Step 4: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 - [ ] Docs verification completed
 - [ ] Local doc references checked
@@ -100,6 +100,10 @@
 | 2026-05-26 01:10 | GTM gap analysis | Missing: ICP segmentation beyond founders, beta package hypotheses with usage gates, website-to-hosted activation funnel detail, retention/expansion metrics, sales/support motion, objection handling, launch gates, experiments, and phase/readiness alignment. Guardrails: local-first, no unearned compliance claims, hosted MCP requires policy/audit/billing gates. |
 | 2026-05-26 01:15 | GTM plan recorded | Plan captured in Notes: strategy/spec structure, beta pricing hypotheses, hosted MCP metering, funnel, metrics, experiments, gates, risks, objections, no backlog duplication. |
 | 2026-05-26 00:57 | Worker iter 1 | done in 133s, tools: 40 |
+| 2026-05-26 01:25 | Roadmap consistency check | GTM spec mirrors roadmap phases 0-9, readiness statuses, local-before-hosted sequencing, hosted MCP gates, and beta launch guardrails. No roadmap edit needed. |
+| 2026-05-26 01:30 | Backlog consistency check | Backlog already contains local MCP, hosted MCP runtime, billing/analytics, beta launch hardening, usage, audit, security, and vertical-slice sequence matching GTM. No obvious mismatch found. |
+| 2026-05-26 01:32 | Backlog update decision | Conditional backlog update not needed; changing backlog would duplicate GTM package/launch content rather than fix mismatch. |
+| 2026-05-26 01:35 | Terminology check | GTM uses canonical terms from product/API/MCP/security docs: OpenAPI, MCP, Generative UI, hosted MCP, local MCP, readiness statuses, policy gate, audit, usage, billing, CLI, workflow. |
 
 ---
 
@@ -113,3 +117,4 @@
 
 Step 1 GTM structure: rewrite `docs/11-gtm-monetization.md` as strategy/spec, not implementation backlog. Sections should cover source alignment, positioning, ICP/personas, use cases/JTBD, packaging/pricing hypotheses, hosted MCP metering, acquisition/channels, activation funnel, retention/expansion, sales/support motion, messaging/security guardrails, metrics, experiments, launch readiness gates by roadmap phase, objections, risks, and acceptance criteria. Keep prices labeled beta hypotheses and avoid task-level backlog duplication.
 | 2026-05-26 00:57 | Review R001 | plan Step 1: APPROVE |
+| 2026-05-26 01:00 | Review R002 | plan Step 3: APPROVE |
