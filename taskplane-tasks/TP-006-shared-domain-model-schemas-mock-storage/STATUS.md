@@ -26,7 +26,7 @@
 
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
-- [ ] Address R001 plan review: add 09 security alignment, exact entity scope, concrete file layout, tenant boundary contract, and named targeted tests
+- [x] Address R001 plan review: add 09 security alignment, exact entity scope, concrete file layout, tenant boundary contract, and named targeted tests
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
@@ -98,10 +98,12 @@ Deferred by Step 1 plan: external DB/RLS migrations, real secret manager integra
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 
-Step 1 implementation plan:
-- Modify `packages/shared/src/index.ts` and tests to export dependency-free TypeScript domain models, branded prefixed IDs, lifecycle/status unions, lightweight validators/parsers, serialization helpers, and safe metadata validation matching `docs/08-data-model.md` + `docs/05-api-auth-openapi.md`.
-- Modify `packages/storage/src/index.ts` and tests to provide in-memory mock persistence over shared schemas, including CRUD/list helpers for core beta entities and mandatory tenant/owner/project boundaries.
-- Update `packages/storage/package.json` if package needs explicit workspace dependency on `@khanect/shared`; avoid adding external runtime deps unless required.
-- Update `docs/08-data-model.md` and `docs/05-api-auth-openapi.md` with implemented mock schema/storage behavior; only review other listed docs for affected scope.
-- Run targeted package tests during implementation, then full `pnpm lint && pnpm test && pnpm build` in verification.
+Step 1 implementation plan (R001 revised):
+- Source alignment: implement from `docs/08-data-model.md`, `docs/05-api-auth-openapi.md`, and `docs/09-security-compliance.md`; security constraints drive metadata validators, secret-reference-only auth connection shape, audit safety, and tenant isolation tests.
+- Entity scope: include users, projects, websites, repositories, workflows, scans, scan_events, artifacts, oauth_connections, mcp_servers, usage_events, billing_accounts, and audit_logs. Explicitly defer future `workspaces` and `workspace_members` to later workspace authorization work.
+- Shared file layout: create `packages/shared/src/ids.ts`, `statuses.ts`, `entities.ts`, `validation.ts`, `serialization.ts`; update `packages/shared/src/index.ts`; add focused tests under `packages/shared/src/*.test.ts`.
+- Storage file layout: create `packages/storage/src/memory-store.ts`; update `packages/storage/src/index.ts`, `packages/storage/package.json`, and storage tests.
+- Storage API/tenant boundary contract: store accepts `TenantContext = { ownerUserId; projectId? }`; create/update require record owner/project to match context when present; get/list return only records visible to context; cross-tenant direct access returns `undefined`/empty list and mutating cross-tenant attempts throw `TenantAccessError`; no caller-provided tenant filter can widen scope.
+- Targeted tests: ID prefix validation, required field/status union validation, metadata non-secret validation, JSON serialization round trip, CRUD/list owner/project isolation, and cross-tenant denial behavior.
+- Docs: update `docs/08-data-model.md` and `docs/05-api-auth-openapi.md` for implemented mock schemas/storage; check listed docs for affected scope; run targeted package tests then full `pnpm lint && pnpm test && pnpm build`.
 | 2026-05-26 11:48 | Review R001 | plan Step 1: REVISE |
