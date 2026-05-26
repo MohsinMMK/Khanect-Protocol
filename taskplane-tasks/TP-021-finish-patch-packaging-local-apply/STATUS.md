@@ -1,10 +1,10 @@
 # TP-021: Finish Patch Packaging And Local Apply Safety — Status
 
-**Current Step:** Step 3: Wire CLI patch preview/apply commands
+**Current Step:** Step 4: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 12
+**Review Counter:** 13
 **Iteration:** 1
 **Size:** M
 
@@ -67,7 +67,7 @@
 ---
 
 ### Step 3: Wire CLI patch preview/apply commands
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 > ⚠️ Hydrate: Expand based on current CLI command parser and fixture patterns.
 
@@ -88,7 +88,7 @@
 ---
 
 ### Step 4: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 - [ ] Targeted patch/CLI tests passing
 - [ ] FULL suite passing: `pnpm lint && pnpm test && pnpm build`
@@ -122,6 +122,7 @@
 | R010 | code | 2 | APPROVE | `.reviews/R010-code-step2.md` |
 | R011 | plan | 3 | REVISE | `.reviews/R011-plan-step3.md` |
 | R012 | plan | 3 | APPROVE | `.reviews/R012-plan-step3.md` |
+| R013 | code | 3 | APPROVE | `.reviews/R013-code-step3.md` |
 
 ---
 
@@ -166,3 +167,4 @@ R011 suggestions: add project-link resolution checkbox/error semantics; consider
 | 2026-05-26 19:16 | Review R010 | code Step 2: APPROVE |
 | 2026-05-26 19:17 | Review R011 | plan Step 3: REVISE |
 | 2026-05-26 19:18 | Review R012 | plan Step 3: APPROVE |
+| 2026-05-26 19:24 | Review R013 | code Step 3: APPROVE |
