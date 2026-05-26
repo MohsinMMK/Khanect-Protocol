@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 12
+**Review Counter:** 13
 **Iteration:** 1
 **Size:** M
 
@@ -52,10 +52,10 @@
 ### Step 3: Testing & Verification
 **Status:** 🟨 In Progress
 
-- [ ] Run full gate `pnpm lint && pnpm test && pnpm build` and capture pass/fail evidence
-- [ ] Run built CLI smoke checks with temp `KHANECT_CONFIG_HOME` and temp `--cwd`: `version --json`, `doctor --json`, `login --json --api-url 'https://api.example.test?token=raw-api-secret&client_secret=raw-client-secret'`, `whoami --json`, `project link --json --api-url 'https://api.example.test?token=raw-link-secret'`, `project unlink --json`, and auth-required error path
-- [ ] Verify smoke stdout/stderr and persisted session/project files do not contain `raw-api-secret`, `raw-client-secret`, `raw-link-secret`, or mock raw token values
-- [ ] Fix all failures or document pre-existing/blocking failures with exact command evidence
+- [x] Run full gate `pnpm lint && pnpm test && pnpm build` and capture pass/fail evidence
+- [x] Run built CLI smoke checks with temp `KHANECT_CONFIG_HOME` and temp `--cwd`: `version --json`, `doctor --json`, `login --json --api-url 'https://api.example.test?token=raw-api-secret&client_secret=raw-client-secret'`, `whoami --json`, `project link --json --api-url 'https://api.example.test?token=raw-link-secret'`, `project unlink --json`, and auth-required error path
+- [x] Verify smoke stdout/stderr and persisted session/project files do not contain `raw-api-secret`, `raw-client-secret`, `raw-link-secret`, or mock raw token values
+- [x] Fix all failures or document pre-existing/blocking failures with exact command evidence
 
 ---
 
@@ -94,6 +94,8 @@
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-05-26 12:38 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 12:38 | Step 0 started | Preflight |
+| 2026-05-26 | Step 3 full gate | `pnpm lint && pnpm test && pnpm build` passed with zero failures. |
+| 2026-05-26 | Step 3 CLI smoke | Built CLI commands passed; auth-required path exited 3; grep found no raw `raw-api-secret`, `raw-client-secret`, `raw-link-secret`, mock raw token, or `Bearer` values in stdout/stderr/session/project files. |
 
 ---
 
@@ -125,3 +127,4 @@ Step 1 plan:
 | 2026-05-26 13:00 | Review R010 | code Step 2: APPROVE |
 | 2026-05-26 13:00 | Review R011 | plan Step 3: REVISE |
 | 2026-05-26 13:01 | Review R012 | plan Step 3: REVISE |
+| 2026-05-26 13:04 | Review R013 | plan Step 3: APPROVE |
