@@ -1,6 +1,6 @@
 # TP-014: MCP And Generative UI Artifact Generation — Status
 
-**Current Step:** Step 3: Testing & Verification
+**Current Step:** Step 4: Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -55,11 +55,11 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -81,6 +81,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Generator file-scope mismatch: task listed `packages/generators/mcp/*`, but package builds/tests `packages/generators/src/**/*.ts`. | Implemented under compiled `packages/generators/src/` with plan reviewer approval. | `packages/generators/src/mcp.ts` |
+| Hosted/local MCP runtimes remain descriptor-only consumers; runtime execution wired in later TP-017. | Deferred by roadmap dependency, not implemented here. | `packages/mcp-runtime`, `apps/local-mcp` |
 
 ---
 

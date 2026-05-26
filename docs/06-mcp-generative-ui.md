@@ -94,6 +94,8 @@ flowchart LR
 
 ## 5. Tool Curation Principles
 
+Current implementation note (TP-014): `packages/generators` exports `generateMcpBundle`/`validateMcpBundle` for deterministic mock-first MCP artifact generation from TP-013 OpenAPI documents. Generated bundles include manifest, tools, tool map, schemas, policy config, hosted/local manifests, and `x_khanect` lineage; validators enforce unique snake_case tool names (<=64 chars), required scopes, readiness, side-effect/confirmation policy, artifact lineage, hosted artifact pinning, and the `status`/`meta` tool output envelope.
+
 Khanect should not expose every detected endpoint as an MCP tool.
 
 A tool is generated when:
@@ -498,6 +500,8 @@ All tools return one normalized envelope.
 ```
 
 ## 11. Generative UI Protocol
+
+Current implementation note (TP-014): `packages/generative-ui` exports deterministic metadata helpers that create and validate `khanect.generative_ui_examples` artifacts from generated MCP tool definitions. Supported component names match this spec (`record_card`, `records_table`, `form_error`, `confirmation`, `status_panel`, `metric_grid`, `timeline`, `artifact_preview`, `fallback_text`); generated examples include fallback text, accessibility hints, policy metadata, required scopes, readiness, side-effect metadata, and confirmation requirements. The package uses local TypeScript validators only; it does not execute UI code or call external services.
 
 Generative UI payloads describe what happened and how agent clients can render it. They are not privileged execution code.
 
