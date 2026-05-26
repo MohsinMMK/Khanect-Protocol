@@ -1,6 +1,6 @@
 # TP-004: Update Implementation Backlog — Status
 
-**Current Step:** Step 1: Align backlog structure to docs and roadmap
+**Current Step:** Step 2: Refine implementation backlog document
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
@@ -22,7 +22,7 @@
 ---
 
 ### Step 1: Align backlog structure to docs and roadmap
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 **Plan-review checkpoint**
 
@@ -35,7 +35,7 @@
 ---
 
 ### Step 2: Refine implementation backlog document
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 - [ ] Rewrite/refine `docs/12-implementation-backlog.md` into full backlog with epics, task candidates, dependencies, acceptance criteria, verification gates, and phase mapping
 - [ ] Cover product, technical, API/auth, MCP/generative UI, design, data, security, billing, and GTM/beta hardening workstreams
