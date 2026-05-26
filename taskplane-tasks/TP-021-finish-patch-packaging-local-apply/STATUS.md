@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 10
+**Review Counter:** 11
 **Iteration:** 1
 **Size:** M
 
@@ -78,6 +78,7 @@
 - [ ] Add `@khanect/patches` dependency to `packages/cli-core` and update lockfile if needed
 - [ ] Include patch commands in help output and stable JSON/human error mapping
 - [ ] Add fixture coverage for safe create/modify, missing artifact, unsafe bundle, blocked unconfirmed apply, and dry-run no-write
+- [ ] R011: Validate artifact IDs, confine fixture resolution to linked `artifact_dir/patches`, and require bundle/requested ID match
 
 ---
 
@@ -114,6 +115,7 @@
 | R008 | code | 2 | REVISE | `.reviews/R008-code-step2.md` |
 | R009 | code | 2 | REVISE | `.reviews/R009-code-step2.md` |
 | R010 | code | 2 | APPROVE | `.reviews/R010-code-step2.md` |
+| R011 | plan | 3 | REVISE | `.reviews/R011-plan-step3.md` |
 
 ---
 
@@ -145,6 +147,7 @@
 
 TP-021 supersedes skipped TP-016. Goal: close release blocker with concrete tests and docs.
 R001 suggestions: define exact payload size/binary policy; decide apply-log implementation or explicit deferral/doc update; include help coverage for patch commands.
+R011 suggestions: add project-link resolution checkbox/error semantics; consider `patch preview --check` or document deferral.
 | 2026-05-26 18:48 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 18:50 | Review R002 | plan Step 1: APPROVE |
 | 2026-05-26 18:51 | Review R003 | plan Step 2: APPROVE |
@@ -155,3 +158,4 @@ R001 suggestions: define exact payload size/binary policy; decide apply-log impl
 | 2026-05-26 19:08 | Review R008 | code Step 2: REVISE |
 | 2026-05-26 19:14 | Review R009 | code Step 2: REVISE |
 | 2026-05-26 19:16 | Review R010 | code Step 2: APPROVE |
+| 2026-05-26 19:17 | Review R011 | plan Step 3: REVISE |
