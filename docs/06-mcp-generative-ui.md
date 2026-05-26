@@ -1108,33 +1108,28 @@ Beta should block destructive actions unless explicitly in scope and verified.
 
 ## 20. Local Runtime Contract
 
-Local MCP bundle includes:
+Local MCP bundle includes generated bundle JSON with:
 
 ```text
 .khanect/
-  mcp/
-    manifest.json
-    server.ts
-    tools/
-      crm_create_contact.ts
-    schemas/
-      crm_create_contact.input.json
-      tool-output-envelope.json
-    ui-examples/
-      record-card.json
-      records-table.json
+  generated/
+    mcp-bundle.json
+    ui-examples.json
     README.md
 ```
 
+Current beta implementation note (TP-017): `packages/mcp-runtime` loads `khanect.mcp_bundle` JSON from object or file path, validates tool shape and unique names, exposes safe tool summaries, and returns deterministic mock invocation envelopes. `apps/local-mcp` is a thin facade over this runtime. `apps/cli`/`packages/cli-core` expose `khanect mcp tools --bundle <file>` and `khanect mcp run <tool> --bundle <file> --input '{...}' [--confirm|-y]` with stable human/JSON output.
+
 Local runtime must:
 
-- read config from env or `.khanect/config.json`,
-- avoid committing secrets,
-- validate required env vars at startup,
-- expose clear health/status output,
-- log request IDs without sensitive values,
-- support stdio mode for local MCP clients,
-- optionally support HTTP mode for local testing.
+- load generated bundle JSON without executing generated code,
+- avoid committing or printing secrets,
+- reject secret-like input keys (`token`, `secret`, `password`, `cookie`, `authorization`, API keys),
+- expose clear tool listing and policy status output,
+- include request IDs and artifact/workflow/scan lineage in envelopes,
+- enforce confirmation for risky side effects before mock invocation,
+- block destructive beta actions such as `delete_record` and `billing_action`,
+- defer long-lived stdio/HTTP MCP server transport until protocol integration is explicitly scoped.
 
 ## 21. Hosted Runtime Contract
 

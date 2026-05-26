@@ -1,6 +1,6 @@
 # TP-017: Local MCP Runtime And CLI Commands — Status
 
-**Current Step:** Step 3: Testing & Verification
+**Current Step:** Step 4: Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -58,11 +58,11 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -103,7 +103,7 @@
 
 | Ambiguity | Disposition | Reason |
 |-----------|-------------|--------|
-| Real MCP wire protocol server process/stdin transport | Deferred | Task scope asks local runtime + CLI commands with mocks; no MCP SDK dependency or hosted/client protocol integration specified. Implement deterministic in-process loader/invoker and CLI smoke path. |
+| Real MCP wire protocol server process/stdin transport | Deferred | Task scope asks local runtime + CLI commands with mocks; no MCP SDK dependency or hosted/client protocol integration specified. Implemented deterministic in-process loader/invoker and CLI smoke path; logged follow-up in `taskplane-tasks/CONTEXT.md`. |
 | Real target SaaS HTTP execution/auth secrets | Deferred | Roadmap says mock external services and no real secrets/deploys. Runtime returns mock envelopes with lineage/audit metadata only. |
 
 ---

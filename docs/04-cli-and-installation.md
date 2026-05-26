@@ -930,74 +930,84 @@ Next: commit/stash local changes or rerun khanect patch preview art_patch_123
 
 ### 15.1 `khanect mcp run`
 
-Runs generated MCP server locally.
+Runs one generated MCP tool through the local mock runtime. Current beta implementation is in-process and mock-first; it does not start a long-lived stdio/HTTP MCP server yet.
 
 ```bash
-khanect mcp run
-khanect mcp run --artifact art_mcp_123
-khanect mcp run --port 7331
-khanect mcp run --env-file .env.local
+khanect mcp run <tool_name> --bundle .khanect/generated/mcp-bundle.json --input '{"email":"ava@example.com"}'
+khanect mcp run crm_send_message --artifact .khanect/generated/mcp-bundle.json --input '{"body":"hello"}' --confirm
+khanect mcp run crm_send_message --bundle .khanect/generated/mcp-bundle.json --input '{"body":"hello"}' --json
 ```
 
 Responsibilities:
 
-- locate generated MCP bundle,
-- validate runtime config,
-- load env safely,
-- start server,
-- print connection details,
-- print sanitized logs,
-- fail clearly when required config missing.
+- load and validate generated MCP bundle JSON,
+- reject missing tools and unsafe secret-like input keys with deterministic error codes,
+- enforce local policy gates before mock invocation,
+- require `--confirm`/`-y` for risky side effects such as `send_message`,
+- block destructive beta side effects such as `delete_record` and `billing_action`,
+- return sanitized mock tool-output envelopes with request ID, lineage, side effect, confirmation state, and stable `--json` output.
 
 Example:
 
 ```text
-Starting Khanect local MCP
-Artifact: art_mcp_123
-Tools: crm_create_contact
-Listening: http://127.0.0.1:7331/mcp
+MCP tool completed: crm_lookup_contact
+Request: req_123
+Side effect: read_only
+Mock invocation complete
+```
+
+Confirmation example:
+
+```text
+MCP tool needs_confirmation: crm_send_message
+Request: req_123
+Side effect: send_message
+Policy: CONFIRMATION_REQUIRED — Tool crm_send_message requires explicit confirmation.
+Next: Re-run with --confirm or -y after reviewing side effects.
 ```
 
 ### 15.2 `khanect mcp tools`
 
 ```bash
-khanect mcp tools
-khanect mcp tools --artifact art_mcp_123
-khanect mcp tools --json
+khanect mcp tools --bundle .khanect/generated/mcp-bundle.json
+khanect mcp tools --artifact .khanect/generated/mcp-bundle.json
+khanect mcp tools --bundle .khanect/generated/mcp-bundle.json --json
 ```
 
 Shows:
 
 - tool name,
-- description,
-- input schema summary,
-- output schema summary,
-- scope,
+- description/title,
+- scopes,
 - side-effect level,
+- confirmation requirement,
 - readiness.
 
 Example:
 
 ```text
-crm_create_contact
-  Scope: contacts.write
-  Side effect: create_record
-  Readiness: ready_local
-  Description: Create a CRM contact using safe validated fields.
+Local MCP tools
+crm_lookup_contact — read_only
+crm_send_message — send_message (confirmation required)
 ```
 
 JSON:
 
 ```json
 {
-  "tools": [
-    {
-      "name": "crm_create_contact",
-      "scope": "contacts.write",
-      "side_effect": "create_record",
-      "readiness": "ready_local"
-    }
-  ]
+  "ok": true,
+  "message": "Loaded 2 local MCP tools",
+  "data": {
+    "tools": [
+      {
+        "name": "crm_send_message",
+        "required_scopes": ["messages.send"],
+        "side_effect": "send_message",
+        "confirmation_required": true,
+        "readiness": "ready_local"
+      }
+    ]
+  }
 }
 ```
 
