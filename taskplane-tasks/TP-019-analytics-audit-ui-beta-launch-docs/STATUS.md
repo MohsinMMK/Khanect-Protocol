@@ -35,9 +35,11 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement analytics and audit-log APIs/UI using existing event/audit models
+- [ ] Implement project-scoped analytics API endpoints from scan events and hosted usage data
+- [ ] Implement redacted same-tenant audit event API filters from existing audit sink
+- [ ] Implement web analytics, audit review, and beta launch readiness view models
 - [ ] Update beta launch checklist, metrics, GTM assets, and support readiness docs
-- [ ] Add tests for analytics aggregation, audit filters, and launch checklist completeness
+- [ ] Add tests for analytics aggregation, audit filters, UI models, and launch checklist completeness
 - [ ] Run targeted tests for changed packages/apps
 
 ---
