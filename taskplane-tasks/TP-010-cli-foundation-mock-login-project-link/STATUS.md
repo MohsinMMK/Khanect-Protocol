@@ -99,6 +99,8 @@
 | 2026-05-26 12:38 | Step 0 started | Preflight |
 | 2026-05-26 | Step 3 full gate | `pnpm lint && pnpm test && pnpm build` passed with zero failures. |
 | 2026-05-26 | Step 3 CLI smoke | Valid built CLI smoke passed: `version --json`, `doctor --json --cwd $TMP/project`, auth-required `whoami --json --cwd $TMP/project` exited 3, `login --json --api-url 'https://api.example.test?token=raw-api-secret&client_secret=raw-client-secret' --cwd $TMP/project`, `whoami --json --cwd $TMP/project`, `project link --json --website 'https://app.example.test/path?token=raw-link-secret' --api-url 'https://api.example.test?token=raw-link-secret' --cwd $TMP/project`, and `project unlink --json --cwd $TMP/project`; project file existed before unlink; grep found no raw sentinel/mock token/Bearer values in stdout/stderr/session/project files. |
+| 2026-05-26 13:11 | Worker iter 1 | done in 1976s, tools: 200 |
+| 2026-05-26 13:11 | Task complete | .DONE created |
 
 ---
 
