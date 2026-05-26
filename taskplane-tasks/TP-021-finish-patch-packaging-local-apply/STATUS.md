@@ -1,10 +1,10 @@
 # TP-021: Finish Patch Packaging And Local Apply Safety — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement patch package safety library
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -22,7 +22,7 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Compare TP-016 plan against current code and docs
 - [x] Record concrete implementation plan in STATUS.md, including exact package/CLI files to modify
@@ -45,7 +45,7 @@
 ---
 
 ### Step 2: Implement patch package safety library
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand based on current `packages/patches` public API and tests.
 
@@ -92,6 +92,7 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| R001 | plan | 1 | REVISE → APPROVE | `.reviews/R001-plan-step1.md` |
 
 ---
 
@@ -124,3 +125,4 @@
 TP-021 supersedes skipped TP-016. Goal: close release blocker with concrete tests and docs.
 R001 suggestions: define exact payload size/binary policy; decide apply-log implementation or explicit deferral/doc update; include help coverage for patch commands.
 | 2026-05-26 18:48 | Review R001 | plan Step 1: REVISE |
+| 2026-05-26 18:50 | Review R002 | plan Step 1: APPROVE |
