@@ -56,8 +56,8 @@
 - [x] Define exported patch bundle types, safety error codes, and payload policy (`create`/`modify` text writes only; deletes/binary/oversize rejected)
 - [x] Implement target conflict preflight with create-only and expected existing checksum semantics before any write
 - [x] Update `packages/patches/README.md` for public API and local-only safety contract
-- [ ] R004: Block symlink ancestor/target escapes with realpath-aware parent/root checks for create and modify writes
-- [ ] R004: Add symlink escape tests plus explicit oversize payload policy test
+- [x] R004: Block symlink ancestor/target escapes with realpath-aware parent/root checks for create and modify writes
+- [x] R004: Add symlink escape tests plus explicit oversize payload policy test
 
 ---
 

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
@@ -66,6 +66,7 @@ test('blocks absolute paths, traversal, duplicate targets, protected paths, dele
   assert.throws(() => validatePatchBundle(createBundle([{ path: 'src/a.ts', operation: 'delete', checksum: hashPatchContent('') }])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSUPPORTED_OPERATION');
   assert.throws(() => validatePatchBundle(createBundle([{ ...createFile('src/a.ts', 'safe'), encoding: 'base64' }])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PAYLOAD');
   assert.throws(() => validatePatchBundle(createBundle([createFile('src/a.ts', `safe\u0000unsafe`)])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PAYLOAD');
+  assert.throws(() => validatePatchBundle(createBundle([createFile('src/a.ts', 'x'.repeat(256 * 1024 + 1))])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PAYLOAD');
 });
 
 test('blocks payload checksum mismatch and missing modify baseline checksum', () => {
@@ -121,4 +122,26 @@ test('create-only and modify preflight block conflicts before any writes', async
   await assert.rejects(applyPatchBundle(bundle, { targetRoot: root, confirmed: true }), (error) => error instanceof PatchSafetyError && error.code === 'TARGET_EXISTS');
   await assert.rejects(stat(join(root, 'first.txt')));
   assert.equal(await readFile(join(root, 'already.txt'), 'utf8'), 'existing\n');
+});
+
+test('create apply blocks symlink ancestors that escape target root', async () => {
+  const root = await tempRoot();
+  const outside = await tempRoot();
+  await symlink(outside, join(root, 'link'), 'dir');
+  const bundle = createBundle([createFile('link/escaped.txt', 'escape\n')]);
+
+  await assert.rejects(applyPatchBundle(bundle, { targetRoot: root, confirmed: true }), (error) => error instanceof PatchSafetyError && error.code === 'OUT_OF_ROOT');
+  await assert.rejects(stat(join(outside, 'escaped.txt')));
+});
+
+test('modify apply blocks symlink target that escapes target root', async () => {
+  const root = await tempRoot();
+  const outside = await tempRoot();
+  await mkdir(join(root, 'safe'), { recursive: true });
+  await writeFile(join(outside, 'escaped.txt'), 'before\n', 'utf8');
+  await symlink(join(outside, 'escaped.txt'), join(root, 'safe', 'escaped.txt'));
+  const bundle = createBundle([modifyFile('safe/escaped.txt', 'before\n', 'after\n')]);
+
+  await assert.rejects(applyPatchBundle(bundle, { targetRoot: root, confirmed: true }), (error) => error instanceof PatchSafetyError && error.code === 'OUT_OF_ROOT');
+  assert.equal(await readFile(join(outside, 'escaped.txt'), 'utf8'), 'before\n');
 });

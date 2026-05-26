@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, posix, relative, resolve, sep } from 'node:path';
 
 export const PATCHES_DESCRIPTOR = {
@@ -230,11 +230,13 @@ export function previewPatchBundle(input: unknown): PatchPreview {
 export async function planPatchWrites(input: unknown, targetRoot: string): Promise<PatchWritePlan> {
   const bundle = validatePatchBundle(input);
   const root = resolve(targetRoot);
+  const rootRealPath = await realpath(root);
   const entries: PatchWritePlanEntry[] = [];
 
   for (const file of bundle.files) {
     const targetPath = resolve(root, file.normalized_path.split('/').join(sep));
     assertInsideRoot(root, targetPath, file.normalized_path);
+    await assertNoSymlinkEscape(rootRealPath, targetPath, file.normalized_path);
     await assertTargetPreflight(file, targetPath);
     entries.push({
       relativePath: file.normalized_path,
@@ -289,6 +291,28 @@ export function normalizePatchPath(path: string): string {
   return normalized;
 }
 
+async function assertNoSymlinkEscape(rootRealPath: string, targetPath: string, patchPath: string): Promise<void> {
+  const parts = patchPath.split('/');
+  let current = rootRealPath;
+
+  for (const part of parts.slice(0, -1)) {
+    current = resolve(current, part);
+    const info = await lstatIfExists(current);
+    if (info === null) return;
+    if (info.isSymbolicLink()) throw new PatchSafetyError('OUT_OF_ROOT', `Patch target uses symlink ancestor: ${patchPath}`, { path: patchPath });
+    if (!info.isDirectory()) throw new PatchSafetyError('UNSAFE_PATH', `Patch target ancestor is not a directory: ${patchPath}`, { path: patchPath });
+    const ancestorRealPath = await realpath(current);
+    assertInsideRoot(rootRealPath, ancestorRealPath, patchPath);
+  }
+
+  const targetInfo = await lstatIfExists(targetPath);
+  if (targetInfo?.isSymbolicLink()) throw new PatchSafetyError('OUT_OF_ROOT', `Patch target is a symlink: ${patchPath}`, { path: patchPath });
+  if (targetInfo !== null) {
+    const targetRealPath = await realpath(targetPath);
+    assertInsideRoot(rootRealPath, targetRealPath, patchPath);
+  }
+}
+
 async function assertTargetPreflight(file: NormalizedPatchFile, targetPath: string): Promise<void> {
   const existing = await readTextIfExists(targetPath);
   if (file.operation === 'create') {
@@ -304,6 +328,15 @@ async function assertTargetPreflight(file: NormalizedPatchFile, targetPath: stri
       expected: file.expected_existing_checksum,
       actual: existingChecksum,
     });
+  }
+}
+
+async function lstatIfExists(path: string): Promise<Awaited<ReturnType<typeof lstat>> | null> {
+  try {
+    return await lstat(path);
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null;
+    throw error;
   }
 }
 
