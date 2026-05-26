@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** M
 
@@ -27,6 +27,8 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
+- [ ] R001: Add ignored/forbidden path handling, defaults, redaction, and tests to Step 1 plan
+- [ ] R001: Make worker fixture source/API and metadata tests concrete in Step 1 plan
 
 ---
 
@@ -65,6 +67,7 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| R001 | code | 1 | REVISE | `.reviews/R001-code-step1.md` |
 
 ---
 
@@ -98,3 +101,4 @@ Deferred ambiguity: production Firecrawl/browser extraction, DNS-resolved SSRF c
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 
 Step 1 plan: implement `packages/analyzers/src/index.ts` as mock-safe local-only analyzer library exporting URL validation/extraction and repository analysis contracts. URL extraction will parse supplied fixture HTML/content without network fetches, block invalid/private/localhost/link-local URLs, stay within same origin by default, redact secret-like query/form evidence, avoid form submission/click behavior, and emit deterministic evidence/confidence/safety blocks. Repository analysis will inspect caller-supplied fixture file maps only, infer package manager/framework, routes/API handlers/schemas/auth/OpenAPI clues from paths/content heuristics, emit file-path evidence references not sensitive snippets, and never mutate repo. Update `packages/analyzers/src/index.test.ts` for extraction quality, SSRF/safety blocks, redaction, and deterministic repo evidence. Wire `packages/workers/src/index.ts` to attach deterministic analyzer stage evidence metadata during `url_extracting` and `repo_analyzing` advances without external side effects, with worker tests updated. Docs: update `docs/02-trd.md` and `docs/09-security-compliance.md`; review architecture/backlog/roadmap docs for affected behavior.
+| 2026-05-26 14:23 | Review R001 | code Step 1: REVISE |
