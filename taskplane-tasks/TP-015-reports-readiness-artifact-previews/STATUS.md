@@ -98,6 +98,8 @@
 | 2026-05-26 16:31 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 16:31 | Step 0 started | Preflight |
 | 2026-05-26 16:50 | Worker iter 1 | done in 1117s, tools: 134 |
+| 2026-05-26 16:52 | Worker iter 2 | done in 119s, tools: 33 |
+| 2026-05-26 16:52 | Task complete | .DONE created |
 
 ---
 
