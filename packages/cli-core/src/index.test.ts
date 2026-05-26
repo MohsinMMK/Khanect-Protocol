@@ -153,6 +153,21 @@ test('mcp run returns policy confirmation and confirmed mock envelopes', async (
   assert.doesNotMatch(confirmed.stdout, /token|secret|password|cookie/i);
 });
 
+test('mcp run maps runtime invocation failures to deterministic CLI errors', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const bundlePath = await writeMockMcpBundle(cwd);
+  const missingTool = await runKhanectCli({ argv: ['mcp', 'run', 'missing_tool', '--bundle', bundlePath, '--json'], cwd, env });
+  const unsafeInput = await runKhanectCli({ argv: ['mcp', 'run', 'crm_lookup_contact', '--bundle', bundlePath, '--input', '{"access_token":"mock_token_should_not_persist"}', '--json'], cwd, env });
+
+  assert.equal(missingTool.exitCode, 4);
+  assert.equal(missingTool.stdout, '');
+  assert.match(missingTool.stderr, /TOOL_NOT_FOUND/);
+  assert.equal(unsafeInput.exitCode, 2);
+  assert.equal(unsafeInput.stdout, '');
+  assert.match(unsafeInput.stderr, /UNSAFE_INPUT/);
+  assert.doesNotMatch(unsafeInput.stderr, /mock_token_should_not_persist/);
+});
+
 test('unsupported commands produce deterministic error code', async () => {
   const { cwd, env } = await tempWorkspace();
   const result = await runKhanectCli({ argv: ['scan', 'create', '--json'], cwd, env });

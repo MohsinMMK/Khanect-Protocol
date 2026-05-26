@@ -324,7 +324,7 @@ async function mcpRunOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessE
   if (toolName === undefined) throw new CliError('INVALID_ARGS', 'Missing MCP tool name. Use khanect mcp run <tool> --bundle <file>.', 2);
   const bundle = await loadCliBundle(parsed, paths.commandCwd);
   const input = parseInputJson(parsed);
-  const envelope = await invokeRuntimeTool(bundle, { toolName, input, confirmed: parsed.flags.has('confirm') || parsed.flags.has('yes') });
+  const envelope = await invokeCliRuntimeTool(bundle, { toolName, input, confirmed: parsed.flags.has('confirm') || parsed.flags.has('yes') });
   const exitStatus = envelope.status === 'success' ? 'completed' : envelope.status;
   const outcome: CommandOutcome = {
     message: `MCP tool ${exitStatus}`,
@@ -346,9 +346,21 @@ async function loadCliBundle(parsed: ParsedArgs, commandCwd: string) {
   try {
     return await loadMcpRuntimeBundle({ bundlePath, cwd: commandCwd });
   } catch (error) {
-    if (error instanceof McpRuntimeError) throw new CliError(error.code, error.message, 4);
-    throw error;
+    throw mapRuntimeError(error);
   }
+}
+
+async function invokeCliRuntimeTool(bundle: Awaited<ReturnType<typeof loadMcpRuntimeBundle>>, options: Parameters<typeof invokeRuntimeTool>[1]) {
+  try {
+    return await invokeRuntimeTool(bundle, options);
+  } catch (error) {
+    throw mapRuntimeError(error);
+  }
+}
+
+function mapRuntimeError(error: unknown): CliError {
+  if (error instanceof McpRuntimeError) return new CliError(error.code, error.message, error.code === 'UNSAFE_INPUT' ? 2 : 4);
+  throw error;
 }
 
 function parseInputJson(parsed: ParsedArgs): JsonObject {

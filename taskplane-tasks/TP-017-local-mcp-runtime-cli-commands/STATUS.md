@@ -43,7 +43,7 @@
   - [x] CLI run command invokes tool with JSON input plus confirmation flags
 - [x] Add tests for runtime tool listing, invocation envelopes, policy confirmations, and CLI output
 - [x] Run targeted tests for changed packages/apps
-- [ ] R003: Map MCP invocation runtime errors to deterministic CLI error codes and test unknown tool/unsafe input
+- [x] R003: Map MCP invocation runtime errors to deterministic CLI error codes and test unknown tool/unsafe input
 
 ---
 
