@@ -101,7 +101,7 @@ Where docs conflict, use this precedence:
 | Worker runtime | Separate worker process/service from API. |
 | Queue | Durable queue or DB-backed job leasing in beta; current mock worker leases queued scans from in-memory storage with deterministic heartbeats, retries, and completion/failure transitions. |
 | Stages | URL extraction, repo analysis, mapping, OpenAPI generation, MCP generation, patch packaging, browser verification, report generation. |
-| External tools | Firecrawl or equivalent extraction; browser automation for verification; code analysis tools for repo scanning. Current TP-011 implementation does not call external tools; later analyzer/generator tasks fill stage outputs. |
+| External tools | Firecrawl or equivalent extraction; browser automation for verification; code analysis tools for repo scanning. Current mock analyzer implementation uses caller-supplied fixtures only: no network fetches, no browser clicks, no form submissions, no repo cloning, and no file-system mutation. Production Firecrawl/browser/repo adapters remain deferred. |
 | AI generation | Provider-abstracted LLM calls with structured prompts, schema validation, retries, cost tracking. |
 | State | Workers write progress to DB and artifacts to storage; workers remain mostly stateless. |
 
@@ -124,7 +124,7 @@ The repository foundation uses a pnpm TypeScript workspace with canonical paths 
 - apps: `apps/web`, `apps/api`, `apps/worker`, `apps/cli`, `apps/local-mcp`, `apps/hosted-runtime`.
 - packages: `packages/shared`, `packages/storage`, `packages/ui`, `packages/cli-core`, `packages/workers`, `packages/analyzers`, `packages/artifacts`, `packages/readiness`, `packages/generators`, `packages/generative-ui`, `packages/redaction`, `packages/observability`, `packages/patches`, `packages/mcp-runtime`, `packages/billing`.
 
-Current code is mock-first scaffold only. Real FastAPI/Python services, Supabase, Firecrawl, browser verification, Stripe, secrets, hosted runtime behavior, and deploy infrastructure remain deferred to owning implementation tasks. Root quality gates are `pnpm lint`, `pnpm test`, and `pnpm build`; smoke tests run from TypeScript source and do not require external services.
+Current code is mock-first scaffold only. `packages/analyzers` provides safe fixture-only URL extraction and repository signal analysis; `packages/workers` can attach deterministic analyzer summaries to `url_extracting` and `repo_analyzing` stage progress/events from explicit fixtures. Real FastAPI/Python services, Supabase, Firecrawl, browser verification, Stripe, secrets, hosted runtime behavior, remote repository cloning, and deploy infrastructure remain deferred to owning implementation tasks. Root quality gates are `pnpm lint`, `pnpm test`, and `pnpm build`; smoke tests run from TypeScript source and do not require external services.
 
 ### 4.5 Hosted MCP runtime
 
@@ -201,8 +201,8 @@ Vite+ may be used for:
 2. Scan job enters in-memory queue state (`status=queued`, `stage=queued`) and emits `scan.queued` event.
 3. Worker claims job lease, records worker ID/lease expiry/heartbeat metadata, and emits lease events.
 4. Worker writes `scan_events` for stage changes, retries, failures, and completion.
-5. Worker extracts website evidence and stores raw/sanitized evidence references.
-6. Worker analyzes repo evidence and stores mappings.
+5. Worker extracts website evidence from explicit fixtures in current mocks, redacts secret-like URL/form values, blocks unsafe/private/cross-origin links by default, and stores sanitized evidence summaries.
+6. Worker analyzes caller-supplied repository fixture maps in current mocks, skips default ignored/forbidden/secret-like paths such as `.env*`, `.git/`, `node_modules/`, build output, and caller-forbidden prefixes, then stores route/API/schema/auth/form/OpenAPI signal summaries.
 7. Worker generates artifacts.
 8. Validator checks schemas and readiness gates.
 9. Browser verification runs with safe inputs when allowed.

@@ -1,3 +1,4 @@
+import { analyzeRepositoryFixture, extractUrlEvidence, type RepositoryAnalysisFixture, type UrlExtractionFixture } from '@khanect/analyzers';
 import {
   SCAN_STAGES,
   createMockId,
@@ -27,12 +28,22 @@ export interface MockWorkerLease {
   retryCount: number;
 }
 
+export interface MockWorkerAnalysisFixtures {
+  urls?: Readonly<Record<string, UrlExtractionFixture>>;
+  repositories?: Readonly<Record<string, RepositoryAnalysisFixture>>;
+}
+
+export interface MockWorkerAdvanceOptions {
+  analysisFixtures?: MockWorkerAnalysisFixtures;
+}
+
 export interface MockWorkerOptions {
   store: InMemoryKhanectStore;
   tenant: TenantContext;
   workerId?: string;
   now?: () => Date;
   leaseMs?: number;
+  analysisFixtures?: MockWorkerAnalysisFixtures;
 }
 
 export const DETERMINISTIC_SCAN_STAGES: readonly ScanStage[] = [
@@ -57,6 +68,7 @@ export class MockScanWorker {
   readonly #workerId: string;
   readonly #now: () => Date;
   readonly #leaseMs: number;
+  readonly #analysisFixtures: MockWorkerAnalysisFixtures;
   #eventSequence = 0;
 
   constructor(options: MockWorkerOptions) {
@@ -65,6 +77,7 @@ export class MockScanWorker {
     this.#workerId = options.workerId ?? 'worker_mock';
     this.#now = options.now ?? (() => new Date());
     this.#leaseMs = options.leaseMs ?? 30_000;
+    this.#analysisFixtures = options.analysisFixtures ?? {};
   }
 
   leaseNextScan(): MockWorkerLease | null {
@@ -99,14 +112,16 @@ export class MockScanWorker {
     return updated;
   }
 
-  advance(scanId: KhanectId<'scan'>): Scan {
+  advance(scanId: KhanectId<'scan'>, options: MockWorkerAdvanceOptions = {}): Scan {
     const scan = this.requireLeasedScan(scanId);
     const nextStage = nextDeterministicStage(scan.stage);
     const now = this.isoNow();
+    const analysisMetadata = this.analysisMetadataFor(scan.id, scan.stage, options.analysisFixtures);
     const patch: Partial<Scan> = {
       stage: nextStage,
       updated_at: now,
-      progress: { ...scan.progress, stage: nextStage, percent: stagePercent(nextStage) },
+      progress: { ...scan.progress, stage: nextStage, percent: stagePercent(nextStage), ...analysisMetadata.progress },
+      metadata: { ...scan.metadata, ...analysisMetadata.scanMetadata },
     };
     if (nextStage === 'completed') {
       patch.status = 'completed';
@@ -115,7 +130,7 @@ export class MockScanWorker {
       patch.worker_id = null;
     }
     const updated = this.#store.update(this.#tenant, 'scans', scan.id, patch);
-    this.appendEvent(updated, 'info', nextStage === 'completed' ? 'scan.completed' : 'scan.stage_changed', `Scan stage changed to ${nextStage}.`, { stage: nextStage });
+    this.appendEvent(updated, 'info', nextStage === 'completed' ? 'scan.completed' : 'scan.stage_changed', `Scan stage changed to ${nextStage}.`, { stage: nextStage, ...analysisMetadata.eventMetadata });
     return updated;
   }
 
@@ -182,6 +197,25 @@ export class MockScanWorker {
     return this.#store.create({ ...this.#tenant, projectId: scan.project_id }, 'scan_events', event);
   }
 
+  private analysisMetadataFor(scanId: KhanectId<'scan'>, stage: ScanStage, override: MockWorkerAnalysisFixtures | undefined): { progress: JsonObject; scanMetadata: JsonObject; eventMetadata: JsonObject } {
+    const fixtures = mergeAnalysisFixtures(this.#analysisFixtures, override);
+    if (stage === 'url_extracting') {
+      const fixture = fixtures.urls?.[scanId];
+      if (!fixture) return { progress: { url_evidence: { status: 'fixture_missing', evidence_count: 0, safety_blocks: 0 } }, scanMetadata: {}, eventMetadata: { analyzer_fixture: 'missing' } };
+      const result = extractUrlEvidence(fixture);
+      const summary = { status: 'fixture_analyzed', start_url: result.startUrl, evidence_count: result.evidence.length, safety_blocks: result.safetyBlocks.length, forms: result.forms.length, links: result.links.length, confidence: result.confidence };
+      return { progress: { url_evidence: summary }, scanMetadata: { url_extraction: summary }, eventMetadata: { url_evidence: summary } };
+    }
+    if (stage === 'repo_analyzing') {
+      const fixture = fixtures.repositories?.[scanId];
+      if (!fixture) return { progress: { repo_evidence: { status: 'fixture_missing', evidence_count: 0, skipped_paths: 0 } }, scanMetadata: {}, eventMetadata: { analyzer_fixture: 'missing' } };
+      const result = analyzeRepositoryFixture(fixture);
+      const summary = { status: 'fixture_analyzed', framework: result.framework, package_manager: result.packageManager, evidence_count: result.evidence.length, skipped_paths: result.skippedPaths.length, routes: result.routes.length, api_handlers: result.apiHandlers.length, confidence: result.confidence };
+      return { progress: { repo_evidence: summary }, scanMetadata: { repo_analysis: summary }, eventMetadata: { repo_evidence: summary } };
+    }
+    return { progress: {}, scanMetadata: {}, eventMetadata: {} };
+  }
+
   private leaseExpiresAt(nowIso: string): string {
     return new Date(Date.parse(nowIso) + this.#leaseMs).toISOString();
   }
@@ -213,4 +247,12 @@ export function stagePercent(stage: ScanStage): number {
 
 function priorityRank(priority: Scan['priority']): number {
   return { low: 0, normal: 1, high: 2 }[priority];
+}
+
+function mergeAnalysisFixtures(base: MockWorkerAnalysisFixtures, override: MockWorkerAnalysisFixtures | undefined): MockWorkerAnalysisFixtures {
+  if (!override) return base;
+  return {
+    urls: { ...(base.urls ?? {}), ...(override.urls ?? {}) },
+    repositories: { ...(base.repositories ?? {}), ...(override.repositories ?? {}) },
+  };
 }

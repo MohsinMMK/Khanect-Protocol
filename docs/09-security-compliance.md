@@ -242,6 +242,8 @@ Redaction requirements:
 
 Current mock baseline (TP-007): `@khanect/shared` provides recursive redaction for secret-like keys, camelCase token/session fields, bearer/mock/GitHub/live-key values, and URL query parameters such as `access_token`, `api_key`, `key`, `secret`, `cookie`, and `session`. `InMemoryAuditSink` stores deep-cloned/deep-frozen audit snapshots and returns clones to model append-only application behavior.
 
+Current analyzer baseline (TP-012): `@khanect/analyzers` redacts secret-like URL query keys and values plus form input values even when the field name is benign, and repository analysis skips `.env*`, secret-like, ignored, and caller-forbidden paths before content heuristics so secret snippets are not emitted as evidence.
+
 ## 11. Consent And Ownership
 
 Khanect must require users to confirm they own or are authorized to inspect target website/repository.
@@ -273,9 +275,9 @@ Khanect crawls/analyzes user-provided URLs. Treat URLs as untrusted.
 | ID | Requirement | Owner | Evidence | Acceptance test |
 | --- | --- | --- | --- | --- |
 | `SCAN-01` | Validate URLs before fetch/browser use. | Worker | URL validator tests. | Invalid/private URL blocked. |
-| `SCAN-02` | Block private IP ranges, localhost, metadata endpoints unless explicitly safe internal mode exists. | Worker/Ops | network tests. | `169.254.169.254` blocked. |
-| `SCAN-03` | Limit crawl depth/pages/time. | Worker | crawl config. | Crawl stops at configured ceiling. |
-| `SCAN-04` | Respect target domain boundaries by default. | Worker | browser tests. | Cross-domain navigation requires allow. |
+| `SCAN-02` | Block private IP ranges, localhost, metadata endpoints unless explicitly safe internal mode exists. Current fixture analyzer blocks localhost, IPv4 private/link-local/metadata ranges, IPv6 loopback/link-local/ULA literals, and IPv4-mapped private literals before evidence extraction. | Worker/Ops | network tests. | `169.254.169.254`, `[fc00::1]`, `[fe80::1]`, and `[::ffff:192.168.1.1]` blocked; public domains such as `fc.example.com` allowed. |
+| `SCAN-03` | Limit crawl depth/pages/time. Current fixture analyzer caps parsed links and performs no recursive crawl or network fetch. | Worker | crawl config. | Crawl stops at configured ceiling. |
+| `SCAN-04` | Respect target domain boundaries by default. Current fixture analyzer marks cross-origin links blocked unless explicitly allowed by fixture origin allow-list. | Worker | browser tests. | Cross-domain navigation requires allow. |
 | `SCAN-05` | Use safe synthetic inputs for verification. | Worker/Product | workflow schema. | Scan rejects missing safe inputs when needed. |
 | `SCAN-06` | Disable destructive actions by default. | Worker/Runtime | policy config. | Delete/send/billing action blocked unless explicitly allowed. |
 
@@ -287,6 +289,8 @@ Non-destructive default means:
 - no bulk updates,
 - no irreversible actions,
 - no production customer contact unless user explicitly provides safe input and confirms.
+
+Current analyzer baseline (TP-012): fixture URL extraction never submits forms, clicks buttons, performs network fetches, or mutates target state. It records non-GET/destructive form actions as safety blocks and exposes deterministic safe-crawl logs for tests/reports.
 
 ## 13. Non-Destructive Verification
 
