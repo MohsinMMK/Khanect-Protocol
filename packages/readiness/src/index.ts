@@ -114,6 +114,7 @@ export interface FinalReleaseAuditInput {
   gateOverrides?: Partial<Record<ReleaseAuditGateId, ReleaseAuditGateStatus>>;
   dependencyExceptions?: readonly ReleaseAuditDependencyException[];
   validation?: ReleaseAuditValidationEvidence;
+  claimedCapabilities?: readonly string[];
 }
 
 export interface FinalReleaseAuditSummary {
@@ -129,6 +130,7 @@ export interface FinalReleaseAuditSummary {
   validation: Required<ReleaseAuditValidationEvidence>;
   remaining_risks: string[];
   next_actions: string[];
+  unsupported_claims: string[];
 }
 
 export function describeWorkspace(): KhanectDescriptor {
@@ -223,13 +225,14 @@ export function createFinalReleaseAudit(input: FinalReleaseAuditInput = {}): Fin
     .filter((item) => item.required_before_release)
     .map((item) => `${item.task_id} ${item.title}: ${item.impact}`);
   const warnings = gates.filter((gateItem) => gateItem.status === 'warning').map((gateItem) => `${gateItem.label}: ${gateItem.evidence}`);
-  const launchDecision: ReleaseLaunchDecision = blockers.length > 0 || dependencyBlockers.length > 0
+  const unsupportedClaims = unsupportedClaimsFor(input.claimedCapabilities ?? [], gates);
+  const launchDecision: ReleaseLaunchDecision = blockers.length > 0 || dependencyBlockers.length > 0 || unsupportedClaims.length > 0
     ? 'not_release_ready'
     : warnings.length > 0
       ? 'beta_foundation_ready_with_warnings'
       : 'release_ready';
-  const remainingRisks = [...dependencyBlockers, ...blockers, ...warnings];
-  const nextActions = [...gates.filter((gateItem) => gateItem.status !== 'passed').map((gateItem) => gateItem.next_action).filter((action): action is string => Boolean(action)), ...dependencyBlockers.map((blocker) => `Resolve dependency blocker: ${blocker}`)];
+  const remainingRisks = [...dependencyBlockers, ...blockers, ...warnings, ...unsupportedClaims];
+  const nextActions = [...gates.filter((gateItem) => gateItem.status !== 'passed').map((gateItem) => gateItem.next_action).filter((action): action is string => Boolean(action)), ...dependencyBlockers.map((blocker) => `Resolve dependency blocker: ${blocker}`), ...unsupportedClaims.map((claim) => `Remove or substantiate unsupported claim: ${claim}`)];
 
   return {
     kind: 'khanect.final_release_audit',
@@ -242,12 +245,13 @@ export function createFinalReleaseAudit(input: FinalReleaseAuditInput = {}): Fin
         ? 'Mock-first beta foundation is ready with warnings; review remaining risks before external launch.'
         : 'Not release-ready; blocking security, validation, or dependency risks remain.',
     gates,
-    blockers: [...blockers, ...dependencyBlockers],
+    blockers: [...blockers, ...dependencyBlockers, ...unsupportedClaims],
     warnings,
     dependency_exceptions: dependencyExceptions,
     validation,
     remaining_risks: remainingRisks,
     next_actions: Array.from(new Set(nextActions)),
+    unsupported_claims: unsupportedClaims,
   };
 }
 
@@ -318,6 +322,17 @@ function normalizeValidation(validation: ReleaseAuditValidationEvidence = {}): R
     build: validation.build ?? 'not_run',
     smoke: validation.smoke ?? 'not_run',
   };
+}
+
+function unsupportedClaimsFor(claims: readonly string[], gates: readonly ReleaseAuditGate[]): string[] {
+  const gateStatus = (id: ReleaseAuditGateId) => gates.find((gateItem) => gateItem.id === id)?.status ?? 'blocked';
+  return claims.flatMap((claim) => {
+    const normalized = claim.toLowerCase();
+    if (/soc\s*2|hipaa|pci|iso\s*27001|certified/.test(normalized)) return [`${claim} (certification/compliance claim has no audit evidence)`];
+    if (/production|hosted/.test(normalized) && gateStatus('hosted_runtime_controls') !== 'passed') return [`${claim} (hosted runtime controls are not passed)`];
+    if (/patch|apply|rollback/.test(normalized) && gateStatus('patch_apply_safety') !== 'passed') return [`${claim} (patch apply safety is not passed)`];
+    return [];
+  });
 }
 
 function defaultReleaseAuditGates(): ReleaseAuditGate[] {

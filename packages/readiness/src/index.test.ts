@@ -145,3 +145,48 @@ test('final release audit can produce warning-only beta foundation decision', ()
   assert.equal(audit.blockers.length, 0);
   assert.ok(audit.warnings.some((warning) => warning.includes('Hosted runtime controls')));
 });
+
+test('final release audit returns release_ready only when every gate and validation pass', () => {
+  const audit = createFinalReleaseAudit({
+    gateOverrides: {
+      non_destructive_verification: 'passed',
+      patch_apply_safety: 'passed',
+      hosted_runtime_controls: 'passed',
+      docs_support: 'passed',
+      validation_gate: 'passed',
+    },
+    validation: { lint: 'passed', test: 'passed', build: 'passed', smoke: 'passed' },
+  });
+
+  assert.equal(audit.launch_decision, 'release_ready');
+  assert.equal(audit.blockers.length, 0);
+  assert.equal(audit.warnings.length, 0);
+  assert.equal(audit.gates.every((gate) => gate.status === 'passed'), true);
+});
+
+test('final release audit blocks when validation fails or is omitted', () => {
+  const omitted = createFinalReleaseAudit({ gateOverrides: { patch_apply_safety: 'passed' } });
+  const failed = createFinalReleaseAudit({
+    gateOverrides: { patch_apply_safety: 'passed' },
+    validation: { lint: 'passed', test: 'failed', build: 'passed', smoke: 'passed' },
+  });
+
+  assert.equal(omitted.launch_decision, 'not_release_ready');
+  assert.equal(omitted.validation.test, 'not_run');
+  assert.equal(omitted.gates.find((gate) => gate.id === 'validation_gate')?.status, 'blocked');
+  assert.equal(failed.launch_decision, 'not_release_ready');
+  assert.equal(failed.gates.find((gate) => gate.id === 'validation_gate')?.status, 'blocked');
+});
+
+test('final release audit blocks unsupported production and compliance claims without evidence', () => {
+  const audit = createFinalReleaseAudit({
+    gateOverrides: { patch_apply_safety: 'passed', validation_gate: 'passed' },
+    validation: { lint: 'passed', test: 'passed', build: 'passed', smoke: 'passed' },
+    claimedCapabilities: ['SOC 2 certified', 'production hosted runtime safe'],
+  });
+
+  assert.equal(audit.launch_decision, 'not_release_ready');
+  assert.ok(audit.unsupported_claims.some((claim) => claim.includes('SOC 2')));
+  assert.ok(audit.unsupported_claims.some((claim) => claim.includes('hosted runtime controls')));
+  assert.ok(audit.blockers.some((blocker) => blocker.includes('Unsupported') || blocker.includes('certification')));
+});
