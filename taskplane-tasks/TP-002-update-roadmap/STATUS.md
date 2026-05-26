@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
-**Review Counter:** 5
+**Review Counter:** 6
 **Iteration:** 1
 **Size:** M
 
@@ -69,6 +69,9 @@
 - [x] R005: Record exact docs verification command and pass/fail criteria in STATUS
 - [x] R005: Record exact local doc-reference check command and pass/fail criteria in STATUS
 - [x] R005: Record `git diff --check` and failure rerun handling plan in STATUS
+- [ ] R006: Paste full docs verification command/script into STATUS
+- [ ] R006: Paste full local ref plus anchor verification command/script into STATUS
+- [ ] R006: List `git diff --check` exactly and state execution log fields for pass/fail/rerun outcomes
 
 ---
 
@@ -91,6 +94,7 @@
 | 3 | plan | 3 | REVISE | .reviews/R003-plan-step3.md |
 | 4 | plan | 3 | APPROVE | review_step inline |
 | 5 | plan | 4 | REVISE | .reviews/R005-plan-step4.md |
+| 6 | plan | 4 | REVISE | .reviews/R006-plan-step4.md |
 
 ---
 
@@ -136,3 +140,4 @@
 | 2026-05-26 00:40 | Review R003 | plan Step 3: REVISE |
 | 2026-05-26 00:41 | Review R004 | plan Step 3: APPROVE |
 | 2026-05-26 00:43 | Review R005 | plan Step 4: REVISE |
+| 2026-05-26 00:45 | Review R006 | plan Step 4: REVISE |
