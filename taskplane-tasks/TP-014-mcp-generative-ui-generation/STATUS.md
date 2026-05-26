@@ -1,0 +1,94 @@
+# TP-014: MCP And Generative UI Artifact Generation — Status
+
+**Current Step:** Not Started
+**Status:** 🔵 Ready for Execution
+**Last Updated:** 2026-05-26
+**Review Level:** 3
+**Review Counter:** 0
+**Iteration:** 0
+**Size:** M
+
+> **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it.
+
+---
+
+### Step 0: Preflight
+**Status:** ⬜ Not Started
+
+- [ ] Required files and paths exist
+- [ ] Dependencies satisfied
+- [ ] Relevant docs reviewed and current repo state inspected
+
+---
+
+### Step 1: Plan concrete implementation
+**Status:** ⬜ Not Started
+
+- [ ] Inspect current code/doc state and identify exact files to create or modify
+- [ ] Record concise implementation plan in STATUS.md
+- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+
+---
+
+### Step 2: Implement deliverables
+**Status:** ⬜ Not Started
+
+> ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
+
+- [ ] Implement MCP tool manifest/bundle generator from generated OpenAPI artifacts
+- [ ] Implement generative UI metadata schemas and example components
+- [ ] Add tests for tool naming, side-effect envelopes, UI schema validation, and policy metadata
+- [ ] Run targeted tests for changed packages/apps
+
+---
+
+### Step 3: Testing & Verification
+**Status:** ⬜ Not Started
+
+- [ ] FULL test suite passing
+- [ ] Integration/smoke checks complete where applicable
+- [ ] All failures fixed or documented with evidence
+- [ ] Build passes
+
+---
+
+### Step 4: Documentation & Delivery
+**Status:** ⬜ Not Started
+
+- [ ] "Must Update" docs modified
+- [ ] "Check If Affected" docs reviewed
+- [ ] Discoveries/deferred work logged
+
+---
+
+## Reviews
+
+| # | Type | Step | Verdict | File |
+|---|------|------|---------|------|
+
+---
+
+## Discoveries
+
+| Discovery | Disposition | Location |
+|-----------|-------------|----------|
+
+---
+
+## Execution Log
+
+| Timestamp | Action | Outcome |
+|-----------|--------|---------|
+| 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
+
+---
+
+## Blockers
+
+*None*
+
+---
+
+## Notes
+
+Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.

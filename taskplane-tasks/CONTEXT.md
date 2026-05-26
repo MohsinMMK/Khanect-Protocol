@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-05-26
 **Status:** Active
-**Next Task ID:** TP-005
+**Next Task ID:** TP-021
 
 ---
 
@@ -28,3 +28,8 @@ parallel batch execution or `/orch <path/to/PROMPT.md>` for a single task.
 ## Technical Debt / Future Work
 
 _Items discovered during task execution are logged here by agents._
+
+## Planning Notes
+
+- 2026-05-26: Created autonomous full-roadmap Taskplane wave plan in `docs/13-taskplane-autonomous-roadmap.md` and `docs/14-taskplane-waves.mmd`.
+- 2026-05-26: Staged TP-005 through TP-020 for balanced wave execution from repo foundation through final security/release audit.
