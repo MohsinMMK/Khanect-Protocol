@@ -78,7 +78,12 @@
 - [ ] Add `@khanect/patches` dependency to `packages/cli-core` and update lockfile if needed
 - [ ] Include patch commands in help output and stable JSON/human error mapping
 - [ ] Add fixture coverage for safe create/modify, missing artifact, unsafe bundle, blocked unconfirmed apply, and dry-run no-write
-- [ ] R011: Validate artifact IDs, confine fixture resolution to linked `artifact_dir/patches`, and require bundle/requested ID match
+- [x] R011: Validate artifact IDs, confine fixture resolution to linked `artifact_dir/patches`, and require bundle/requested ID match
+
+**Step 3 CLI Plan Notes:**
+- `patch preview/apply <artifact_id>` first resolves CLI paths, reads `.khanect/project.json`, and uses linked repo root/current `commandCwd` plus project `artifact_dir` (default `.khanect/generated`) for both bundle lookup and patch target root; missing project link returns stable project-link error.
+- Artifact IDs must be opaque IDs only: non-empty `[A-Za-z0-9_-]+`, no `.json` suffix, no slash/backslash, no `..`, no path-looking values. Resolve `${artifact_id}.json` under `<artifact_dir>/patches` and assert resolved path remains inside that directory before reading.
+- Loaded bundle must pass `@khanect/patches` validation and `bundle.artifact_id` must equal requested ID. `--yes` only satisfies confirmation; it cannot bypass ID/path/bundle/safety validation.
 
 ---
 
