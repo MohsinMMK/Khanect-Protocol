@@ -1,0 +1,9 @@
+{
+  "version": "0.30.1",
+  "installedAt": "2026-05-26T00:29:28.478Z",
+  "lastUpgraded": "2026-05-26T00:29:28.478Z",
+  "components": {
+    "agents": "0.30.1",
+    "config": "0.30.1"
+  }
+}
