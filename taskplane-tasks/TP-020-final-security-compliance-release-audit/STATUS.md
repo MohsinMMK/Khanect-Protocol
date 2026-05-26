@@ -24,9 +24,9 @@
 ### Step 1: Plan concrete implementation
 **Status:** ⬜ Not Started
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -97,3 +97,9 @@
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 1 inspection result: repo is TypeScript/pnpm workspace with apps (`api`, `cli`, `hosted-runtime`, `local-mcp`, `web`, `worker`) and packages (`auth`, `billing`, `cli-core`, `mcp-runtime`, `patches`, `readiness`, `storage`, etc.). Exact likely files: create release audit helper/tests under `packages/readiness/src/`; update docs `docs/09-security-compliance.md`, `docs/10-roadmap.md`, `docs/12-implementation-backlog.md`; update TP-020 `STATUS.md`; update `taskplane-tasks/CONTEXT.md` only for deferred technical debt.
+
+Step 1 implementation plan: add typed final release audit model in `packages/readiness` that maps documented launch/security gates to audited outcomes; include TP-016 skipped dependency as release-blocking risk; test pass/block behavior, gate evidence, and launch decision. Update security/roadmap/backlog docs to state current mock-first readiness, TP-016 exception, remaining blockers, and release decision. Run targeted readiness tests before full lint/test/build gate.
+
+Step 1 defer policy: do not invent production OAuth/OIDC, real secret manager/KMS, real hosting/deploy, production analytics warehouse, public support rota, SOC2 certification evidence, or TP-016 patch apply safety completion. Any launch claim must be mock/beta-foundation only unless tests/docs prove otherwise.
