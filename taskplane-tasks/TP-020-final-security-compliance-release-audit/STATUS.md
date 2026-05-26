@@ -95,6 +95,8 @@
 | 2026-05-26 18:07 | Step 0 started | Preflight |
 | 2026-05-26 18:08 | Agent escalate | Blocked in TP-020 Step 0 preflight: dependency TP-016 is not complete in lane worktree. Evidence: `taskplane-tasks/TP-016-patch-packaging-local-apply-safety/STATUS.md` top-level status is 🟡 In Progre |
 | 2026-05-26 18:08 | Worker iter 1 | done in 55s, tools: 16 |
+| 2026-05-26 18:25 | Worker iter 2 | done in 1044s, tools: 115 |
+| 2026-05-26 18:25 | Task complete | .DONE created |
 
 ---
 
