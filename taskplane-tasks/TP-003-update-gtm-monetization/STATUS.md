@@ -22,14 +22,14 @@
 ---
 
 ### Step 1: Align GTM strategy and monetization plan
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 **Plan-review checkpoint**
 
-- [ ] Review `docs/11-gtm-monetization.md` and listed context docs
-- [ ] Identify stale/missing sections, pricing assumptions, launch risks, activation gaps, and metric gaps
-- [ ] Decide revised GTM structure without duplicating implementation backlog
-- [ ] Record concise GTM plan in STATUS.md before editing
+- [x] Review `docs/11-gtm-monetization.md` and listed context docs
+- [x] Identify stale/missing sections, pricing assumptions, launch risks, activation gaps, and metric gaps
+- [x] Decide revised GTM structure without duplicating implementation backlog
+- [x] Record concise GTM plan in STATUS.md before editing
 
 ---
 
@@ -96,6 +96,8 @@
 | 2026-05-26 00:55 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 00:55 | Step 0 started | Preflight |
 | 2026-05-26 01:00 | Preflight scan | Required docs exist; current GTM doc covers positioning, ICP, pricing, channels, activation, retention, expansion, differentiation, guardrails, but lacks full metric model, experiments, launch gates, objections, readiness statuses, and deeper hosted MCP monetization detail. |
+| 2026-05-26 01:10 | GTM gap analysis | Missing: ICP segmentation beyond founders, beta package hypotheses with usage gates, website-to-hosted activation funnel detail, retention/expansion metrics, sales/support motion, objection handling, launch gates, experiments, and phase/readiness alignment. Guardrails: local-first, no unearned compliance claims, hosted MCP requires policy/audit/billing gates. |
+| 2026-05-26 01:15 | GTM plan recorded | Plan captured in Notes: strategy/spec structure, beta pricing hypotheses, hosted MCP metering, funnel, metrics, experiments, gates, risks, objections, no backlog duplication. |
 
 ---
 
@@ -107,4 +109,5 @@
 
 ## Notes
 
-*Reserved for execution notes*
+Step 1 GTM structure: rewrite `docs/11-gtm-monetization.md` as strategy/spec, not implementation backlog. Sections should cover source alignment, positioning, ICP/personas, use cases/JTBD, packaging/pricing hypotheses, hosted MCP metering, acquisition/channels, activation funnel, retention/expansion, sales/support motion, messaging/security guardrails, metrics, experiments, launch readiness gates by roadmap phase, objections, risks, and acceptance criteria. Keep prices labeled beta hypotheses and avoid task-level backlog duplication.
+
