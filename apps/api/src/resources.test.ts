@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createKhanectResourceApi, type ApiResponse } from './resources.js';
+
+const auth = { authorization: 'Bearer mock_alice' };
+const bob = { authorization: 'Bearer mock_bob' };
+const now = new Date('2026-05-26T00:00:00.000Z');
+
+async function request(api = createKhanectResourceApi({ now: () => now }), method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown, headers = auth, query?: Record<string, string>): Promise<ApiResponse> {
+  return api.handle({ method, path, body, headers, ...(query ? { query } : {}), requestId: 'req_test', now });
+}
+
+function data<T>(response: ApiResponse): T {
+  assert.ok('data' in (response.body as Record<string, unknown>));
+  return (response.body as { data: T }).data;
+}
+
+test('resource API creates and reads projects, websites, repositories, and workflows', async () => {
+  const api = createKhanectResourceApi({ now: () => now });
+  const project = await request(api, 'POST', '/projects', { name: 'Demo Project', metadata: { tier: 'dev' } });
+  assert.equal(project.status, 201);
+  assert.equal(data<{ slug: string; owner_user_id: string }>(project).slug, 'demo-project');
+  assert.equal(data<{ owner_user_id: string }>(project).owner_user_id, 'usr_alice');
+
+  const website = await request(api, 'POST', '/websites', { project_id: data<{ id: string }>(project).id, name: 'Docs', url: 'https://Example.com/app' });
+  assert.equal(website.status, 201);
+  assert.equal(data<{ normalized_host: string; project_id: string }>(website).normalized_host, 'example.com');
+
+  const repo = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/repositories`, { provider: 'github', repo_url: 'https://github.com/acme/demo' });
+  assert.equal(repo.status, 201);
+  assert.equal(data<{ website_id: string; project_id: string }>(repo).website_id, data<{ id: string }>(website).id);
+  assert.equal(data<{ project_id: string }>(repo).project_id, data<{ id: string }>(project).id);
+
+  const workflow = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/workflows`, { name: 'Checkout', goal: 'Buy product', entities: ['cart'] });
+  assert.equal(workflow.status, 201);
+  assert.equal(data<{ start_url: string; website_id: string }>(workflow).start_url, 'https://Example.com/app');
+
+  const status = await request(api, 'GET', `/websites/${data<{ id: string }>(website).id}/status`);
+  assert.equal(status.status, 200);
+  assert.equal(data<{ readiness: string }>(status).readiness, 'needs_setup');
+});
+
+test('resource API validates request bodies and returns redacted error envelopes', async () => {
+  const response = await request(undefined, 'POST', '/projects', { name: '', metadata: { apiToken: 'secret_value' } });
+
+  assert.equal(response.status, 422);
+  assert.equal((response.body as { error: { code: string; retryable: boolean } }).error.code, 'VALIDATION_FAILED');
+  assert.equal((response.body as { error: { retryable: boolean } }).error.retryable, false);
+  assert.equal((response.body as { request_id: string }).request_id, 'req_test');
+});
+
+test('resource API enforces tenant isolation and parent-child authorization', async () => {
+  const api = createKhanectResourceApi({ now: () => now });
+  const project = await request(api, 'POST', '/projects', { name: 'Alice' });
+  const website = await request(api, 'POST', '/websites', { project_id: data<{ id: string }>(project).id, name: 'Site', url: 'https://alice.test' });
+
+  const bobRead = await request(api, 'GET', `/projects/${data<{ id: string }>(project).id}`, undefined, bob);
+  assert.equal(bobRead.status, 404);
+  assert.equal((bobRead.body as { error: { code: string } }).error.code, 'NOT_FOUND');
+
+  const bobChildCreate = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/repositories`, { provider: 'manual' }, bob);
+  assert.equal(bobChildCreate.status, 404);
+
+  const immutablePatch = await request(api, 'PATCH', `/websites/${data<{ id: string }>(website).id}`, { project_id: 'proj_evil' });
+  assert.equal(immutablePatch.status, 422);
+  assert.equal((immutablePatch.body as { error: { code: string } }).error.code, 'VALIDATION_FAILED');
+});
+
+test('resource API paginates lists with cursor', async () => {
+  const api = createKhanectResourceApi({ now: () => now });
+  await request(api, 'POST', '/projects', { name: 'One' });
+  await request(api, 'POST', '/projects', { name: 'Two' });
+  await request(api, 'POST', '/projects', { name: 'Three' });
+
+  const first = await request(api, 'GET', '/projects', undefined, auth, { limit: '2' });
+  assert.equal(first.status, 200);
+  assert.equal((first.body as { data: unknown[] }).data.length, 2);
+  assert.equal((first.body as { pagination: { next_cursor: string | null } }).pagination.next_cursor, 'proj_mock_3');
+
+  const second = await request(api, 'GET', '/projects', undefined, auth, { limit: '2', cursor: 'proj_mock_2' });
+  assert.equal((second.body as { data: unknown[] }).data.length, 1);
+  assert.equal((second.body as { pagination: { next_cursor: string | null } }).pagination.next_cursor, null);
+});
+
+test('resource API replays matching idempotency keys and rejects body conflicts', async () => {
+  const api = createKhanectResourceApi({ now: () => now });
+  const headers = { ...auth, 'idempotency-key': 'idem_1' };
+  const first = await request(api, 'POST', '/projects', { name: 'Idem' }, headers);
+  const replay = await request(api, 'POST', '/projects', { name: 'Idem' }, headers);
+  const conflict = await request(api, 'POST', '/projects', { name: 'Different' }, headers);
+
+  assert.equal(first.status, 201);
+  assert.deepEqual(replay, first);
+  assert.equal(conflict.status, 409);
+  assert.equal((conflict.body as { error: { code: string } }).error.code, 'IDEMPOTENCY_CONFLICT');
+});
+
+test('resource API fingerprints repositories and archives workflows', async () => {
+  const api = createKhanectResourceApi({ now: () => now });
+  const project = await request(api, 'POST', '/projects', { name: 'Demo' });
+  const website = await request(api, 'POST', '/websites', { project_id: data<{ id: string }>(project).id, name: 'Site', url: 'https://site.test' });
+  const repo = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/repositories`, { provider: 'manual' });
+  const workflow = await request(api, 'POST', `/websites/${data<{ id: string }>(website).id}/workflows`, { name: 'Flow', goal: 'Do thing' });
+
+  const fingerprint = await request(api, 'POST', `/repositories/${data<{ id: string }>(repo).id}/fingerprint`, { repo_fingerprint: 'sha256:abc', last_seen_commit: 'abc' });
+  assert.equal(data<{ repo_fingerprint: string }>(fingerprint).repo_fingerprint, 'sha256:abc');
+
+  const deleted = await request(api, 'DELETE', `/workflows/${data<{ id: string }>(workflow).id}`);
+  assert.equal(deleted.status, 200);
+  assert.equal(data<{ status: string; archived_at: string }>(deleted).status, 'archived');
+  assert.equal(data<{ archived_at: string }>(deleted).archived_at, now.toISOString());
+});

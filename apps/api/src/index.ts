@@ -16,3 +16,4 @@ export function describeWorkspace(): KhanectDescriptor {
 }
 
 export * from './auth.js';
+export * from './resources.js';

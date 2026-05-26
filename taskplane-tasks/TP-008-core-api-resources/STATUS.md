@@ -5,7 +5,7 @@
 **Last Updated:** 2026-05-26
 **Review Level:** 3
 **Review Counter:** 2
-**Iteration:** 1
+**Iteration:** 3
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it.
@@ -36,11 +36,11 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement in-process API resource service, exports, and package dependency
-- [ ] Add request validation, error envelopes, pagination/idempotency where applicable
-- [ ] Add parent-child authorization and immutable tenant relationship checks
-- [ ] Add API tests covering happy paths, validation, authz, tenant isolation, pagination, and idempotency
-- [ ] Run targeted tests for changed packages/apps
+- [x] Implement in-process API resource service, exports, and package dependency
+- [x] Add request validation, error envelopes, pagination/idempotency where applicable
+- [x] Add parent-child authorization and immutable tenant relationship checks
+- [x] Add API tests covering happy paths, validation, authz, tenant isolation, pagination, and idempotency
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
@@ -84,6 +84,9 @@
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-05-26 13:32 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 13:32 | Step 0 started | Preflight |
+| 2026-05-26 13:38 | Worker iter 1 | done in 378s, tools: 71 |
+| 2026-05-26 13:40 | Worker iter 2 | done in 141s, tools: 20 |
+| 2026-05-26 13:40 | No progress | Iteration 2: 0 new checkboxes (1/3 stall limit) |
 
 ---
 

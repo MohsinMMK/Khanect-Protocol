@@ -1,0 +1,543 @@
+import {
+  createMockId,
+  redactJsonValue,
+  validateSafeMetadata,
+  type JsonObject,
+  type JsonValue,
+  type KhanectId,
+  type Project,
+  type Repository,
+  type Website,
+  type Workflow,
+} from '@khanect/shared';
+import { createInMemoryKhanectStore, TenantAccessError, type InMemoryKhanectStore } from '@khanect/storage';
+import { AuthError, type AuthenticatedRequestLike, type TenantContext } from '@khanect/auth';
+import { requireApiAuth } from './auth.js';
+
+export type ApiMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export type ApiErrorCode = 'AUTH_REQUIRED' | 'FORBIDDEN' | 'NOT_FOUND' | 'VALIDATION_FAILED' | 'IDEMPOTENCY_CONFLICT' | 'CONFLICT' | 'INTERNAL_ERROR';
+
+export interface ApiRequest extends AuthenticatedRequestLike {
+  method: ApiMethod;
+  path: string;
+  body?: unknown;
+  query?: Record<string, string | undefined>;
+}
+
+export interface ApiErrorEnvelope {
+  error: { code: ApiErrorCode; message: string; details?: JsonObject; retryable: boolean };
+  request_id: string;
+}
+
+export interface ApiResponse<T = unknown> {
+  status: number;
+  body: T | ApiErrorEnvelope;
+  headers?: Record<string, string>;
+}
+
+export interface ListEnvelope<T> {
+  data: T[];
+  pagination: { limit: number; next_cursor: string | null };
+  request_id: string;
+}
+
+export interface ResourceEnvelope<T> {
+  data: T;
+  request_id: string;
+}
+
+export interface KhanectResourceApiOptions {
+  store?: InMemoryKhanectStore;
+  now?: () => Date;
+}
+
+interface IdempotencyEntry {
+  fingerprint: string;
+  response: ApiResponse;
+}
+
+interface ParsedPath {
+  parts: string[];
+  normalizedPath: string;
+}
+
+const DEFAULT_LIMIT = 25;
+const MAX_LIMIT = 100;
+const IMMUTABLE_KEYS = new Set(['id', 'owner_user_id', 'project_id', 'website_id', 'created_at', 'linked_at']);
+
+export class KhanectResourceApi {
+  readonly store: InMemoryKhanectStore;
+  readonly #now: () => Date;
+  readonly #idempotency = new Map<string, IdempotencyEntry>();
+  #sequence = 0;
+
+  constructor(options: KhanectResourceApiOptions = {}) {
+    this.store = options.store ?? createInMemoryKhanectStore();
+    this.#now = options.now ?? (() => new Date());
+  }
+
+  async handle(request: ApiRequest): Promise<ApiResponse> {
+    const requestId = request.requestId ?? 'req_mock';
+    try {
+      const auth = requireApiAuth(request);
+      const idempotency = this.prepareIdempotency(auth.context, request);
+      if (idempotency?.conflict) return errorResponse(requestId, 409, 'IDEMPOTENCY_CONFLICT', 'Idempotency key reused with different request body.', { key: idempotency.key });
+      if (idempotency?.cached) return idempotency.cached;
+
+      const response = this.route(auth.context, parsePath(request.path), request);
+      if (idempotency) this.#idempotency.set(idempotency.cacheKey, { fingerprint: idempotency.fingerprint, response });
+      return response;
+    } catch (error) {
+      return this.toErrorResponse(error, requestId);
+    }
+  }
+
+  route(context: TenantContext, parsed: ParsedPath, request: ApiRequest): ApiResponse {
+    const [root, id, child, childId] = parsed.parts;
+
+    if (root === 'projects' && !id) {
+      if (request.method === 'GET') return this.listProjects(context, request);
+      if (request.method === 'POST') return this.createProject(context, request);
+    }
+    if (root === 'projects' && id && !child) {
+      if (request.method === 'GET') return this.getProject(context, id as KhanectId<'project'>, request);
+      if (request.method === 'PATCH') return this.patchProject(context, id as KhanectId<'project'>, request);
+    }
+    if (root === 'websites' && !id) {
+      if (request.method === 'GET') return this.listWebsites(context, request);
+      if (request.method === 'POST') return this.createWebsite(context, request);
+    }
+    if (root === 'websites' && id && !child) {
+      if (request.method === 'GET') return this.getWebsite(context, id as KhanectId<'website'>, request);
+      if (request.method === 'PATCH') return this.patchWebsite(context, id as KhanectId<'website'>, request);
+    }
+    if (root === 'websites' && id && child === 'status' && !childId && request.method === 'GET') return this.getWebsiteStatus(context, id as KhanectId<'website'>, request);
+    if (root === 'websites' && id && child === 'repositories' && !childId) {
+      if (request.method === 'GET') return this.listRepositories(context, request, id as KhanectId<'website'>);
+      if (request.method === 'POST') return this.createRepository(context, request, id as KhanectId<'website'>);
+    }
+    if (root === 'websites' && id && child === 'workflows' && !childId) {
+      if (request.method === 'GET') return this.listWorkflows(context, request, id as KhanectId<'website'>);
+      if (request.method === 'POST') return this.createWorkflow(context, request, id as KhanectId<'website'>);
+    }
+    if (root === 'repositories' && id && !child) {
+      if (request.method === 'GET') return this.getRepository(context, id as KhanectId<'repository'>, request);
+      if (request.method === 'PATCH') return this.patchRepository(context, id as KhanectId<'repository'>, request);
+    }
+    if (root === 'repositories' && id && child === 'fingerprint' && !childId && request.method === 'POST') return this.fingerprintRepository(context, id as KhanectId<'repository'>, request);
+    if (root === 'workflows' && id && !child) {
+      if (request.method === 'GET') return this.getWorkflow(context, id as KhanectId<'workflow'>, request);
+      if (request.method === 'PATCH') return this.patchWorkflow(context, id as KhanectId<'workflow'>, request);
+      if (request.method === 'DELETE') return this.deleteWorkflow(context, id as KhanectId<'workflow'>, request);
+    }
+
+    throw new ApiRouteError('NOT_FOUND', 'Route not found.', 404);
+  }
+
+  private listProjects(context: TenantContext, request: ApiRequest): ApiResponse<ListEnvelope<Project>> {
+    return listResponse(this.paginate(this.store.list(storeContext(context), 'projects'), request), context.requestId);
+  }
+
+  private createProject(context: TenantContext, request: ApiRequest): ApiResponse<ResourceEnvelope<Project>> {
+    const body = expectObject(request.body);
+    const now = this.isoNow();
+    const project: Project = {
+      id: this.nextId('project'),
+      owner_user_id: context.ownerUserId,
+      workspace_id: stringOrNull(body.workspace_id),
+      name: requiredString(body, 'name'),
+      slug: optionalString(body.slug) ?? slugify(requiredString(body, 'name')),
+      status: optionalProjectStatus(body.status) ?? 'active',
+      default_website_id: null,
+      metadata: safeObject(body.metadata),
+      created_at: now,
+      updated_at: now,
+    };
+    return created(this.store.create(storeContext(context), 'projects', project), context.requestId);
+  }
+
+  private getProject(context: TenantContext, id: KhanectId<'project'>, _request: ApiRequest): ApiResponse<ResourceEnvelope<Project>> {
+    return ok(this.requireProject(context, id), context.requestId);
+  }
+
+  private patchProject(context: TenantContext, id: KhanectId<'project'>, request: ApiRequest): ApiResponse<ResourceEnvelope<Project>> {
+    const patch = mutablePatch(expectObject(request.body), ['name', 'slug', 'status', 'default_website_id', 'metadata']);
+    if (patch.metadata) patch.metadata = safeObject(patch.metadata);
+    patch.updated_at = this.isoNow();
+    return ok(this.store.update(storeContext(context), 'projects', id, patch), context.requestId);
+  }
+
+  private listWebsites(context: TenantContext, request: ApiRequest): ApiResponse<ListEnvelope<Website>> {
+    const projectId = request.query?.project_id as KhanectId<'project'> | undefined;
+    if (projectId) this.requireProject(context, projectId);
+    const records = this.store.list(storeContext(context), 'websites', projectId ? { filter: { project_id: projectId } } : {});
+    return listResponse(this.paginate(records, request), context.requestId);
+  }
+
+  private createWebsite(context: TenantContext, request: ApiRequest): ApiResponse<ResourceEnvelope<Website>> {
+    const body = expectObject(request.body);
+    const project = this.requireProject(context, requiredId(body, 'project_id', 'proj_') as KhanectId<'project'>);
+    const now = this.isoNow();
+    const url = requiredString(body, 'url');
+    const website: Website = {
+      id: this.nextId('website'),
+      project_id: project.id,
+      owner_user_id: context.ownerUserId,
+      name: requiredString(body, 'name'),
+      url,
+      normalized_host: normalizeHost(url),
+      status: optionalWebsiteStatus(body.status) ?? 'needs_setup',
+      auth_required: optionalBoolean(body.auth_required) ?? false,
+      repo_linked: false,
+      latest_scan_id: null,
+      readiness: 'needs_setup',
+      readiness_summary: {},
+      metadata: safeObject(body.metadata),
+      created_at: now,
+      updated_at: now,
+    };
+    return created(this.store.create(storeContext(context), 'websites', website), context.requestId);
+  }
+
+  private getWebsite(context: TenantContext, id: KhanectId<'website'>, _request: ApiRequest): ApiResponse<ResourceEnvelope<Website>> {
+    return ok(this.requireWebsite(context, id), context.requestId);
+  }
+
+  private patchWebsite(context: TenantContext, id: KhanectId<'website'>, request: ApiRequest): ApiResponse<ResourceEnvelope<Website>> {
+    this.requireWebsite(context, id);
+    const patch = mutablePatch(expectObject(request.body), ['name', 'url', 'status', 'auth_required', 'repo_linked', 'readiness', 'readiness_summary', 'metadata']);
+    if (patch.url) patch.normalized_host = normalizeHost(String(patch.url));
+    if (patch.metadata) patch.metadata = safeObject(patch.metadata);
+    patch.updated_at = this.isoNow();
+    return ok(this.store.update(storeContext(context), 'websites', id, patch), context.requestId);
+  }
+
+  private getWebsiteStatus(context: TenantContext, id: KhanectId<'website'>, _request: ApiRequest): ApiResponse<ResourceEnvelope<JsonObject>> {
+    const website = this.requireWebsite(context, id);
+    return ok({ id: website.id, status: website.status, readiness: website.readiness, readiness_summary: website.readiness_summary }, context.requestId);
+  }
+
+  private listRepositories(context: TenantContext, request: ApiRequest, websiteId?: KhanectId<'website'>): ApiResponse<ListEnvelope<Repository>> {
+    if (websiteId) this.requireWebsite(context, websiteId);
+    const records = this.store.list(storeContext(context), 'repositories', websiteId ? { filter: { website_id: websiteId } } : {});
+    return listResponse(this.paginate(records, request), context.requestId);
+  }
+
+  private createRepository(context: TenantContext, request: ApiRequest, websiteId: KhanectId<'website'>): ApiResponse<ResourceEnvelope<Repository>> {
+    const body = expectObject(request.body);
+    const website = this.requireWebsite(context, websiteId);
+    const now = this.isoNow();
+    const repository: Repository = {
+      id: this.nextId('repository'),
+      project_id: website.project_id,
+      website_id: website.id,
+      owner_user_id: context.ownerUserId,
+      provider: optionalProvider(body.provider) ?? 'manual',
+      repo_url: stringOrNull(body.repo_url),
+      repo_root_name: stringOrNull(body.repo_root_name),
+      framework: stringOrNull(body.framework),
+      package_manager: stringOrNull(body.package_manager),
+      default_branch: stringOrNull(body.default_branch),
+      repo_fingerprint: stringOrNull(body.repo_fingerprint),
+      last_seen_commit: stringOrNull(body.last_seen_commit),
+      metadata: safeObject(body.metadata),
+      linked_at: now,
+      last_synced_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    const createdRepo = this.store.create(storeContext(context), 'repositories', repository);
+    this.store.update(storeContext(context), 'websites', website.id, { repo_linked: true, updated_at: now });
+    return created(createdRepo, context.requestId);
+  }
+
+  private getRepository(context: TenantContext, id: KhanectId<'repository'>, _request: ApiRequest): ApiResponse<ResourceEnvelope<Repository>> {
+    return ok(this.requireRepository(context, id), context.requestId);
+  }
+
+  private patchRepository(context: TenantContext, id: KhanectId<'repository'>, request: ApiRequest): ApiResponse<ResourceEnvelope<Repository>> {
+    this.requireRepository(context, id);
+    const patch = mutablePatch(expectObject(request.body), ['provider', 'repo_url', 'repo_root_name', 'framework', 'package_manager', 'default_branch', 'last_seen_commit', 'metadata']);
+    if (patch.metadata) patch.metadata = safeObject(patch.metadata);
+    patch.updated_at = this.isoNow();
+    return ok(this.store.update(storeContext(context), 'repositories', id, patch), context.requestId);
+  }
+
+  private fingerprintRepository(context: TenantContext, id: KhanectId<'repository'>, request: ApiRequest): ApiResponse<ResourceEnvelope<Repository>> {
+    this.requireRepository(context, id);
+    const body = expectObject(request.body);
+    const patch = mutablePatch(body, ['repo_fingerprint', 'last_seen_commit', 'metadata']);
+    patch.repo_fingerprint = requiredString(body, 'repo_fingerprint');
+    if (patch.metadata) patch.metadata = safeObject(patch.metadata);
+    patch.last_synced_at = this.isoNow();
+    patch.updated_at = patch.last_synced_at;
+    return ok(this.store.update(storeContext(context), 'repositories', id, patch), context.requestId);
+  }
+
+  private listWorkflows(context: TenantContext, request: ApiRequest, websiteId?: KhanectId<'website'>): ApiResponse<ListEnvelope<Workflow>> {
+    if (websiteId) this.requireWebsite(context, websiteId);
+    const records = this.store.list(storeContext(context), 'workflows', websiteId ? { filter: { website_id: websiteId } } : {});
+    return listResponse(this.paginate(records, request), context.requestId);
+  }
+
+  private createWorkflow(context: TenantContext, request: ApiRequest, websiteId: KhanectId<'website'>): ApiResponse<ResourceEnvelope<Workflow>> {
+    const body = expectObject(request.body);
+    const website = this.requireWebsite(context, websiteId);
+    const now = this.isoNow();
+    const workflow: Workflow = {
+      id: this.nextId('workflow'),
+      project_id: website.project_id,
+      website_id: website.id,
+      owner_user_id: context.ownerUserId,
+      name: requiredString(body, 'name'),
+      goal: requiredString(body, 'goal'),
+      start_url: optionalString(body.start_url) ?? website.url,
+      entities: stringArray(body.entities),
+      safe_inputs: safeObject(body.safe_inputs),
+      forbidden_actions: jsonArray(body.forbidden_actions),
+      success_signals: jsonArray(body.success_signals),
+      auth_hints: safeObject(body.auth_hints),
+      status: optionalWorkflowStatus(body.status) ?? 'draft',
+      readiness: 'needs_setup',
+      latest_scan_id: null,
+      metadata: safeObject(body.metadata),
+      archived_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    return created(this.store.create(storeContext(context), 'workflows', workflow), context.requestId);
+  }
+
+  private getWorkflow(context: TenantContext, id: KhanectId<'workflow'>, _request: ApiRequest): ApiResponse<ResourceEnvelope<Workflow>> {
+    return ok(this.requireWorkflow(context, id), context.requestId);
+  }
+
+  private patchWorkflow(context: TenantContext, id: KhanectId<'workflow'>, request: ApiRequest): ApiResponse<ResourceEnvelope<Workflow>> {
+    this.requireWorkflow(context, id);
+    const patch = mutablePatch(expectObject(request.body), ['name', 'goal', 'start_url', 'entities', 'safe_inputs', 'forbidden_actions', 'success_signals', 'auth_hints', 'status', 'readiness', 'metadata']);
+    if (patch.safe_inputs) patch.safe_inputs = safeObject(patch.safe_inputs);
+    if (patch.auth_hints) patch.auth_hints = safeObject(patch.auth_hints);
+    if (patch.metadata) patch.metadata = safeObject(patch.metadata);
+    patch.updated_at = this.isoNow();
+    return ok(this.store.update(storeContext(context), 'workflows', id, patch), context.requestId);
+  }
+
+  private deleteWorkflow(context: TenantContext, id: KhanectId<'workflow'>, _request: ApiRequest): ApiResponse<ResourceEnvelope<Workflow>> {
+    const existing = this.requireWorkflow(context, id);
+    const archived = this.store.update(storeContext(context), 'workflows', id, { status: 'archived', archived_at: this.isoNow(), updated_at: this.isoNow() });
+    return ok({ ...existing, ...archived }, context.requestId);
+  }
+
+  private requireProject(context: TenantContext, id: KhanectId<'project'>): Project {
+    const project = this.store.get(storeContext(context), 'projects', id);
+    if (!project) throw new ApiRouteError('NOT_FOUND', 'Project not found.', 404);
+    return project;
+  }
+
+  private requireWebsite(context: TenantContext, id: KhanectId<'website'>): Website {
+    const website = this.store.get(storeContext(context), 'websites', id);
+    if (!website) throw new ApiRouteError('NOT_FOUND', 'Website not found.', 404);
+    this.requireProject(context, website.project_id);
+    return website;
+  }
+
+  private requireRepository(context: TenantContext, id: KhanectId<'repository'>): Repository {
+    const repository = this.store.get(storeContext(context), 'repositories', id);
+    if (!repository) throw new ApiRouteError('NOT_FOUND', 'Repository not found.', 404);
+    this.requireWebsite(context, repository.website_id);
+    return repository;
+  }
+
+  private requireWorkflow(context: TenantContext, id: KhanectId<'workflow'>): Workflow {
+    const workflow = this.store.get(storeContext(context), 'workflows', id);
+    if (!workflow) throw new ApiRouteError('NOT_FOUND', 'Workflow not found.', 404);
+    this.requireWebsite(context, workflow.website_id);
+    return workflow;
+  }
+
+  private paginate<T extends { id: string }>(records: T[], request: ApiRequest): { data: T[]; limit: number; next_cursor: string | null } {
+    const limit = Math.min(Number(request.query?.limit ?? DEFAULT_LIMIT), MAX_LIMIT);
+    if (!Number.isInteger(limit) || limit < 1) throw new ApiRouteError('VALIDATION_FAILED', 'limit must be integer between 1 and 100.', 422);
+    const cursor = request.query?.cursor;
+    const sorted = [...records].sort((a, b) => a.id.localeCompare(b.id));
+    const start = cursor ? sorted.findIndex((record) => record.id === cursor) + 1 : 0;
+    const data = sorted.slice(Math.max(start, 0), Math.max(start, 0) + limit);
+    const next = sorted[Math.max(start, 0) + limit];
+    return { data, limit, next_cursor: next?.id ?? null };
+  }
+
+  private prepareIdempotency(context: TenantContext, request: ApiRequest): { cacheKey: string; key: string; fingerprint: string; cached?: ApiResponse; conflict?: boolean } | undefined {
+    if (request.method !== 'POST' && request.method !== 'PATCH' && request.method !== 'DELETE') return undefined;
+    const key = firstHeader(request.headers, 'idempotency-key');
+    if (!key) return undefined;
+    const parsed = parsePath(request.path);
+    const fingerprint = stableJson(request.body ?? null);
+    const cacheKey = `${context.ownerUserId}:${request.method}:${parsed.normalizedPath}:${key}`;
+    const existing = this.#idempotency.get(cacheKey);
+    if (!existing) return { cacheKey, key, fingerprint };
+    if (existing.fingerprint !== fingerprint) return { cacheKey, key, fingerprint, conflict: true };
+    return { cacheKey, key, fingerprint, cached: existing.response };
+  }
+
+  private toErrorResponse(error: unknown, requestId: string): ApiResponse<ApiErrorEnvelope> {
+    if (error instanceof AuthError) return errorResponse(requestId, error.status, error.code === 'AUTH_REQUIRED' ? 'AUTH_REQUIRED' : 'FORBIDDEN', error.message, error.auditMetadata);
+    if (error instanceof ApiRouteError) return errorResponse(requestId, error.status, error.code, error.message, error.details);
+    if (error instanceof TenantAccessError) return errorResponse(requestId, 404, 'NOT_FOUND', 'Resource not found.', {});
+    if (error instanceof Error && error.name === 'SchemaValidationError') return errorResponse(requestId, 422, 'VALIDATION_FAILED', error.message, {});
+    const message = error instanceof Error ? error.message : 'Unexpected API failure.';
+    return errorResponse(requestId, 500, 'INTERNAL_ERROR', message, {});
+  }
+
+  private nextId<K extends 'project' | 'website' | 'repository' | 'workflow'>(kind: K): KhanectId<K> {
+    this.#sequence += 1;
+    return createMockId(kind, `mock_${this.#sequence}`) as KhanectId<K>;
+  }
+
+  private isoNow(): string {
+    return this.#now().toISOString();
+  }
+}
+
+export function createKhanectResourceApi(options?: KhanectResourceApiOptions): KhanectResourceApi {
+  return new KhanectResourceApi(options);
+}
+
+class ApiRouteError extends Error {
+  constructor(readonly code: ApiErrorCode, message: string, readonly status: number, readonly details: JsonObject = {}) {
+    super(message);
+    this.name = 'ApiRouteError';
+  }
+}
+
+function parsePath(path: string): ParsedPath {
+  const normalizedPath = `/${path.split('?')[0]?.replace(/^\/+|\/+$/g, '') ?? ''}`;
+  return { normalizedPath, parts: normalizedPath.split('/').filter(Boolean).map(decodeURIComponent) };
+}
+
+function storeContext(context: TenantContext): { ownerUserId: KhanectId<'user'> } {
+  return { ownerUserId: context.ownerUserId };
+}
+
+function ok<T>(data: T, requestId: string): ApiResponse<ResourceEnvelope<T>> {
+  return { status: 200, body: { data, request_id: requestId } };
+}
+
+function created<T>(data: T, requestId: string): ApiResponse<ResourceEnvelope<T>> {
+  return { status: 201, body: { data, request_id: requestId } };
+}
+
+function listResponse<T>(page: { data: T[]; limit: number; next_cursor: string | null }, requestId: string): ApiResponse<ListEnvelope<T>> {
+  return { status: 200, body: { data: page.data, pagination: { limit: page.limit, next_cursor: page.next_cursor }, request_id: requestId } };
+}
+
+function errorResponse(requestId: string, status: number, code: ApiErrorCode, message: string, details: JsonObject): ApiResponse<ApiErrorEnvelope> {
+  return { status, body: { error: { code, message, details: redactJsonValue(details) as JsonObject, retryable: status >= 500 || status === 429 }, request_id: requestId } };
+}
+
+function expectObject(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiRouteError('VALIDATION_FAILED', 'Request body must be object.', 422);
+  return value as Record<string, unknown>;
+}
+
+function requiredString(body: Record<string, unknown>, key: string): string {
+  const value = body[key];
+  if (typeof value !== 'string' || value.trim() === '') throw new ApiRouteError('VALIDATION_FAILED', `${key} is required.`, 422, { field: key });
+  return value.trim();
+}
+
+function optionalString(value: unknown): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'string') throw new ApiRouteError('VALIDATION_FAILED', 'Expected string.', 422);
+  return value;
+}
+
+function stringOrNull(value: unknown): string | null {
+  return optionalString(value) ?? null;
+}
+
+function requiredId(body: Record<string, unknown>, key: string, prefix: string): string {
+  const value = requiredString(body, key);
+  if (!value.startsWith(prefix)) throw new ApiRouteError('VALIDATION_FAILED', `${key} has invalid id prefix.`, 422, { field: key });
+  return value;
+}
+
+function optionalBoolean(value: unknown): boolean | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'boolean') throw new ApiRouteError('VALIDATION_FAILED', 'Expected boolean.', 422);
+  return value;
+}
+
+function safeObject(value: unknown): JsonObject {
+  if (value === undefined || value === null) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) throw new ApiRouteError('VALIDATION_FAILED', 'Expected object.', 422);
+  validateSafeMetadata(value as JsonObject);
+  return value as JsonObject;
+}
+
+function stringArray(value: unknown): string[] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) throw new ApiRouteError('VALIDATION_FAILED', 'Expected string array.', 422);
+  return value;
+}
+
+function jsonArray(value: unknown): JsonValue[] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) throw new ApiRouteError('VALIDATION_FAILED', 'Expected array.', 422);
+  return value as JsonValue[];
+}
+
+function mutablePatch(body: Record<string, unknown>, allowed: string[]): Record<string, unknown> {
+  for (const key of Object.keys(body)) {
+    if (IMMUTABLE_KEYS.has(key) || !allowed.includes(key)) throw new ApiRouteError('VALIDATION_FAILED', `${key} cannot be changed.`, 422, { field: key });
+  }
+  return { ...body };
+}
+
+function slugify(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
+}
+
+function normalizeHost(url: string): string {
+  try {
+    return new URL(url).host.toLowerCase();
+  } catch {
+    throw new ApiRouteError('VALIDATION_FAILED', 'url must be valid URL.', 422, { field: 'url' });
+  }
+}
+
+function firstHeader(headers: ApiRequest['headers'], key: string): string | undefined {
+  if (!headers) return undefined;
+  const match = Object.entries(headers).find(([header]) => header.toLowerCase() === key.toLowerCase());
+  const value = match?.[1];
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`;
+  if (value && typeof value === 'object') return `{${Object.entries(value as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)).map(([key, child]) => `${JSON.stringify(key)}:${stableJson(child)}`).join(',')}}`;
+  return JSON.stringify(value);
+}
+
+function optionalProjectStatus(value: unknown): Project['status'] | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (value === 'active' || value === 'disabled' || value === 'archived') return value;
+  throw new ApiRouteError('VALIDATION_FAILED', 'Invalid project status.', 422);
+}
+
+function optionalWebsiteStatus(value: unknown): Website['status'] | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (value === 'needs_setup' || value === 'connected' || value === 'scan_ready' || value === 'blocked' || value === 'disabled') return value;
+  throw new ApiRouteError('VALIDATION_FAILED', 'Invalid website status.', 422);
+}
+
+function optionalProvider(value: unknown): Repository['provider'] | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (value === 'local_cli' || value === 'github' || value === 'gitlab' || value === 'manual') return value;
+  throw new ApiRouteError('VALIDATION_FAILED', 'Invalid repository provider.', 422);
+}
+
+function optionalWorkflowStatus(value: unknown): Workflow['status'] | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (value === 'draft' || value === 'scanning' || value === 'active' || value === 'blocked' || value === 'archived') return value;
+  throw new ApiRouteError('VALIDATION_FAILED', 'Invalid workflow status.', 422);
+}

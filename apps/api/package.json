@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@khanect/shared": "workspace:*",
-    "@khanect/auth": "workspace:*"
+    "@khanect/auth": "workspace:*",
+    "@khanect/storage": "workspace:*"
   }
 }
