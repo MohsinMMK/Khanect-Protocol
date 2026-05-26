@@ -1,10 +1,10 @@
 # TP-009: Web Shell, Design System, And Onboarding Dashboard — Status
 
-**Current Step:** Step 3: Testing & Verification
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 4
+**Review Counter:** 5
 **Iteration:** 1
 **Size:** M
 
@@ -32,18 +32,19 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ✅ Complete
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
 - [x] Implement `@khanect/ui` framework-neutral design tokens, component helpers, and tests
 - [x] Implement `@khanect/web` shell/navigation/dashboard/onboarding contracts with UI/shared package wiring and tests
 - [x] Run targeted tests for changed packages/apps
+- [ ] R004: Fix web build exact optional `badge` issue and move runtime workspace imports to dependencies
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** 🟨 In Progress
+**Status:** ⬜ Not Started
 
 - [ ] FULL test suite passing
 - [ ] Integration/smoke checks complete where applicable
@@ -106,3 +107,4 @@ Step 1 implementation plan:
 | 2026-05-26 12:12 | Review R002 | code Step 1: APPROVE |
 | 2026-05-26 12:13 | Review R003 | plan Step 2: APPROVE |
 | 2026-05-26 12:17 | Review R004 | code Step 2: APPROVE |
+| 2026-05-26 12:18 | Review R005 | plan Step 3: REVISE |
