@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 8
+**Review Counter:** 9
 **Iteration:** 1
 **Size:** M
 
@@ -62,6 +62,7 @@
 - [x] R006: Block exact protected directories and nested `.env*` basenames with tests
 - [x] R007: Reject hardlinked modify targets and test outside hardlink target remains unchanged
 - [x] R008: Reject trailing-slash file paths and test `a/` descendant collision leaves no dirs
+- [ ] R009: Reject case-folded duplicate/descendant target paths and test zero writes
 
 ---
 
@@ -108,6 +109,7 @@
 | R006 | code | 2 | REVISE | `.reviews/R006-code-step2.md` |
 | R007 | code | 2 | REVISE | `.reviews/R007-code-step2.md` |
 | R008 | code | 2 | REVISE | `.reviews/R008-code-step2.md` |
+| R009 | code | 2 | REVISE | `.reviews/R009-code-step2.md` |
 
 ---
 
@@ -147,3 +149,4 @@ R001 suggestions: define exact payload size/binary policy; decide apply-log impl
 | 2026-05-26 19:02 | Review R006 | code Step 2: REVISE |
 | 2026-05-26 19:05 | Review R007 | code Step 2: REVISE |
 | 2026-05-26 19:08 | Review R008 | code Step 2: REVISE |
+| 2026-05-26 19:14 | Review R009 | code Step 2: REVISE |
