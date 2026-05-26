@@ -3,6 +3,7 @@ import {
   redactJsonValue,
   validateSafeMetadata,
   type Artifact,
+  type AuditLog,
   type JsonObject,
   type JsonValue,
   type KhanectId,
@@ -20,7 +21,7 @@ import { createReadinessReport, evaluateReadiness, readinessReportToArtifactCont
 import { createBillingSubscriptionMock, createMockUsageEvent, evaluateHostedPublishEntitlement, getBillingPlan, summarizeUsage, type BillingPlanId, type HostedUsageEvent } from '@khanect/billing';
 import { createInMemoryKhanectStore, TenantAccessError, type InMemoryKhanectStore } from '@khanect/storage';
 import { AuthError, type AuthenticatedRequestLike, type TenantContext } from '@khanect/auth';
-import { requireApiAuth } from './auth.js';
+import { apiAuditSink, requireApiAuth } from './auth.js';
 
 export type ApiMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 export type ApiErrorCode = 'AUTH_REQUIRED' | 'FORBIDDEN' | 'NOT_FOUND' | 'VALIDATION_FAILED' | 'IDEMPOTENCY_CONFLICT' | 'CONFLICT' | 'HOSTED_MCP_NOT_ALLOWED' | 'INTERNAL_ERROR';
@@ -58,6 +59,54 @@ export interface KhanectResourceApiOptions {
   store?: InMemoryKhanectStore;
   artifactRegistry?: ArtifactRegistry;
   now?: () => Date;
+}
+
+export interface AnalyticsMetric {
+  label: string;
+  value: number;
+  status: ReadinessStatus | 'healthy' | 'warning';
+  description: string;
+}
+
+export interface ActivationAnalyticsSummary {
+  project_id: KhanectId<'project'> | 'all';
+  generated_at: string;
+  metrics: AnalyticsMetric[];
+  readiness_distribution: Record<ReadinessStatus, number>;
+  hosted_usage: ReturnType<typeof summarizeUsage>;
+  support_signals: {
+    failed_scans: number;
+    policy_blocked_calls: number;
+    request_ids: string[];
+  };
+}
+
+export interface FunnelStageSummary {
+  id: 'website_connect' | 'project_link' | 'workflow_scan' | 'artifact_review' | 'local_mcp' | 'hosted_publish' | 'usage_analytics';
+  label: string;
+  count: number;
+  dropoff_risk: 'low' | 'medium' | 'high';
+  next_action: string;
+}
+
+export interface ActivationFunnelSummary {
+  project_id: KhanectId<'project'> | 'all';
+  generated_at: string;
+  stages: FunnelStageSummary[];
+}
+
+export interface AuditEventSummary {
+  id: string;
+  actor_user_id?: string | null;
+  project_id?: string | null;
+  website_id?: string | null;
+  resource_type: string;
+  resource_id?: string | null;
+  action: string;
+  severity: AuditLog['severity'];
+  request_id?: string | null;
+  metadata: JsonObject;
+  created_at: string;
 }
 
 interface IdempotencyEntry {
@@ -188,6 +237,9 @@ export class KhanectResourceApi {
     if (root === 'mcp-servers' && id && child === 'usage' && !childId && request.method === 'GET') return this.getMcpServerUsage(context, id as KhanectId<'mcpServer'>);
     if (root === 'usage' && id === 'summary' && !child && request.method === 'GET') return this.getUsageSummary(context, request);
     if (root === 'usage' && id === 'events' && !child && request.method === 'GET') return this.listUsageEvents(context, request);
+    if (root === 'analytics' && id === 'activation' && !child && request.method === 'GET') return this.getActivationAnalytics(context, request);
+    if (root === 'analytics' && id === 'funnel' && !child && request.method === 'GET') return this.getActivationFunnel(context, request);
+    if (root === 'audit' && id === 'events' && !child && request.method === 'GET') return this.listAuditEvents(context, request);
     if (root === 'billing' && id === 'subscription' && !child && request.method === 'GET') return this.getBillingSubscription(context, request);
 
     throw new ApiRouteError('NOT_FOUND', 'Route not found.', 404);
@@ -431,6 +483,7 @@ export class KhanectResourceApi {
     this.store.update(storeContext(context), 'workflows', workflow.id, { status: 'scanning', latest_scan_id: scan.id, updated_at: now });
     this.store.update(storeContext(context), 'websites', workflow.website_id, { latest_scan_id: scan.id, status: 'scan_ready', updated_at: now });
     this.createScanEvent(context, createdScan, 'info', 'scan.queued', 'Scan queued for mock worker lease.', { mode: scan.mode, priority: scan.priority });
+    this.writeResourceAudit(context, { projectId: scan.project_id, websiteId: scan.website_id, resourceType: 'scan', resourceId: scan.id, action: 'scan.queued', metadata: { mode: scan.mode, priority: scan.priority } });
     return created(createdScan, context.requestId);
   }
 
@@ -542,6 +595,7 @@ export class KhanectResourceApi {
     const now = this.isoNow();
     const published: HostedMcpServerMock = { ...server, status: 'active', endpoint_url: `https://mcp.khanect.mock/s/${server.id}`, published_at: server.published_at ?? now, paused_at: null, updated_at: now };
     this.#mcpServers.set(server.id, published);
+    this.writeResourceAudit(context, { projectId: server.project_id, websiteId: server.website_id, resourceType: 'mcp_server', resourceId: server.id, action: 'mcp_server.published', metadata: { readiness: server.readiness, scope_count: server.scopes.length } });
     return ok({ ...published }, context.requestId);
   }
 
@@ -551,6 +605,7 @@ export class KhanectResourceApi {
     const now = this.isoNow();
     const paused: HostedMcpServerMock = { ...server, status: 'paused', paused_at: now, updated_at: now };
     this.#mcpServers.set(server.id, paused);
+    this.writeResourceAudit(context, { projectId: server.project_id, websiteId: server.website_id, resourceType: 'mcp_server', resourceId: server.id, action: 'mcp_server.paused', metadata: { previous_status: server.status } });
     return ok({ ...paused }, context.requestId);
   }
 
@@ -607,6 +662,111 @@ export class KhanectResourceApi {
     this.store.update(storeContext(context), 'websites', workflow.website_id, { latest_scan_id: scan.id, updated_at: now });
     this.createScanEvent(context, createdScan, 'info', 'scan.rerun_queued', 'Scan rerun queued for mock worker lease.', { source_scan_id: source.id });
     return created(createdScan, context.requestId);
+  }
+
+  private getActivationAnalytics(context: TenantContext, request: ApiRequest): ApiResponse<ResourceEnvelope<ActivationAnalyticsSummary>> {
+    const scope = this.analyticsScope(context, request);
+    const websites = this.filteredByProjects(this.store.list(storeContext(context), 'websites'), scope.projectIds);
+    const repositories = this.filteredByProjects(this.store.list(storeContext(context), 'repositories'), scope.projectIds);
+    const workflows = this.filteredByProjects(this.store.list(storeContext(context), 'workflows'), scope.projectIds);
+    const scans = this.filteredByProjects(this.store.list(storeContext(context), 'scans'), scope.projectIds);
+    const events = scope.projectIds.flatMap((projectId) => this.store.list(scanEventStoreContext(context, projectId), 'scan_events'));
+    const usageEvents = scope.projectIds.flatMap((projectId) => this.usageEventsForProject(context, projectId));
+    const readinessDistribution = emptyReadinessDistribution();
+    for (const workflow of workflows) readinessDistribution[workflow.readiness] += 1;
+    for (const scan of scans) readinessDistribution[scan.readiness] += 1;
+    const hostedUsage = summarizeUsage({ project_id: scope.projectId ?? 'proj_all' as KhanectId<'project'>, plan: getBillingPlan('pro'), events: usageEvents });
+    const activeServers = [...this.#mcpServers.values()].filter((server) => scope.projectIds.includes(server.project_id) && server.status === 'active').length;
+    const completedScans = scans.filter((scan) => scan.status === 'completed').length;
+    const failedScans = scans.filter((scan) => scan.status === 'failed').length;
+    const readyWorkflows = workflows.filter((workflow) => workflow.readiness === 'ready_local' || workflow.readiness === 'ready_hosted').length;
+    const metrics: AnalyticsMetric[] = [
+      { label: 'Connected websites', value: websites.filter((website) => website.status === 'connected' || website.status === 'scan_ready').length, status: 'ready_local', description: 'Websites ready for workflow scan setup.' },
+      { label: 'Linked repositories', value: repositories.length, status: repositories.length > 0 ? 'ready_local' : 'needs_setup', description: 'Repo metadata linked without raw source or secrets.' },
+      { label: 'Completed scans', value: completedScans, status: completedScans > 0 ? 'ready_local' : 'partial', description: 'Workflow scans with completed lifecycle state.' },
+      { label: 'Ready workflows', value: readyWorkflows, status: readyWorkflows > 0 ? 'ready_local' : 'partial', description: 'Workflows at ready_local or ready_hosted.' },
+      { label: 'Hosted published servers', value: activeServers, status: activeServers > 0 ? 'ready_hosted' : 'partial', description: 'Hosted MCP mocks currently active behind gates.' },
+      { label: 'Billable hosted calls', value: hostedUsage.billable_calls, status: hostedUsage.billable_calls > 0 ? 'ready_hosted' : 'partial', description: 'Policy-allowed hosted calls counted for usage analytics.' },
+      { label: 'Recovery events', value: events.filter((event) => event.level === 'warning' || event.level === 'error').length + failedScans, status: failedScans > 0 ? 'warning' : 'healthy', description: 'Failures or warnings requiring support follow-up.' },
+    ];
+    return ok({
+      project_id: scope.projectId ?? 'all',
+      generated_at: this.isoNow(),
+      metrics,
+      readiness_distribution: readinessDistribution,
+      hosted_usage: hostedUsage,
+      support_signals: {
+        failed_scans: failedScans,
+        policy_blocked_calls: usageEvents.filter((event) => event.outcome === 'policy_blocked').length,
+        request_ids: [...new Set([...scans.map((scan) => scan.request_id), ...usageEvents.map((event) => event.request_id)].filter(Boolean))].slice(0, 10) as string[],
+      },
+    }, context.requestId);
+  }
+
+  private getActivationFunnel(context: TenantContext, request: ApiRequest): ApiResponse<ResourceEnvelope<ActivationFunnelSummary>> {
+    const scope = this.analyticsScope(context, request);
+    const websites = this.filteredByProjects(this.store.list(storeContext(context), 'websites'), scope.projectIds);
+    const repositories = this.filteredByProjects(this.store.list(storeContext(context), 'repositories'), scope.projectIds);
+    const workflows = this.filteredByProjects(this.store.list(storeContext(context), 'workflows'), scope.projectIds);
+    const scans = this.filteredByProjects(this.store.list(storeContext(context), 'scans'), scope.projectIds);
+    const artifacts = scope.projectIds.flatMap((projectId) => this.artifactRegistry.listArtifacts({ projectId }));
+    const activeServers = [...this.#mcpServers.values()].filter((server) => scope.projectIds.includes(server.project_id) && server.status === 'active').length;
+    const usageEvents = scope.projectIds.flatMap((projectId) => this.usageEventsForProject(context, projectId));
+    const stages: FunnelStageSummary[] = [
+      funnelStage('website_connect', 'Website connected', websites.filter((website) => website.status === 'connected' || website.status === 'scan_ready').length, 'Connect target website with consent'),
+      funnelStage('project_link', 'Project linked', repositories.length, 'Link local repo metadata with CLI'),
+      funnelStage('workflow_scan', 'Workflow scanned', scans.filter((scan) => scan.status === 'completed' || scan.status === 'running' || scan.status === 'queued').length, 'Run safe workflow scan'),
+      funnelStage('artifact_review', 'Artifacts reviewed', artifacts.length, 'Review OpenAPI/MCP/report artifacts'),
+      funnelStage('local_mcp', 'Local MCP ready', workflows.filter((workflow) => workflow.readiness === 'ready_local' || workflow.readiness === 'ready_hosted').length, 'Run local MCP from ready artifacts'),
+      funnelStage('hosted_publish', 'Hosted published', activeServers, 'Publish only ready_hosted workflows'),
+      funnelStage('usage_analytics', 'Usage visible', usageEvents.length, 'Inspect hosted usage and support request IDs'),
+    ];
+    return ok({ project_id: scope.projectId ?? 'all', generated_at: this.isoNow(), stages }, context.requestId);
+  }
+
+  private listAuditEvents(context: TenantContext, request: ApiRequest): ApiResponse<ListEnvelope<AuditEventSummary>> {
+    const projectId = request.query?.project_id as KhanectId<'project'> | undefined;
+    if (projectId) this.requireProject(context, projectId);
+    const ownedProjectIds = new Set(this.store.list(storeContext(context), 'projects').map((project) => project.id));
+    const action = request.query?.action;
+    const resourceType = request.query?.resource_type;
+    const severity = request.query?.severity;
+    const events = apiAuditSink.list()
+      .filter((event) => event.actor_user_id === context.ownerUserId || (event.project_id ? ownedProjectIds.has(event.project_id) : false))
+      .filter((event) => (projectId ? event.project_id === projectId : true))
+      .filter((event) => (action ? event.action === action : true))
+      .filter((event) => (resourceType ? event.resource_type === resourceType : true))
+      .filter((event) => (severity ? event.severity === severity : true))
+      .map(toAuditEventSummary);
+    return listResponse(this.paginate(events, request), context.requestId);
+  }
+
+  private analyticsScope(context: TenantContext, request: ApiRequest): { projectId?: KhanectId<'project'>; projectIds: KhanectId<'project'>[] } {
+    const projectId = request.query?.project_id as KhanectId<'project'> | undefined;
+    if (projectId) {
+      this.requireProject(context, projectId);
+      return { projectId, projectIds: [projectId] };
+    }
+    return { projectIds: this.store.list(storeContext(context), 'projects').map((project) => project.id) };
+  }
+
+  private filteredByProjects<T extends { project_id: KhanectId<'project'> }>(records: T[], projectIds: KhanectId<'project'>[]): T[] {
+    return records.filter((record) => projectIds.includes(record.project_id));
+  }
+
+  private writeResourceAudit(context: TenantContext, input: { projectId?: KhanectId<'project'> | null; websiteId?: KhanectId<'website'> | null; resourceType: string; resourceId?: string | null; action: string; severity?: AuditLog['severity']; metadata?: JsonObject }): void {
+    apiAuditSink.write({
+      actorUserId: context.ownerUserId,
+      projectId: input.projectId ?? null,
+      websiteId: input.websiteId ?? null,
+      resourceType: input.resourceType,
+      resourceId: input.resourceId ?? null,
+      action: input.action,
+      severity: input.severity ?? 'info',
+      requestId: context.requestId,
+      metadata: input.metadata ?? {},
+      now: this.#now(),
+    });
   }
 
   private createScanEvent(context: TenantContext, scan: Scan, level: ScanEvent['level'], eventType: string, message: string, metadata: JsonObject): ScanEvent {
@@ -802,6 +962,30 @@ function listResponse<T>(page: { data: T[]; limit: number; next_cursor: string |
 
 function errorResponse(requestId: string, status: number, code: ApiErrorCode, message: string, details: JsonObject): ApiResponse<ApiErrorEnvelope> {
   return { status, body: { error: { code, message, details: redactJsonValue(details) as JsonObject, retryable: status >= 500 || status === 429 }, request_id: requestId } };
+}
+
+function emptyReadinessDistribution(): Record<ReadinessStatus, number> {
+  return { needs_setup: 0, blocked: 0, partial: 0, ready_local: 0, ready_hosted: 0 };
+}
+
+function funnelStage(id: FunnelStageSummary['id'], label: string, count: number, nextAction: string): FunnelStageSummary {
+  return { id, label, count, dropoff_risk: count > 3 ? 'low' : count > 0 ? 'medium' : 'high', next_action: nextAction };
+}
+
+function toAuditEventSummary(event: AuditLog): AuditEventSummary {
+  return {
+    id: event.id,
+    actor_user_id: event.actor_user_id ?? null,
+    project_id: event.project_id ?? null,
+    website_id: event.website_id ?? null,
+    resource_type: event.resource_type,
+    resource_id: event.resource_id ?? null,
+    action: event.action,
+    severity: event.severity,
+    request_id: event.request_id ?? null,
+    metadata: redactJsonValue(event.metadata) as JsonObject,
+    created_at: event.created_at,
+  };
 }
 
 function expectObject(value: unknown): Record<string, unknown> {
