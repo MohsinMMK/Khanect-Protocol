@@ -11,6 +11,7 @@
   "scripts": {
     "build": "node scripts/run-workspaces.mjs build",
     "check:workspace": "node scripts/check-workspace.mjs",
+    "dev:api": "pnpm --dir apps/api dev",
     "lint": "node scripts/run-workspaces.mjs build && pnpm check:workspace && node scripts/run-workspaces.mjs lint",
     "test": "node scripts/run-workspaces.mjs test",
     "typecheck": "node scripts/run-workspaces.mjs typecheck"

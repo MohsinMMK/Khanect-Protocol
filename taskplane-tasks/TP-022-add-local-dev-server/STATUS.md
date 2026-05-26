@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -33,11 +33,11 @@
 
 > ⚠️ Hydrate: Expand based on current API contracts and Node/tsx tooling.
 
-- [ ] Add API dev-server config and localhost-only host validation
-- [ ] Add API dev route responder with health, descriptor, and demo JSON routes
-- [ ] Add runnable API dev-server entrypoint around Node HTTP
-- [ ] Add package/root scripts to run API dev server
-- [ ] Add API dev-server tests for routes, defaults, host safety, and mock-only behavior
+- [x] Add API dev-server config and localhost-only host validation
+- [x] Add API dev route responder with health, descriptor, and demo JSON routes
+- [x] Add runnable API dev-server entrypoint around Node HTTP
+- [x] Add package/root scripts to run API dev server
+- [x] Add API dev-server tests for routes, defaults, host safety, and mock-only behavior
 
 ---
 
@@ -76,6 +76,7 @@
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
 | 1 | Plan | Step 1 | APPROVE | inline review_step |
+| 2 | Plan | Step 2 | APPROVE | inline review_step |
 
 ---
 
@@ -115,3 +116,4 @@ Step 1 plan decisions:
 - Web implementation: add `apps/web/src/dev-server.ts` with `renderLocalDashboardHtml`, `startWebDevServer`; routes `GET /`, `GET /dashboard`, `GET /dev-shell.json`, `GET /health`; tests cover HTML content, JSON route, default host/port, public host rejection.
 - Orchestration/docs: add `scripts/dev.mjs` to spawn API/web and stop both on signals; update README, `docs/02-trd.md`, `docs/10-roadmap.md`; run targeted tests, full `pnpm lint && pnpm test && pnpm build`, then smoke `pnpm dev` with local HTTP checks.
 | 2026-05-26 19:42 | Review R001 | plan Step 1: APPROVE |
+| 2026-05-26 19:43 | Review R002 | plan Step 2: APPROVE |
