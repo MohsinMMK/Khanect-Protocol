@@ -75,6 +75,9 @@
 - [ ] Implement `khanect patch preview <artifact_id>` and `khanect patch apply <artifact_id>`
 - [ ] Ensure safe defaults for unconfirmed apply and dry-run behavior
 - [ ] Add CLI command tests
+- [ ] Add `@khanect/patches` dependency to `packages/cli-core` and update lockfile if needed
+- [ ] Include patch commands in help output and stable JSON/human error mapping
+- [ ] Add fixture coverage for safe create/modify, missing artifact, unsafe bundle, blocked unconfirmed apply, and dry-run no-write
 
 ---
 
