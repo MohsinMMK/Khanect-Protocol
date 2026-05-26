@@ -90,6 +90,8 @@
 | 2026-05-26 11:56 | Full verification | `pnpm lint && pnpm test && pnpm build` PASS; workspace lint/typecheck, all tests, and build passed |
 | 2026-05-26 11:56 | Smoke/integration check | N/A: TP-006 changed shared/storage packages only; no CLI/API/UI/runtime surface changed; package tests plus full suite validated integration |
 | 2026-05-26 11:59 | Check-if-affected docs reviewed | `docs/01-prd.md`, `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`, `docs/12-implementation-backlog.md`; no behavior/scope changes requiring edits |
+| 2026-05-26 12:04 | Worker iter 1 | done in 1067s, tools: 147 |
+| 2026-05-26 12:04 | Task complete | .DONE created |
 
 ---
 
