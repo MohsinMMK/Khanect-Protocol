@@ -1,11 +1,11 @@
 # TP-002: Update Roadmap — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 0: Preflight
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
 **Review Counter:** 0
-**Iteration:** 0
+**Iteration:** 1
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it — aim for 2-5 outcome-level items per step, not exhaustive implementation scripts.
@@ -13,11 +13,11 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Dependencies satisfied
-- [ ] Current roadmap structure and gaps identified
+- [x] Required files and paths exist
+- [x] Dependencies satisfied
+- [x] Current roadmap structure and gaps identified
 
 ---
 
@@ -85,6 +85,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Current roadmap is phase-based but lacks owner/area columns, dependency/gate tables, explicit metrics, canonical readiness statuses, and full launch gate coverage. | Address in Steps 1-3 roadmap rewrite. | docs/10-roadmap.md |
 
 ---
 
@@ -93,6 +94,8 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-05-26 00:31 | Task started | Runtime V2 lane-runner execution |
+| 2026-05-26 00:31 | Step 0 started | Preflight |
 
 ---
 
