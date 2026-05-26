@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 7
+**Review Counter:** 8
 **Iteration:** 2
 **Size:** M
 
@@ -56,6 +56,7 @@
 - [x] Integration/smoke checks complete where applicable
 - [x] All failures fixed or documented with evidence
 - [x] Build passes
+- [ ] R008: Record Step 3 command evidence with command names, pass/fail result, and smoke/affected-test outcome
 
 ---
 
@@ -114,3 +115,4 @@ Step 1 plan: implement `packages/analyzers/src/index.ts` as mock-safe local-only
 | 2026-05-26 14:46 | Review R005 | code Step 2: REVISE |
 | 2026-05-26 14:48 | Review R006 | code Step 2: APPROVE |
 | 2026-05-26 14:49 | Review R007 | plan Step 3: APPROVE |
+| 2026-05-26 14:53 | Review R008 | code Step 3: REVISE |
