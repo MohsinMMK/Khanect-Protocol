@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** M
 
@@ -27,6 +27,9 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
+- [ ] R001: Add exact usage/billing route matrix, response contracts, and tests to plan
+- [ ] R001: Add concrete hosted publish gates, tenant isolation, and state transition behavior to plan
+- [ ] R001: Add deterministic storage/source-of-truth approach for MCP servers, usage events, billing mocks
 
 ---
 
@@ -104,3 +107,4 @@ Step 1 plan (2026-05-26):
 - Add API hosted MCP mock routing in `apps/api/src/resources.ts` with tests in `apps/api/src/resources.test.ts`: `GET/POST /mcp-servers`, `GET /mcp-servers/{id}`, `POST /mcp-servers/{id}/publish`, `POST /mcp-servers/{id}/pause`, plus usage/billing reads. Keep tenant checks via source artifacts/scans/projects; no deploy/infra/runtime calls.
 - Extend `apps/web/src/index.ts` and `apps/web/src/index.test.ts` with framework-neutral hosted MCP and billing dashboard view models showing publish/pause/status/usage-limit states.
 - Update `docs/05-api-auth-openapi.md` and `docs/11-gtm-monetization.md` to mark implemented mock behavior and remaining production deferrals.
+| 2026-05-26 17:11 | Review R001 | plan Step 1: REVISE |
