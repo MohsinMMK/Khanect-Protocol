@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 3
+**Review Counter:** 4
 **Iteration:** 2
 **Size:** M
 
@@ -42,6 +42,8 @@
 - [x] Integrate analyzer fixtures into mock worker stage metadata/events without external side effects
 - [x] Add analyzer and worker tests for extraction quality, safety blocks, deterministic evidence, skipped paths, and fixture metadata
 - [x] Run targeted tests for changed packages/apps
+- [ ] R004: Expand SSRF guards/tests for IPv6 private/link-local/ULA and IPv4-mapped private hosts in start URLs and links
+- [ ] R004: Redact secret-like values in benign form fields and query params with tests
 
 ---
 
@@ -106,3 +108,4 @@ Step 1 plan: implement `packages/analyzers/src/index.ts` as mock-safe local-only
 | 2026-05-26 14:23 | Review R001 | code Step 1: REVISE |
 | 2026-05-26 14:29 | Review R002 | code Step 1: APPROVE |
 | 2026-05-26 14:35 | Review R003 | plan Step 2: APPROVE |
+| 2026-05-26 14:42 | Review R004 | code Step 2: REVISE |
