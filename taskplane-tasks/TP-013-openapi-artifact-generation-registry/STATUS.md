@@ -1,7 +1,7 @@
 # TP-013: OpenAPI Artifact Generation And Registry — Status
 
-**Current Step:** Step 3: Testing & Verification
-**Status:** 🟡 In Progress
+**Current Step:** Step 4: Documentation & Delivery
+**Status:** ✅ Complete
 **Last Updated:** 2026-05-26
 **Review Level:** 3
 **Review Counter:** 6
@@ -57,11 +57,11 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -79,6 +79,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Production object storage/signed URL persistence remains future work; current TP-013 implementation is mock-first per-instance registry with inline local downloads. | Deferred; documented in API/data model notes and existing deferred non-blockers. | `docs/05-api-auth-openapi.md`, `docs/08-data-model.md` |
+| Check-if-affected docs (`01`, `02`, `03`, `10`, `12`) reviewed for artifact/OpenAPI scope; no update needed because Must Update docs now describe implemented mock behavior without changing product scope or roadmap acceptance. | No action. | `docs/01-prd.md`, `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`, `docs/12-implementation-backlog.md` |
 
 ---
 
@@ -93,6 +95,8 @@
 | 2026-05-26 15:10 | Step 3 started | Testing & Verification |
 | 2026-05-26 15:11 | Full quality gate | `pnpm lint && pnpm test && pnpm build` passed |
 | 2026-05-26 15:12 | API smoke check | `pnpm --filter @khanect/api test` passed; artifact endpoints covered |
+| 2026-05-26 15:15 | Step 4 started | Documentation & Delivery |
+| 2026-05-26 15:18 | Documentation delivery | Must-update docs changed; affected docs reviewed; deferred work logged |
 
 ---
 

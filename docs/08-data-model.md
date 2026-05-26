@@ -53,6 +53,8 @@ Current implementation note:
 
 - `packages/shared` exports dependency-free TypeScript entity types, prefixed ID helpers, lifecycle status unions, lightweight validators, safe metadata checks, and JSON serialization helpers for users, projects, websites, repositories, workflows, scans, scan events, artifacts, OAuth/target auth connections, MCP servers, usage events, billing accounts, and audit logs.
 - `packages/storage` provides mock-first in-memory persistence for local development/tests. It enforces tenant context boundaries with `ownerUserId` and optional `projectId`; cross-tenant reads return no records and cross-tenant writes throw instead of widening scope.
+- `packages/artifacts` provides a mock-first per-instance artifact registry for immutable generated outputs. It clones metadata/content on write/read, computes canonical `sha256:` checksums, versions artifacts per `(scan_id, type)`, and exposes preview/download helpers for local API tests.
+- `packages/generators` provides deterministic mock-first OpenAPI generation and validation. Generated specs carry `x-khanect` lineage metadata that points back to workflow, scan, artifact, readiness, scopes, and evidence refs.
 - Future `workspaces` and `workspace_members` remain planned schema work; current mock storage preserves `workspace_id` fields but does not implement membership authorization.
 
 ## 4. Naming And ID Conventions
@@ -537,6 +539,14 @@ Artifact content and metadata should be immutable after creation except:
 - safe access metadata.
 
 New content requires new artifact version.
+
+Current mock registry behavior:
+
+- artifact IDs use `art_` mock IDs and object-storage-like keys under `projects/{project_id}/scans/{scan_id}/artifacts/{type}-{version}.json`,
+- versions increment as `v1`, `v2`, ... per scan and artifact type,
+- content and metadata are defensively cloned, so caller mutation cannot alter stored artifacts,
+- preview metadata includes content kind, top-level keys, OpenAPI path count/title when available, checksum, size, version, and content type,
+- download metadata includes deterministic filename, checksum, size, content type, and inline cloned content for local/mock API use.
 
 ## 16. `oauth_connections`
 

@@ -653,6 +653,11 @@ Validation statuses:
 - `failed`,
 - `skipped`.
 
+Current implementation note:
+
+- `packages/artifacts` provides a mock-first per-instance `ArtifactRegistry` used by tests and the local API. It stores immutable cloned content plus metadata, assigns `vN` per `(scan_id, type)`, computes `sha256:` checksums from canonical JSON, and exposes preview/download helpers without global mutable state.
+- Generated OpenAPI artifacts use `type: "openapi_spec"`, `content_type: "application/vnd.oai.openapi+json"`, and `schema_version: "v1"` unless caller overrides.
+
 ### 10.9 OAuth / Target Auth Connection
 
 ```json
@@ -1120,20 +1125,23 @@ Response for patch artifact:
 
 ### `GET /artifacts/{artifact_id}/download`
 
-Response:
+Production response shape may return a short-lived signed URL or stream. Current mock/local API returns artifact bytes inline with immutable metadata:
 
 ```json
 {
   "data": {
-    "url": "https://storage.example.com/signed/art_123?sig=redacted",
-    "expires_at": "2026-05-25T00:15:00Z",
-    "checksum": "sha256:abc123"
+    "artifact_id": "art_openapi_123",
+    "filename": "art_openapi_123-openapi_spec-v1.json",
+    "content_type": "application/vnd.oai.openapi+json",
+    "size_bytes": 42212,
+    "checksum": "sha256:abc123",
+    "content": { "openapi": "3.1.0" }
   },
   "request_id": "req_123"
 }
 ```
 
-Signed URLs must be short-lived and generated only after authz check.
+Signed URLs or inline streams must be generated only after scan-lineage authorization. Current handlers load artifact metadata, authorize access through `artifact.scan_id`, and return 404-style not-found responses for cross-tenant artifacts.
 
 ## 17. Target-Site Auth Wrapper Endpoints
 
@@ -1372,6 +1380,11 @@ Generated OpenAPI must include:
 - examples,
 - auth/security schemes,
 - `x-khanect` metadata.
+
+Current implementation note:
+
+- `packages/generators` exports `generateWorkflowOpenApi` and `validateGeneratedOpenApi` for deterministic mock-first generation. It accepts workflow/scan/artifact IDs, start URL, workflow goal, optional URL evidence, optional repository route/API/schema evidence, confidence/readiness, and required scopes.
+- Generated specs use OpenAPI `3.1.0`, stable unique operation IDs, a `targetAuth` bearer security scheme, request/response schemas, synthetic examples, and root plus per-operation `x-khanect` metadata containing workflow, scan, artifact, confidence, readiness, scopes, evidence refs, timestamp, and version.
 
 ### 21.1 Operation example
 
