@@ -66,6 +66,24 @@ The first beta targets authenticated SaaS applications, using a generic CRM as t
 | Product analytics | PostHog or Mixpanel |
 | Secrets | Supabase metadata with KMS/Vault-backed encrypted secret storage |
 
+## Local Development
+
+Install dependencies, then start the mock-first local dev surfaces from the repository root:
+
+```bash
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` builds the workspace, then starts localhost-only servers:
+
+| Surface | Default URL | Purpose |
+| --- | --- | --- |
+| API dev server | `http://127.0.0.1:4310/health`, `http://127.0.0.1:4310/api/demo` | Mock-safe JSON health, descriptor, and demo payloads. |
+| Web dev dashboard | `http://127.0.0.1:4320/`, `http://127.0.0.1:4320/dev-shell.json` | Static local dashboard generated from existing web shell view models. |
+
+Optional commands: `pnpm dev:api` starts only the API server, and `pnpm dev:web` builds then starts only the web surface. Override loopback ports with `KHANECT_API_PORT` or `KHANECT_WEB_PORT`; hosts are restricted to `127.0.0.1`, `localhost`, or `::1`. Stop servers with `Ctrl+C`.
+
 ## Glossary
 
 - **Website:** A connected SaaS application owned by a Khanect user.
@@ -78,4 +96,4 @@ The first beta targets authenticated SaaS applications, using a generic CRM as t
 
 ## What This Repository Contains Today
 
-This repository currently contains the build-ready documentation foundation for Khanect Protocol. Product code, infrastructure code, and generated artifacts should be added only after the documentation suite has been reviewed and converted into implementation tasks.
+This repository currently contains the build-ready documentation foundation plus mock-first TypeScript workspace scaffolds, local dev servers, CLI/runtime contracts, and source-based tests. Production infrastructure, real external service integrations, and generated customer artifacts remain deferred to owning implementation tasks.

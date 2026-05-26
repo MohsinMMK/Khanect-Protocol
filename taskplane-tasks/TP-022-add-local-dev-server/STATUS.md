@@ -1,7 +1,7 @@
 # TP-022: Add Local Dev Server — Status
 
 **Current Step:** Step 5: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 **Last Updated:** 2026-05-26
 **Review Level:** 2
 **Review Counter:** 7
@@ -65,11 +65,11 @@
 ---
 
 ### Step 5: Documentation & Delivery
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
-- [ ] README updated
-- [ ] Relevant docs updated
-- [ ] Discoveries/deferred follow-ups logged
+- [x] README updated
+- [x] Relevant docs updated
+- [x] Discoveries/deferred follow-ups logged
 
 ---
 
@@ -91,6 +91,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Local dev server is intentionally mock-first Node/tsx, not production FastAPI/Vite infrastructure. | Documented in README and TRD; production service/framework integration remains deferred to owning tasks. | README.md, docs/02-trd.md |
 
 ---
 
