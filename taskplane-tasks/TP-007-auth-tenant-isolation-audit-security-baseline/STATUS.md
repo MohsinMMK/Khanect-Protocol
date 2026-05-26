@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 3
+**Review Counter:** 4
 **Iteration:** 1
 **Size:** M
 
@@ -52,6 +52,9 @@
 - [x] Add `apps/api` framework-neutral auth middleware helpers and descriptor exports
 - [x] Add tests for auth failures, tenant isolation, audit logging, and redaction
 - [x] Run targeted tests for changed packages/apps
+- [ ] R004: make audit sink deep-cloned/deep-frozen append-only snapshots with mutation test
+- [ ] R004: broaden redaction key matching for `key` variants with tests
+- [ ] R004: fix unknown auth error mapping/rethrow behavior with test
 
 ---
 
@@ -110,3 +113,4 @@ Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests
 | 2026-05-26 13:13 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 13:14 | Review R002 | plan Step 1: REVISE |
 | 2026-05-26 13:15 | Review R003 | plan Step 1: APPROVE |
+| 2026-05-26 13:21 | Review R004 | code Step 2: REVISE |
