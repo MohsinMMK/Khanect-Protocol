@@ -1,7 +1,7 @@
 # TP-005: Repo Foundation, Workspace, And Test Harness — Status
 
 **Current Step:** Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 **Last Updated:** 2026-05-26
 **Review Level:** 3
 **Review Counter:** 9
@@ -57,11 +57,11 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -90,6 +90,7 @@
 | 2026-05-26 11:16 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 11:16 | Step 0 started | Preflight |
 | 2026-05-26 | Step 3 verification | `pnpm lint && pnpm test && pnpm build` passed; workspace check passed; 21 smoke tests passed; TypeScript build passed |
+| 2026-05-26 | Step 4 docs | Updated `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`; reviewed PRD/backlog impact and kept behavior mock-first |
 
 ---
 

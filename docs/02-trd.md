@@ -117,6 +117,15 @@ Where docs conflict, use this precedence:
 | Patch apply | Preview-first, confirmation-required, conflict-aware. |
 | Local MCP | Runs generated bundle from local project or artifact cache. |
 
+### 4.4.1 Implemented workspace foundation
+
+The repository foundation uses a pnpm TypeScript workspace with canonical paths aligned to downstream tasks:
+
+- apps: `apps/web`, `apps/api`, `apps/worker`, `apps/cli`, `apps/local-mcp`, `apps/hosted-runtime`.
+- packages: `packages/shared`, `packages/storage`, `packages/ui`, `packages/cli-core`, `packages/workers`, `packages/analyzers`, `packages/artifacts`, `packages/readiness`, `packages/generators`, `packages/generative-ui`, `packages/redaction`, `packages/observability`, `packages/patches`, `packages/mcp-runtime`, `packages/billing`.
+
+Current code is mock-first scaffold only. Real FastAPI/Python services, Supabase, Firecrawl, browser verification, Stripe, secrets, hosted runtime behavior, and deploy infrastructure remain deferred to owning implementation tasks. Root quality gates are `pnpm lint`, `pnpm test`, and `pnpm build`; smoke tests run from TypeScript source and do not require external services.
+
 ### 4.5 Hosted MCP runtime
 
 | Layer | Requirement |
