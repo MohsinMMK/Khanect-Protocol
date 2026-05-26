@@ -24,9 +24,9 @@
 ### Step 1: Plan concrete implementation
 **Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -89,8 +89,12 @@
 
 *None*
 
+Deferred ambiguity: production Firecrawl/browser extraction, DNS-resolved SSRF checks, authenticated target-site wrapper, full AST parsing, remote repository cloning, object storage writes, and production queue adapters stay out of scope for TP-012 mock-first local fixtures; no blocker because prompt requires safe mocks only.
+
 ---
 
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 1 plan: implement `packages/analyzers/src/index.ts` as mock-safe local-only analyzer library exporting URL validation/extraction and repository analysis contracts. URL extraction will parse supplied fixture HTML/content without network fetches, block invalid/private/localhost/link-local URLs, stay within same origin by default, redact secret-like query/form evidence, avoid form submission/click behavior, and emit deterministic evidence/confidence/safety blocks. Repository analysis will inspect caller-supplied fixture file maps only, infer package manager/framework, routes/API handlers/schemas/auth/OpenAPI clues from paths/content heuristics, emit file-path evidence references not sensitive snippets, and never mutate repo. Update `packages/analyzers/src/index.test.ts` for extraction quality, SSRF/safety blocks, redaction, and deterministic repo evidence. Wire `packages/workers/src/index.ts` to attach deterministic analyzer stage evidence metadata during `url_extracting` and `repo_analyzing` advances without external side effects, with worker tests updated. Docs: update `docs/02-trd.md` and `docs/09-security-compliance.md`; review architecture/backlog/roadmap docs for affected behavior.
