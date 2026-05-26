@@ -47,11 +47,11 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Create `@khanect/auth` mock session, tenant context, and authorization helper package with workspace dependencies wired
-- [ ] Add shared redaction, audit event builder, append-only audit sink, and exports
-- [ ] Add `apps/api` framework-neutral auth middleware helpers and descriptor exports
-- [ ] Add tests for auth failures, tenant isolation, audit logging, and redaction
-- [ ] Run targeted tests for changed packages/apps
+- [x] Create `@khanect/auth` mock session, tenant context, and authorization helper package with workspace dependencies wired
+- [x] Add shared redaction, audit event builder, append-only audit sink, and exports
+- [x] Add `apps/api` framework-neutral auth middleware helpers and descriptor exports
+- [x] Add tests for auth failures, tenant isolation, audit logging, and redaction
+- [x] Run targeted tests for changed packages/apps
 
 ---
 

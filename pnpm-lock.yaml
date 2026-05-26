@@ -20,6 +20,9 @@ importers:
 
   apps/api:
     devDependencies:
+      '@khanect/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@khanect/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -64,6 +67,12 @@ importers:
   packages/analyzers: {}
 
   packages/artifacts: {}
+
+  packages/auth:
+    dependencies:
+      '@khanect/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/billing: {}
 
