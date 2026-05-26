@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 4
+**Review Counter:** 5
 **Iteration:** 1
 **Size:** M
 
@@ -41,6 +41,7 @@
 - [x] Replace CLI/core tests for command behavior, config persistence, JSON/error output, unsupported commands, and safe secret handling
 - [x] Run targeted tests for `@khanect/cli-core` and `@khanect/cli`
 - [x] R004: Fix JSON-compatible project-link result typing and package exports so built CLI resolves compiled JS
+- [ ] R005: Fix built CLI entrypoint guard, AUTH_REQUIRED exit code, auth next actions, and URL query secret redaction coverage
 
 ---
 
@@ -110,3 +111,4 @@ Step 1 plan:
 | 2026-05-26 12:43 | Review R002 | plan Step 1: APPROVE |
 | 2026-05-26 12:43 | Review R003 | plan Step 2: APPROVE |
 | 2026-05-26 12:47 | Review R004 | code Step 2: REVISE |
+| 2026-05-26 12:50 | Review R005 | code Step 2: REVISE |
