@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** L
 
@@ -27,6 +27,7 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
+- [ ] R001: Strengthen implementation plan with canonical path choice, file manifest, scripts/tests, dependency/lockfile policy, and docs guardrail
 
 ---
 
@@ -104,3 +105,4 @@ Step 1 plan:
 - Add doc-aligned shared packages: `packages/contracts`, `packages/readiness`, `packages/generators`, `packages/redaction`, `packages/observability`, plus standards/env convention package if useful.
 - Use `tsx` + native `node --test` + TypeScript checking; lint via `tsc --noEmit` and repository convention checks, avoiding external service setup.
 - Update roadmap/TRD/architecture docs to reflect implemented TypeScript mock-first foundation and deferred Python/FastAPI/runtime specifics.
+| 2026-05-26 11:25 | Review R001 | plan Step 1: REVISE |
