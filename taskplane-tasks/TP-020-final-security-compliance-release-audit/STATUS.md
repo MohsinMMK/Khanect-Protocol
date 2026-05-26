@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 2
 **Size:** M
 
@@ -35,12 +35,12 @@
 
 > ⚠️ Hydrate: Expanded on 2026-05-26 based on repo inspection, docs, and TP-016 dependency exception.
 
-- [ ] Run whole-repo security/compliance audit against documented controls and implemented behavior
-- [ ] Add typed final release audit model/tests in `packages/readiness` that converts audited controls, dependency exceptions, and validation evidence into launch decision
-- [ ] Fix release-blocking security/test/docs issues or defer with explicit blockers
-- [ ] Produce release readiness summary with remaining risks, test evidence, and launch decision
-- [ ] Update required release/security/backlog docs with implemented behavior and TP-016 blocker
-- [ ] Run targeted tests for changed packages/apps
+- [x] Run whole-repo security/compliance audit against documented controls and implemented behavior
+- [x] Add typed final release audit model/tests in `packages/readiness` that converts audited controls, dependency exceptions, and validation evidence into launch decision
+- [x] Fix release-blocking security/test/docs issues or defer with explicit blockers
+- [x] Produce release readiness summary with remaining risks, test evidence, and launch decision
+- [x] Update required release/security/backlog docs with implemented behavior and TP-016 blocker
+- [x] Run targeted tests for changed packages/apps
 
 ---
 
@@ -76,6 +76,7 @@
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
 | TP-016 patch packaging/local apply safety was supervisor-skipped, not completed | Treat as release blocker/deferred risk; do not claim packaging/local apply safety release-ready until TP-016 rerun/fixed | taskplane-tasks/TP-016-patch-packaging-local-apply-safety/STATUS.md |
+| Whole-repo audit found mock-first security controls in auth/storage/readiness/billing/web, but `packages/patches` and `apps/hosted-runtime` are descriptor-only | Encode as launch blockers/deferred risks in final release audit; patch safety is TP-016 blocker and hosted runtime remains mock/control-plane only | `packages/patches/src/index.ts`, `apps/hosted-runtime/src/index.ts` |
 
 ---
 
@@ -94,6 +95,7 @@
 ## Blockers
 
 - 2026-05-26: Preflight dependency exception approved by supervisor steering. TP-016 is not complete in this worktree (`STATUS.md` top-level status `🟡 In Progress`, Step 2 unchecked items remain, `.DONE` absent) because it was supervisor-skipped during wave recovery after repeated no-progress exits. Continue TP-020 audit over completed work, but final readiness must list TP-016 patch packaging/local apply safety as not release-ready until rerun/fixed.
+- 2026-05-26: Release blockers/deferred risks recorded instead of guessed: TP-016 patch packaging/local apply safety incomplete; hosted runtime production isolation/secret/policy/rollback controls deferred; real browser/SSRF sandbox and public support/security contact deferred. See `taskplane-tasks/CONTEXT.md` technical debt additions.
 
 ---
 
@@ -106,4 +108,7 @@ Step 1 inspection result: repo is TypeScript/pnpm workspace with apps (`api`, `c
 Step 1 implementation plan: add typed final release audit model in `packages/readiness` that maps documented launch/security gates to audited outcomes; include TP-016 skipped dependency as release-blocking risk; test pass/block behavior, gate evidence, and launch decision. Update security/roadmap/backlog docs to state current mock-first readiness, TP-016 exception, remaining blockers, and release decision. Run targeted readiness tests before full lint/test/build gate.
 
 Step 1 defer policy: do not invent production OAuth/OIDC, real secret manager/KMS, real hosting/deploy, production analytics warehouse, public support rota, SOC2 certification evidence, or TP-016 patch apply safety completion. Any launch claim must be mock/beta-foundation only unless tests/docs prove otherwise.
+
+Release readiness summary: launch decision is `not_release_ready` for external beta/release while TP-016 remains skipped/incomplete. Mock-first beta foundation has implemented auth/tenant audit, redaction, artifact/readiness helpers, local MCP runtime, billing/usage/audit UI contracts, and docs-aligned launch gates. Remaining risks: TP-016 patch apply safety blocker; hosted runtime production controls deferred; real browser/SSRF sandbox deferred; public security/support contact and formal sign-off deferred. Test evidence so far: `pnpm --filter @khanect/readiness lint && pnpm --filter @khanect/readiness test` passed (6 tests) after adding final release audit model; full `pnpm lint && pnpm test && pnpm build` pending Step 3.
 | 2026-05-26 18:11 | Review R001 | plan Step 1: APPROVE |
+| 2026-05-26 18:12 | Review R002 | plan Step 2: APPROVE |

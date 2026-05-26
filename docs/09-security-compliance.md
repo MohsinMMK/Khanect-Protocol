@@ -665,6 +665,8 @@ Do not launch beta until:
 - incident runbook exists,
 - security acceptance tests pass.
 
+**TP-020 final audit status (2026-05-26):** current repo is **not release-ready** for external beta/release. Mock-first controls pass for auth/tenant audit helpers, recursive redaction, artifact/readiness generation, local MCP runtime, usage/billing mocks, analytics/audit UI contracts, and docs-aligned launch gates. Release blockers/deferred risks remain: TP-016 patch packaging/local apply safety was supervisor-skipped and must be rerun/fixed; hosted runtime isolation/secret/policy/rollback controls are mock/control-plane only; real browser/SSRF sandbox, public security contact/support rota, and formal owner sign-off remain deferred. Do not claim patch apply safety, hosted production safety, or compliance certification until these gates pass.
+
 ## 28. Security Acceptance Criteria
 
 Security/compliance implementation is beta-ready when:

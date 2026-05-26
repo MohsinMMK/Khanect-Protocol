@@ -69,6 +69,68 @@ export interface ReadinessInput {
   generatedAt?: string;
 }
 
+export type ReleaseAuditGateId =
+  | 'auth_tenant_audit'
+  | 'secret_redaction'
+  | 'non_destructive_verification'
+  | 'artifact_generation'
+  | 'local_mcp_runtime'
+  | 'patch_apply_safety'
+  | 'hosted_runtime_controls'
+  | 'usage_billing_audit'
+  | 'docs_support'
+  | 'validation_gate';
+
+export type ReleaseAuditGateStatus = 'passed' | 'warning' | 'blocked';
+export type ReleaseLaunchDecision = 'release_ready' | 'beta_foundation_ready_with_warnings' | 'not_release_ready';
+
+export interface ReleaseAuditGate {
+  id: ReleaseAuditGateId;
+  label: string;
+  status: ReleaseAuditGateStatus;
+  control_refs: string[];
+  evidence: string;
+  owner: 'Product' | 'Engineering' | 'Security' | 'Ops' | 'Support';
+  next_action: string | null;
+}
+
+export interface ReleaseAuditDependencyException {
+  task_id: string;
+  title: string;
+  status: 'skipped' | 'blocked' | 'deferred';
+  impact: string;
+  required_before_release: boolean;
+}
+
+export interface ReleaseAuditValidationEvidence {
+  lint?: 'passed' | 'failed' | 'not_run';
+  test?: 'passed' | 'failed' | 'not_run';
+  build?: 'passed' | 'failed' | 'not_run';
+  smoke?: 'passed' | 'failed' | 'not_run';
+}
+
+export interface FinalReleaseAuditInput {
+  generatedAt?: string;
+  gateOverrides?: Partial<Record<ReleaseAuditGateId, ReleaseAuditGateStatus>>;
+  dependencyExceptions?: readonly ReleaseAuditDependencyException[];
+  validation?: ReleaseAuditValidationEvidence;
+}
+
+export interface FinalReleaseAuditSummary {
+  kind: 'khanect.final_release_audit';
+  schema_version: 'v1';
+  generated_at: string;
+  launch_decision: ReleaseLaunchDecision;
+  summary: string;
+  gates: ReleaseAuditGate[];
+  blockers: string[];
+  warnings: string[];
+  dependency_exceptions: ReleaseAuditDependencyException[];
+  validation: Required<ReleaseAuditValidationEvidence>;
+  remaining_risks: string[];
+  next_actions: string[];
+}
+
 export function describeWorkspace(): KhanectDescriptor {
   return READINESS_DESCRIPTOR;
 }
@@ -146,6 +208,49 @@ export function readinessReportToArtifactContent(report: ReadinessReport): JsonO
   return JSON.parse(JSON.stringify(report)) as JsonObject;
 }
 
+export function createFinalReleaseAudit(input: FinalReleaseAuditInput = {}): FinalReleaseAuditSummary {
+  const dependencyExceptions = [...(input.dependencyExceptions ?? [])];
+  const validation = normalizeValidation(input.validation);
+  const gates = defaultReleaseAuditGates().map((gateItem) => {
+    const override = input.gateOverrides?.[gateItem.id];
+    const validationBlocked = gateItem.id === 'validation_gate' && Object.values(validation).some((value) => value !== 'passed');
+    const dependencyBlocked = gateItem.id === 'patch_apply_safety' && dependencyExceptions.some((item) => item.task_id === 'TP-016' && item.required_before_release);
+    const status: ReleaseAuditGateStatus = dependencyBlocked || validationBlocked ? 'blocked' : override ?? gateItem.status;
+    return { ...gateItem, status };
+  });
+  const blockers = gates.filter((gateItem) => gateItem.status === 'blocked').map((gateItem) => `${gateItem.label}: ${gateItem.evidence}`);
+  const dependencyBlockers = dependencyExceptions
+    .filter((item) => item.required_before_release)
+    .map((item) => `${item.task_id} ${item.title}: ${item.impact}`);
+  const warnings = gates.filter((gateItem) => gateItem.status === 'warning').map((gateItem) => `${gateItem.label}: ${gateItem.evidence}`);
+  const launchDecision: ReleaseLaunchDecision = blockers.length > 0 || dependencyBlockers.length > 0
+    ? 'not_release_ready'
+    : warnings.length > 0
+      ? 'beta_foundation_ready_with_warnings'
+      : 'release_ready';
+  const remainingRisks = [...dependencyBlockers, ...blockers, ...warnings];
+  const nextActions = [...gates.filter((gateItem) => gateItem.status !== 'passed').map((gateItem) => gateItem.next_action).filter((action): action is string => Boolean(action)), ...dependencyBlockers.map((blocker) => `Resolve dependency blocker: ${blocker}`)];
+
+  return {
+    kind: 'khanect.final_release_audit',
+    schema_version: 'v1',
+    generated_at: input.generatedAt ?? new Date().toISOString(),
+    launch_decision: launchDecision,
+    summary: launchDecision === 'release_ready'
+      ? 'All audited release gates passed.'
+      : launchDecision === 'beta_foundation_ready_with_warnings'
+        ? 'Mock-first beta foundation is ready with warnings; review remaining risks before external launch.'
+        : 'Not release-ready; blocking security, validation, or dependency risks remain.',
+    gates,
+    blockers: [...blockers, ...dependencyBlockers],
+    warnings,
+    dependency_exceptions: dependencyExceptions,
+    validation,
+    remaining_risks: remainingRisks,
+    next_actions: Array.from(new Set(nextActions)),
+  };
+}
+
 function confidenceForScore(score: number, blockers: readonly string[]): ReadinessReport['confidence'] {
   if (blockers.length > 0 || score < 50) return 'low';
   if (score < 90) return 'medium';
@@ -204,4 +309,108 @@ function countBy<T>(items: readonly T[], keyFor: (item: T) => string): Record<st
     counts[key] = (counts[key] ?? 0) + 1;
     return counts;
   }, {});
+}
+
+function normalizeValidation(validation: ReleaseAuditValidationEvidence = {}): Required<ReleaseAuditValidationEvidence> {
+  return {
+    lint: validation.lint ?? 'not_run',
+    test: validation.test ?? 'not_run',
+    build: validation.build ?? 'not_run',
+    smoke: validation.smoke ?? 'not_run',
+  };
+}
+
+function defaultReleaseAuditGates(): ReleaseAuditGate[] {
+  return [
+    {
+      id: 'auth_tenant_audit',
+      label: 'Auth, tenant isolation, and audit baseline',
+      status: 'passed',
+      control_refs: ['AC', 'TI', 'LOG'],
+      evidence: 'Mock bearer auth, owner_user_id tenant checks, redacted audit sink, and API helpers are implemented and tested.',
+      owner: 'Security',
+      next_action: null,
+    },
+    {
+      id: 'secret_redaction',
+      label: 'Secret handling and redaction',
+      status: 'passed',
+      control_refs: ['SC'],
+      evidence: 'Shared recursive redaction and readiness/event serialization tests prevent bearer/mock token leakage.',
+      owner: 'Security',
+      next_action: null,
+    },
+    {
+      id: 'non_destructive_verification',
+      label: 'Non-destructive verification',
+      status: 'warning',
+      control_refs: ['VERIFY', 'CRAWL'],
+      evidence: 'Mock analyzers and readiness gates model safe verification, but no real browser/SSRF sandbox exists in this repo.',
+      owner: 'Engineering',
+      next_action: 'Add production browser sandbox/SSRF controls before hosted or external beta claims.',
+    },
+    {
+      id: 'artifact_generation',
+      label: 'Artifact generation and validation',
+      status: 'passed',
+      control_refs: ['ART'],
+      evidence: 'OpenAPI, MCP, generative UI, artifacts registry, and readiness report helpers exist with deterministic tests.',
+      owner: 'Engineering',
+      next_action: null,
+    },
+    {
+      id: 'local_mcp_runtime',
+      label: 'Local MCP runtime',
+      status: 'passed',
+      control_refs: ['MCP'],
+      evidence: 'Local mock runtime and CLI commands load/list/invoke generated MCP bundles without external services.',
+      owner: 'Engineering',
+      next_action: null,
+    },
+    {
+      id: 'patch_apply_safety',
+      label: 'Patch packaging and local apply safety',
+      status: 'blocked',
+      control_refs: ['ART', 'VERIFY', 'CMP'],
+      evidence: 'TP-016 was supervisor-skipped; `packages/patches` remains descriptor-only and safe apply/rollback behavior is not implemented.',
+      owner: 'Engineering',
+      next_action: 'Rerun/fix TP-016 and verify dirty-file, checksum, rollback, and no-bypass safety gates.',
+    },
+    {
+      id: 'hosted_runtime_controls',
+      label: 'Hosted runtime controls',
+      status: 'warning',
+      control_refs: ['HOST', 'MCP', 'ABUSE'],
+      evidence: 'Hosted control-plane mocks, billing usage, policy gates, and UI gating exist; real hosted runtime isolation/deploy remains deferred.',
+      owner: 'Ops',
+      next_action: 'Keep hosted runtime disabled outside mocks until runtime isolation, secrets, policy enforcement, and rollback are production-tested.',
+    },
+    {
+      id: 'usage_billing_audit',
+      label: 'Usage, billing, analytics, and audit',
+      status: 'passed',
+      control_refs: ['ABUSE', 'LOG', 'CMP'],
+      evidence: 'Mock plans, usage events, analytics, audit review view-models, request IDs, and beta checklist are implemented.',
+      owner: 'Product',
+      next_action: null,
+    },
+    {
+      id: 'docs_support',
+      label: 'Docs, support, and compliance posture',
+      status: 'warning',
+      control_refs: ['CMP', 'IR', 'PRV'],
+      evidence: 'Docs describe mock-first controls and launch gates; public support rota/security contact and certification evidence remain deferred.',
+      owner: 'Support',
+      next_action: 'Add public security contact, support rota, and formal launch checklist owner sign-off before external beta.',
+    },
+    {
+      id: 'validation_gate',
+      label: 'Lint, test, build, and smoke validation',
+      status: 'blocked',
+      control_refs: ['CMP'],
+      evidence: 'Validation evidence must be supplied by `pnpm lint && pnpm test && pnpm build` plus smoke checks.',
+      owner: 'Engineering',
+      next_action: 'Run full validation gate and attach evidence before release decision.',
+    },
+  ];
 }

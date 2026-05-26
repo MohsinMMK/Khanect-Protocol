@@ -367,7 +367,8 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 **Current implementation note**
 
 - Mock-first control API exposes same-tenant activation analytics, funnel summaries, and redacted audit event listing from scan events, hosted usage mocks, and audit sink records. Dashboard view-model contracts render activation metrics, readiness distribution, request-ID support traces, audit filters, and a beta launch checklist without raw sensitive payloads.
-- Production analytics warehouse, real support contact/rota, immutable audit storage, and public beta demo app selection remain deferred launch-readiness decisions.
+- TP-020 adds a typed final release audit model in `@khanect/readiness`; current launch decision is `not_release_ready` while TP-016 patch packaging/local apply safety remains skipped/incomplete.
+- Production analytics warehouse, real support contact/rota, immutable audit storage, public beta demo app selection, hosted runtime production isolation, and browser/SSRF sandboxing remain deferred launch-readiness decisions.
 
 **Dependencies**
 
@@ -417,7 +418,7 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 | Valid OpenAPI | No | Maybe | Maybe | Required | Required |
 | Valid MCP bundle | No | Maybe | Maybe | Required | Required |
 | Evidence refs | Missing/incomplete | Blocker evidence | Partial | Required | Required |
-| Patch preview if patch exists | Not available | Maybe blocked | Maybe | Required | Required |
+| Patch preview if patch exists | Not available | Maybe blocked | Maybe | Required; currently blocked by TP-016 skip | Required; currently blocked by TP-016 skip |
 | Safe verification | Not run | Failed/blocked | Partial | Preferred | Required or approved exception |
 | Auth scope model | Missing if needed | Failed if unsafe | Partial | Required if auth needed | Required |
 | Policy gate | Not ready | Blocks unsafe action | Partial warning | Local warning acceptable | Required |
