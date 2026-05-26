@@ -1,10 +1,10 @@
 # TP-022: Add Local Dev Server — Status
 
-**Current Step:** Step 2: Implement API dev server
+**Current Step:** Step 3: Implement web dev surface
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 2
+**Review Counter:** 3
 **Iteration:** 1
 **Size:** M
 
@@ -29,7 +29,7 @@
 ---
 
 ### Step 2: Implement API dev server
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 > ⚠️ Hydrate: Expand based on current API contracts and Node/tsx tooling.
 
@@ -42,7 +42,7 @@
 ---
 
 ### Step 3: Implement web dev surface
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand based on current web view models and chosen serving approach.
 
@@ -77,6 +77,7 @@
 |---|------|------|---------|------|
 | 1 | Plan | Step 1 | APPROVE | inline review_step |
 | 2 | Plan | Step 2 | APPROVE | inline review_step |
+| 3 | Code | Step 2 | APPROVE | inline review_step |
 
 ---
 
@@ -117,3 +118,4 @@ Step 1 plan decisions:
 - Orchestration/docs: add `scripts/dev.mjs` to spawn API/web and stop both on signals; update README, `docs/02-trd.md`, `docs/10-roadmap.md`; run targeted tests, full `pnpm lint && pnpm test && pnpm build`, then smoke `pnpm dev` with local HTTP checks.
 | 2026-05-26 19:42 | Review R001 | plan Step 1: APPROVE |
 | 2026-05-26 19:43 | Review R002 | plan Step 2: APPROVE |
+| 2026-05-26 19:48 | Review R003 | code Step 2: APPROVE |
