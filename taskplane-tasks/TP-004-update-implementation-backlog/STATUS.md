@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** M
 
@@ -26,6 +26,7 @@
 
 **Plan-review checkpoint**
 
+- [ ] Address R001 plan review: record proposed backlog structure, epic map, dependencies, task template fields, and deferred/open-question wording
 - [ ] Review `docs/12-implementation-backlog.md` and context docs `01`–`11`
 - [ ] Identify missing epics, stale sequencing, vague acceptance criteria, and roadmap mismatches
 - [ ] Decide backlog model: epics, tasks, dependencies, phases, priority, acceptance criteria, test gates
@@ -107,3 +108,4 @@
 ## Notes
 
 *Reserved for execution notes*
+| 2026-05-26 09:55 | Review R001 | plan Step 1: REVISE |
