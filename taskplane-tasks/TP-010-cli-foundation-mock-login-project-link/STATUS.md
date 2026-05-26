@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 14
+**Review Counter:** 15
 **Iteration:** 1
 **Size:** M
 
@@ -50,7 +50,7 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Run full gate `pnpm lint && pnpm test && pnpm build` and capture pass/fail evidence
 - [x] Run built CLI smoke checks with temp `KHANECT_CONFIG_HOME` and temp `--cwd`: `version --json`, `doctor --json`, `login --json --api-url 'https://api.example.test?token=raw-api-secret&client_secret=raw-client-secret'`, `whoami --json`, `project link --json --website 'https://app.example.test?token=raw-link-secret' --api-url 'https://api.example.test?token=raw-link-secret'`, `project unlink --json`, and auth-required error path
@@ -76,6 +76,8 @@
 | R001 | plan | 1 | REVISE → APPROVE | `.reviews/R001-plan-step1.md` |
 | R003 | plan | 2 | APPROVE | `.reviews/R003-plan-step2.md` |
 | R004-R009 | code | 2 | REVISE → APPROVE | `.reviews/R004-code-step2.md` ... `.reviews/R009-code-step2.md` |
+| R011-R013 | plan | 3 | REVISE → APPROVE | `.reviews/R011-plan-step3.md` ... `.reviews/R013-plan-step3.md` |
+| R014 | code | 3 | REVISE → APPROVE | `.reviews/R014-code-step3.md` |
 
 ---
 
@@ -130,3 +132,4 @@ Step 1 plan:
 | 2026-05-26 13:01 | Review R012 | plan Step 3: REVISE |
 | 2026-05-26 13:04 | Review R013 | plan Step 3: APPROVE |
 | 2026-05-26 13:07 | Review R014 | code Step 3: REVISE |
+| 2026-05-26 13:10 | Review R015 | code Step 3: APPROVE |
