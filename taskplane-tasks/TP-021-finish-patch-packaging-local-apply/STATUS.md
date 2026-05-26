@@ -28,18 +28,19 @@
 - [x] Record concrete implementation plan in STATUS.md, including exact package/CLI files to modify
 
 **Implementation Plan:**
-- Expand `packages/patches/src/index.ts` into local patch bundle helpers: typed manifest/file entries, `sha256:` checksum validation, canonical relative path normalization, protected path rules, preview summary, rollback guidance, dry-run planning, and confirmed apply writes.
-- Update `packages/patches/src/index.test.ts` with safety coverage for traversal/absolute paths, protected files, checksum mismatch, unsafe payload size/type, preview data, dry-run no-write, confirmed apply success, and failure before partial writes.
-- Wire CLI command routing in `packages/cli-core/src/index.ts` for `khanect patch preview <artifact_id>` and `khanect patch apply <artifact_id>`; load bundles from `.khanect/generated/patches/<artifact_id>.json`, keep `--json`, require project link, keep apply blocked without `--yes`, support `--dry-run`, and surface patch safety errors as stable CLI errors.
-- Add `@khanect/patches` workspace dependency to `packages/cli-core/package.json`; leave `apps/cli/src/index.ts` delegation intact unless tests prove entrypoint changes needed.
+- Expand `packages/patches/src/index.ts` into local patch bundle helpers: typed manifest/file entries, `sha256:` payload checksum validation, expected existing `sha256:` target checksum or create-only preflight, canonical relative path normalization, protected path rules, preview summary, rollback guidance, dry-run planning, and confirmed apply writes.
+- Update `packages/patches/src/index.test.ts` with safety coverage for traversal/absolute paths, protected files, checksum mismatch, unsafe payload size/type, preview data, dry-run no-write, confirmed apply success, dirty/mismatched target conflicts, and failure before partial writes.
+- Wire CLI command routing in `packages/cli-core/src/index.ts` for `khanect patch preview <artifact_id>` and `khanect patch apply <artifact_id>`; load bundles from `.khanect/generated/patches/<artifact_id>.json`, keep `--json`, require project link, keep apply blocked without `--yes`, support `--dry-run`, and surface patch safety errors as stable CLI errors. `--yes` only satisfies confirmation; it never bypasses checksum, create-only, expected-existing-checksum, path, payload, protected-file, or out-of-root checks.
+- Implement two-phase apply in library: validate full bundle, canonicalize all paths, build complete write plan, run all safety/conflict checks for every touched file, then write only after preflight passes. Tests must prove unsafe later entries cause zero writes.
+- Add `@khanect/patches` workspace dependency to `packages/cli-core/package.json`, run `pnpm install --lockfile-only` if needed so `pnpm-lock.yaml` reflects the workspace dependency, and treat both files as in-scope implementation artifacts; leave `apps/cli/src/index.ts` delegation intact unless tests prove entrypoint changes needed.
 - Update `packages/cli-core/src/index.test.ts` and `apps/cli/src/index.test.ts`; add `apps/cli/src/fixtures/mock-patch-bundle.json` only if fixture reuse is needed for app-level tests.
 - Later docs: update `docs/04-cli-and-installation.md`, `docs/09-security-compliance.md`, `docs/12-implementation-backlog.md`, and `taskplane-tasks/CONTEXT.md` only after tests pass.
 - [x] Define deferred scope explicitly: no cloud artifact download, no real third-party services, no deploy/infra, no real secrets
 
 **Deferred Scope:** Cloud artifact download, signed URLs, remote audit events, real third-party services, deploy/infra, real secrets, interactive stdin confirmation, VCS rollback orchestration, binary patch formats, and destructive deletes stay out of TP-021. Local JSON fixtures and temp test directories only.
-- [ ] R001: Add explicit target-file conflict model with expected existing SHA-256/create-only preflight and `--yes` non-bypass guarantee
-- [ ] R001: Add two-phase apply/atomicity plan and zero-partial-write test requirement
-- [ ] R001: Resolve new workspace dependency plan with `pnpm-lock.yaml` scope/update or dependency-free design
+- [x] R001: Add explicit target-file conflict model with expected existing SHA-256/create-only preflight and `--yes` non-bypass guarantee
+- [x] R001: Add two-phase apply/atomicity plan and zero-partial-write test requirement
+- [x] R001: Resolve new workspace dependency plan with `pnpm-lock.yaml` scope/update or dependency-free design
 
 ---
 
