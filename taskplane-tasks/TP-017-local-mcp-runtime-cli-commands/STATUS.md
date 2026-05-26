@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 2
+**Review Counter:** 3
 **Iteration:** 1
 **Size:** M
 
@@ -43,6 +43,7 @@
   - [x] CLI run command invokes tool with JSON input plus confirmation flags
 - [x] Add tests for runtime tool listing, invocation envelopes, policy confirmations, and CLI output
 - [x] Run targeted tests for changed packages/apps
+- [ ] R003: Map MCP invocation runtime errors to deterministic CLI error codes and test unknown tool/unsafe input
 
 ---
 
@@ -115,3 +116,4 @@ Step 1 implementation plan:
 - Update `docs/06-mcp-generative-ui.md` and `docs/04-cli-and-installation.md`; review listed affected docs only for behavior drift.
 | 2026-05-26 16:54 | Review R001 | code Step 1: APPROVE |
 | 2026-05-26 16:55 | Review R002 | plan Step 2: APPROVE |
+| 2026-05-26 17:01 | Review R003 | code Step 2: REVISE |
