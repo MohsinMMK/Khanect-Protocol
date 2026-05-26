@@ -49,6 +49,12 @@ Rules:
 - Artifact metadata in Postgres is source of truth for version and access.
 - Audit records must avoid raw secrets and sensitive payloads.
 
+Current implementation note:
+
+- `packages/shared` exports dependency-free TypeScript entity types, prefixed ID helpers, lifecycle status unions, lightweight validators, safe metadata checks, and JSON serialization helpers for users, projects, websites, repositories, workflows, scans, scan events, artifacts, OAuth/target auth connections, MCP servers, usage events, billing accounts, and audit logs.
+- `packages/storage` provides mock-first in-memory persistence for local development/tests. It enforces tenant context boundaries with `ownerUserId` and optional `projectId`; cross-tenant reads return no records and cross-tenant writes throw instead of widening scope.
+- Future `workspaces` and `workspace_members` remain planned schema work; current mock storage preserves `workspace_id` fields but does not implement membership authorization.
+
 ## 4. Naming And ID Conventions
 
 IDs are opaque strings with prefixes.

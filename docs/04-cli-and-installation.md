@@ -361,6 +361,8 @@ Common keys:
 
 ### 9.1 Auth strategy
 
+Current implementation note (TP-010): `apps/cli` and `packages/cli-core` provide a mock-first local auth foundation for beta development. `khanect login` writes a local mock session under `KHANECT_CONFIG_HOME` or `~/.khanect/session.json` with best-effort `0600` permissions, stores only redacted mock token metadata, and never stores real access/refresh tokens. Production PKCE/device auth, OS keychain storage, refresh rotation, and remote revocation remain deferred to backend/auth integration.
+
 Preferred auth model:
 
 - browser authorization-code + PKCE for desktop/dev machines,
@@ -451,6 +453,8 @@ Shows:
 ### 10.1 `khanect project link`
 
 Links local repository to Khanect project/website.
+
+Current implementation note (TP-010): project linking is local/mock-only. The CLI supports `--cwd`, `--repo-root`, `--project`, `--website`, `--framework`, `--api-url`, and `--json`; it writes `.khanect/project.json`, derives deterministic mock IDs for URL inputs, and sanitizes secret-like URL query parameters before output or persistence. No remote project-link API call is made yet.
 
 ```bash
 khanect project link --website web_123
@@ -1141,6 +1145,8 @@ Generic error shape:
 ```
 
 ### 17.3 Agent-native output
+
+Current implementation note (TP-010): implemented mock commands emit `{ ok, message, data }` JSON on success and `{ ok: false, error }` JSON on failure. `AUTH_REQUIRED` exits with code `3`; unsupported commands and missing flags exit with code `2`. Human output and JSON output redact token/secret/password/cookie/key query values and mock token markers.
 
 For AI agents and scripts:
 

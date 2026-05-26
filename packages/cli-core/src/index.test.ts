@@ -1,11 +1,138 @@
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import test from 'node:test';
-import { describeWorkspace } from './index.js';
+import { describeWorkspace, runKhanectCli } from './index.js';
 
-test('@khanect/cli-core exposes mock-safe workspace descriptor', () => {
+async function tempWorkspace(): Promise<{ cwd: string; configHome: string; env: NodeJS.ProcessEnv }> {
+  const root = await mkdtemp(join(tmpdir(), 'khanect-cli-core-'));
+  return {
+    cwd: root,
+    configHome: join(root, 'config'),
+    env: { ...process.env, KHANECT_CONFIG_HOME: join(root, 'config') },
+  };
+}
+
+test('@khanect/cli-core exposes ready mock-safe descriptor', () => {
   const descriptor = describeWorkspace();
 
   assert.equal(descriptor.name, '@khanect/cli-core');
   assert.equal(descriptor.mockSafe, true);
-  assert.equal(descriptor.readiness, 'needs_setup');
+  assert.equal(descriptor.readiness, 'ready_local');
+});
+
+test('version supports stable JSON output', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const result = await runKhanectCli({ argv: ['version', '--json'], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  const body = JSON.parse(result.stdout) as { ok: boolean; data: { cli_version: string; api_compatibility: string } };
+  assert.equal(body.ok, true);
+  assert.equal(body.data.cli_version, '0.1.0-beta');
+  assert.equal(body.data.api_compatibility, '2026-05');
+});
+
+test('mock login persists redacted session with private file mode where supported', async () => {
+  const { cwd, configHome, env } = await tempWorkspace();
+  const result = await runKhanectCli({ argv: ['login', '--json'], cwd, env, now: new Date('2026-05-26T00:00:00.000Z') });
+
+  assert.equal(result.exitCode, 0);
+  assert.doesNotMatch(result.stdout, /access_token|refresh_token|Bearer|mock_[A-Za-z0-9_-]*token/i);
+  assert.match(result.stdout, /\[redacted\]/);
+
+  const sessionText = await readFile(join(configHome, 'session.json'), 'utf8');
+  assert.doesNotMatch(sessionText, /access_token|refresh_token|Bearer/i);
+  assert.match(sessionText, /mock-token-redacted/);
+
+  const mode = (await stat(join(configHome, 'session.json'))).mode & 0o777;
+  if (process.platform !== 'win32') assert.equal(mode, 0o600);
+});
+
+test('whoami requires auth then reports mock user without raw token', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const missing = await runKhanectCli({ argv: ['whoami', '--json'], cwd, env });
+  assert.equal(missing.exitCode, 3);
+  assert.match(missing.stderr, /AUTH_REQUIRED/);
+  assert.match(missing.stderr, /Run khanect login/);
+
+  await runKhanectCli({ argv: ['login'], cwd, env });
+  const result = await runKhanectCli({ argv: ['whoami', '--json'], cwd, env });
+  assert.equal(result.exitCode, 0);
+  assert.match(result.stdout, /mock.user@khanect.local/);
+  assert.doesNotMatch(result.stdout, /mock-token-redacted/);
+  assert.match(result.stdout, /\[redacted\]/);
+});
+
+test('project link and unlink persist only safe repository metadata', async () => {
+  const { cwd, env } = await tempWorkspace();
+  await runKhanectCli({ argv: ['login'], cwd, env, now: new Date('2026-05-26T00:00:00.000Z') });
+
+  const link = await runKhanectCli({
+    argv: ['project', 'link', '--website', 'web_123', '--project', 'proj_123', '--framework', 'vite-react', '--json'],
+    cwd,
+    env,
+    now: new Date('2026-05-26T00:00:00.000Z'),
+  });
+  assert.equal(link.exitCode, 0);
+  assert.match(link.stdout, /proj_123/);
+  assert.match(link.stdout, /web_123/);
+
+  const projectText = await readFile(join(cwd, '.khanect', 'project.json'), 'utf8');
+  const project = JSON.parse(projectText) as { project_id: string; website_id: string; framework: string; repo_fingerprint: string };
+  assert.equal(project.project_id, 'proj_123');
+  assert.equal(project.website_id, 'web_123');
+  assert.equal(project.framework, 'vite-react');
+  assert.match(project.repo_fingerprint, /^[a-f0-9]{64}$/);
+  assert.doesNotMatch(projectText, /token|secret|password|cookie/i);
+
+  const unlink = await runKhanectCli({ argv: ['project', 'unlink', '--json'], cwd, env });
+  assert.equal(unlink.exitCode, 0);
+  const doctor = await runKhanectCli({ argv: ['doctor', '--json'], cwd, env });
+  assert.match(doctor.stdout, /"project_link": "missing"/);
+});
+
+test('project link honors global --cwd for metadata and project file path', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const projectCwd = join(cwd, 'vite-customer-app');
+  await mkdir(projectCwd, { recursive: true });
+  await runKhanectCli({ argv: ['login'], cwd, env });
+
+  const result = await runKhanectCli({ argv: ['project', 'link', '--website', 'web_123', '--cwd', projectCwd, '--json'], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  const projectText = await readFile(join(projectCwd, '.khanect', 'project.json'), 'utf8');
+  const project = JSON.parse(projectText) as { framework: string; repo_fingerprint: string };
+  assert.equal(project.framework, 'vite-react');
+  assert.equal(project.repo_fingerprint.length, 64);
+});
+
+test('redacts sensitive URL query parameters in JSON output and persisted config', async () => {
+  const { cwd, configHome, env } = await tempWorkspace();
+  await runKhanectCli({ argv: ['login', '--api-url', 'https://api.example.test?token=abc123&safe=ok'], cwd, env });
+  const sessionText = await readFile(join(configHome, 'session.json'), 'utf8');
+  assert.doesNotMatch(sessionText, /token=abc123/);
+  assert.match(sessionText, /token=(\[redacted\]|%5Bredacted%5D)/);
+
+  const result = await runKhanectCli({ argv: ['project', 'link', '--website=https://app.example.test/path?token=abc123&safe=ok', '--api-url=https://api.example.test?token=abc123&safe=ok', '--json'], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  assert.doesNotMatch(result.stdout, /token=abc123/);
+  assert.match(result.stdout, /token=\[redacted\]/);
+
+  const projectText = await readFile(join(cwd, '.khanect', 'project.json'), 'utf8');
+  assert.doesNotMatch(projectText, /token=abc123/);
+  assert.match(projectText, /token=(\[redacted\]|%5Bredacted%5D)/);
+  assert.match(projectText, /api.example.test/);
+  assert.match(projectText, /safe=ok/);
+});
+
+test('unsupported commands produce deterministic error code', async () => {
+  const { cwd, env } = await tempWorkspace();
+  const result = await runKhanectCli({ argv: ['scan', 'create', '--json'], cwd, env });
+
+  assert.equal(result.exitCode, 2);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /UNKNOWN_COMMAND/);
+  assert.match(result.stderr, /khanect --help/);
 });

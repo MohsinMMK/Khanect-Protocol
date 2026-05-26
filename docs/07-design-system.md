@@ -1161,6 +1161,12 @@ Implementation rules:
 - create shared command block component,
 - reuse generative UI renderer components for dashboard previews where possible.
 
+Current implementation:
+
+- `packages/ui` exposes framework-neutral semantic token constants for color, radius, spacing, and typography.
+- `packages/ui` exposes status tone mapping plus badge, action, card, and empty-state view-model helpers.
+- `apps/web` consumes those helpers for typed shell, dashboard, onboarding, and mock API contract models until a browser framework is selected.
+
 ## 27. Component Inventory
 
 Minimum beta component inventory:
@@ -1183,6 +1189,8 @@ Minimum beta component inventory:
 | Confirmation dialog | Risky actions. |
 | Generative UI renderer | MCP examples/tool results. |
 | Empty state | All empty resource lists. |
+| Action model | Dashboard CTAs, onboarding steps, disabled future actions. |
+| Shell route model | Sidebar/header navigation contracts before browser framework integration. |
 | Error panel | API/runtime errors. |
 
 ## 28. Acceptance Criteria

@@ -417,6 +417,8 @@ Scope rules:
 
 Schemas below define API response shape. Implementation may add metadata fields if backward-compatible.
 
+Current implementation note: `packages/shared` exports mock-safe TypeScript schema types, status unions, prefixed ID validation, secret-safe metadata validation, and JSON serialization helpers for these resource shapes. `packages/storage` exports in-memory mock persistence that requires tenant context (`ownerUserId`, optional `projectId`) for CRUD/list operations so future API handlers cannot widen reads with caller-supplied filters. Raw target auth values remain out of API schemas; only `secret_ref` references are accepted for auth connection records.
+
 ### 10.1 User
 
 ```json

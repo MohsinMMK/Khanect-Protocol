@@ -1,6 +1,9 @@
+import type { ReadinessStatus, ScanStage, ScanStatus, WebsiteStatus, WorkflowStatus } from '@khanect/shared';
+import { createAction, createBadge, createCard, createEmptyState, type ActionViewModel, type BadgeViewModel, type CardViewModel, type EmptyStateViewModel } from '@khanect/ui';
+
 export const WEB_DESCRIPTOR = {
   name: '@khanect/web',
-  summary: 'dashboard web UI',
+  summary: 'mock-first dashboard web shell contracts',
   layer: 'control-plane app',
   readiness: 'needs_setup',
   mockSafe: true,
@@ -8,6 +11,259 @@ export const WEB_DESCRIPTOR = {
 
 export type KhanectDescriptor = typeof WEB_DESCRIPTOR;
 
+export type ShellRouteId = 'dashboard' | 'websites' | 'workflows' | 'scans' | 'artifacts' | 'settings';
+
+export interface ShellRoute {
+  id: ShellRouteId;
+  label: string;
+  href: string;
+  icon: string;
+  description: string;
+  badge?: BadgeViewModel;
+}
+
+export interface WebsiteSummary {
+  id: string;
+  name: string;
+  url: string;
+  status: WebsiteStatus;
+  latestScanStatus: ScanStatus;
+  nextAction: string;
+}
+
+export interface WorkflowSummary {
+  id: string;
+  name: string;
+  status: WorkflowStatus;
+  readiness: ReadinessStatus;
+  lastStage: ScanStage;
+}
+
+export interface OnboardingStep {
+  id: 'connect_website' | 'link_repo' | 'create_workflow' | 'review_report';
+  title: string;
+  description: string;
+  status: 'complete' | 'current' | 'upcoming' | 'blocked';
+  action: ActionViewModel;
+}
+
+export interface DemoApiContract {
+  method: 'GET' | 'POST';
+  path: string;
+  requestBody?: Record<string, unknown>;
+  responseShape: Record<string, string>;
+  mockOnly: true;
+}
+
+export interface DashboardMetric {
+  label: string;
+  value: string;
+  badge: BadgeViewModel;
+}
+
+export interface DashboardViewModel {
+  title: string;
+  subtitle: string;
+  metrics: readonly DashboardMetric[];
+  websiteCards: readonly CardViewModel[];
+  workflowCards: readonly CardViewModel[];
+  nextBestAction: EmptyStateViewModel;
+}
+
+export interface WebShellViewModel {
+  descriptor: KhanectDescriptor;
+  routes: readonly ShellRoute[];
+  activeRoute: ShellRouteId;
+  header: {
+    workspaceName: string;
+    environmentLabel: string;
+    primaryAction: ActionViewModel;
+  };
+  dashboard: DashboardViewModel;
+  onboarding: {
+    title: string;
+    steps: readonly OnboardingStep[];
+    demoContracts: readonly DemoApiContract[];
+  };
+  securityNotes: readonly string[];
+}
+
+export const mockWebsites: readonly WebsiteSummary[] = [
+  {
+    id: 'site_acme_crm',
+    name: 'Acme CRM',
+    url: 'https://app.example.test',
+    status: 'scan_ready',
+    latestScanStatus: 'completed',
+    nextAction: 'Create workflow scan for lead handoff',
+  },
+  {
+    id: 'site_billing_demo',
+    name: 'Billing Portal Demo',
+    url: 'https://billing.example.test',
+    status: 'needs_setup',
+    latestScanStatus: 'queued',
+    nextAction: 'Link local repository before scanning',
+  },
+] as const;
+
+export const mockWorkflows: readonly WorkflowSummary[] = [
+  {
+    id: 'workflow_lead_handoff',
+    name: 'Lead handoff to CRM',
+    status: 'active',
+    readiness: 'ready_local',
+    lastStage: 'completed',
+  },
+  {
+    id: 'workflow_invoice_followup',
+    name: 'Invoice follow-up',
+    status: 'draft',
+    readiness: 'needs_setup',
+    lastStage: 'queued',
+  },
+] as const;
+
 export function describeWorkspace(): KhanectDescriptor {
   return WEB_DESCRIPTOR;
+}
+
+export function createShellRoutes(activeRoute: ShellRouteId): readonly ShellRoute[] {
+  const routes: readonly Omit<ShellRoute, 'badge'>[] = [
+    { id: 'dashboard', label: 'Dashboard', href: '/', icon: 'layout-dashboard', description: 'Overview and next action' },
+    { id: 'websites', label: 'Websites', href: '/websites', icon: 'globe', description: 'Connected SaaS targets' },
+    { id: 'workflows', label: 'Workflows', href: '/workflows', icon: 'workflow', description: 'Workflow scans and intake' },
+    { id: 'scans', label: 'Scans', href: '/scans', icon: 'activity', description: 'Scan progress and logs' },
+    { id: 'artifacts', label: 'Artifacts', href: '/artifacts', icon: 'package', description: 'OpenAPI, MCP, patches, reports' },
+    { id: 'settings', label: 'Settings', href: '/settings', icon: 'settings', description: 'Workspace and local setup' },
+  ];
+
+  return routes.map((route) => {
+    if (route.id !== activeRoute) {
+      return route;
+    }
+
+    return {
+      ...route,
+      badge: createBadge('Current', 'active', `${route.label} navigation`),
+    };
+  });
+}
+
+export function createDashboardViewModel(
+  websites: readonly WebsiteSummary[] = mockWebsites,
+  workflows: readonly WorkflowSummary[] = mockWorkflows,
+): DashboardViewModel {
+  const connectedWebsites = websites.filter((website) => website.status === 'connected' || website.status === 'scan_ready').length;
+  const readyWorkflows = workflows.filter((workflow) => workflow.readiness === 'ready_local' || workflow.readiness === 'ready_hosted').length;
+  const blockedItems = [...websites.map((website) => website.status), ...workflows.map((workflow) => workflow.status)].filter((status) => status === 'blocked').length;
+
+  return {
+    title: 'Agent-readiness dashboard',
+    subtitle: 'Connect one workflow, generate safe artifacts, and move toward local MCP readiness.',
+    metrics: [
+      { label: 'Connected websites', value: String(connectedWebsites), badge: createBadge(`${connectedWebsites} ready`, connectedWebsites > 0 ? 'scan_ready' : 'needs_setup') },
+      { label: 'Ready workflows', value: String(readyWorkflows), badge: createBadge(`${readyWorkflows} local-ready`, readyWorkflows > 0 ? 'ready_local' : 'needs_setup') },
+      { label: 'Blocked items', value: String(blockedItems), badge: createBadge(`${blockedItems} blocked`, blockedItems > 0 ? 'blocked' : 'connected') },
+    ],
+    websiteCards: websites.map((website) =>
+      createCard({
+        title: website.name,
+        description: `${website.url} · ${website.nextAction}`,
+        status: website.status,
+        actions: [createAction('View website', 'outline', `/websites/${website.id}`), createAction('Start scan', 'primary', `/websites/${website.id}/scans/new`, website.status !== 'scan_ready')],
+      }),
+    ),
+    workflowCards: workflows.map((workflow) =>
+      createCard({
+        title: workflow.name,
+        description: `${workflow.readiness} · latest stage ${workflow.lastStage}`,
+        status: workflow.readiness,
+        actions: [createAction('Open report', 'secondary', `/workflows/${workflow.id}/report`)],
+      }),
+    ),
+    nextBestAction: createEmptyState({
+      title: 'Create first workflow scan',
+      description: 'Use safe mocks to map one high-value SaaS workflow before publishing any MCP surface.',
+      primaryAction: createAction('Create workflow scan', 'primary', '/workflows/new'),
+      secondaryAction: createAction('Read setup guide', 'link', '/settings/setup'),
+      iconLabel: 'Workflow onboarding',
+    }),
+  };
+}
+
+export function createOnboardingSteps(): readonly OnboardingStep[] {
+  return [
+    {
+      id: 'connect_website',
+      title: 'Connect website',
+      description: 'Add target URL and ownership context using mock-safe local data.',
+      status: 'complete',
+      action: createAction('Review websites', 'outline', '/websites'),
+    },
+    {
+      id: 'link_repo',
+      title: 'Link repository',
+      description: 'Use CLI metadata or manual repo fingerprint before scan work starts.',
+      status: 'current',
+      action: createAction('View link instructions', 'primary', '/settings/setup'),
+    },
+    {
+      id: 'create_workflow',
+      title: 'Create workflow scan',
+      description: 'Describe one product workflow and run safe analysis stages.',
+      status: 'upcoming',
+      action: createAction('Create workflow scan', 'secondary', '/workflows/new', true),
+    },
+    {
+      id: 'review_report',
+      title: 'Review readiness report',
+      description: 'Inspect OpenAPI, MCP, patch, and verification artifacts before use.',
+      status: 'upcoming',
+      action: createAction('Open artifacts', 'secondary', '/artifacts', true),
+    },
+  ];
+}
+
+export function createDemoApiContracts(): readonly DemoApiContract[] {
+  return [
+    {
+      method: 'POST',
+      path: '/api/mock/websites',
+      requestBody: { url: 'https://app.example.test', name: 'Acme CRM' },
+      responseShape: { id: 'string', status: 'needs_setup | connected | scan_ready | blocked', nextAction: 'string' },
+      mockOnly: true,
+    },
+    {
+      method: 'POST',
+      path: '/api/mock/workflows',
+      requestBody: { websiteId: 'site_acme_crm', name: 'Lead handoff to CRM' },
+      responseShape: { id: 'string', status: 'draft | scanning | active | blocked', readiness: 'ReadinessStatus' },
+      mockOnly: true,
+    },
+  ];
+}
+
+export function createWebShell(activeRoute: ShellRouteId = 'dashboard'): WebShellViewModel {
+  return {
+    descriptor: WEB_DESCRIPTOR,
+    routes: createShellRoutes(activeRoute),
+    activeRoute,
+    header: {
+      workspaceName: 'Khanect Demo Workspace',
+      environmentLabel: 'Mock local preview',
+      primaryAction: createAction('Create workflow scan', 'primary', '/workflows/new'),
+    },
+    dashboard: createDashboardViewModel(),
+    onboarding: {
+      title: 'Onboarding path to first local MCP workflow',
+      steps: createOnboardingSteps(),
+      demoContracts: createDemoApiContracts(),
+    },
+    securityNotes: [
+      'Mock contracts never call external websites or third-party APIs.',
+      'Secret values are not rendered in dashboard state.',
+      'Publish and hosted runtime actions stay disabled until later readiness gates exist.',
+    ],
+  };
 }

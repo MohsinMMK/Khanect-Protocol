@@ -228,6 +228,8 @@ Sensitive values:
 | `SC-06` | Limit worker/runtime secret access by tenant/resource. | Ops/Runtime | IAM policy. | Worker cannot fetch unrelated secret ref. |
 | `SC-07` | Never show saved secret value after submit. | Frontend | UI tests. | Secret state shows metadata only. |
 
+Current CLI implementation note (TP-010): mock login stores only redacted mock token metadata in local session files, applies best-effort `0600` permissions, sanitizes secret-like `--api-url` and `--website` query parameters before writing `session.json` or `.khanect/project.json`, and tests sentinel values across stdout/stderr plus persisted files. Production OS keychain/secret-manager storage and remote token revocation remain deferred.
+
 Redaction requirements:
 
 - redact values matching tokens/cookies/authorization headers,
