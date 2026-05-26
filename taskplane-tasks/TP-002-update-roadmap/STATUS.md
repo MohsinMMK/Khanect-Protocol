@@ -1,11 +1,11 @@
 # TP-002: Update Roadmap — Status
 
-**Current Step:** Step 4: Testing & Verification
+**Current Step:** Step 5: Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
-**Review Counter:** 6
-**Iteration:** 1
+**Review Counter:** 7
+**Iteration:** 2
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it — aim for 2-5 outcome-level items per step, not exhaustive implementation scripts.
@@ -60,18 +60,18 @@
 ---
 
 ### Step 4: Testing & Verification
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
-- [ ] Docs verification completed
-- [ ] Local doc references checked
-- [ ] `git diff --check` passes
-- [ ] All verification failures fixed
+- [x] Docs verification completed
+- [x] Local doc references checked
+- [x] `git diff --check` passes
+- [x] All verification failures fixed
 - [x] R005: Record exact docs verification command and pass/fail criteria in STATUS
 - [x] R005: Record exact local doc-reference check command and pass/fail criteria in STATUS
 - [x] R005: Record `git diff --check` and failure rerun handling plan in STATUS
-- [ ] R006: Paste full docs verification command/script into STATUS
-- [ ] R006: Paste full local ref plus anchor verification command/script into STATUS
-- [ ] R006: List `git diff --check` exactly and state execution log fields for pass/fail/rerun outcomes
+- [x] R006: Paste full docs verification command/script into STATUS
+- [x] R006: Paste full local ref plus anchor verification command/script into STATUS
+- [x] R006: List `git diff --check` exactly and state execution log fields for pass/fail/rerun outcomes
 
 ---
 
@@ -95,6 +95,7 @@
 | 4 | plan | 3 | APPROVE | review_step inline |
 | 5 | plan | 4 | REVISE | .reviews/R005-plan-step4.md |
 | 6 | plan | 4 | REVISE | .reviews/R006-plan-step4.md |
+| 7 | plan | 4 | APPROVE | review_step inline |
 
 ---
 
@@ -113,6 +114,7 @@
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-05-26 00:31 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 00:31 | Step 0 started | Preflight |
+| 2026-05-26 00:45 | Worker iter 1 | done in 865s, tools: 97 |
 
 ---
 
@@ -133,11 +135,60 @@
 - Step 3 terminology check: roadmap includes API/MCP/data/security/design terms for auth scopes, policy gate, artifact versioning/ACL, usage/billing/audit, RLS, secret refs/redaction, and canonical readiness statuses. `needs_input` count is now 0 in roadmap and backlog.
 - Step 3 launch gate check: `docs/10-roadmap.md` Beta Launch Gates table includes security (`docs/09`), artifacts (`docs/05`, `docs/08`), hosted runtime (`docs/02`, `docs/06`), billing/usage (`docs/01`, `docs/05`, `docs/08`), support traceability (`docs/09`), and docs/onboarding readiness (`docs/01`, `docs/04`).
 - Step 4 docs verification command: Python script counts `docs/10-roadmap.md` headings and markdown table rows, requires at least 10 headings and 10 table rows, and asserts terms: `needs_setup`, `blocked`, `partial`, `ready_local`, `ready_hosted`, dependency, gate, metrics, risk, billing, usage, audit, hosted MCP, local MCP, browser verification, artifact.
-- Step 4 local doc-reference command: Python script scans markdown links in `docs/10-roadmap.md` and `docs/12-implementation-backlog.md`; local relative refs must resolve on disk, while URLs/mailto/empty anchors are ignored. Any missing local target fails.
-- Step 4 whitespace command: run `git diff --check`. Failure handling: fix docs/backlog issue, rerun same failing command(s), and record pass/fail outcomes in STATUS before checking Step 4 boxes.
+- Step 4 local doc-reference command: Python script scans markdown links in `docs/10-roadmap.md` and `docs/12-implementation-backlog.md`; local relative refs must resolve on disk, local anchors must match generated heading slugs in the target file, while URLs/mailto and empty links are ignored. Any missing local target or local anchor fails.
+- Step 4 whitespace command: run exactly `git diff --check`. Failure handling: fix docs/backlog issue, rerun same failing command(s), and record pass/fail outcomes in STATUS before checking Step 4 boxes. Execution log fields for every verification run/rerun: timestamp, command name, exact command, result (`PASS`/`FAIL`), stdout/stderr summary or exact error, fix applied if failed, and rerun result.
+- Step 4 exact docs verification command:
+  `python3 - <<'PY'`
+  `from pathlib import Path`
+  `import re`
+  `p = Path('docs/10-roadmap.md')`
+  `s = p.read_text()`
+  `required = ['needs_setup','blocked','partial','ready_local','ready_hosted','dependency','gate','metrics','risk','billing','usage','audit','hosted MCP','local MCP','browser verification','artifact']`
+  `missing = [x for x in required if x.lower() not in s.lower()]`
+  `headings = len(re.findall(r'^#{1,6} ', s, re.M))`
+  `table_rows = len(re.findall(r'^\\|.*\\|$', s, re.M))`
+  `if missing or headings < 10 or table_rows < 10: raise SystemExit(f'missing={missing} headings={headings} table_rows={table_rows}')`
+  `print(f'roadmap verification ok headings={headings} table_rows={table_rows}')`
+  `PY`
+- Step 4 exact local doc-reference plus anchor command:
+  `python3 - <<'PY'`
+  `from pathlib import Path`
+  `import re, urllib.parse`
+  `files = [Path('docs/10-roadmap.md'), Path('docs/12-implementation-backlog.md')]`
+  `link_re = re.compile(r'\[[^\]]+\]\(([^)]+)\)')`
+  `heading_re = re.compile(r'^(#{1,6})\s+(.+?)\s*#*$', re.M)`
+  `def slug(text):`
+  `    text = re.sub(r'<[^>]+>', '', text).strip().lower()`
+  `    text = re.sub(r'[^a-z0-9 _-]', '', text)`
+  `    return re.sub(r'\s+', '-', text)`
+  `errors = []`
+  `for f in files:`
+  `    text = f.read_text()`
+  `    anchors = {slug(m.group(2)) for m in heading_re.finditer(text)}`
+  `    for raw in link_re.findall(text):`
+  `        target = raw.strip()`
+  `        if not target or target.startswith(('http://','https://','mailto:')):`
+  `            continue`
+  `        path_part, _, anchor = target.partition('#')`
+  `        path_part = urllib.parse.unquote(path_part)`
+  `        dest = (f.parent / path_part).resolve() if path_part else f.resolve()`
+  `        if path_part and not dest.exists():`
+  `            errors.append(f'{f}: missing target {target}')`
+  `            continue`
+  `        if anchor:`
+  `            anchor_set = anchors if not path_part else {slug(m.group(2)) for m in heading_re.finditer(dest.read_text())}`
+  `            if slug(urllib.parse.unquote(anchor)) not in anchor_set:`
+  `                errors.append(f'{f}: missing anchor {target}')`
+  `if errors: raise SystemExit('\n'.join(errors))`
+  `print('local doc references ok files=' + ','.join(str(f) for f in files))`
+  `PY`
 | 2026-05-26 00:37 | Review R001 | plan Step 1: APPROVE |
 | 2026-05-26 00:37 | Review R002 | plan Step 2: APPROVE |
 | 2026-05-26 00:40 | Review R003 | plan Step 3: REVISE |
 | 2026-05-26 00:41 | Review R004 | plan Step 3: APPROVE |
 | 2026-05-26 00:43 | Review R005 | plan Step 4: REVISE |
 | 2026-05-26 00:45 | Review R006 | plan Step 4: REVISE |
+| 2026-05-26 00:47 | Review R007 | plan Step 4: APPROVE |
+| 2026-05-26 | Step 4 verification | command name: docs verification; exact command: `python3 - <<'PY' ... PY` from Notes; result: PASS; stdout: `roadmap verification ok headings=23 table_rows=100`; fix applied: none; rerun result: not needed |
+| 2026-05-26 | Step 4 verification | command name: local doc-reference plus anchor check; exact command: `python3 - <<'PY' ... PY` from Notes; result: PASS; stdout: `local doc references ok files=docs/10-roadmap.md,docs/12-implementation-backlog.md`; fix applied: none; rerun result: not needed |
+| 2026-05-26 | Step 4 verification | command name: whitespace check; exact command: `git diff --check`; result: PASS; stdout/stderr: none; fix applied: none; rerun result: not needed |
