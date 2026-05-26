@@ -43,7 +43,7 @@
 - [x] R004: Fix JSON-compatible project-link result typing and package exports so built CLI resolves compiled JS
 - [x] R005: Fix built CLI entrypoint guard, AUTH_REQUIRED exit code, auth next actions, and URL query secret redaction coverage
 - [x] R006: Sanitize persisted project-link default URLs so sensitive query params never enter `.khanect/project.json`
-- [ ] R007: Sanitize persisted `--api-url` values in session and project-link files
+- [x] R007: Sanitize persisted `--api-url` values in session and project-link files
 
 ---
 

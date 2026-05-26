@@ -92,10 +92,14 @@ test('project link and unlink persist only safe repository metadata', async () =
   assert.match(doctor.stdout, /"project_link": "missing"/);
 });
 
-test('redacts sensitive URL query parameters in JSON output', async () => {
-  const { cwd, env } = await tempWorkspace();
-  await runKhanectCli({ argv: ['login'], cwd, env });
-  const result = await runKhanectCli({ argv: ['project', 'link', '--website', 'https://app.example.test/path?token=abc123&safe=ok', '--json'], cwd, env });
+test('redacts sensitive URL query parameters in JSON output and persisted config', async () => {
+  const { cwd, configHome, env } = await tempWorkspace();
+  await runKhanectCli({ argv: ['login', '--api-url', 'https://api.example.test?token=abc123&safe=ok'], cwd, env });
+  const sessionText = await readFile(join(configHome, 'session.json'), 'utf8');
+  assert.doesNotMatch(sessionText, /token=abc123/);
+  assert.match(sessionText, /token=(\[redacted\]|%5Bredacted%5D)/);
+
+  const result = await runKhanectCli({ argv: ['project', 'link', '--website', 'https://app.example.test/path?token=abc123&safe=ok', '--api-url', 'https://api.example.test?token=abc123&safe=ok', '--json'], cwd, env });
 
   assert.equal(result.exitCode, 0);
   assert.doesNotMatch(result.stdout, /token=abc123/);
@@ -104,6 +108,7 @@ test('redacts sensitive URL query parameters in JSON output', async () => {
   const projectText = await readFile(join(cwd, '.khanect', 'project.json'), 'utf8');
   assert.doesNotMatch(projectText, /token=abc123/);
   assert.match(projectText, /token=(\[redacted\]|%5Bredacted%5D)/);
+  assert.match(projectText, /api.example.test/);
 });
 
 test('unsupported commands produce deterministic error code', async () => {

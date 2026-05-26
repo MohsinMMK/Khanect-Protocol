@@ -201,7 +201,7 @@ async function doctorOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessE
 async function loginOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string; now: Date }): Promise<CommandOutcome> {
   const paths = resolvePaths(parsed, context);
   const profile = readStringFlag(parsed, 'profile') ?? DEFAULT_PROFILE;
-  const apiUrl = readStringFlag(parsed, 'api-url') ?? DEFAULT_API_URL;
+  const apiUrl = sanitizeUrlForPersistence(readStringFlag(parsed, 'api-url') ?? DEFAULT_API_URL);
   const timestamp = context.now.toISOString();
   const session: SessionState = {
     schema_version: API_COMPATIBILITY,
@@ -274,7 +274,7 @@ async function projectLinkOutcome(parsed: ParsedArgs, context: { env: NodeJS.Pro
     project_id: projectId,
     website_id: websiteId,
     default_url: defaultUrl,
-    api_url: readStringFlag(parsed, 'api-url') ?? session.api_url,
+    api_url: sanitizeUrlForPersistence(readStringFlag(parsed, 'api-url') ?? session.api_url),
     repo_root: '.',
     repo_fingerprint: fingerprint(repoRoot),
     framework,
