@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 4
+**Review Counter:** 5
 **Iteration:** 2
 **Size:** M
 
@@ -49,10 +49,10 @@
 ### Step 3: Testing & Verification
 **Status:** 🟨 In Progress
 
-- [ ] FULL test suite passing
-- [ ] Integration/smoke checks complete where applicable
-- [ ] All failures fixed or documented with evidence
-- [ ] Build passes
+- [x] FULL test suite passing
+- [x] Integration/smoke checks complete where applicable
+- [x] All failures fixed or documented with evidence
+- [x] Build passes
 
 ---
 
@@ -91,6 +91,8 @@
 | 2026-05-26 14:58 | Step 0 started | Preflight |
 | 2026-05-26 15:10 | Worker iter 1 | done in 732s, tools: 119 |
 | 2026-05-26 15:10 | Step 3 started | Testing & Verification |
+| 2026-05-26 15:11 | Full quality gate | `pnpm lint && pnpm test && pnpm build` passed |
+| 2026-05-26 15:12 | API smoke check | `pnpm --filter @khanect/api test` passed; artifact endpoints covered |
 
 ---
 
@@ -120,3 +122,4 @@ Step 1 implementation plan (2026-05-26):
 | 2026-05-26 15:03 | Review R002 | plan Step 1: APPROVE |
 | 2026-05-26 15:04 | Review R003 | plan Step 2: APPROVE |
 | 2026-05-26 15:10 | Review R004 | code Step 2: APPROVE |
+| 2026-05-26 15:11 | Review R005 | plan Step 3: APPROVE |
