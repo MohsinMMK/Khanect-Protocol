@@ -1,11 +1,11 @@
 # TP-015: Reports, Readiness Scoring, And Artifact Previews — Status
 
 **Current Step:** Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 **Last Updated:** 2026-05-26
 **Review Level:** 2
 **Review Counter:** 7
-**Iteration:** 1
+**Iteration:** 2
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it.
@@ -59,11 +59,11 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -86,6 +86,7 @@
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
 | Hosted publish/readiness and real persistence remain future-scope; TP-015 implements mock-first local readiness reports/previews only. | Deferred per task guardrails; no blocker for local mock implementation. | Step 1 plan |
+| Browser-rendered report/artifact routes, durable report persistence, signed download URLs, and real browser verification adapters remain outside TP-015. | Deferred to later app-shell/storage/verification tasks and documented in updated PRD/design/roadmap notes. | Step 4 delivery |
 
 ---
 
@@ -96,6 +97,7 @@
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-05-26 16:31 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 16:31 | Step 0 started | Preflight |
+| 2026-05-26 16:50 | Worker iter 1 | done in 1117s, tools: 134 |
 
 ---
 
@@ -112,6 +114,8 @@ Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests
 R001 suggestions: keep previews metadata-only; deterministic scoring with blockers/warnings/next actions; hosted publish, durable persistence, real external verification deferred.
 
 Step 3 evidence: `pnpm lint && pnpm test && pnpm build` passed on 2026-05-26; full workspace lint, tests, and build all green.
+
+Step 4 docs review: Must-update docs `docs/01-prd.md`, `docs/07-design-system.md`, and `docs/10-roadmap.md` were aligned to mock-first readiness/report/preview behavior. Check-if-affected docs `docs/02-trd.md`, `docs/03-architecture.md`, and `docs/12-implementation-backlog.md` already describe report/artifact/readiness architecture and backlog scope; no further edits required.
 
 Step 1 plan:
 - Modify `packages/readiness/src/index.ts` and `packages/readiness/src/index.test.ts` to compute evidence-based readiness reports from scan, artifact, validation, event, and verification inputs; expose score, status, gates, blockers, warnings, next actions, and report artifact content.

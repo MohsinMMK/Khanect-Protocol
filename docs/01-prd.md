@@ -206,7 +206,7 @@ The beta should support:
 - usage and billing foundation,
 - dashboard for websites, workflows, scans, artifacts, and MCP servers.
 
-Current implementation note: the repository now includes mock-first, framework-neutral web shell contracts for dashboard navigation, website/workflow summary cards, onboarding steps, and demo API shapes in `apps/web`, backed by shared design-system helpers in `packages/ui`. Browser framework selection and rendered route integration remain future app-shell work.
+Current implementation note: the repository now includes mock-first, framework-neutral web shell contracts for dashboard navigation, website/workflow summary cards, onboarding steps, and demo API shapes in `apps/web`, backed by shared design-system helpers in `packages/ui`. It also includes metadata-only artifact preview view models and readiness report view models for OpenAPI, MCP bundle, generative UI examples, readiness reports, and unknown/fallback artifacts. Browser framework selection and rendered route integration remain future app-shell work.
 
 ### 7.2 Out of scope for first beta
 
@@ -544,6 +544,8 @@ Each scan should evaluate:
 | Auth fit | Are scopes and auth wrapper requirements identified? | Required for `ready_hosted`. |
 | Browser proof | Did safe verification pass or explain why not? | Required for `ready_hosted`; preferred for `ready_local`. |
 | Patch quality | Are changes previewable and reversible? | Required before patch apply. |
+
+Current implementation note: `packages/readiness` computes deterministic mock-first readiness from scan status, validated artifacts, verification evidence, and redacted scan event metadata. `GET /scans/:id/readiness` returns score/status/gates/blockers/warnings/next actions; `GET /scans/:id/report` returns a report artifact payload with confidence, artifact refs, generated commands, summary counts, and redacted latest events. Hosted publish gates, durable report persistence, and real browser verification adapters remain later-phase work.
 
 ### 11.3 Failure taxonomy
 
