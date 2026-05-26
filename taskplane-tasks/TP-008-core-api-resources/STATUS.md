@@ -24,9 +24,9 @@
 ### Step 1: Plan concrete implementation
 **Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -89,8 +89,12 @@
 
 *None*
 
+Deferred/ambiguous: real HTTP server/router adapter, database-backed idempotency TTL, workspace membership RBAC, target website reachability checks, and production auth provider integration remain out of TP-008 scope; implement mock-first in-process API contracts only.
+
 ---
 
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 1 plan: implement framework-neutral in-process control API in `apps/api/src/resources.ts` with request/response envelopes, mock bearer auth via TP-007 helpers, tenant isolation via `InMemoryKhanectStore`, cursor pagination, mutation idempotency, validation helpers, and services/routes for projects, websites, repositories, workflows. Export from `apps/api/src/index.ts`; add `apps/api/src/resources.test.ts` for happy paths, validation, authz/tenant isolation, pagination, idempotency conflict; add `@khanect/storage` dependency to API package; update `docs/05-api-auth-openapi.md` and `docs/08-data-model.md` for implemented mock behavior.
