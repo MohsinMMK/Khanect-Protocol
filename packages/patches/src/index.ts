@@ -145,6 +145,7 @@ export function validatePatchBundle(input: unknown): NormalizedPatchBundle {
   if (!Array.isArray(input.files) || input.files.length === 0) throw new PatchSafetyError('INVALID_BUNDLE', 'Patch bundle files must be a non-empty array.');
 
   const seen = new Set<string>();
+  const seenCaseFolded = new Set<string>();
   const files = input.files.map((rawFile, index): NormalizedPatchFile => {
     if (!isRecord(rawFile)) throw new PatchSafetyError('INVALID_BUNDLE', `Patch file entry ${index} must be an object.`, { index });
     const operation = rawFile.operation;
@@ -153,8 +154,10 @@ export function validatePatchBundle(input: unknown): NormalizedPatchBundle {
     }
     if (typeof rawFile.path !== 'string' || rawFile.path.length === 0) throw new PatchSafetyError('INVALID_BUNDLE', `Patch file entry ${index} requires a path.`, { index });
     const normalizedPath = normalizePatchPath(rawFile.path);
-    if (seen.has(normalizedPath)) throw new PatchSafetyError('DUPLICATE_PATH', `Duplicate patch target path: ${normalizedPath}`, { path: normalizedPath });
+    const caseFoldedPath = normalizedPath.toLowerCase();
+    if (seen.has(normalizedPath) || seenCaseFolded.has(caseFoldedPath)) throw new PatchSafetyError('DUPLICATE_PATH', `Duplicate patch target path: ${normalizedPath}`, { path: normalizedPath });
     seen.add(normalizedPath);
+    seenCaseFolded.add(caseFoldedPath);
     assertNotProtectedPath(normalizedPath);
 
     if (typeof rawFile.content !== 'string') throw new PatchSafetyError('UNSAFE_PAYLOAD', `Patch file ${normalizedPath} content must be UTF-8 text.`, { path: normalizedPath });
@@ -358,12 +361,14 @@ async function readTextIfExists(path: string): Promise<string | null> {
 }
 
 function assertNoPathPrefixCollisions(files: NormalizedPatchFile[]): void {
-  const sorted = [...files].sort((left, right) => left.normalized_path.localeCompare(right.normalized_path));
+  const sorted = [...files].sort((left, right) => left.normalized_path.toLowerCase().localeCompare(right.normalized_path.toLowerCase()));
   for (let index = 0; index < sorted.length - 1; index += 1) {
     const current = sorted[index];
     const next = sorted[index + 1];
     if (current === undefined || next === undefined) continue;
-    if (next.normalized_path.startsWith(`${current.normalized_path}/`)) {
+    const currentCaseFolded = current.normalized_path.toLowerCase();
+    const nextCaseFolded = next.normalized_path.toLowerCase();
+    if (nextCaseFolded.startsWith(`${currentCaseFolded}/`)) {
       throw new PatchSafetyError('DUPLICATE_PATH', `Patch target path conflicts with descendant target: ${current.normalized_path}`, {
         path: current.normalized_path,
         descendant: next.normalized_path,

@@ -63,7 +63,8 @@ test('blocks absolute paths, traversal, duplicate targets, protected paths, dele
   assert.throws(() => validatePatchBundle(createBundle([createFile('../evil.ts', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('a/', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('src/a.ts', 'x'), createFile('src/../src/a.ts', 'y')])) , (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
-  assert.throws(() => validatePatchBundle(createBundle([createFile('a/b.txt', 'x'), createFile('a', 'y')])) , (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
+  assert.throws(() => validatePatchBundle(createBundle([createFile('A.txt', 'x'), createFile('a.txt', 'y')])) , (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
+  assert.throws(() => validatePatchBundle(createBundle([createFile('a/b.txt', 'x'), createFile('A', 'y')])) , (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('.env', 'SECRET=value')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('nested/.env.secret', 'SECRET=value')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('.git', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
@@ -137,6 +138,15 @@ test('ancestor and descendant target conflicts are rejected before filesystem ch
 
   await assert.rejects(applyPatchBundle(bundle, { targetRoot: root, confirmed: true }), (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
   await assert.rejects(stat(join(root, 'a')));
+});
+
+test('case-folded duplicate targets are rejected before filesystem changes', async () => {
+  const root = await tempRoot();
+  const bundle = createBundle([createFile('A.txt', 'first\n'), createFile('a.txt', 'second\n')]);
+
+  await assert.rejects(applyPatchBundle(bundle, { targetRoot: root, confirmed: true }), (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
+  await assert.rejects(stat(join(root, 'A.txt')));
+  await assert.rejects(stat(join(root, 'a.txt')));
 });
 
 test('trailing-slash directory-like target is rejected before filesystem changes', async () => {
