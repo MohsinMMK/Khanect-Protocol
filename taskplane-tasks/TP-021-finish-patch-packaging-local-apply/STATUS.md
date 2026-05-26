@@ -5,7 +5,7 @@
 **Last Updated:** 2026-05-26
 **Review Level:** 3
 **Review Counter:** 13
-**Iteration:** 1
+**Iteration:** 2
 **Size:** M
 
 > **Hydration:** Checkboxes represent meaningful outcomes, not individual code changes. Workers expand steps when runtime discoveries warrant it.
@@ -90,10 +90,10 @@
 ### Step 4: Testing & Verification
 **Status:** 🟨 In Progress
 
-- [ ] Targeted patch/CLI tests passing
-- [ ] FULL suite passing: `pnpm lint && pnpm test && pnpm build`
-- [ ] All failures fixed or documented with evidence
-- [ ] No real secrets, external services, deploy, or destructive writes used
+- [x] Targeted patch/CLI tests passing
+- [x] FULL suite passing: `pnpm lint && pnpm test && pnpm build`
+- [x] All failures fixed or documented with evidence
+- [x] No real secrets, external services, deploy, or destructive writes used
 
 ---
 
@@ -141,6 +141,7 @@
 | 2026-05-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-05-26 18:44 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-26 18:44 | Step 0 started | Preflight |
+| 2026-05-26 19:25 | Worker iter 1 | done in 2483s, tools: 209 |
 
 ---
 
