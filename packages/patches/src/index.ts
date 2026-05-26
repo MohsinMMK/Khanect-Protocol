@@ -291,6 +291,7 @@ export function normalizePatchPath(path: string): string {
   if (isAbsolute(withForwardSlashes) || /^[A-Za-z]:\//.test(withForwardSlashes)) throw new PatchSafetyError('UNSAFE_PATH', `Patch path must be relative: ${path}`, { path });
   const normalized = posix.normalize(withForwardSlashes);
   if (normalized === '.' || normalized.length === 0 || normalized.startsWith('../') || normalized === '..') throw new PatchSafetyError('UNSAFE_PATH', `Patch path escapes target root: ${path}`, { path });
+  if (normalized.endsWith('/')) throw new PatchSafetyError('UNSAFE_PATH', `Patch path must target a file, not a directory: ${path}`, { path });
   return normalized;
 }
 

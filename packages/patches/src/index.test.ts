@@ -61,6 +61,7 @@ test('validates patch bundle, normalizes paths, previews changes, and rollback g
 test('blocks absolute paths, traversal, duplicate targets, protected paths, deletes, and unsafe payloads', () => {
   assert.throws(() => validatePatchBundle(createBundle([createFile('/tmp/evil.ts', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('../evil.ts', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PATH');
+  assert.throws(() => validatePatchBundle(createBundle([createFile('a/', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('src/a.ts', 'x'), createFile('src/../src/a.ts', 'y')])) , (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('a/b.txt', 'x'), createFile('a', 'y')])) , (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('.env', 'SECRET=value')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
@@ -135,6 +136,14 @@ test('ancestor and descendant target conflicts are rejected before filesystem ch
   const bundle = createBundle([createFile('a/b.txt', 'should-not-write\n'), createFile('a', 'should-not-write\n')]);
 
   await assert.rejects(applyPatchBundle(bundle, { targetRoot: root, confirmed: true }), (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
+  await assert.rejects(stat(join(root, 'a')));
+});
+
+test('trailing-slash directory-like target is rejected before filesystem changes', async () => {
+  const root = await tempRoot();
+  const bundle = createBundle([createFile('a/b.txt', 'should-not-write\n'), createFile('a/', 'should-not-write\n')]);
+
+  await assert.rejects(applyPatchBundle(bundle, { targetRoot: root, confirmed: true }), (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PATH');
   await assert.rejects(stat(join(root, 'a')));
 });
 

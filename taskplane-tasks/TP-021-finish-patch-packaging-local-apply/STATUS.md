@@ -61,7 +61,7 @@
 - [x] R005: Reject ancestor/descendant target path collisions before any write and test zero filesystem changes
 - [x] R006: Block exact protected directories and nested `.env*` basenames with tests
 - [x] R007: Reject hardlinked modify targets and test outside hardlink target remains unchanged
-- [ ] R008: Reject trailing-slash file paths and test `a/` descendant collision leaves no dirs
+- [x] R008: Reject trailing-slash file paths and test `a/` descendant collision leaves no dirs
 
 ---
 
