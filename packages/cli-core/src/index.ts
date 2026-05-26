@@ -113,7 +113,10 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
     }
 
     if (arg.startsWith('--')) {
-      const [rawKey, inlineValue] = arg.slice(2).split('=', 2) as [string, string?];
+      const rawFlag = arg.slice(2);
+      const equalsIndex = rawFlag.indexOf('=');
+      const rawKey = equalsIndex === -1 ? rawFlag : rawFlag.slice(0, equalsIndex);
+      const inlineValue = equalsIndex === -1 ? undefined : rawFlag.slice(equalsIndex + 1);
       if (rawKey.length === 0) throw new CliError('INVALID_ARGS', 'Empty flag name', 2);
       if (inlineValue !== undefined) {
         flags.set(rawKey, inlineValue);

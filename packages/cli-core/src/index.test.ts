@@ -99,7 +99,7 @@ test('redacts sensitive URL query parameters in JSON output and persisted config
   assert.doesNotMatch(sessionText, /token=abc123/);
   assert.match(sessionText, /token=(\[redacted\]|%5Bredacted%5D)/);
 
-  const result = await runKhanectCli({ argv: ['project', 'link', '--website', 'https://app.example.test/path?token=abc123&safe=ok', '--api-url', 'https://api.example.test?token=abc123&safe=ok', '--json'], cwd, env });
+  const result = await runKhanectCli({ argv: ['project', 'link', '--website=https://app.example.test/path?token=abc123&safe=ok', '--api-url=https://api.example.test?token=abc123&safe=ok', '--json'], cwd, env });
 
   assert.equal(result.exitCode, 0);
   assert.doesNotMatch(result.stdout, /token=abc123/);
@@ -109,6 +109,7 @@ test('redacts sensitive URL query parameters in JSON output and persisted config
   assert.doesNotMatch(projectText, /token=abc123/);
   assert.match(projectText, /token=(\[redacted\]|%5Bredacted%5D)/);
   assert.match(projectText, /api.example.test/);
+  assert.match(projectText, /safe=ok/);
 });
 
 test('unsupported commands produce deterministic error code', async () => {
