@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -22,7 +22,7 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
@@ -110,3 +110,4 @@ Step 1 plan (2026-05-26):
 - Store/source of truth: `packages/billing` owns deterministic fixtures/helpers and pure usage aggregation/limit evaluation; `KhanectResourceApi` owns per-instance in-memory hosted MCP server map plus generated usage events tied to `project_id`, `website_id`, `workflow_id`, `artifact_id`, and `mcp_server_id`. IDs use existing `createMockId`/sequence patterns. No global mutable state. List/read paths filter by same-tenant projects accessible through source artifacts/scans; cross-user reads return 404. Billing subscription mock is generated per owner/project from package fixtures, not persisted external state.
 - Update `docs/05-api-auth-openapi.md` and `docs/11-gtm-monetization.md` to mark implemented mock behavior and remaining production deferrals. Tests required: publish/pause/status success, blocked publish gates, tenant isolation for server/usage, usage event summary/limits, billing subscription contract, and billing/hosted dashboard view model.
 | 2026-05-26 17:11 | Review R001 | plan Step 1: REVISE |
+| 2026-05-26 17:12 | Review R002 | plan Step 1: APPROVE |
