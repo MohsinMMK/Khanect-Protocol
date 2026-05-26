@@ -22,9 +22,9 @@
 ### Step 1: Plan dev-server approach
 **Status:** 🟨 In Progress
 
-- [ ] Decide minimal localhost-only server approach
-- [ ] Define root commands: `pnpm dev`, optional `pnpm dev:api`, `pnpm dev:web`
-- [ ] Record exact implementation plan in STATUS.md
+- [x] Decide minimal localhost-only server approach
+- [x] Define root commands: `pnpm dev`, optional `pnpm dev:api`, `pnpm dev:web`
+- [x] Record exact implementation plan in STATUS.md
 
 ---
 
@@ -102,3 +102,12 @@
 ## Notes
 
 Goal: make repo ready for operator to start local dev server.
+
+Step 1 plan decisions:
+- Use Node built-in `node:http` servers run through existing `tsx`; no new runtime/dev dependency.
+- Bind defaults to `127.0.0.1` only; allow localhost loopback env overrides, reject public hosts.
+- Keep mock-first: route payloads compose existing API/web descriptors and view-model contracts; no external services or secrets.
+- Root commands: `pnpm dev` starts API + web via `scripts/dev.mjs`; `pnpm dev:api` runs `@khanect/api` dev server; `pnpm dev:web` runs `@khanect/web` dev surface. Package commands mirror with `pnpm --dir apps/api dev` and `pnpm --dir apps/web dev`.
+- API implementation: add `apps/api/src/dev-server.ts` with pure route responder plus `startApiDevServer`; routes `GET /health`, `GET /api/descriptor`, `GET /api/demo`; tests cover JSON responses, default host/port, public host rejection, mock-only/no external services.
+- Web implementation: add `apps/web/src/dev-server.ts` with `renderLocalDashboardHtml`, `startWebDevServer`; routes `GET /`, `GET /dashboard`, `GET /dev-shell.json`, `GET /health`; tests cover HTML content, JSON route, default host/port, public host rejection.
+- Orchestration/docs: add `scripts/dev.mjs` to spawn API/web and stop both on signals; update README, `docs/02-trd.md`, `docs/10-roadmap.md`; run targeted tests, full `pnpm lint && pnpm test && pnpm build`, then smoke `pnpm dev` with local HTTP checks.
