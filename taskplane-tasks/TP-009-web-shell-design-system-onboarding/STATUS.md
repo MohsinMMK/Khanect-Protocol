@@ -27,7 +27,7 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
-- [ ] R001: Add exact Step 2 file set and explicit browser-framework deferral boundary to plan
+- [x] R001: Add exact Step 2 file set and explicit browser-framework deferral boundary to plan
 
 ---
 
@@ -73,7 +73,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
-| No React/Vite/Next dependency exists in current web package; TP-009 will implement typed shell/dashboard render contracts instead of inventing framework setup. | Deferred concrete browser framework selection to future app framework task; tests cover shell data and UI contracts. | `apps/web/package.json`, `apps/web/src/index.ts` |
+| No React/Vite/Next dependency exists in current web package; TP-009 will implement typed shell/dashboard render contracts instead of inventing framework setup. | Browser-rendered app, routing library, hydration/runtime styling, and screenshots are deferred to future app-framework task; tests cover shell data and UI contracts. | `apps/web/package.json`, `apps/web/src/index.ts` |
 
 ---
 
@@ -98,8 +98,9 @@
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 
 Step 1 implementation plan:
-- `packages/ui/src/index.ts` becomes framework-neutral design-system module: semantic tokens, status tone mappings, button/card/badge/component view-model helpers; tests verify token use and accessibility metadata.
-- `apps/web/src/index.ts` becomes mock-first web shell/dashboard/onboarding model using shared statuses and UI helpers; routes include dashboard, websites, workflows, scans, artifacts, settings; tests verify navigation, dashboard metrics/actions, onboarding demo contract, no secrets/external calls.
+- Exact Step 2 file set: `packages/ui/src/index.ts`, `packages/ui/src/index.test.ts`, `apps/web/src/index.ts`, `apps/web/src/index.test.ts`, `apps/web/package.json`, `docs/07-design-system.md`, `docs/01-prd.md`; touch `taskplane-tasks/CONTEXT.md` only if new deferred work must persist beyond this task.
+- `packages/ui/src/index.ts` becomes framework-neutral design-system module: semantic tokens, status tone mappings, button/card/badge/component view-model helpers; `packages/ui/src/index.test.ts` verifies token use and accessibility metadata.
+- `apps/web/package.json` adds `@khanect/ui` workspace dependency; `apps/web/src/index.ts` becomes mock-first web shell/dashboard/onboarding model using shared statuses and UI helpers; routes include dashboard, websites, workflows, scans, artifacts, settings; `apps/web/src/index.test.ts` verifies navigation, dashboard metrics/actions, onboarding demo contract, no secrets/external calls.
 - Docs update later: `docs/07-design-system.md` with implemented package helpers and `docs/01-prd.md` with mock-first beta dashboard scope.
-- Keep no runtime framework dependency in this task; current repo packages are TypeScript libraries, so shell is represented as typed render/model contracts until app framework task exists.
+- Acceptance boundary: TP-009 deliverable is typed, framework-neutral shell/design/onboarding contract because current repo has no browser framework dependency. Browser-rendered app, routing library, hydration/runtime styling, and visual screenshots are explicitly deferred to future app-framework work; do not invent React/Vite/Next setup here.
 | 2026-05-26 12:06 | Review R001 | code Step 1: REVISE |
