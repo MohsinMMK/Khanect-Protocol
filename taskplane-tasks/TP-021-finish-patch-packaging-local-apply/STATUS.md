@@ -1,10 +1,10 @@
 # TP-021: Finish Patch Packaging And Local Apply Safety — Status
 
-**Current Step:** Step 2: Implement patch package safety library
+**Current Step:** Step 3: Wire CLI patch preview/apply commands
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 9
+**Review Counter:** 10
 **Iteration:** 1
 **Size:** M
 
@@ -45,7 +45,7 @@
 ---
 
 ### Step 2: Implement patch package safety library
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 > ⚠️ Hydrate: Expand based on current `packages/patches` public API and tests.
 
@@ -67,7 +67,7 @@
 ---
 
 ### Step 3: Wire CLI patch preview/apply commands
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand based on current CLI command parser and fixture patterns.
 
@@ -110,6 +110,7 @@
 | R007 | code | 2 | REVISE | `.reviews/R007-code-step2.md` |
 | R008 | code | 2 | REVISE | `.reviews/R008-code-step2.md` |
 | R009 | code | 2 | REVISE | `.reviews/R009-code-step2.md` |
+| R010 | code | 2 | APPROVE | `.reviews/R010-code-step2.md` |
 
 ---
 
@@ -150,3 +151,4 @@ R001 suggestions: define exact payload size/binary policy; decide apply-log impl
 | 2026-05-26 19:05 | Review R007 | code Step 2: REVISE |
 | 2026-05-26 19:08 | Review R008 | code Step 2: REVISE |
 | 2026-05-26 19:14 | Review R009 | code Step 2: REVISE |
+| 2026-05-26 19:16 | Review R010 | code Step 2: APPROVE |
