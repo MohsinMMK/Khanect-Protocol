@@ -231,6 +231,8 @@ Project is beta container for one customer app and related objects. It also crea
 ### 9.3 Lifecycle
 
 - created during onboarding or first website connect,
+- current in-process mock API creates projects with `active` status, generated `proj_` IDs, owner from mock bearer auth, slug from name unless provided, and non-secret metadata only,
+- `default_website_id` may be set only to an accessible website belonging to same project,
 - archives when user deletes project,
 - child records soft-deleted or retained according to retention policy.
 
@@ -268,7 +270,14 @@ Connected SaaS application target.
 - index: `(project_id, created_at desc)`.
 - index: `(readiness)`.
 
-### 10.3 Status values
+### 10.3 Implementation notes
+
+- Current in-process mock API creates websites only after parent project authorization succeeds.
+- Website creates derive `owner_user_id` from authenticated user, copy `project_id` from accessible parent project, normalize host from URL, set `repo_linked=false`, and start with `readiness=needs_setup`.
+- `GET /websites/{website_id}/status` returns current status/readiness summary only; real reachability validation remains deferred.
+- Mutations reject attempts to change immutable owner/project relationships.
+
+### 10.4 Status values
 
 | Status | Meaning |
 | --- | --- |
@@ -316,6 +325,8 @@ Repository metadata and CLI linkage. Does not store source code by default.
 
 Repository tokens are secrets and must be stored in secret manager. Postgres may store `secret_ref` only if remote provider integration is used.
 
+Current in-process mock API only stores non-secret repository metadata. Repository create/list under `/websites/{website_id}/repositories` first verifies website/project ownership, inherits `owner_user_id` and `project_id` from the parent website, sets the parent website `repo_linked=true`, and rejects immutable owner/project/website relationship changes. Fingerprint updates are limited to `repo_fingerprint`, `last_seen_commit`, `metadata`, and sync timestamps.
+
 ## 12. `workflows`
 
 One user-defined business workflow intended for agent readiness.
@@ -353,7 +364,14 @@ One user-defined business workflow intended for agent readiness.
 - index: `(owner_user_id, updated_at desc)`.
 - optional GIN index on `entities`/metadata if heavily queried.
 
-### 12.3 Workflow status
+### 12.3 Implementation notes
+
+- Current in-process mock API creates workflows only beneath authorized websites.
+- Workflow create inherits `owner_user_id` and `project_id` from parent website, defaults `start_url` to website URL, defaults `status=draft`, and starts with `readiness=needs_setup`.
+- `DELETE /workflows/{workflow_id}` is archival: it sets `status=archived` and `archived_at`; it does not hard-delete.
+- Mutations reject owner/project/website relationship changes and validate non-secret `safe_inputs`, `auth_hints`, and `metadata`.
+
+### 12.4 Workflow status
 
 | Status | Meaning |
 | --- | --- |

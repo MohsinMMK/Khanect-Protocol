@@ -26,6 +26,9 @@ importers:
       '@khanect/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@khanect/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
 
   apps/cli:
     dependencies:
