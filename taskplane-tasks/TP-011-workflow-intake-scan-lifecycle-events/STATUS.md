@@ -1,6 +1,6 @@
 # TP-011: Workflow Intake, Scan Lifecycle, And Event Stream — Status
 
-**Current Step:** Step 0: Preflight
+**Current Step:** Step 1: Plan concrete implementation
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -22,11 +22,11 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -89,8 +89,19 @@
 
 *None*
 
+Deferred by plan (not blockers): production queue, real HTTP/SSE server adapter, durable persistence, scan cancel endpoint, external URL extraction/repo analysis/browser verification, and hosted auth integration remain out of TP-011 mock-first scope.
+
 ---
 
 ## Notes
+
+Implementation plan (Step 1):
+- Modify `packages/shared/src/entities.ts`, `statuses.ts`, and `validation.ts` only as needed to support scan lifecycle vocabulary already present, preserving mock-safe entity contracts.
+- Modify `apps/api/src/resources.ts` and `apps/api/src/resources.test.ts` to add `POST /workflows/{workflow_id}/scans`, `POST /scans/{scan_id}/rerun`, `GET /scans/{scan_id}`, and `GET /scans/{scan_id}/events`; validate workflow intake hints through existing workflow create/patch schemas and keep auth/tenant/idempotency behavior consistent with TP-008 resources.
+- Modify `packages/workers/src/index.ts` and tests to add deterministic mock job lease/heartbeat/complete/fail helpers that transition scans through documented stages and append `scan_events` without external services.
+- Modify `apps/web/src/index.ts` and tests to expose scan lifecycle/progress view-model contracts for UI/API consumption without browser framework assumptions.
+- Update docs `docs/02-trd.md`, `docs/03-architecture.md`, and `docs/05-api-auth-openapi.md` to reflect implemented mock-first lifecycle endpoints/events and worker leasing behavior; review check-if-affected docs for no-op notes.
+
+Ambiguity policy: production queue, real HTTP server adapter, SSE transport, cancel endpoint, durable persistence, external URL extraction/repo analysis/browser verification, and hosted auth remain deferred unless existing code clearly supports mock-safe contracts.
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
