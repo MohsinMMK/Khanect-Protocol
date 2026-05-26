@@ -38,9 +38,10 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement readiness scoring model and report API from scan/artifact evidence
-- [ ] Implement artifact preview UI for OpenAPI, MCP, generative UI, and reports
-- [ ] Add tests for scoring rules, report rendering, and preview fallbacks
+- [ ] Implement readiness scoring model and report artifact content from scan/artifact evidence
+- [ ] Implement API dependencies and `GET /scans/:id/readiness` / `GET /scans/:id/report` route contracts
+- [ ] Implement metadata-only artifact preview summaries and framework-neutral web report/preview view models
+- [ ] Add tests for scoring rules, report rendering, API tenant scope, and preview fallbacks
 - [ ] Run targeted tests for changed packages/apps
 
 ---
