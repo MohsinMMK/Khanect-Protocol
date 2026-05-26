@@ -91,6 +91,8 @@
 | 2026-05-26 11:16 | Step 0 started | Preflight |
 | 2026-05-26 | Step 3 verification | `pnpm lint && pnpm test && pnpm build` passed; workspace check passed; 21 smoke tests passed; TypeScript build passed |
 | 2026-05-26 | Step 4 docs | Updated `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`; reviewed PRD/backlog impact and kept behavior mock-first |
+| 2026-05-26 11:46 | Worker iter 1 | done in 1776s, tools: 144 |
+| 2026-05-26 11:46 | Task complete | .DONE created |
 
 ---
 
