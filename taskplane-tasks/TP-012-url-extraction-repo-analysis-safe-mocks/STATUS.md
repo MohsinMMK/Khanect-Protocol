@@ -56,7 +56,7 @@
 - [x] Integration/smoke checks complete where applicable
 - [x] All failures fixed or documented with evidence
 - [x] Build passes
-- [ ] R008: Record Step 3 command evidence with command names, pass/fail result, and smoke/affected-test outcome
+- [x] R008: Record Step 3 command evidence with command names, pass/fail result, and smoke/affected-test outcome
 
 ---
 
@@ -111,6 +111,8 @@ Step 1 plan: implement `packages/analyzers/src/index.ts` as mock-safe local-only
 | 2026-05-26 14:23 | Review R001 | code Step 1: REVISE |
 | 2026-05-26 14:29 | Review R002 | code Step 1: APPROVE |
 | 2026-05-26 14:35 | Review R003 | plan Step 2: APPROVE |
+| 2026-05-26 | Step 2 targeted tests | `pnpm --filter @khanect/analyzers test && pnpm --filter @khanect/workers test` passed after R004/R005 safety fixes |
+| 2026-05-26 | Step 3 full suite | `pnpm lint && pnpm test && pnpm build` passed with zero failures; includes analyzer/workers affected smoke coverage and workspace build |
 | 2026-05-26 14:42 | Review R004 | code Step 2: REVISE |
 | 2026-05-26 14:46 | Review R005 | code Step 2: REVISE |
 | 2026-05-26 14:48 | Review R006 | code Step 2: APPROVE |
