@@ -291,8 +291,16 @@ Only documented sort fields allowed.
 
 Idempotency applies to mutation endpoints that may be retried:
 
+- `POST /projects`,
+- `PATCH /projects/{project_id}`,
 - `POST /websites`,
-- `POST /workflows`,
+- `PATCH /websites/{website_id}`,
+- `POST /websites/{website_id}/repositories`,
+- `PATCH /repositories/{repository_id}`,
+- `POST /repositories/{repository_id}/fingerprint`,
+- `POST /websites/{website_id}/workflows`,
+- `PATCH /workflows/{workflow_id}`,
+- `DELETE /workflows/{workflow_id}`,
 - `POST /workflows/{workflow_id}/scans`,
 - `POST /scans/{scan_id}/rerun`,
 - `POST /mcp-servers`,
@@ -302,9 +310,10 @@ Idempotency applies to mutation endpoints that may be retried:
 Rules:
 
 - Client sends `Idempotency-Key`.
-- Server stores method/path/body hash/result for bounded TTL.
+- Current in-process mock API stores method/path/body hash/result in memory, keyed by authenticated user + normalized path + method + key.
 - Same key/body returns same result.
-- Same key/different body returns `IDEMPOTENCY_CONFLICT`.
+- Same key/different body returns `IDEMPOTENCY_CONFLICT` (`409`).
+- Durable TTL-backed idempotency storage is deferred until database-backed API implementation.
 
 ## 8. Authentication Architecture
 
@@ -835,6 +844,8 @@ Success response:
 
 ## 12. Project And Website Endpoints
 
+Current implementation note (TP-008): `apps/api/src/resources.ts` provides framework-neutral in-process resource handling for tests and local mock development. It is not yet bound to a production HTTP router. All endpoints require mock bearer auth from TP-007, return `{ data, request_id }` or `{ data, pagination, request_id }`, map errors to `{ error: { code, message, details, retryable }, request_id }`, and enforce owner/project/website relationships before child access or mutation. Missing or inaccessible tenant resources return `NOT_FOUND` to avoid cross-tenant disclosure.
+
 ### 12.1 Projects
 
 | Method | Path | Purpose |
@@ -861,7 +872,7 @@ Create project request:
 | `GET` | `/websites/{website_id}` | Website detail. |
 | `PATCH` | `/websites/{website_id}` | Update website. |
 | `GET` | `/websites/{website_id}/status` | Website readiness/status summary. |
-| `POST` | `/websites/{website_id}/validate` | Reachability validation. |
+| `POST` | `/websites/{website_id}/validate` | Reachability validation (deferred in TP-008 mock; no real network reachability checks yet). |
 
 #### `POST /websites`
 

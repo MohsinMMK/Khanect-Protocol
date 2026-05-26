@@ -60,9 +60,9 @@
 ### Step 4: Documentation & Delivery
 **Status:** ⬜ Not Started
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -82,6 +82,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Real HTTP router adapter, network reachability validation, durable idempotency TTL, workspace RBAC, and production auth provider remain deferred beyond TP-008 mock in-process API. | Documented as deferred in STATUS notes and API docs; future task scope. | `docs/05-api-auth-openapi.md`, `docs/08-data-model.md` |
+| Check-if-affected docs (`docs/01-prd.md`, `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`, `docs/12-implementation-backlog.md`) remain directionally aligned; no behavior/scope updates required beyond must-update API/data docs. | Reviewed only. | STATUS Step 4 |
 
 ---
 
