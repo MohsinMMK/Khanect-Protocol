@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 3
+**Review Counter:** 4
 **Iteration:** 8
 **Size:** M
 
@@ -53,6 +53,7 @@
 - [x] Integration/smoke checks complete where applicable
 - [x] All failures fixed or documented with evidence
 - [x] Build passes
+- [ ] R004: Ensure usage event IDs are unique across multiple MCP servers and cursor pagination returns every event once
 
 ---
 
@@ -127,3 +128,5 @@ Step 1 plan (2026-05-26):
 | 2026-05-26 17:11 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 17:12 | Review R002 | plan Step 1: APPROVE |
 | 2026-05-26 17:13 | Review R003 | plan Step 2: APPROVE |
+| 2026-05-26 17:27 | Review R004 | code Step 3: REVISE |
+| 2026-05-26 17:25 | Review R004 | code Step 3: REVISE |
