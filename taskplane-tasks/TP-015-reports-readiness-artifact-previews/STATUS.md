@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** M
 
@@ -27,6 +27,9 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
+- [ ] R001: Add exact dependency manifest changes or no-new-dependency statement to plan
+- [ ] R001: Add concrete source/test/doc file list to plan
+- [ ] R001: Add concrete API route contract and tenant-scope behavior to plan
 
 ---
 
@@ -65,6 +68,7 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| R001 | Plan | 1 | REVISE | `.reviews/R001-plan-step1.md` |
 
 ---
 
@@ -96,9 +100,12 @@
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 
+R001 suggestions: keep previews metadata-only; deterministic scoring with blockers/warnings/next actions; hosted publish, durable persistence, real external verification deferred.
+
 Step 1 plan:
 - Modify `packages/readiness/src/index.ts` and tests to compute evidence-based readiness reports from scan, artifact, validation, event, and verification inputs; expose score, status, gates, blockers, warnings, next actions, and report artifact content.
 - Modify `packages/artifacts/src/index.ts` and tests to enrich previews for `openapi_spec`, `mcp_bundle`, `generative_ui_examples`, `readiness_report`, and fallback artifact types without leaking raw content.
 - Modify `apps/api/src/resources.ts` and tests to add authenticated tenant-scoped scan readiness/report endpoints backed by artifact registry/readiness helpers.
 - Modify `apps/web/src/index.ts` and tests to add framework-neutral report and artifact preview view models matching design-system language and fallback states.
 - Update required docs: `docs/01-prd.md`, `docs/07-design-system.md`, `docs/10-roadmap.md`; review listed check-if-affected docs.
+| 2026-05-26 16:34 | Review R001 | plan Step 1: REVISE |
