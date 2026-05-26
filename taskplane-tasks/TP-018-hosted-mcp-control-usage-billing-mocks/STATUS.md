@@ -53,7 +53,7 @@
 - [x] Integration/smoke checks complete where applicable
 - [x] All failures fixed or documented with evidence
 - [x] Build passes
-- [ ] R004: Ensure usage event IDs are unique across multiple MCP servers and cursor pagination returns every event once
+- [x] R004: Ensure usage event IDs are unique across multiple MCP servers and cursor pagination returns every event once
 
 ---
 

@@ -136,8 +136,9 @@ export function createMockUsageEvent(input: {
 }): HostedUsageEvent {
   const outcome = input.outcome ?? 'success';
   const policyBlocked = outcome === 'policy_blocked' || outcome === 'rate_limited';
+  const serverSuffix = input.mcp_server_id.replace(/^mcp_/, '');
   return {
-    id: createMockId('usageEvent', `mock_${input.sequence}`),
+    id: createMockId('usageEvent', `${serverSuffix}_${input.sequence}`),
     project_id: input.project_id,
     website_id: input.website_id,
     workflow_id: input.workflow_id,

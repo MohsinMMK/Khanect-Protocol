@@ -299,6 +299,34 @@ test('hosted MCP mock endpoints publish, pause, usage, and billing with determin
   assert.equal(events.status, 200);
   assert.equal((events.body as { data: Array<{ mcp_server_id: string }> }).data[0]?.mcp_server_id, data<{ id: string }>(created).id);
 
+  const secondArtifact = registry.createArtifact({
+    projectId: data<{ id: string }>(project).id as never,
+    websiteId: data<{ id: string }>(website).id as never,
+    workflowId: data<{ id: string }>(workflow).id as never,
+    scanId: data<{ id: string }>(scan).id as never,
+    ownerUserId: 'usr_alice',
+    type: 'mcp_bundle',
+    content: { tools: [{ name: 'crm_update_contact' }] },
+    readiness: 'ready_hosted',
+    now: now.toISOString(),
+  });
+  const secondCreated = await request(api, 'POST', '/mcp-servers', { artifact_id: secondArtifact.id, scopes: ['contacts.update'], label: 'CRM update hosted mock' });
+  assert.equal(secondCreated.status, 201);
+  const secondPublished = await request(api, 'POST', `/mcp-servers/${data<{ id: string }>(secondCreated).id}/publish`, {});
+  assert.equal(secondPublished.status, 200);
+
+  const pagedEvents: Array<{ id: string; mcp_server_id: string }> = [];
+  let cursor: string | null = null;
+  do {
+    const page = await request(api, 'GET', '/usage/events', undefined, auth, { project_id: data<{ id: string }>(project).id, limit: '1', ...(cursor ? { cursor } : {}) });
+    assert.equal(page.status, 200);
+    pagedEvents.push(...(page.body as { data: Array<{ id: string; mcp_server_id: string }> }).data);
+    cursor = (page.body as { pagination: { next_cursor: string | null } }).pagination.next_cursor;
+  } while (cursor);
+  assert.equal(pagedEvents.length, 6);
+  assert.equal(new Set(pagedEvents.map((event) => event.id)).size, 6);
+  assert.deepEqual(new Set(pagedEvents.map((event) => event.mcp_server_id)), new Set([data<{ id: string }>(created).id, data<{ id: string }>(secondCreated).id]));
+
   const billing = await request(api, 'GET', '/billing/subscription', undefined, auth, { project_id: data<{ id: string }>(project).id });
   assert.equal(data<{ hosted_publish_entitled: boolean; latest_invoice: { status: string } }>(billing).hosted_publish_entitled, true);
   assert.equal(data<{ latest_invoice: { status: string } }>(billing).latest_invoice.status, 'draft');
