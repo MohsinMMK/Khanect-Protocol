@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 0
+**Review Counter:** 1
 **Iteration:** 1
 **Size:** M
 
@@ -27,6 +27,9 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
+- [ ] R001: Clarify generator file-scope deviation with explicit amendment/justification
+- [ ] R001: Add package dependency plan for API/artifacts/generators/shared imports
+- [ ] R001: Specify artifact endpoint authorization, registry injection, and lifecycle ownership
 
 ---
 
@@ -65,6 +68,7 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| R001 | plan | 1 | REVISE | `.reviews/R001-plan-step1.md` |
 
 ---
 
@@ -99,8 +103,11 @@ Deferred non-blockers:
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 
+R001 suggestions noted: keep plan concrete enough for tenant isolation/lifecycle review; avoid global mutable registries.
+
 Step 1 implementation plan (2026-05-26):
 - Modify `packages/artifacts/src/index.ts` and add `packages/artifacts/src/index.test.ts` coverage for an immutable in-memory artifact registry that stores cloned content/metadata, computes sha256 checksums, versions per scan/type, exposes list/get/preview/download/openapi helpers, and rejects content/metadata mutation after creation.
 - Modify `packages/generators/src/index.ts` and add `packages/generators/src/openapi.test.ts` for deterministic OpenAPI 3.1 generation from explicit workflow, URL evidence, and repository analyzer evidence. Include stable operation IDs, request/response schemas, security schemes, and `x-khanect` metadata with workflow/scan/artifact/confidence/readiness/evidence refs.
 - Modify `apps/api/package.json`, `apps/api/src/resources.ts`, and `apps/api/src/resources.test.ts` to wire artifact registry retrieval endpoints: `GET /scans/{scan_id}/artifacts`, `GET /artifacts/{artifact_id}`, `/preview`, `/download`, `/openapi`; preserve mock bearer tenant isolation and no signed real URLs.
 - Update docs `docs/05-api-auth-openapi.md` and `docs/08-data-model.md` in delivery step to match implemented mock registry/generator behavior.
+| 2026-05-26 15:01 | Review R001 | plan Step 1: REVISE |
