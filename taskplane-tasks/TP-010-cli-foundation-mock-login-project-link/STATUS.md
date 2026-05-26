@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 5
+**Review Counter:** 6
 **Iteration:** 1
 **Size:** M
 
@@ -42,6 +42,7 @@
 - [x] Run targeted tests for `@khanect/cli-core` and `@khanect/cli`
 - [x] R004: Fix JSON-compatible project-link result typing and package exports so built CLI resolves compiled JS
 - [x] R005: Fix built CLI entrypoint guard, AUTH_REQUIRED exit code, auth next actions, and URL query secret redaction coverage
+- [ ] R006: Sanitize persisted project-link default URLs so sensitive query params never enter `.khanect/project.json`
 
 ---
 
@@ -112,3 +113,4 @@ Step 1 plan:
 | 2026-05-26 12:43 | Review R003 | plan Step 2: APPROVE |
 | 2026-05-26 12:47 | Review R004 | code Step 2: REVISE |
 | 2026-05-26 12:50 | Review R005 | code Step 2: REVISE |
+| 2026-05-26 12:52 | Review R006 | code Step 2: REVISE |
