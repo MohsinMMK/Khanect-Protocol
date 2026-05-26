@@ -310,6 +310,7 @@ async function assertNoSymlinkEscape(rootRealPath: string, targetPath: string, p
 
   const targetInfo = await lstatIfExists(targetPath);
   if (targetInfo?.isSymbolicLink()) throw new PatchSafetyError('OUT_OF_ROOT', `Patch target is a symlink: ${patchPath}`, { path: patchPath });
+  if (targetInfo?.isFile() && targetInfo.nlink > 1) throw new PatchSafetyError('OUT_OF_ROOT', `Patch target is hardlinked outside root risk: ${patchPath}`, { path: patchPath, nlink: targetInfo.nlink });
   if (targetInfo !== null) {
     const targetRealPath = await realpath(targetPath);
     assertInsideRoot(rootRealPath, targetRealPath, patchPath);

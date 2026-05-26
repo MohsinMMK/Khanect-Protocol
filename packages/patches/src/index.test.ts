@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, stat, symlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
@@ -158,4 +158,15 @@ test('modify apply blocks symlink target that escapes target root', async () => 
 
   await assert.rejects(applyPatchBundle(bundle, { targetRoot: root, confirmed: true }), (error) => error instanceof PatchSafetyError && error.code === 'OUT_OF_ROOT');
   assert.equal(await readFile(join(outside, 'escaped.txt'), 'utf8'), 'before\n');
+});
+
+test('modify apply blocks hardlink targets that could mutate files outside root', async () => {
+  const root = await tempRoot();
+  const outside = await tempRoot();
+  await writeFile(join(outside, 'secret.txt'), 'before\n', 'utf8');
+  await link(join(outside, 'secret.txt'), join(root, 'alias.txt'));
+  const bundle = createBundle([modifyFile('alias.txt', 'before\n', 'after\n')]);
+
+  await assert.rejects(applyPatchBundle(bundle, { targetRoot: root, confirmed: true }), (error) => error instanceof PatchSafetyError && error.code === 'OUT_OF_ROOT');
+  assert.equal(await readFile(join(outside, 'secret.txt'), 'utf8'), 'before\n');
 });

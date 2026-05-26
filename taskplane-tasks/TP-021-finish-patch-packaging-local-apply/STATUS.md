@@ -60,7 +60,7 @@
 - [x] R004: Add symlink escape tests plus explicit oversize payload policy test
 - [x] R005: Reject ancestor/descendant target path collisions before any write and test zero filesystem changes
 - [x] R006: Block exact protected directories and nested `.env*` basenames with tests
-- [ ] R007: Reject hardlinked modify targets and test outside hardlink target remains unchanged
+- [x] R007: Reject hardlinked modify targets and test outside hardlink target remains unchanged
 
 ---
 
