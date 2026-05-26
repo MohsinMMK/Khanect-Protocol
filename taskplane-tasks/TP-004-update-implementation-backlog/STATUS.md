@@ -1,6 +1,6 @@
 # TP-004: Update Implementation Backlog — Status
 
-**Current Step:** Step 0: Preflight
+**Current Step:** Step 1: Align backlog structure to docs and roadmap
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
@@ -13,7 +13,7 @@
 ---
 
 ### Step 0: Preflight
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Required files and paths exist
 - [x] Dependencies satisfied
