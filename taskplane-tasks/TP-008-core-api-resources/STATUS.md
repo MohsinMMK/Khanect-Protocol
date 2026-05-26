@@ -41,8 +41,8 @@
 - [x] Add parent-child authorization and immutable tenant relationship checks
 - [x] Add API tests covering happy paths, validation, authz, tenant isolation, pagination, and idempotency
 - [x] Run targeted tests for changed packages/apps
-- [ ] R003: Fix pagination cursor semantics and tests to use returned cursor
-- [ ] R003: Validate project default_website_id relationship before patch
+- [x] R003: Fix pagination cursor semantics and tests to use returned cursor
+- [x] R003: Validate project default_website_id relationship before patch
 
 ---
 

@@ -64,6 +64,11 @@ test('resource API enforces tenant isolation and parent-child authorization', as
   const immutablePatch = await request(api, 'PATCH', `/websites/${data<{ id: string }>(website).id}`, { project_id: 'proj_evil' });
   assert.equal(immutablePatch.status, 422);
   assert.equal((immutablePatch.body as { error: { code: string } }).error.code, 'VALIDATION_FAILED');
+
+  const otherProject = await request(api, 'POST', '/projects', { name: 'Other' });
+  const defaultWebsiteMismatch = await request(api, 'PATCH', `/projects/${data<{ id: string }>(otherProject).id}`, { default_website_id: data<{ id: string }>(website).id });
+  assert.equal(defaultWebsiteMismatch.status, 422);
+  assert.equal((defaultWebsiteMismatch.body as { error: { code: string } }).error.code, 'VALIDATION_FAILED');
 });
 
 test('resource API paginates lists with cursor', async () => {
@@ -75,9 +80,9 @@ test('resource API paginates lists with cursor', async () => {
   const first = await request(api, 'GET', '/projects', undefined, auth, { limit: '2' });
   assert.equal(first.status, 200);
   assert.equal((first.body as { data: unknown[] }).data.length, 2);
-  assert.equal((first.body as { pagination: { next_cursor: string | null } }).pagination.next_cursor, 'proj_mock_3');
+  assert.equal((first.body as { pagination: { next_cursor: string | null } }).pagination.next_cursor, 'proj_mock_2');
 
-  const second = await request(api, 'GET', '/projects', undefined, auth, { limit: '2', cursor: 'proj_mock_2' });
+  const second = await request(api, 'GET', '/projects', undefined, auth, { limit: '2', cursor: (first.body as { pagination: { next_cursor: string } }).pagination.next_cursor });
   assert.equal((second.body as { data: unknown[] }).data.length, 1);
   assert.equal((second.body as { pagination: { next_cursor: string | null } }).pagination.next_cursor, null);
 });

@@ -161,7 +161,12 @@ export class KhanectResourceApi {
   }
 
   private patchProject(context: TenantContext, id: KhanectId<'project'>, request: ApiRequest): ApiResponse<ResourceEnvelope<Project>> {
+    const project = this.requireProject(context, id);
     const patch = mutablePatch(expectObject(request.body), ['name', 'slug', 'status', 'default_website_id', 'metadata']);
+    if (patch.default_website_id !== undefined && patch.default_website_id !== null) {
+      const website = this.requireWebsite(context, String(patch.default_website_id) as KhanectId<'website'>);
+      if (website.project_id !== project.id) throw new ApiRouteError('VALIDATION_FAILED', 'default_website_id must belong to project.', 422, { field: 'default_website_id' });
+    }
     if (patch.metadata) patch.metadata = safeObject(patch.metadata);
     patch.updated_at = this.isoNow();
     return ok(this.store.update(storeContext(context), 'projects', id, patch), context.requestId);
@@ -362,8 +367,8 @@ export class KhanectResourceApi {
     const sorted = [...records].sort((a, b) => a.id.localeCompare(b.id));
     const start = cursor ? sorted.findIndex((record) => record.id === cursor) + 1 : 0;
     const data = sorted.slice(Math.max(start, 0), Math.max(start, 0) + limit);
-    const next = sorted[Math.max(start, 0) + limit];
-    return { data, limit, next_cursor: next?.id ?? null };
+    const hasMore = sorted.length > Math.max(start, 0) + limit;
+    return { data, limit, next_cursor: hasMore ? (data.at(-1)?.id ?? null) : null };
   }
 
   private prepareIdempotency(context: TenantContext, request: ApiRequest): { cacheKey: string; key: string; fingerprint: string; cached?: ApiResponse; conflict?: boolean } | undefined {
