@@ -64,7 +64,7 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 - PRD, TRD, architecture, CLI, API/auth/OpenAPI, MCP/generative UI, design system, data model, security/compliance, GTM, and backlog docs.
 - Agreed readiness vocabulary and launch definition.
 - Initial repo/tooling decision, including JavaScript/TypeScript Vite+ (`vp`) usage and native Python tooling where applicable.
-- Implemented pnpm TypeScript workspace foundation with mock-first app/package scaffolds, source-based smoke tests, and root `lint`/`test`/`build` gates.
+- Implemented pnpm TypeScript workspace foundation with mock-first app/package scaffolds, source-based smoke tests, root `lint`/`test`/`build` gates, and localhost-only `pnpm dev` API/web demo surfaces.
 - Beta story definition: website connection → workflow scan → artifacts → local MCP → optional hosted MCP.
 
 **Dependencies**
