@@ -33,9 +33,11 @@
 
 > ⚠️ Hydrate: Expand based on current API contracts and Node/tsx tooling.
 
-- [ ] Add localhost-only API dev entrypoint with health/descriptor/demo JSON routes
+- [ ] Add API dev-server config and localhost-only host validation
+- [ ] Add API dev route responder with health, descriptor, and demo JSON routes
+- [ ] Add runnable API dev-server entrypoint around Node HTTP
 - [ ] Add package/root scripts to run API dev server
-- [ ] Add API dev-server tests
+- [ ] Add API dev-server tests for routes, defaults, host safety, and mock-only behavior
 
 ---
 
