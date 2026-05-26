@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
-**Review Counter:** 13
+**Review Counter:** 14
 **Iteration:** 1
 **Size:** M
 
@@ -53,9 +53,10 @@
 **Status:** 🟨 In Progress
 
 - [x] Run full gate `pnpm lint && pnpm test && pnpm build` and capture pass/fail evidence
-- [x] Run built CLI smoke checks with temp `KHANECT_CONFIG_HOME` and temp `--cwd`: `version --json`, `doctor --json`, `login --json --api-url 'https://api.example.test?token=raw-api-secret&client_secret=raw-client-secret'`, `whoami --json`, `project link --json --api-url 'https://api.example.test?token=raw-link-secret'`, `project unlink --json`, and auth-required error path
+- [x] Run built CLI smoke checks with temp `KHANECT_CONFIG_HOME` and temp `--cwd`: `version --json`, `doctor --json`, `login --json --api-url 'https://api.example.test?token=raw-api-secret&client_secret=raw-client-secret'`, `whoami --json`, `project link --json --website 'https://app.example.test?token=raw-link-secret' --api-url 'https://api.example.test?token=raw-link-secret'`, `project unlink --json`, and auth-required error path
 - [x] Verify smoke stdout/stderr and persisted session/project files do not contain `raw-api-secret`, `raw-client-secret`, `raw-link-secret`, or mock raw token values
 - [x] Fix all failures or document pre-existing/blocking failures with exact command evidence
+- [ ] R014: Re-run and record valid built CLI smoke commands with required `project link --website` input and leak-check evidence
 
 ---
 
@@ -128,3 +129,4 @@ Step 1 plan:
 | 2026-05-26 13:00 | Review R011 | plan Step 3: REVISE |
 | 2026-05-26 13:01 | Review R012 | plan Step 3: REVISE |
 | 2026-05-26 13:04 | Review R013 | plan Step 3: APPROVE |
+| 2026-05-26 13:07 | Review R014 | code Step 3: REVISE |
