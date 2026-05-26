@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createReadinessReport, describeWorkspace, evaluateReadiness, readinessReportToArtifactContent } from './index.js';
+import { createFinalReleaseAudit, createReadinessReport, describeWorkspace, evaluateReadiness, readinessReportToArtifactContent } from './index.js';
 import type { Artifact, Scan, ScanEvent } from '@khanect/shared';
 
 const scan: Scan = {
@@ -112,4 +112,81 @@ test('readiness report serializes deterministic artifact content with refs, comm
   assert.equal(serialized.includes('mock_super_secret_token'), false);
   assert.equal(serialized.includes('Bearer mock_'), false);
   assert.equal(content.kind, 'khanect.readiness_report');
+});
+
+test('final release audit blocks launch when TP-016 patch safety is skipped', () => {
+  const audit = createFinalReleaseAudit({
+    generatedAt: '2026-05-26T00:03:00.000Z',
+    dependencyExceptions: [{
+      task_id: 'TP-016',
+      title: 'Patch packaging and local apply safety',
+      status: 'skipped',
+      impact: 'Safe local patch apply, dirty-file checks, checksums, and rollback evidence are not implemented.',
+      required_before_release: true,
+    }],
+    validation: { lint: 'passed', test: 'passed', build: 'passed', smoke: 'passed' },
+  });
+
+  assert.equal(audit.kind, 'khanect.final_release_audit');
+  assert.equal(audit.launch_decision, 'not_release_ready');
+  assert.ok(audit.blockers.some((blocker) => blocker.includes('TP-016')));
+  assert.equal(audit.validation.lint, 'passed');
+  assert.equal(audit.gates.find((gate) => gate.id === 'patch_apply_safety')?.status, 'blocked');
+  assert.ok(audit.next_actions.some((action) => action.includes('TP-016')));
+});
+
+test('final release audit can produce warning-only beta foundation decision', () => {
+  const audit = createFinalReleaseAudit({
+    gateOverrides: { patch_apply_safety: 'passed', validation_gate: 'passed' },
+    validation: { lint: 'passed', test: 'passed', build: 'passed', smoke: 'passed' },
+  });
+
+  assert.equal(audit.launch_decision, 'beta_foundation_ready_with_warnings');
+  assert.equal(audit.blockers.length, 0);
+  assert.ok(audit.warnings.some((warning) => warning.includes('Hosted runtime controls')));
+});
+
+test('final release audit returns release_ready only when every gate and validation pass', () => {
+  const audit = createFinalReleaseAudit({
+    gateOverrides: {
+      non_destructive_verification: 'passed',
+      patch_apply_safety: 'passed',
+      hosted_runtime_controls: 'passed',
+      docs_support: 'passed',
+      validation_gate: 'passed',
+    },
+    validation: { lint: 'passed', test: 'passed', build: 'passed', smoke: 'passed' },
+  });
+
+  assert.equal(audit.launch_decision, 'release_ready');
+  assert.equal(audit.blockers.length, 0);
+  assert.equal(audit.warnings.length, 0);
+  assert.equal(audit.gates.every((gate) => gate.status === 'passed'), true);
+});
+
+test('final release audit blocks when validation fails or is omitted', () => {
+  const omitted = createFinalReleaseAudit({ gateOverrides: { patch_apply_safety: 'passed' } });
+  const failed = createFinalReleaseAudit({
+    gateOverrides: { patch_apply_safety: 'passed' },
+    validation: { lint: 'passed', test: 'failed', build: 'passed', smoke: 'passed' },
+  });
+
+  assert.equal(omitted.launch_decision, 'not_release_ready');
+  assert.equal(omitted.validation.test, 'not_run');
+  assert.equal(omitted.gates.find((gate) => gate.id === 'validation_gate')?.status, 'blocked');
+  assert.equal(failed.launch_decision, 'not_release_ready');
+  assert.equal(failed.gates.find((gate) => gate.id === 'validation_gate')?.status, 'blocked');
+});
+
+test('final release audit blocks unsupported production and compliance claims without evidence', () => {
+  const audit = createFinalReleaseAudit({
+    gateOverrides: { patch_apply_safety: 'passed', validation_gate: 'passed' },
+    validation: { lint: 'passed', test: 'passed', build: 'passed', smoke: 'passed' },
+    claimedCapabilities: ['SOC 2 certified', 'production hosted runtime safe'],
+  });
+
+  assert.equal(audit.launch_decision, 'not_release_ready');
+  assert.ok(audit.unsupported_claims.some((claim) => claim.includes('SOC 2')));
+  assert.ok(audit.unsupported_claims.some((claim) => claim.includes('hosted runtime controls')));
+  assert.ok(audit.blockers.some((blocker) => blocker.includes('Unsupported') || blocker.includes('certification')));
 });
