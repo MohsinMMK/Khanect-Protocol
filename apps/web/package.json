@@ -11,7 +11,7 @@
     "test": "tsx --test src/**/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
-  "devDependencies": {
+  "dependencies": {
     "@khanect/shared": "workspace:*",
     "@khanect/ui": "workspace:*"
   }

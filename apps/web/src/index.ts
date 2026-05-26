@@ -138,10 +138,16 @@ export function createShellRoutes(activeRoute: ShellRouteId): readonly ShellRout
     { id: 'settings', label: 'Settings', href: '/settings', icon: 'settings', description: 'Workspace and local setup' },
   ];
 
-  return routes.map((route) => ({
-    ...route,
-    badge: route.id === activeRoute ? createBadge('Current', 'active', `${route.label} navigation`) : undefined,
-  }));
+  return routes.map((route) => {
+    if (route.id !== activeRoute) {
+      return route;
+    }
+
+    return {
+      ...route,
+      badge: createBadge('Current', 'active', `${route.label} navigation`),
+    };
+  });
 }
 
 export function createDashboardViewModel(

@@ -39,7 +39,7 @@
 - [x] Implement `@khanect/ui` framework-neutral design tokens, component helpers, and tests
 - [x] Implement `@khanect/web` shell/navigation/dashboard/onboarding contracts with UI/shared package wiring and tests
 - [x] Run targeted tests for changed packages/apps
-- [ ] R004: Fix web build exact optional `badge` issue and move runtime workspace imports to dependencies
+- [x] R004: Fix web build exact optional `badge` issue and move runtime workspace imports to dependencies
 
 ---
 

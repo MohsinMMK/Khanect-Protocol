@@ -43,7 +43,7 @@ importers:
         version: link:../../packages/shared
 
   apps/web:
-    devDependencies:
+    dependencies:
       '@khanect/shared':
         specifier: workspace:*
         version: link:../../packages/shared
