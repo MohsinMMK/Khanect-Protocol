@@ -1,6 +1,6 @@
 # TP-010: CLI Foundation, Mock Login, And Project Link — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
@@ -32,14 +32,14 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Create khanect CLI entrypoint, command grammar, config path handling, and JSON output mode
-- [ ] Implement mock login/logout/whoami and project link/unlink flows
-- [ ] Add CLI tests for command behavior, config persistence, and safe secret handling
-- [ ] Run targeted tests for changed packages/apps
+- [ ] Implement `packages/cli-core/src/index.ts` with parser, result formatting, config/project paths, redaction, mock auth, and project link/unlink operations
+- [ ] Implement `apps/cli/src/index.ts` wrapper and `apps/cli/package.json` bin/dependency wiring
+- [ ] Replace CLI/core tests for command behavior, config persistence, JSON/error output, unsupported commands, and safe secret handling
+- [ ] Run targeted tests for `@khanect/cli-core` and `@khanect/cli`
 
 ---
 
