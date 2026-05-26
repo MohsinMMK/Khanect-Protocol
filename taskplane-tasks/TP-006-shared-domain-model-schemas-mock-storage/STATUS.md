@@ -51,7 +51,7 @@
 - [x] Integration/smoke checks complete where applicable
 - [x] All failures fixed or documented with evidence
 - [x] Build passes
-- [ ] Address R006 verification evidence: log full command PASS result and smoke/integration N/A rationale
+- [x] Address R006 verification evidence: log full command PASS result and smoke/integration N/A rationale
 
 ---
 
