@@ -1,6 +1,6 @@
 # TP-008: Core API Resources For Projects, Websites, Repositories, And Workflows — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -32,13 +32,14 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement project, website, repository, and workflow API routes/services
+- [ ] Implement in-process API resource service, exports, and package dependency
 - [ ] Add request validation, error envelopes, pagination/idempotency where applicable
-- [ ] Add API tests covering happy paths, validation, authz, and tenant isolation
+- [ ] Add parent-child authorization and immutable tenant relationship checks
+- [ ] Add API tests covering happy paths, validation, authz, tenant isolation, pagination, and idempotency
 - [ ] Run targeted tests for changed packages/apps
 
 ---
