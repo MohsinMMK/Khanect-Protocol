@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -22,7 +22,7 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** 🟨 In Progress
+**Status:** ✅ Complete
 
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
@@ -102,3 +102,4 @@ Step 1 plan: implement framework-neutral in-process control API in `apps/api/src
 
 Step 1 R001 revised plan: implement these operations exactly: `GET/POST /projects`, `GET/PATCH /projects/{project_id}`, `GET/POST /websites`, `GET/PATCH /websites/{website_id}`, `GET /websites/{website_id}/status`, `GET/POST /websites/{website_id}/repositories`, `GET/PATCH /repositories/{repository_id}`, `POST /repositories/{repository_id}/fingerprint`, `GET/POST /websites/{website_id}/workflows`, `GET/PATCH/DELETE /workflows/{workflow_id}`. No real network reachability in `validate` endpoint; defer `POST /websites/{website_id}/validate` unless time permits and docs mark mock omission. Relationship authorization: every child create/list/detail verifies parent exists and belongs to authenticated owner; repository/workflow creates inherit project/owner from parent website; patch/fingerprint/delete forbid changing owner/project/website IDs and verify current resource remains under accessible parent. Idempotency: in-memory cache keyed by authenticated user + method + normalized path + idempotency key; body fingerprint must match for replay, cached response returns as-is, mismatch returns `409 IDEMPOTENCY_CONFLICT`; TTL/persistence deferred. Error envelope: normalize resource errors to `{ error: { code, message, details, retryable }, request_id }` with auth `401/403`, inaccessible/missing `404 NOT_FOUND`, validation `422 VALIDATION_FAILED`, idempotency/state `409`; redact metadata via shared validators/auth helpers. Docs: document implemented in-process mock API, operation list, error/idempotency behavior, and deferred real HTTP adapter, reachability validation, DB idempotency TTL, workspace RBAC, production auth.
 | 2026-05-26 13:34 | Review R001 | plan Step 1: REVISE |
+| 2026-05-26 13:36 | Review R002 | plan Step 1: APPROVE |
