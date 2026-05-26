@@ -29,6 +29,9 @@ parallel batch execution or `/orch <path/to/PROMPT.md>` for a single task.
 
 _Items discovered during task execution are logged here by agents._
 
+- [ ] **Workspace membership authorization** — TP-006 mock storage preserves `workspace_id` fields but does not implement `workspaces`/`workspace_members` or role-based membership checks; later auth/data task should add this before multi-user workspace support.
+- [ ] **Real persistence adapters** — TP-006 implements in-memory mock storage only; later data task should add Postgres/RLS migrations and secret-manager-backed storage while keeping shared schema contracts aligned.
+
 ## Planning Notes
 
 - 2026-05-26: Created autonomous full-roadmap Taskplane wave plan in `docs/13-taskplane-autonomous-roadmap.md` and `docs/14-taskplane-waves.mmd`.

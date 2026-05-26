@@ -56,11 +56,11 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] "Must Update" docs modified
-- [ ] "Check If Affected" docs reviewed
-- [ ] Discoveries/deferred work logged
+- [x] "Must Update" docs modified
+- [x] "Check If Affected" docs reviewed
+- [x] Discoveries/deferred work logged
 
 ---
 
@@ -75,6 +75,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Future workspace membership authorization remains outside TP-006 mock storage scope | Deferred to later auth/workspace task; current schemas keep `workspace_id` but tenant context uses owner/project only | `packages/shared/src/entities.ts`, `packages/storage/src/memory-store.ts` |
+| Real DB/RLS migrations and secret manager integration not implemented in mock-first storage | Deferred per TP-006 scope; mock validators enforce secret-ref-only metadata and tenant boundaries | `packages/shared/src/validation.ts`, `packages/storage/src/memory-store.ts` |
 
 ---
 
@@ -87,6 +89,7 @@
 | 2026-05-26 11:46 | Step 0 started | Preflight |
 | 2026-05-26 11:56 | Full verification | `pnpm lint && pnpm test && pnpm build` PASS; workspace lint/typecheck, all tests, and build passed |
 | 2026-05-26 11:56 | Smoke/integration check | N/A: TP-006 changed shared/storage packages only; no CLI/API/UI/runtime surface changed; package tests plus full suite validated integration |
+| 2026-05-26 11:59 | Check-if-affected docs reviewed | `docs/01-prd.md`, `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`, `docs/12-implementation-backlog.md`; no behavior/scope changes requiring edits |
 
 ---
 
