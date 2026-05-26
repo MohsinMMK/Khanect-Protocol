@@ -24,9 +24,19 @@
 ### Step 1: Plan concrete implementation
 **Status:** 🟨 In Progress
 
-- [ ] Compare TP-016 plan against current code and docs
-- [ ] Record concrete implementation plan in STATUS.md, including exact package/CLI files to modify
-- [ ] Define deferred scope explicitly: no cloud artifact download, no real third-party services, no deploy/infra, no real secrets
+- [x] Compare TP-016 plan against current code and docs
+- [x] Record concrete implementation plan in STATUS.md, including exact package/CLI files to modify
+
+**Implementation Plan:**
+- Expand `packages/patches/src/index.ts` into local patch bundle helpers: typed manifest/file entries, `sha256:` checksum validation, canonical relative path normalization, protected path rules, preview summary, rollback guidance, dry-run planning, and confirmed apply writes.
+- Update `packages/patches/src/index.test.ts` with safety coverage for traversal/absolute paths, protected files, checksum mismatch, unsafe payload size/type, preview data, dry-run no-write, confirmed apply success, and failure before partial writes.
+- Wire CLI command routing in `packages/cli-core/src/index.ts` for `khanect patch preview <artifact_id>` and `khanect patch apply <artifact_id>`; load bundles from `.khanect/generated/patches/<artifact_id>.json`, keep `--json`, require project link, keep apply blocked without `--yes`, support `--dry-run`, and surface patch safety errors as stable CLI errors.
+- Add `@khanect/patches` workspace dependency to `packages/cli-core/package.json`; leave `apps/cli/src/index.ts` delegation intact unless tests prove entrypoint changes needed.
+- Update `packages/cli-core/src/index.test.ts` and `apps/cli/src/index.test.ts`; add `apps/cli/src/fixtures/mock-patch-bundle.json` only if fixture reuse is needed for app-level tests.
+- Later docs: update `docs/04-cli-and-installation.md`, `docs/09-security-compliance.md`, `docs/12-implementation-backlog.md`, and `taskplane-tasks/CONTEXT.md` only after tests pass.
+- [x] Define deferred scope explicitly: no cloud artifact download, no real third-party services, no deploy/infra, no real secrets
+
+**Deferred Scope:** Cloud artifact download, signed URLs, remote audit events, real third-party services, deploy/infra, real secrets, interactive stdin confirmation, VCS rollback orchestration, binary patch formats, and destructive deletes stay out of TP-021. Local JSON fixtures and temp test directories only.
 
 ---
 
@@ -85,6 +95,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| TP-016 plan remains valid: current `packages/patches` is descriptor-only, CLI routing lives in `packages/cli-core`, `apps/cli` delegates to core, and docs already require conservative local patch preview/apply. | Carry forward TP-016 plan, but implement CLI in `packages/cli-core` with `@khanect/patches` dependency plus `apps/cli` tests/fixtures. | Step 1 pre-implementation comparison |
 
 ---
 
