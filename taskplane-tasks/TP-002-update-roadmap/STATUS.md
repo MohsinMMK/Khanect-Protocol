@@ -1,10 +1,10 @@
 # TP-002: Update Roadmap — Status
 
-**Current Step:** Step 1: Align roadmap scope and sequencing
+**Current Step:** Step 2: Refine roadmap document
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** M
 
@@ -34,13 +34,13 @@
 ---
 
 ### Step 2: Refine roadmap document
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Rewrite/refine `docs/10-roadmap.md` as a full roadmap with phases, goals, deliverables, dependencies, owners/areas, exit criteria, risks, metrics, and launch gates
-- [ ] Include SaaS shell, data/security foundation, CLI/project linking, workflow scans, artifacts, MCP/generative UI, browser verification, local MCP, hosted MCP, billing/usage, beta launch, and post-beta expansion
-- [ ] Align canonical readiness statuses: `needs_setup`, `blocked`, `partial`, `ready_local`, `ready_hosted`
-- [ ] Add dependency and gate tables so sequencing is actionable
-- [ ] Keep roadmap distinct from `docs/12-implementation-backlog.md`
+- [x] Rewrite/refine `docs/10-roadmap.md` as a full roadmap with phases, goals, deliverables, dependencies, owners/areas, exit criteria, risks, metrics, and launch gates
+- [x] Include SaaS shell, data/security foundation, CLI/project linking, workflow scans, artifacts, MCP/generative UI, browser verification, local MCP, hosted MCP, billing/usage, beta launch, and post-beta expansion
+- [x] Align canonical readiness statuses: `needs_setup`, `blocked`, `partial`, `ready_local`, `ready_hosted`
+- [x] Add dependency and gate tables so sequencing is actionable
+- [x] Keep roadmap distinct from `docs/12-implementation-backlog.md`
 
 ---
 
@@ -79,6 +79,7 @@
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
 | 1 | plan | 1 | APPROVE | review_step inline |
+| 2 | plan | 2 | APPROVE | review_step inline |
 
 ---
 
@@ -113,3 +114,4 @@
 - Revised phase model: keep 0-8 + post-beta, but make Phase 1 foundation include SaaS shell/data/security baseline; Phase 2 CLI/project link; Phase 3 workflow scan/evidence; Phase 4 artifact generation/reporting; Phase 5 browser verification/readiness; Phase 6 local MCP/patch apply; Phase 7 hosted MCP/billing/usage/audit; Phase 8 beta launch/support/docs/GTM. Use tables for phases, dependencies, gates, metrics, and risks; reference backlog for task detail instead of duplicating stories.
 - Step 2 edit plan: rewrite `docs/10-roadmap.md` into execution roadmap with summary, principles, phase table, phase details, dependency/gate tables, readiness gates, beta launch gates, metrics, risk register, post-beta path, and backlog relationship. Keep implementation tasks in `docs/12-implementation-backlog.md`, not roadmap.
 | 2026-05-26 00:37 | Review R001 | plan Step 1: APPROVE |
+| 2026-05-26 00:37 | Review R002 | plan Step 2: APPROVE |
