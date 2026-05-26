@@ -27,7 +27,7 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
-- [ ] R001: Resolve review plan issues: doc scope note, exact package/test file list, and sharper mock token/file-permission security constraints
+- [x] R001: Resolve review plan issues: doc scope note, exact package/test file list, and sharper mock token/file-permission security constraints
 
 ---
 
@@ -99,8 +99,9 @@
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 
 Step 1 plan:
-- Modify `packages/cli-core/src/index.ts` into dependency-free CLI core: argument parser, global flags, config/project path helpers, secret redaction, mock session/project state operations, JSON/human result formatting.
-- Modify `apps/cli/src/index.ts` into executable-facing wrapper exporting `main/runCli` and preserving descriptor; add `bin` entry in `apps/cli/package.json` if needed.
-- Replace CLI/core scaffold tests with behavior tests covering `version`, `doctor`, `login`, `logout`, `whoami`, `project link`, `project unlink`, config persistence under isolated temp dirs, `--json`, error exit codes, and no raw token leakage.
-- Update `docs/04-cli-and-installation.md` and `docs/09-security-compliance.md` with implemented mock-first behavior and secret-storage limitations.
+- Modify `packages/cli-core/src/index.ts` into dependency-free CLI core: argument parser, global flags, `KHANECT_CONFIG_HOME` and `--cwd` config/project path helpers, secret redaction, mock session/project state operations, JSON/human result formatting, and unsupported-command errors.
+- Modify `apps/cli/src/index.ts` into executable-facing wrapper exporting `main/runCli` and preserving descriptor; modify `apps/cli/package.json` with explicit `bin` entry and `@khanect/cli-core` workspace dependency.
+- Replace scaffold tests in exact files `packages/cli-core/src/index.test.ts` and `apps/cli/src/index.test.ts` with behavior tests covering `version`, `doctor`, `login`, `logout`, `whoami`, `project link`, `project unlink`, config persistence under isolated temp dirs, `--json`, unsupported commands, error exit codes, and no raw token leakage.
+- Persist no real token format or secret: mock login writes only deterministic mock metadata/redacted token marker, never prints raw token-like values, redacts sensitive keys in output, and attempts `0600` permissions for session files where host FS supports it.
+- Update in-scope must-update docs `docs/04-cli-and-installation.md` and `docs/09-security-compliance.md` with implemented mock-first behavior and production auth/keychain/API limitations.
 | 2026-05-26 12:41 | Review R001 | plan Step 1: REVISE |
