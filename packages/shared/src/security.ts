@@ -54,13 +54,13 @@ export class InMemoryAuditSink {
 
   write(input: AuditLog | AuditLogInput): AuditLog {
     const event = isAuditLog(input) ? { ...input, metadata: redactJsonObject(input.metadata) } : buildAuditLog(input);
-    const stored = deepFreeze(cloneJson(event)) as AuditLog;
+    const stored = deepFreezeAuditLog(cloneAuditLog(event));
     this.#events.push(stored);
-    return cloneJson(stored) as AuditLog;
+    return cloneAuditLog(stored);
   }
 
   list(): readonly AuditLog[] {
-    return this.#events.map((event) => cloneJson(event) as AuditLog);
+    return this.#events.map((event) => cloneAuditLog(event));
   }
 
   clear(): void {
@@ -89,16 +89,20 @@ function redactUnknown(value: unknown, key: string): unknown {
   return redacted;
 }
 
-function cloneJson<T extends JsonValue>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
+function cloneAuditLog(value: AuditLog): AuditLog {
+  return JSON.parse(JSON.stringify(value)) as AuditLog;
 }
 
-function deepFreeze<T extends JsonValue>(value: T): T {
-  if (typeof value !== 'object' || value === null) return value;
+function deepFreezeAuditLog(value: AuditLog): AuditLog {
+  deepFreezeUnknown(value);
+  return value;
+}
+
+function deepFreezeUnknown(value: unknown): void {
+  if (typeof value !== 'object' || value === null) return;
   Object.freeze(value);
   const entries = Array.isArray(value) ? value : Object.values(value);
-  for (const nested of entries) deepFreeze(nested);
-  return value;
+  for (const nested of entries) deepFreezeUnknown(nested);
 }
 
 function isAuditLog(value: AuditLog | AuditLogInput): value is AuditLog {

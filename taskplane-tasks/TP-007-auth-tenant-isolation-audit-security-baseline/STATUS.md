@@ -55,7 +55,7 @@
 - [x] R004: make audit sink deep-cloned/deep-frozen append-only snapshots with mutation test
 - [x] R004: broaden redaction key matching for `key` variants with tests
 - [x] R004: fix unknown auth error mapping/rethrow behavior with test
-- [ ] R005: fix audit clone/freeze helper typing and rerun package typechecks
+- [x] R005: fix audit clone/freeze helper typing and rerun package typechecks
 
 ---
 
