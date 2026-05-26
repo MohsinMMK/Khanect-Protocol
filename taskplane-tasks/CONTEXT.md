@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-05-26
 **Status:** Active
-**Next Task ID:** TP-021
+**Next Task ID:** TP-022
 
 ---
 
@@ -33,7 +33,7 @@ _Items discovered during task execution are logged here by agents._
 - [ ] **Real persistence adapters** — TP-006 implements in-memory mock storage only; later data task should add Postgres/RLS migrations and secret-manager-backed storage while keeping shared schema contracts aligned.
 - [ ] **Browser web framework integration** — TP-009 implements framework-neutral `apps/web` shell/dashboard/onboarding contracts only; later frontend task should select and wire React/Vite/Next routing, runtime styling, and browser-rendered smoke/e2e coverage.
 - [ ] **Real MCP transport integration** — TP-017 implements in-process local mock runtime and CLI invocation/listing only; later runtime task should add stdio/HTTP MCP protocol server integration and client compatibility tests before hosted/client claims.
-- [ ] **Patch packaging/local apply safety release blocker** — TP-016 was supervisor-skipped during TP-020 recovery; `packages/patches` remains descriptor-only. Rerun/fix TP-016 before claiming patch preview/apply safety, release readiness, or external beta launch.
+- [ ] **Patch packaging/local apply safety release blocker** — TP-016 was supervisor-skipped during TP-020 recovery; TP-021 is staged to supersede and close this blocker with tested patch preview/apply safety.
 - [ ] **Hosted runtime production controls** — TP-020 final audit confirms hosted controls are mock/control-plane only. Add runtime isolation, secret manager/KMS wiring, policy enforcement, rollback/kill switch drills, and public support/security contact before hosted launch.
 
 ## Planning Notes
