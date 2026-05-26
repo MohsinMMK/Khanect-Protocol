@@ -1,10 +1,10 @@
 # TP-002: Update Roadmap — Status
 
-**Current Step:** Step 2: Refine roadmap document
+**Current Step:** Step 3: Consistency check against backlog and docs
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 1
-**Review Counter:** 2
+**Review Counter:** 3
 **Iteration:** 1
 **Size:** M
 
@@ -45,12 +45,17 @@
 ---
 
 ### Step 3: Consistency check against backlog and docs
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 - [ ] Check `docs/12-implementation-backlog.md` for conflicts with roadmap phases
 - [ ] Update `docs/12-implementation-backlog.md` only if roadmap creates an obvious mismatch or missing cross-reference
 - [ ] Verify roadmap terminology matches updated API/MCP/data/security/design docs
 - [ ] Verify launch gates include security, artifacts, hosted runtime, billing/usage, support traceability, and docs readiness
+- [ ] R003: Map backlog epics/sequence against roadmap phases and confirm no reorder conflict
+- [ ] R003: Reconcile `needs_input` vs canonical readiness statuses and decide whether backlog needs narrow update
+- [ ] R003: Scan roadmap for non-canonical readiness/status words and clarify setup statuses versus readiness statuses
+- [ ] R003: Cross-check API/MCP/data/security/design terms for auth scopes, policy gates, artifact ACL/versioning, usage/billing/audit, status vocabulary, RLS, and secret refs
+- [ ] R003: Record launch gate checklist outcome in STATUS with source doc references
 
 ---
 
@@ -80,6 +85,7 @@
 |---|------|------|---------|------|
 | 1 | plan | 1 | APPROVE | review_step inline |
 | 2 | plan | 2 | APPROVE | review_step inline |
+| 3 | plan | 3 | REVISE | .reviews/R003-plan-step3.md |
 
 ---
 
@@ -115,3 +121,4 @@
 - Step 2 edit plan: rewrite `docs/10-roadmap.md` into execution roadmap with summary, principles, phase table, phase details, dependency/gate tables, readiness gates, beta launch gates, metrics, risk register, post-beta path, and backlog relationship. Keep implementation tasks in `docs/12-implementation-backlog.md`, not roadmap.
 | 2026-05-26 00:37 | Review R001 | plan Step 1: APPROVE |
 | 2026-05-26 00:37 | Review R002 | plan Step 2: APPROVE |
+| 2026-05-26 00:40 | Review R003 | plan Step 3: REVISE |
