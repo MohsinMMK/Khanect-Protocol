@@ -53,6 +53,9 @@
 - [ ] Block absolute paths, traversal, protected/destructive paths, unsafe payloads, and out-of-root writes
 - [ ] Implement dry-run/apply helpers with no-write dry-run and explicit confirmation requirement
 - [ ] Add patch library safety tests
+- [ ] Define exported patch bundle types, safety error codes, and payload policy (`create`/`modify` text writes only; deletes/binary/oversize rejected)
+- [ ] Implement target conflict preflight with create-only and expected existing checksum semantics before any write
+- [ ] Update `packages/patches/README.md` for public API and local-only safety contract
 
 ---
 
