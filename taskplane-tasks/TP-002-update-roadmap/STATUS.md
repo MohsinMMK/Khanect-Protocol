@@ -66,9 +66,9 @@
 - [ ] Local doc references checked
 - [ ] `git diff --check` passes
 - [ ] All verification failures fixed
-- [ ] R005: Record exact docs verification command and pass/fail criteria in STATUS
-- [ ] R005: Record exact local doc-reference check command and pass/fail criteria in STATUS
-- [ ] R005: Record `git diff --check` and failure rerun handling plan in STATUS
+- [x] R005: Record exact docs verification command and pass/fail criteria in STATUS
+- [x] R005: Record exact local doc-reference check command and pass/fail criteria in STATUS
+- [x] R005: Record `git diff --check` and failure rerun handling plan in STATUS
 
 ---
 
@@ -128,6 +128,9 @@
 - Step 3 backlog check: suggested sequence maps to roadmap phases 1-8; backlog has more granular epics (data/security split, workflow intake vs scan, reports split) but no reorder conflict. Found stale `needs_input` terms that conflict with canonical readiness vocabulary and should be narrowly updated to `needs_setup`.
 - Step 3 terminology check: roadmap includes API/MCP/data/security/design terms for auth scopes, policy gate, artifact versioning/ACL, usage/billing/audit, RLS, secret refs/redaction, and canonical readiness statuses. `needs_input` count is now 0 in roadmap and backlog.
 - Step 3 launch gate check: `docs/10-roadmap.md` Beta Launch Gates table includes security (`docs/09`), artifacts (`docs/05`, `docs/08`), hosted runtime (`docs/02`, `docs/06`), billing/usage (`docs/01`, `docs/05`, `docs/08`), support traceability (`docs/09`), and docs/onboarding readiness (`docs/01`, `docs/04`).
+- Step 4 docs verification command: Python script counts `docs/10-roadmap.md` headings and markdown table rows, requires at least 10 headings and 10 table rows, and asserts terms: `needs_setup`, `blocked`, `partial`, `ready_local`, `ready_hosted`, dependency, gate, metrics, risk, billing, usage, audit, hosted MCP, local MCP, browser verification, artifact.
+- Step 4 local doc-reference command: Python script scans markdown links in `docs/10-roadmap.md` and `docs/12-implementation-backlog.md`; local relative refs must resolve on disk, while URLs/mailto/empty anchors are ignored. Any missing local target fails.
+- Step 4 whitespace command: run `git diff --check`. Failure handling: fix docs/backlog issue, rerun same failing command(s), and record pass/fail outcomes in STATUS before checking Step 4 boxes.
 | 2026-05-26 00:37 | Review R001 | plan Step 1: APPROVE |
 | 2026-05-26 00:37 | Review R002 | plan Step 2: APPROVE |
 | 2026-05-26 00:40 | Review R003 | plan Step 3: REVISE |
