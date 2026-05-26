@@ -1,6 +1,6 @@
 # TP-012: URL Extraction And Repository Analysis With Safe Mocks — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
@@ -33,13 +33,14 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement safe URL extraction contract with SSRF/non-destructive guardrails and fixtures
-- [ ] Implement repository analyzer for routes/actions/OpenAPI clues using local fixtures only
-- [ ] Add analyzer tests for extraction quality, safety blocks, and deterministic evidence
+- [ ] Implement safe URL extraction contract with SSRF/non-destructive guardrails, redaction, and fixture-only parsing
+- [ ] Implement repository analyzer for routes/actions/OpenAPI clues with ignored/forbidden path filtering
+- [ ] Integrate analyzer fixtures into mock worker stage metadata/events without external side effects
+- [ ] Add analyzer and worker tests for extraction quality, safety blocks, deterministic evidence, skipped paths, and fixture metadata
 - [ ] Run targeted tests for changed packages/apps
 
 ---
