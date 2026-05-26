@@ -27,7 +27,7 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
-- [ ] R001: Strengthen implementation plan with canonical path choice, file manifest, scripts/tests, dependency/lockfile policy, and docs guardrail
+- [x] R001: Strengthen implementation plan with canonical path choice, file manifest, scripts/tests, dependency/lockfile policy, and docs guardrail
 
 ---
 
@@ -99,10 +99,13 @@
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
 
-Step 1 plan:
-- Create pnpm TypeScript monorepo root (`package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`) using Node 24/pnpm 11 already present.
-- Add doc-aligned skeleton apps: `apps/dashboard`, `apps/api`, `apps/worker`, `apps/cli`, `apps/hosted-runtime` with smoke modules/tests. Use TypeScript mocks for all services now; later tasks can replace internals.
-- Add doc-aligned shared packages: `packages/contracts`, `packages/readiness`, `packages/generators`, `packages/redaction`, `packages/observability`, plus standards/env convention package if useful.
-- Use `tsx` + native `node --test` + TypeScript checking; lint via `tsc --noEmit` and repository convention checks, avoiding external service setup.
-- Update roadmap/TRD/architecture docs to reflect implemented TypeScript mock-first foundation and deferred Python/FastAPI/runtime specifics.
+Step 1 plan (R001 revised):
+- Canonical path choice: use `apps/web` for dashboard/web UI because downstream Taskplane scopes reference `apps/web`; update `docs/03-architecture.md` to name `apps/web (dashboard)` and note legacy/docs wording. Do not create `apps/dashboard` alias unless later task needs it.
+- Root files: create `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `tsconfig.json`, `scripts/check-workspace.mjs`, `scripts/run-workspaces.mjs`, `docs/02-trd.md`, `docs/03-architecture.md`, `docs/10-roadmap.md`, and this `STATUS.md`.
+- App file manifest: for `apps/web`, `apps/api`, `apps/worker`, `apps/cli`, `apps/hosted-runtime`, and `apps/local-mcp`, create `package.json`, `tsconfig.json`, `src/index.ts`, `src/index.test.ts`, and `README.md`. Each app exports a mock-safe descriptor/smoke entry only; no real network, auth, secrets, deploy, or provider calls.
+- Package file manifest: for `packages/shared`, `packages/storage`, `packages/ui`, `packages/cli-core`, `packages/workers`, `packages/analyzers`, `packages/artifacts`, `packages/readiness`, `packages/generators`, `packages/generative-ui`, `packages/redaction`, `packages/observability`, `packages/patches`, `packages/mcp-runtime`, and `packages/billing`, create `package.json`, `tsconfig.json`, `src/index.ts`, `src/index.test.ts`, and `README.md`. `packages/shared` is canonical shared contracts/types path for downstream tasks; docs can mention it supersedes earlier `contracts` wording.
+- Script convention: root `lint`, `typecheck`, `test`, and `build` call workspace scripts via a small local runner over `apps/*` and `packages/*`. Per workspace: `typecheck` = `tsc --noEmit`; `build` = `tsc -p tsconfig.json`; `test` = `node --test dist/**/*.test.js`; `lint` = `tsc --noEmit`. Root `check:workspace` verifies required files/scripts and mock-first conventions.
+- Smoke test pattern: every app/package test imports its descriptor and asserts stable name, layer, readiness status vocabulary or mock-safe behavior. This proves workspace resolution/build/test composition without claiming product features.
+- Dependency/lockfile policy: add minimal dev dependencies only (`typescript`, `@types/node`) plus workspace package links where needed; run `pnpm install --lockfile-only` or `pnpm install` as needed and commit `pnpm-lock.yaml` if generated.
+- Docs guardrail: update `docs/02-trd.md`, `docs/03-architecture.md`, and `docs/10-roadmap.md` only to align implemented foundation/path/tooling decisions and explicitly defer FastAPI/Python runtime/provider specifics; do not invent product behavior beyond existing docs.
 | 2026-05-26 11:25 | Review R001 | plan Step 1: REVISE |
