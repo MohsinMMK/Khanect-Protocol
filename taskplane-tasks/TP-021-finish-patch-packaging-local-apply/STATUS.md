@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 2
+**Review Counter:** 3
 **Iteration:** 1
 **Size:** M
 
@@ -49,13 +49,13 @@
 
 > ⚠️ Hydrate: Expand based on current `packages/patches` public API and tests.
 
-- [ ] Implement patch bundle/manifest model with validation, canonical path normalization, checksums, preview summaries, rollback guidance, and safe write planning
-- [ ] Block absolute paths, traversal, protected/destructive paths, unsafe payloads, and out-of-root writes
-- [ ] Implement dry-run/apply helpers with no-write dry-run and explicit confirmation requirement
-- [ ] Add patch library safety tests
-- [ ] Define exported patch bundle types, safety error codes, and payload policy (`create`/`modify` text writes only; deletes/binary/oversize rejected)
-- [ ] Implement target conflict preflight with create-only and expected existing checksum semantics before any write
-- [ ] Update `packages/patches/README.md` for public API and local-only safety contract
+- [x] Implement patch bundle/manifest model with validation, canonical path normalization, checksums, preview summaries, rollback guidance, and safe write planning
+- [x] Block absolute paths, traversal, protected/destructive paths, unsafe payloads, and out-of-root writes
+- [x] Implement dry-run/apply helpers with no-write dry-run and explicit confirmation requirement
+- [x] Add patch library safety tests
+- [x] Define exported patch bundle types, safety error codes, and payload policy (`create`/`modify` text writes only; deletes/binary/oversize rejected)
+- [x] Implement target conflict preflight with create-only and expected existing checksum semantics before any write
+- [x] Update `packages/patches/README.md` for public API and local-only safety contract
 
 ---
 
@@ -96,6 +96,7 @@
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
 | R001 | plan | 1 | REVISE → APPROVE | `.reviews/R001-plan-step1.md` |
+| R003 | plan | 2 | APPROVE | `.reviews/R003-plan-step2.md` |
 
 ---
 
@@ -129,3 +130,4 @@ TP-021 supersedes skipped TP-016. Goal: close release blocker with concrete test
 R001 suggestions: define exact payload size/binary policy; decide apply-log implementation or explicit deferral/doc update; include help coverage for patch commands.
 | 2026-05-26 18:48 | Review R001 | plan Step 1: REVISE |
 | 2026-05-26 18:50 | Review R002 | plan Step 1: APPROVE |
+| 2026-05-26 18:51 | Review R003 | plan Step 2: APPROVE |
