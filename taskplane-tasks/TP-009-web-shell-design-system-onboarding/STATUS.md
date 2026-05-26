@@ -1,6 +1,6 @@
 # TP-009: Web Shell, Design System, And Onboarding Dashboard — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
@@ -32,13 +32,12 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Create web app shell, navigation, routes, and dashboard layout
-- [ ] Implement design tokens and core UI components from design system
-- [ ] Add onboarding/demo screens wired to mock API contracts and UI tests
+- [ ] Implement `@khanect/ui` framework-neutral design tokens, component helpers, and tests
+- [ ] Implement `@khanect/web` shell/navigation/dashboard/onboarding contracts with UI/shared package wiring and tests
 - [ ] Run targeted tests for changed packages/apps
 
 ---
