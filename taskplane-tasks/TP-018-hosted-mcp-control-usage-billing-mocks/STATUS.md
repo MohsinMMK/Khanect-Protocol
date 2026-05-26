@@ -27,9 +27,9 @@
 - [x] Inspect current code/doc state and identify exact files to create or modify
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
-- [ ] R001: Add exact usage/billing route matrix, response contracts, and tests to plan
-- [ ] R001: Add concrete hosted publish gates, tenant isolation, and state transition behavior to plan
-- [ ] R001: Add deterministic storage/source-of-truth approach for MCP servers, usage events, billing mocks
+- [x] R001: Add exact usage/billing route matrix, response contracts, and tests to plan
+- [x] R001: Add concrete hosted publish gates, tenant isolation, and state transition behavior to plan
+- [x] R001: Add deterministic storage/source-of-truth approach for MCP servers, usage events, billing mocks
 
 ---
 
@@ -104,7 +104,9 @@ Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests
 
 Step 1 plan (2026-05-26):
 - Modify `packages/billing/src/index.ts` and `packages/billing/src/index.test.ts` to expose deterministic plan, usage event, invoice, limit, and dashboard-summary mock models. No new dependencies.
-- Add API hosted MCP mock routing in `apps/api/src/resources.ts` with tests in `apps/api/src/resources.test.ts`: `GET/POST /mcp-servers`, `GET /mcp-servers/{id}`, `POST /mcp-servers/{id}/publish`, `POST /mcp-servers/{id}/pause`, plus usage/billing reads. Keep tenant checks via source artifacts/scans/projects; no deploy/infra/runtime calls.
+- Add API hosted MCP mock routing in `apps/api/src/resources.ts` with tests in `apps/api/src/resources.test.ts`: `GET /mcp-servers`, `POST /mcp-servers`, `GET /mcp-servers/{id}`, `POST /mcp-servers/{id}/publish`, `POST /mcp-servers/{id}/pause`, `GET /mcp-servers/{id}/usage`, `GET /usage/summary`, `GET /usage/events`, and `GET /billing/subscription`. Response envelopes keep existing `{data, request_id}` / list pagination shape. Usage summary includes plan id/name, included calls, used billable calls, remaining calls, overage risk, and limit status. Usage event lists include deterministic `use_` events with outcome, billable flag, policy status, tool/server/project attribution. Billing subscription returns mock subscription/account, plan limits, billing period, invoice summary, and hosted publish entitlement. Tests cover route status, response contracts, pagination where relevant, usage limits, and billing dashboard inputs.
+- Hosted publish gate: `POST /mcp-servers` accepts same-tenant `mcp_bundle` artifact id, scopes, and optional label; draft derives project/website/workflow/readiness/version from artifact/scan. `POST /publish` stays mock-only, never provisions endpoint, and succeeds only when same-tenant server has readiness `ready_hosted`, non-empty scopes, plan allows hosted publish, and package policy marks publish allowed; otherwise returns deterministic 403 `HOSTED_MCP_NOT_ALLOWED`-style validation via existing error envelope. `POST /pause` changes active/publishing server to `paused` with `paused_at`; `GET`/list enforce tenant isolation from linked artifact/scan/project for every path.
 - Extend `apps/web/src/index.ts` and `apps/web/src/index.test.ts` with framework-neutral hosted MCP and billing dashboard view models showing publish/pause/status/usage-limit states.
-- Update `docs/05-api-auth-openapi.md` and `docs/11-gtm-monetization.md` to mark implemented mock behavior and remaining production deferrals.
+- Store/source of truth: `packages/billing` owns deterministic fixtures/helpers and pure usage aggregation/limit evaluation; `KhanectResourceApi` owns per-instance in-memory hosted MCP server map plus generated usage events tied to `project_id`, `website_id`, `workflow_id`, `artifact_id`, and `mcp_server_id`. IDs use existing `createMockId`/sequence patterns. No global mutable state. List/read paths filter by same-tenant projects accessible through source artifacts/scans; cross-user reads return 404. Billing subscription mock is generated per owner/project from package fixtures, not persisted external state.
+- Update `docs/05-api-auth-openapi.md` and `docs/11-gtm-monetization.md` to mark implemented mock behavior and remaining production deferrals. Tests required: publish/pause/status success, blocked publish gates, tenant isolation for server/usage, usage event summary/limits, billing subscription contract, and billing/hosted dashboard view model.
 | 2026-05-26 17:11 | Review R001 | plan Step 1: REVISE |
