@@ -4,7 +4,7 @@
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 3
-**Review Counter:** 1
+**Review Counter:** 2
 **Iteration:** 1
 **Size:** L
 
@@ -28,6 +28,7 @@
 - [x] Record concise implementation plan in STATUS.md
 - [x] Defer ambiguous features with explicit blocker notes instead of guessing
 - [x] R001: Strengthen implementation plan with canonical path choice, file manifest, scripts/tests, dependency/lockfile policy, and docs guardrail
+- [ ] R002: Fix clean-tree test/build ordering so `pnpm test` cannot depend on stale or missing `dist`
 
 ---
 
@@ -109,3 +110,4 @@ Step 1 plan (R001 revised):
 - Dependency/lockfile policy: add minimal dev dependencies only (`typescript`, `@types/node`) plus workspace package links where needed; run `pnpm install --lockfile-only` or `pnpm install` as needed and commit `pnpm-lock.yaml` if generated.
 - Docs guardrail: update `docs/02-trd.md`, `docs/03-architecture.md`, and `docs/10-roadmap.md` only to align implemented foundation/path/tooling decisions and explicitly defer FastAPI/Python runtime/provider specifics; do not invent product behavior beyond existing docs.
 | 2026-05-26 11:25 | Review R001 | plan Step 1: REVISE |
+| 2026-05-26 11:26 | Review R002 | plan Step 1: REVISE |
