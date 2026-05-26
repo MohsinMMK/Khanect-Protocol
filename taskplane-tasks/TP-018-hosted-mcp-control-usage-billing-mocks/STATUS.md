@@ -1,6 +1,6 @@
 # TP-018: Hosted MCP Control Mock, Usage, And Billing Mocks — Status
 
-**Current Step:** Step 0: Preflight
+**Current Step:** Step 1: Plan concrete implementation
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
@@ -22,11 +22,11 @@
 ---
 
 ### Step 1: Plan concrete implementation
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -89,8 +89,18 @@
 
 *None*
 
+## Deferred Scope
+
+- Production hosted MCP runtime deployment, real endpoint provisioning, secret storage, OAuth client registration, Stripe/paid checkout integration, and real metering persistence are deferred; TP-018 implements deterministic in-memory mocks only per prompt constraints.
+
 ---
 
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 1 plan (2026-05-26):
+- Modify `packages/billing/src/index.ts` and `packages/billing/src/index.test.ts` to expose deterministic plan, usage event, invoice, limit, and dashboard-summary mock models. No new dependencies.
+- Add API hosted MCP mock routing in `apps/api/src/resources.ts` with tests in `apps/api/src/resources.test.ts`: `GET/POST /mcp-servers`, `GET /mcp-servers/{id}`, `POST /mcp-servers/{id}/publish`, `POST /mcp-servers/{id}/pause`, plus usage/billing reads. Keep tenant checks via source artifacts/scans/projects; no deploy/infra/runtime calls.
+- Extend `apps/web/src/index.ts` and `apps/web/src/index.test.ts` with framework-neutral hosted MCP and billing dashboard view models showing publish/pause/status/usage-limit states.
+- Update `docs/05-api-auth-openapi.md` and `docs/11-gtm-monetization.md` to mark implemented mock behavior and remaining production deferrals.
