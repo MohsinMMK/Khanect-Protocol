@@ -1270,20 +1270,17 @@ Blocked response:
 {
   "error": {
     "code": "HOSTED_MCP_NOT_ALLOWED",
-    "message": "Hosted MCP publish is not allowed for this server.",
+    "message": "Hosted MCP publish requires ready_hosted artifact readiness.",
     "details": {
-      "readiness": "ready_local",
-      "plan": "free_developer",
-      "required": ["ready_hosted", "non_empty_scopes", "hosted_publish_entitlement", "publish_allowed_policy"]
+      "readiness": "ready_local"
     },
-    "retryable": false,
-    "next_action": "Review scan report, plan entitlement, and policy gates before retrying."
+    "retryable": false
   },
   "request_id": "req_123"
 }
 ```
 
-Mock publish succeeds only when same-tenant artifact access is valid, artifact readiness is `ready_hosted`, scopes are non-empty, package policy allows publish, and plan entitlement allows another hosted server. Cross-tenant reads, publish, pause, usage, and billing requests return not found/denied through normal API error envelopes.
+Other mock publish blockers use same envelope shape with one detail object per failure, for example `{ "scopes": [] }` when scopes are empty or `{ "plan_id": "free_developer" }` when plan entitlement blocks hosted publish. Mock publish succeeds only when same-tenant artifact access is valid, artifact readiness is `ready_hosted`, scopes are non-empty, and plan entitlement allows another hosted server. Cross-tenant reads, publish, pause, usage, and billing requests return not found/denied through normal API error envelopes.
 
 ## 19. Usage, Billing, And Audit Endpoints
 

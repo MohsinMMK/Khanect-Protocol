@@ -65,7 +65,7 @@
 - [x] Discoveries/deferred work logged
 - [x] R006: Align API docs publish and usage summary samples with implemented deterministic mock response contracts
 - [x] R006: Keep Step 4 delivery status consistent while revisions remain open
-- [ ] R007: Align blocked publish docs with actual error envelope details and remove nonexistent publish policy gate
+- [x] R007: Align blocked publish docs with actual error envelope details and remove nonexistent publish policy gate
 
 ---
 
