@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { pathToFileURL } from 'node:url';
 import { runKhanectCli, type CliResult } from '@khanect/cli-core';
 
 export const CLI_DESCRIPTOR = {
@@ -26,6 +27,7 @@ export async function main(argv: readonly string[] = process.argv.slice(2)): Pro
   process.exitCode = result.exitCode;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+const invokedPath = process.argv[1];
+if (invokedPath !== undefined && import.meta.url === pathToFileURL(invokedPath).href) {
   await main();
 }

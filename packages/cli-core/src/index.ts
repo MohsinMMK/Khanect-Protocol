@@ -239,7 +239,7 @@ async function logoutOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessE
 async function whoamiOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string }): Promise<CommandOutcome> {
   const paths = resolvePaths(parsed, context);
   const session = await readJson<SessionState>(paths.sessionPath);
-  if (session === null) throw new CliError('AUTH_REQUIRED', 'Not logged in. Run khanect login.', 1);
+  if (session === null) throw authRequiredError('Not logged in. Run khanect login.');
   const project = await readJson<ProjectLinkState>(paths.projectPath);
   return {
     message: `Authenticated as ${session.user.email}`,
@@ -258,7 +258,7 @@ async function whoamiOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessE
 async function projectLinkOutcome(parsed: ParsedArgs, context: { env: NodeJS.ProcessEnv; cwd: string; now: Date }): Promise<CommandOutcome> {
   const paths = resolvePaths(parsed, context);
   const session = await readJson<SessionState>(paths.sessionPath);
-  if (session === null) throw new CliError('AUTH_REQUIRED', 'Not logged in. Run khanect login before project link.', 1);
+  if (session === null) throw authRequiredError('Not logged in. Run khanect login before project link.');
 
   const websiteInput = readStringFlag(parsed, 'website');
   if (websiteInput === undefined) throw new CliError('INVALID_ARGS', 'Missing required --website <web_id|url> flag.', 2);
@@ -369,7 +369,11 @@ function redactJson<T extends JsonValue | Record<string, unknown>>(value: T): T 
 }
 
 function redactText(value: string): string {
-  return value.replace(TOKEN_VALUE_PATTERN, REDACTED);
+  return redactUrlQuerySecrets(value).replace(TOKEN_VALUE_PATTERN, REDACTED);
+}
+
+function redactUrlQuerySecrets(value: string): string {
+  return value.replace(/([?&](?:token|secret|password|cookie|key|authorization)=)([^\s&#]+)/gi, `$1${REDACTED}`);
 }
 
 function deriveProjectId(input: string): string {
@@ -391,6 +395,10 @@ function detectFramework(repoRoot: string): string {
   if (lower.includes('next')) return 'next';
   if (lower.includes('vite')) return 'vite-react';
   return 'unknown';
+}
+
+function authRequiredError(message: string): CliError {
+  return new CliError('AUTH_REQUIRED', message, 3, { next_action: 'Run khanect login.' });
 }
 
 class CliError extends Error {

@@ -52,8 +52,9 @@ test('mock login persists redacted session with private file mode where supporte
 test('whoami requires auth then reports mock user without raw token', async () => {
   const { cwd, env } = await tempWorkspace();
   const missing = await runKhanectCli({ argv: ['whoami', '--json'], cwd, env });
-  assert.equal(missing.exitCode, 1);
+  assert.equal(missing.exitCode, 3);
   assert.match(missing.stderr, /AUTH_REQUIRED/);
+  assert.match(missing.stderr, /Run khanect login/);
 
   await runKhanectCli({ argv: ['login'], cwd, env });
   const result = await runKhanectCli({ argv: ['whoami', '--json'], cwd, env });
@@ -89,6 +90,16 @@ test('project link and unlink persist only safe repository metadata', async () =
   assert.equal(unlink.exitCode, 0);
   const doctor = await runKhanectCli({ argv: ['doctor', '--json'], cwd, env });
   assert.match(doctor.stdout, /"project_link": "missing"/);
+});
+
+test('redacts sensitive URL query parameters in JSON output', async () => {
+  const { cwd, env } = await tempWorkspace();
+  await runKhanectCli({ argv: ['login'], cwd, env });
+  const result = await runKhanectCli({ argv: ['project', 'link', '--website', 'https://app.example.test/path?token=abc123&safe=ok', '--json'], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  assert.doesNotMatch(result.stdout, /token=abc123/);
+  assert.match(result.stdout, /token=\[redacted\]/);
 });
 
 test('unsupported commands produce deterministic error code', async () => {

@@ -11,7 +11,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "lint": "pnpm --filter @khanect/cli-core build && tsc --noEmit -p tsconfig.json",
-    "test": "pnpm --filter @khanect/cli-core build && tsx --test src/**/*.test.ts",
+    "test": "pnpm --filter @khanect/cli-core build && tsc -p tsconfig.json && tsx --test src/**/*.test.ts",
     "typecheck": "pnpm --filter @khanect/cli-core build && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
