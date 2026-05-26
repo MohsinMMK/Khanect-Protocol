@@ -24,9 +24,9 @@
 ### Step 1: Plan concrete implementation
 **Status:** 🟨 In Progress
 
-- [ ] Inspect current code/doc state and identify exact files to create or modify
-- [ ] Record concise implementation plan in STATUS.md
-- [ ] Defer ambiguous features with explicit blocker notes instead of guessing
+- [x] Inspect current code/doc state and identify exact files to create or modify
+- [x] Record concise implementation plan in STATUS.md
+- [x] Defer ambiguous features with explicit blocker notes instead of guessing
 
 ---
 
@@ -87,10 +87,26 @@
 
 ## Blockers
 
-*None*
+*None blocking current mock-first implementation.*
+
+Deferred ambiguities:
+- Real analytics warehouse/instrumentation vendor, retention windows, and event export format are unspecified; implement deterministic in-memory/control-plane aggregates only.
+- Exact public support contact, incident owner rota, and canonical beta CRM demo app are unspecified; document checklist/support readiness placeholders and keep launch docs constraint-based.
+- Real admin/support audit access and immutable audit persistence are out of scope; expose same-tenant redacted mock audit event listing only.
 
 ---
 
 ## Notes
 
 Autonomy rules: no asks; mock external services; skip deploy/infra; strict tests; update docs per task.
+
+Step 1 inspection notes:
+- Modify `apps/api/src/resources.ts` and `apps/api/src/resources.test.ts` for mock analytics/audit endpoints backed by existing scan events, hosted usage events, and auth audit sink; avoid package changes unless compile forces type exports.
+- Modify `apps/web/src/index.ts` and `apps/web/src/index.test.ts` for analytics/audit/beta-launch view models using existing UI primitives and no secret-bearing payloads.
+- Modify docs: `docs/10-roadmap.md`, `docs/11-gtm-monetization.md`, `docs/12-implementation-backlog.md`; review `docs/01-prd.md`, `docs/02-trd.md`, `docs/03-architecture.md` only if behavior/scope changes beyond mock-first Phase 8 docs.
+
+Step 1 implementation plan:
+1. Add API endpoints `GET /analytics/activation`, `GET /analytics/funnel`, and `GET /audit/events` with project-scoped authorization, deterministic aggregate metrics, cursor pagination/filtering, request IDs, and redacted metadata only.
+2. Add web view-model factories for activation analytics, audit event review, and beta launch checklist/support readiness; use existing cards/badges/actions and disable unsafe/unsupported actions.
+3. Add tests covering analytics aggregation from scans/usage, tenant-safe audit filtering/redaction, UI summaries, and launch checklist completeness.
+4. Update required docs with implemented mock behavior, launch metrics/checklist/support readiness, and explicit deferred production items.
