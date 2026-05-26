@@ -1,6 +1,6 @@
 # TP-018: Hosted MCP Control Mock, Usage, And Billing Mocks — Status
 
-**Current Step:** Step 1: Plan concrete implementation
+**Current Step:** Step 2: Implement deliverables
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-05-26
 **Review Level:** 2
@@ -34,13 +34,14 @@
 ---
 
 ### Step 2: Implement deliverables
-**Status:** ⬜ Not Started
+**Status:** 🟨 In Progress
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement hosted MCP control-plane mock endpoints and UI states without deploy/infra
-- [ ] Implement usage metering and billing-plan mock models with deterministic fixtures
-- [ ] Add tests for publish/pause/status mocks, usage events, limits, and billing UI
+- [ ] Implement billing fixture/model helpers for plans, usage events, limits, subscriptions, invoices, and summaries
+- [ ] Implement API hosted MCP server mock endpoints, usage routes, billing route, gates, state transitions, and tenant isolation
+- [ ] Implement framework-neutral web hosted MCP and billing dashboard view models
+- [ ] Add tests for publish/pause/status mocks, blocked gates, tenant isolation, usage events/limits, billing subscription, and billing UI
 - [ ] Run targeted tests for changed packages/apps
 
 ---
