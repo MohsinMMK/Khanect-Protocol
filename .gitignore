@@ -9,6 +9,11 @@ coverage/
 .pi/sessions/
 
 # Taskplane runtime artifacts (machine-specific, do not commit)
+.pi/diagnostics/
+.pi/runtime/
+.pi/supervisor/
+.pi/telemetry/
+.pi/verification/
 .pi/batch-state.json
 .pi/batch-history.json
 .pi/lane-state-*
