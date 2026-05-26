@@ -42,7 +42,7 @@
 - [x] Run targeted tests for `@khanect/cli-core` and `@khanect/cli`
 - [x] R004: Fix JSON-compatible project-link result typing and package exports so built CLI resolves compiled JS
 - [x] R005: Fix built CLI entrypoint guard, AUTH_REQUIRED exit code, auth next actions, and URL query secret redaction coverage
-- [ ] R006: Sanitize persisted project-link default URLs so sensitive query params never enter `.khanect/project.json`
+- [x] R006: Sanitize persisted project-link default URLs so sensitive query params never enter `.khanect/project.json`
 
 ---
 

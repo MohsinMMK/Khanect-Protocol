@@ -100,6 +100,10 @@ test('redacts sensitive URL query parameters in JSON output', async () => {
   assert.equal(result.exitCode, 0);
   assert.doesNotMatch(result.stdout, /token=abc123/);
   assert.match(result.stdout, /token=\[redacted\]/);
+
+  const projectText = await readFile(join(cwd, '.khanect', 'project.json'), 'utf8');
+  assert.doesNotMatch(projectText, /token=abc123/);
+  assert.match(projectText, /token=(\[redacted\]|%5Bredacted%5D)/);
 });
 
 test('unsupported commands produce deterministic error code', async () => {

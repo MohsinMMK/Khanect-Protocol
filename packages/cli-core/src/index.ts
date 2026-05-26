@@ -266,7 +266,7 @@ async function projectLinkOutcome(parsed: ParsedArgs, context: { env: NodeJS.Pro
   const repoRoot = resolve(context.cwd, readStringFlag(parsed, 'repo-root') ?? '.');
   const projectId = readStringFlag(parsed, 'project') ?? deriveProjectId(websiteInput);
   const websiteId = websiteInput.startsWith('web_') ? websiteInput : deriveWebsiteId(websiteInput);
-  const defaultUrl = websiteInput.startsWith('http://') || websiteInput.startsWith('https://') ? websiteInput : null;
+  const defaultUrl = websiteInput.startsWith('http://') || websiteInput.startsWith('https://') ? sanitizeUrlForPersistence(websiteInput) : null;
   const framework = readStringFlag(parsed, 'framework') ?? detectFramework(repoRoot);
   const timestamp = context.now.toISOString();
   const link: ProjectLinkState = {
@@ -374,6 +374,18 @@ function redactText(value: string): string {
 
 function redactUrlQuerySecrets(value: string): string {
   return value.replace(/([?&](?:token|secret|password|cookie|key|authorization)=)([^\s&#]+)/gi, `$1${REDACTED}`);
+}
+
+function sanitizeUrlForPersistence(value: string): string {
+  try {
+    const url = new URL(value);
+    for (const key of Array.from(url.searchParams.keys())) {
+      if (SENSITIVE_KEY_PATTERN.test(key)) url.searchParams.set(key, REDACTED);
+    }
+    return url.toString();
+  } catch {
+    return redactUrlQuerySecrets(value);
+  }
 }
 
 function deriveProjectId(input: string): string {
