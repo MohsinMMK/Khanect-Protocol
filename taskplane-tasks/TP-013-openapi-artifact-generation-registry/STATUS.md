@@ -38,9 +38,10 @@
 
 > ⚠️ Hydrate: Expand checkboxes when entering this step based on discovered files, chosen package versions, and existing patterns.
 
-- [ ] Implement artifact registry for immutable generated outputs and preview/download metadata
-- [ ] Implement OpenAPI generator with x-khanect metadata from workflow/analyzer evidence
-- [ ] Add validation tests for OpenAPI schema, metadata, registry immutability, and API retrieval
+- [ ] Implement artifact registry for immutable generated outputs and preview/download metadata, per-API-instance injection, and workspace package dependencies
+- [ ] Implement OpenAPI generator with x-khanect metadata from workflow/analyzer evidence in existing `@khanect/generators` package
+- [ ] Implement API artifact retrieval endpoints with scan-lineage tenant authorization and no global mutable registry
+- [ ] Add validation tests for OpenAPI schema, metadata, registry immutability, API retrieval, and cross-tenant isolation
 - [ ] Run targeted tests for changed packages/apps
 
 ---
