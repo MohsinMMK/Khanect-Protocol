@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  createArtifactPreviewViewModel,
   createDashboardViewModel,
   createDemoApiContracts,
   createOnboardingSteps,
+  createReadinessReportViewModel,
   createScanProgressSummary,
   createShellRoutes,
   createWebShell,
@@ -91,4 +93,33 @@ test('scan progress summary maps API scan/events to UI actions', () => {
   assert.equal(running.events[0]?.message, 'Mapping workflow');
   assert.equal(running.nextAction.href, '/scans/scan_one');
   assert.equal(completed.nextAction.href, '/scans/scan_done/report');
+});
+
+test('artifact preview view models summarize metadata only with fallback states', () => {
+  const preview = createArtifactPreviewViewModel({ artifact_id: 'art_openapi', type: 'openapi_spec', version: 'v1', readiness: 'ready_local', summary: { path_count: 2, operation_count: 3, title: 'Contacts', raw_path: '/secret' } });
+  const fallback = createArtifactPreviewViewModel({ artifact_id: 'art_empty', type: 'logs_bundle', version: 'v1', summary: {} });
+
+  assert.equal(preview.title, 'OpenAPI v1');
+  assert.equal(preview.summaryItems.some((item) => item.value === '/secret'), false);
+  assert.equal(preview.action.href, '/artifacts/art_openapi');
+  assert.equal(fallback.emptyState?.title, 'Preview unavailable');
+});
+
+test('readiness report view model renders score, blockers, actions, and artifact previews', () => {
+  const report = createReadinessReportViewModel({
+    scan_id: 'scan_report',
+    status: 'partial',
+    score: 60,
+    max_score: 100,
+    blockers: ['verification evidence missing'],
+    warnings: ['Generative UI examples missing'],
+    next_actions: ['Resolve: verification evidence missing'],
+    artifact_previews: [{ artifact_id: 'art_report', type: 'readiness_report', version: 'v1', summary: { kind: 'readiness_report', score: 60, blocker_count: 1 } }],
+  });
+
+  assert.equal(report.scoreLabel, '60/100');
+  assert.equal(report.badge.label, 'partial');
+  assert.equal(report.blockers[0], 'verification evidence missing');
+  assert.equal(report.nextActions[0]?.href, '/scans/scan_report/report/actions/0');
+  assert.equal(report.artifactPreviews[0]?.title, 'Readiness report v1');
 });

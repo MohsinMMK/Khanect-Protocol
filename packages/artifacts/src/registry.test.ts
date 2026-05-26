@@ -31,6 +31,8 @@ test('artifact registry creates immutable versioned metadata with preview and do
 
   assert.equal((stored.metadata as { workflow: string }).workflow, 'contacts');
   assert.equal(preview.summary.path_count, 1);
+  assert.equal(preview.summary.operation_count, 0);
+  assert.equal(JSON.stringify(preview).includes('/contacts'), false);
   assert.equal((download.content as { info: { title: string } }).info.title, 'Demo');
 });
 
@@ -53,4 +55,27 @@ test('artifact registry uses MCP and generative UI content types and summaries',
   assert.equal(ui.content_type, 'application/vnd.khanect.generative-ui+json');
   assert.equal(registry.previewArtifact(mcp.id)!.summary.tool_count, 1);
   assert.equal(registry.previewArtifact(ui.id)!.summary.component_count, 1);
+});
+
+test('artifact registry summarizes readiness reports without raw evidence content', () => {
+  const registry = createArtifactRegistry();
+  const report = registry.createArtifact({
+    ...base,
+    type: 'readiness_report',
+    content: {
+      kind: 'khanect.readiness_report',
+      status: 'partial',
+      score: 60,
+      max_score: 100,
+      blockers: ['mcp_bundle missing'],
+      warnings: ['verification evidence missing'],
+      evidence: { latest_events: [{ message: 'raw event should not appear in preview' }] },
+    },
+  });
+
+  const preview = registry.previewArtifact(report.id)!;
+  assert.equal(preview.summary.kind, 'readiness_report');
+  assert.equal(preview.summary.score, 60);
+  assert.equal(preview.summary.blocker_count, 1);
+  assert.equal(JSON.stringify(preview).includes('raw event should not appear'), false);
 });

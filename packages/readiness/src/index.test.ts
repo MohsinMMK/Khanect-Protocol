@@ -1,6 +1,74 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { describeWorkspace } from './index.js';
+import { createReadinessReport, describeWorkspace, evaluateReadiness, readinessReportToArtifactContent } from './index.js';
+import type { Artifact, Scan, ScanEvent } from '@khanect/shared';
+
+const scan: Scan = {
+  id: 'scan_demo',
+  project_id: 'proj_demo',
+  website_id: 'web_demo',
+  workflow_id: 'wf_demo',
+  owner_user_id: 'usr_demo',
+  repository_id: null,
+  status: 'completed',
+  stage: 'completed',
+  readiness: 'ready_local',
+  mode: 'full',
+  priority: 'normal',
+  progress: { percent: 100 },
+  failure: null,
+  retry_count: 0,
+  source_scan_id: null,
+  worker_id: null,
+  request_id: 'req_demo',
+  metadata: {},
+  started_at: '2026-05-26T00:00:00.000Z',
+  completed_at: '2026-05-26T00:01:00.000Z',
+  created_at: '2026-05-26T00:00:00.000Z',
+  updated_at: '2026-05-26T00:01:00.000Z',
+};
+
+function artifact(type: Artifact['type'], validation: Artifact['validation_status'] = 'passed'): Artifact {
+  return {
+    id: `art_${type}` as Artifact['id'],
+    project_id: scan.project_id,
+    website_id: scan.website_id,
+    workflow_id: scan.workflow_id,
+    scan_id: scan.id,
+    owner_user_id: scan.owner_user_id,
+    type,
+    version: 'v1',
+    status: validation === 'failed' ? 'failed' : 'available',
+    validation_status: validation,
+    readiness: validation === 'passed' ? 'ready_local' : 'blocked',
+    storage_key: `mock/${type}.json`,
+    checksum: 'sha256:test',
+    size_bytes: 1,
+    content_type: 'application/json',
+    schema_version: 'v1',
+    source_artifact_id: null,
+    metadata: {},
+    created_at: '2026-05-26T00:00:00.000Z',
+    expires_at: null,
+  };
+}
+
+const verificationEvent: ScanEvent = {
+  id: 'ev_verify',
+  scan_id: scan.id,
+  project_id: scan.project_id,
+  website_id: scan.website_id,
+  workflow_id: scan.workflow_id,
+  stage: 'browser_verifying',
+  level: 'info',
+  event_type: 'browser.verification_passed',
+  message: 'Verified safe browser behavior',
+  metadata: {},
+  duration_ms: 42,
+  retry_count: 0,
+  request_id: 'req_demo',
+  created_at: '2026-05-26T00:01:00.000Z',
+};
 
 test('@khanect/readiness exposes mock-safe workspace descriptor', () => {
   const descriptor = describeWorkspace();
@@ -8,4 +76,40 @@ test('@khanect/readiness exposes mock-safe workspace descriptor', () => {
   assert.equal(descriptor.name, '@khanect/readiness');
   assert.equal(descriptor.mockSafe, true);
   assert.equal(descriptor.readiness, 'ready_local');
+});
+
+test('readiness scoring marks complete scan with core artifacts as local ready', () => {
+  const evaluation = evaluateReadiness({ scan, artifacts: [artifact('openapi_spec'), artifact('mcp_bundle'), artifact('generative_ui_examples')], events: [verificationEvent], generatedAt: '2026-05-26T00:02:00.000Z' });
+
+  assert.equal(evaluation.status, 'ready_local');
+  assert.equal(evaluation.score, 100);
+  assert.equal(evaluation.blockers.length, 0);
+  assert.equal(evaluation.gates.every((gate) => gate.status === 'passed'), true);
+});
+
+test('readiness scoring maps missing and failed evidence to blockers and actions', () => {
+  const failedScan = { ...scan, status: 'failed', stage: 'failed', readiness: 'blocked' } satisfies Scan;
+  const evaluation = evaluateReadiness({ scan: failedScan, artifacts: [artifact('openapi_spec'), artifact('mcp_bundle', 'failed')], generatedAt: '2026-05-26T00:02:00.000Z' });
+
+  assert.equal(evaluation.status, 'partial');
+  assert.ok(evaluation.score <= 69);
+  assert.ok(evaluation.blockers.some((blocker) => blocker.includes('Scan failed')));
+  assert.ok(evaluation.next_actions.some((action) => action.includes('mcp_bundle validation failed')));
+});
+
+test('readiness report serializes deterministic artifact content with refs, commands, and safe latest events', () => {
+  const secretEvent = { ...verificationEvent, message: 'Browser failed with Authorization: Bearer mock_super_secret_token' } satisfies ScanEvent;
+  const report = createReadinessReport({ scan, artifacts: [artifact('openapi_spec'), artifact('mcp_bundle')], events: [secretEvent], generatedAt: '2026-05-26T00:02:00.000Z' });
+  const content = readinessReportToArtifactContent(report);
+  const serialized = JSON.stringify(content);
+
+  assert.equal(report.kind, 'khanect.readiness_report');
+  assert.equal(report.confidence, 'high');
+  assert.equal(report.artifacts[0]?.href, '/artifacts/art_openapi_spec');
+  assert.ok(report.generated_commands.includes('khanect mcp run --scan scan_demo'));
+  assert.equal(report.evidence.artifact_counts.openapi_spec, 1);
+  assert.equal(report.evidence.latest_events[0]?.event_type, 'browser.verification_passed');
+  assert.equal(serialized.includes('mock_super_secret_token'), false);
+  assert.equal(serialized.includes('Bearer mock_'), false);
+  assert.equal(content.kind, 'khanect.readiness_report');
 });

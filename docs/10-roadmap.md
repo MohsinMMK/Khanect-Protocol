@@ -219,6 +219,11 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 - Artifact downloads require ownership and short-lived access where needed.
 - CLI can list and preview artifacts.
 
+**Current implementation note**
+
+- Mock-first packages now expose readiness report artifact payloads and metadata-only previews for OpenAPI specs, MCP bundles, generative UI examples, readiness reports, and fallback artifact types.
+- Control API mock routes expose same-tenant `GET /scans/:id/readiness`, `GET /scans/:id/report`, and artifact preview/download behavior; durable report persistence and signed download URLs remain future storage work.
+
 **Metrics**
 
 - Schema validation pass rate.
@@ -254,6 +259,11 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 - `ready_hosted` requires safe verification pass or explicit approved exception plus auth scopes, policy, audit, and hosted config gates.
 - `blocked` and `partial` include clear reason and user/system action.
 - Verification evidence is sanitized and traceable.
+
+**Current implementation note**
+
+- Deterministic readiness scoring exists for local mock evidence and uses scan completion, OpenAPI validation, MCP validation, generative UI validation, and verification-transcript/event evidence gates.
+- Reports redact raw scan event messages and include confidence labels, blockers, warnings, next actions, artifact refs, and generated local commands; real browser verification and hosted readiness enforcement remain later-phase work.
 
 **Metrics**
 

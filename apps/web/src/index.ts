@@ -1,4 +1,4 @@
-import type { ReadinessStatus, ScanStage, ScanStatus, WebsiteStatus, WorkflowStatus } from '@khanect/shared';
+import type { ArtifactType, ReadinessStatus, ScanStage, ScanStatus, WebsiteStatus, WorkflowStatus } from '@khanect/shared';
 import { createAction, createBadge, createCard, createEmptyState, type ActionViewModel, type BadgeViewModel, type CardViewModel, type EmptyStateViewModel } from '@khanect/ui';
 
 export const WEB_DESCRIPTOR = {
@@ -94,6 +94,27 @@ export interface DashboardViewModel {
   websiteCards: readonly CardViewModel[];
   workflowCards: readonly CardViewModel[];
   nextBestAction: EmptyStateViewModel;
+}
+
+export interface ArtifactPreviewViewModel {
+  artifactId: string;
+  type: ArtifactType;
+  title: string;
+  status: ReadinessStatus;
+  summaryItems: readonly { label: string; value: string }[];
+  emptyState?: EmptyStateViewModel;
+  action: ActionViewModel;
+}
+
+export interface ReadinessReportViewModel {
+  scanId: string;
+  title: string;
+  badge: BadgeViewModel;
+  scoreLabel: string;
+  blockers: readonly string[];
+  warnings: readonly string[];
+  nextActions: readonly ActionViewModel[];
+  artifactPreviews: readonly ArtifactPreviewViewModel[];
 }
 
 export interface WebShellViewModel {
@@ -306,6 +327,58 @@ export function createDemoApiContracts(): readonly DemoApiContract[] {
   ];
 }
 
+export function createArtifactPreviewViewModel(input: {
+  artifact_id: string;
+  type: ArtifactType;
+  version: string;
+  summary: Record<string, unknown>;
+  readiness?: ReadinessStatus;
+}): ArtifactPreviewViewModel {
+  const label = artifactLabel(input.type);
+  const summaryItems = Object.entries(input.summary)
+    .filter(([key, value]) => ['path_count', 'operation_count', 'tool_count', 'component_count', 'score', 'max_score', 'blocker_count', 'warning_count', 'kind', 'title'].includes(key) && value !== '' && value !== undefined)
+    .map(([key, value]) => ({ label: key.replaceAll('_', ' '), value: String(value) }));
+  const viewModel: ArtifactPreviewViewModel = {
+    artifactId: input.artifact_id,
+    type: input.type,
+    title: `${label} ${input.version}`,
+    status: input.readiness ?? 'partial',
+    summaryItems,
+    action: createAction('Open artifact', 'secondary', `/artifacts/${input.artifact_id}`),
+  };
+  if (summaryItems.length === 0) {
+    viewModel.emptyState = createEmptyState({
+      title: 'Preview unavailable',
+      description: `${label} preview metadata is not available yet. Download remains disabled until artifact is regenerated.`,
+      primaryAction: createAction('Regenerate artifact', 'secondary', `/artifacts/${input.artifact_id}/regenerate`, true),
+      iconLabel: 'Artifact preview fallback',
+    });
+  }
+  return viewModel;
+}
+
+export function createReadinessReportViewModel(input: {
+  scan_id: string;
+  status: ReadinessStatus;
+  score: number;
+  max_score: number;
+  blockers: readonly string[];
+  warnings: readonly string[];
+  next_actions: readonly string[];
+  artifact_previews?: readonly Parameters<typeof createArtifactPreviewViewModel>[0][];
+}): ReadinessReportViewModel {
+  return {
+    scanId: input.scan_id,
+    title: 'Readiness report',
+    badge: createBadge(input.status, input.status, `Readiness status: ${input.status}`),
+    scoreLabel: `${input.score}/${input.max_score}`,
+    blockers: input.blockers,
+    warnings: input.warnings,
+    nextActions: input.next_actions.map((action, index) => createAction(action, index === 0 ? 'primary' : 'secondary', `/scans/${input.scan_id}/report/actions/${index}`, input.status === 'ready_hosted')),
+    artifactPreviews: (input.artifact_previews ?? []).map((preview) => createArtifactPreviewViewModel(preview)),
+  };
+}
+
 export function createWebShell(activeRoute: ShellRouteId = 'dashboard'): WebShellViewModel {
   return {
     descriptor: WEB_DESCRIPTOR,
@@ -328,6 +401,14 @@ export function createWebShell(activeRoute: ShellRouteId = 'dashboard'): WebShel
       'Publish and hosted runtime actions stay disabled until later readiness gates exist.',
     ],
   };
+}
+
+function artifactLabel(type: ArtifactType): string {
+  if (type === 'openapi_spec') return 'OpenAPI';
+  if (type === 'mcp_bundle') return 'MCP bundle';
+  if (type === 'generative_ui_examples') return 'Generative UI';
+  if (type === 'readiness_report') return 'Readiness report';
+  return 'Artifact';
 }
 
 function stagePercent(stage: ScanStage): number {

@@ -16,6 +16,7 @@
     "@khanect/auth": "workspace:*",
     "@khanect/storage": "workspace:*",
     "@khanect/artifacts": "workspace:*",
-    "@khanect/generators": "workspace:*"
+    "@khanect/generators": "workspace:*",
+    "@khanect/readiness": "workspace:*"
   }
 }

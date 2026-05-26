@@ -530,6 +530,8 @@ Report should be structured:
 
 Report must expose confidence and limitations clearly.
 
+Current implementation note: framework-neutral web contracts expose a `ReadinessReportViewModel` with readiness badge, score label, warnings, next-action buttons, and artifact preview panels. The mock API report payload exposes confidence, artifact refs, generated commands, summary counts, and sanitized event metadata; rendered browser routes remain future app-shell work.
+
 ### 12.7 Hosted MCP page
 
 Hosted MCP page should show:
@@ -869,6 +871,8 @@ Preview anatomy:
 - warnings,
 - copy/download action,
 - CLI command where relevant.
+
+Current implementation note: artifact previews are metadata-only summaries. OpenAPI previews expose title/version/path counts, MCP bundle previews expose tool names and scopes, generative UI previews expose component counts/types, readiness report previews expose status/score/gate counts, and unknown artifacts fall back to safe summary metadata without rendering raw artifact content.
 
 Patch preview must show:
 
