@@ -104,8 +104,9 @@ export interface ApplyPatchResult {
 
 const MAX_TEXT_PAYLOAD_BYTES = 256 * 1024;
 const CHECKSUM_PATTERN = /^sha256:[a-f0-9]{64}$/;
-const PROTECTED_FILE_NAMES = new Set(['.env', '.env.local', '.env.production', '.env.development', '.npmrc', '.netrc', 'id_rsa', 'id_ed25519']);
-const PROTECTED_PATH_PREFIXES = ['.git/', 'node_modules/', '.ssh/', '.khanect/config/', '.khanect/session'];
+const PROTECTED_FILE_NAMES = new Set(['.npmrc', '.netrc', 'id_rsa', 'id_ed25519']);
+const PROTECTED_DIRECTORY_NAMES = new Set(['.git', 'node_modules', '.ssh']);
+const PROTECTED_PATHS = ['.khanect/config', '.khanect/session'];
 
 export type PatchSafetyErrorCode =
   | 'INVALID_BUNDLE'
@@ -371,8 +372,11 @@ function assertNoPathPrefixCollisions(files: NormalizedPatchFile[]): void {
 
 function assertNotProtectedPath(path: string): void {
   const lower = path.toLowerCase();
-  const base = lower.split('/').at(-1) ?? lower;
-  if (PROTECTED_FILE_NAMES.has(base) || lower.startsWith('.env.') || PROTECTED_PATH_PREFIXES.some((prefix) => lower.startsWith(prefix))) {
+  const segments = lower.split('/');
+  const base = segments.at(-1) ?? lower;
+  const targetsProtectedPath = PROTECTED_PATHS.some((protectedPath) => lower === protectedPath || lower.startsWith(`${protectedPath}/`));
+  const hasProtectedSegment = segments.some((segment) => PROTECTED_DIRECTORY_NAMES.has(segment) || segment === '.env' || segment.startsWith('.env.'));
+  if (PROTECTED_FILE_NAMES.has(base) || hasProtectedSegment || targetsProtectedPath) {
     throw new PatchSafetyError('PROTECTED_PATH', `Patch target is protected: ${path}`, { path });
   }
 }

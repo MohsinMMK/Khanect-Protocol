@@ -64,6 +64,11 @@ test('blocks absolute paths, traversal, duplicate targets, protected paths, dele
   assert.throws(() => validatePatchBundle(createBundle([createFile('src/a.ts', 'x'), createFile('src/../src/a.ts', 'y')])) , (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('a/b.txt', 'x'), createFile('a', 'y')])) , (error) => error instanceof PatchSafetyError && error.code === 'DUPLICATE_PATH');
   assert.throws(() => validatePatchBundle(createBundle([createFile('.env', 'SECRET=value')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
+  assert.throws(() => validatePatchBundle(createBundle([createFile('nested/.env.secret', 'SECRET=value')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
+  assert.throws(() => validatePatchBundle(createBundle([createFile('.git', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
+  assert.throws(() => validatePatchBundle(createBundle([createFile('.ssh', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
+  assert.throws(() => validatePatchBundle(createBundle([createFile('node_modules', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
+  assert.throws(() => validatePatchBundle(createBundle([createFile('.khanect/config', 'x')])) , (error) => error instanceof PatchSafetyError && error.code === 'PROTECTED_PATH');
   assert.throws(() => validatePatchBundle(createBundle([{ path: 'src/a.ts', operation: 'delete', checksum: hashPatchContent('') }])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSUPPORTED_OPERATION');
   assert.throws(() => validatePatchBundle(createBundle([{ ...createFile('src/a.ts', 'safe'), encoding: 'base64' }])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PAYLOAD');
   assert.throws(() => validatePatchBundle(createBundle([createFile('src/a.ts', `safe\u0000unsafe`)])) , (error) => error instanceof PatchSafetyError && error.code === 'UNSAFE_PAYLOAD');

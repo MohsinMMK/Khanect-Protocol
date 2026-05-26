@@ -59,7 +59,7 @@
 - [x] R004: Block symlink ancestor/target escapes with realpath-aware parent/root checks for create and modify writes
 - [x] R004: Add symlink escape tests plus explicit oversize payload policy test
 - [x] R005: Reject ancestor/descendant target path collisions before any write and test zero filesystem changes
-- [ ] R006: Block exact protected directories and nested `.env*` basenames with tests
+- [x] R006: Block exact protected directories and nested `.env*` basenames with tests
 
 ---
 
