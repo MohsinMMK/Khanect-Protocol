@@ -206,7 +206,7 @@ The beta should support:
 - usage and billing foundation,
 - dashboard for websites, workflows, scans, artifacts, and MCP servers.
 
-Current implementation note: the repository now includes mock-first, framework-neutral web shell contracts for dashboard navigation, website/workflow summary cards, onboarding steps, and demo API shapes in `apps/web`, backed by shared design-system helpers in `packages/ui`. It also includes metadata-only artifact preview view models and readiness report view models for OpenAPI, MCP bundle, generative UI examples, readiness reports, and unknown/fallback artifacts. Browser framework selection and rendered route integration remain future app-shell work.
+Current implementation note: the repository now includes a Vite React dashboard preview in `apps/web` backed by the shadcn monorepo UI package in `packages/ui`. The app remains mock-first, uses semantic design tokens, exposes Vite-served `/health` and `/dev-shell.json` preview routes, and includes metadata-only artifact preview and readiness report view models for OpenAPI, MCP bundle, generative UI examples, readiness reports, and unknown/fallback artifacts.
 
 ### 7.2 Out of scope for first beta
 
@@ -342,181 +342,181 @@ Priority key:
 
 ### 10.1 Account and project management
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| ACC-1 | P0 | Users can sign up, sign in, sign out, and view current identity. |
-| ACC-2 | P0 | Users can create and manage projects. |
-| ACC-3 | P0 | Users can connect one or more websites to a project. |
-| ACC-4 | P0 | System stores website URL, status, owner, timestamps, and repo linkage. |
-| ACC-5 | P1 | Users can invite collaborators when workspace model is enabled. |
-| ACC-6 | P1 | Dashboard shows website health, latest scan status, and next recommended action. |
+| ID    | Priority | Requirement                                                                      |
+| ----- | -------- | -------------------------------------------------------------------------------- |
+| ACC-1 | P0       | Users can sign up, sign in, sign out, and view current identity.                 |
+| ACC-2 | P0       | Users can create and manage projects.                                            |
+| ACC-3 | P0       | Users can connect one or more websites to a project.                             |
+| ACC-4 | P0       | System stores website URL, status, owner, timestamps, and repo linkage.          |
+| ACC-5 | P1       | Users can invite collaborators when workspace model is enabled.                  |
+| ACC-6 | P1       | Dashboard shows website health, latest scan status, and next recommended action. |
 
 ### 10.2 Website and repository connection
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| CON-1 | P0 | User can submit website URL and Khanect validates reachability. |
-| CON-2 | P0 | User can link local repo through CLI project linking. |
-| CON-3 | P0 | User can optionally connect repository metadata for scan context. |
-| CON-4 | P0 | Connection flow records auth requirements and access limitations. |
-| CON-5 | P1 | System can produce a repo fingerprint for supported frameworks. |
-| CON-6 | P1 | System flags unsupported stack patterns with clear reason and fallback guidance. |
+| ID    | Priority | Requirement                                                                      |
+| ----- | -------- | -------------------------------------------------------------------------------- |
+| CON-1 | P0       | User can submit website URL and Khanect validates reachability.                  |
+| CON-2 | P0       | User can link local repo through CLI project linking.                            |
+| CON-3 | P0       | User can optionally connect repository metadata for scan context.                |
+| CON-4 | P0       | Connection flow records auth requirements and access limitations.                |
+| CON-5 | P1       | System can produce a repo fingerprint for supported frameworks.                  |
+| CON-6 | P1       | System flags unsupported stack patterns with clear reason and fallback guidance. |
 
 ### 10.3 Guided workflow intake
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| WF-1 | P0 | User can create one workflow at a time for a website. |
-| WF-2 | P0 | Intake captures workflow name, start URL, target user goal, entity names, safe inputs, login/auth hints, forbidden actions, and success signals. |
-| WF-3 | P0 | Intake supports optional hints where discovery can infer values. |
-| WF-4 | P0 | Intake blocks or warns when safe inputs or forbidden actions are missing for risky workflows. |
-| WF-5 | P1 | Intake provides templates for common SaaS workflows such as create record, update status, lookup record, send invite, or generate report. |
-| WF-6 | P1 | Intake saves reusable safe test profiles per website. |
+| ID   | Priority | Requirement                                                                                                                                      |
+| ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| WF-1 | P0       | User can create one workflow at a time for a website.                                                                                            |
+| WF-2 | P0       | Intake captures workflow name, start URL, target user goal, entity names, safe inputs, login/auth hints, forbidden actions, and success signals. |
+| WF-3 | P0       | Intake supports optional hints where discovery can infer values.                                                                                 |
+| WF-4 | P0       | Intake blocks or warns when safe inputs or forbidden actions are missing for risky workflows.                                                    |
+| WF-5 | P1       | Intake provides templates for common SaaS workflows such as create record, update status, lookup record, send invite, or generate report.        |
+| WF-6 | P1       | Intake saves reusable safe test profiles per website.                                                                                            |
 
 ### 10.4 Scan lifecycle
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| SCAN-1 | P0 | User can start scan from dashboard or CLI. |
-| SCAN-2 | P0 | Scan status moves through deterministic states: queued, extracting, repo_analyzing, workflow_mapping, openapi_generating, mcp_generating, patch_packaging, browser_verifying, completed, failed. |
-| SCAN-3 | P0 | Scan events stream or refresh in dashboard. |
-| SCAN-4 | P0 | Scan logs are accessible through dashboard and CLI. |
-| SCAN-5 | P0 | Scan failures include stage, cause, retryability, and user next step. |
-| SCAN-6 | P1 | User can cancel active scan. |
-| SCAN-7 | P1 | User can rerun scan with changed hints. |
+| ID     | Priority | Requirement                                                                                                                                                                                      |
+| ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| SCAN-1 | P0       | User can start scan from dashboard or CLI.                                                                                                                                                       |
+| SCAN-2 | P0       | Scan status moves through deterministic states: queued, extracting, repo_analyzing, workflow_mapping, openapi_generating, mcp_generating, patch_packaging, browser_verifying, completed, failed. |
+| SCAN-3 | P0       | Scan events stream or refresh in dashboard.                                                                                                                                                      |
+| SCAN-4 | P0       | Scan logs are accessible through dashboard and CLI.                                                                                                                                              |
+| SCAN-5 | P0       | Scan failures include stage, cause, retryability, and user next step.                                                                                                                            |
+| SCAN-6 | P1       | User can cancel active scan.                                                                                                                                                                     |
+| SCAN-7 | P1       | User can rerun scan with changed hints.                                                                                                                                                          |
 
 ### 10.5 URL extraction
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| URL-1 | P0 | System extracts page structure, forms, links, labels, and relevant content from start URL. |
-| URL-2 | P0 | Extraction respects safe crawling boundaries and rate limits. |
-| URL-3 | P0 | Extraction does not perform destructive actions. |
-| URL-4 | P1 | Extraction records visual or DOM evidence for report references. |
-| URL-5 | P1 | Extraction handles authenticated sessions through approved auth wrapper where configured. |
+| ID    | Priority | Requirement                                                                                |
+| ----- | -------- | ------------------------------------------------------------------------------------------ |
+| URL-1 | P0       | System extracts page structure, forms, links, labels, and relevant content from start URL. |
+| URL-2 | P0       | Extraction respects safe crawling boundaries and rate limits.                              |
+| URL-3 | P0       | Extraction does not perform destructive actions.                                           |
+| URL-4 | P1       | Extraction records visual or DOM evidence for report references.                           |
+| URL-5 | P1       | Extraction handles authenticated sessions through approved auth wrapper where configured.  |
 
 ### 10.6 Repository analysis
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| REPO-1 | P0 | System identifies routes, API handlers, schemas, auth guards, form components, and data access patterns relevant to the workflow. |
-| REPO-2 | P0 | System links candidate UI actions to backend operations where possible. |
-| REPO-3 | P0 | System captures confidence and evidence for inferred mappings. |
-| REPO-4 | P1 | System supports common modern TypeScript web app patterns. |
-| REPO-5 | P1 | System identifies missing server-side API coverage when workflow is UI-only. |
-| REPO-6 | P1 | System recommends patch changes when source code needs exported handlers, schemas, or runtime adapters. |
+| ID     | Priority | Requirement                                                                                                                       |
+| ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| REPO-1 | P0       | System identifies routes, API handlers, schemas, auth guards, form components, and data access patterns relevant to the workflow. |
+| REPO-2 | P0       | System links candidate UI actions to backend operations where possible.                                                           |
+| REPO-3 | P0       | System captures confidence and evidence for inferred mappings.                                                                    |
+| REPO-4 | P1       | System supports common modern TypeScript web app patterns.                                                                        |
+| REPO-5 | P1       | System identifies missing server-side API coverage when workflow is UI-only.                                                      |
+| REPO-6 | P1       | System recommends patch changes when source code needs exported handlers, schemas, or runtime adapters.                           |
 
 ### 10.7 Workflow mapping
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| MAP-1 | P0 | System converts discovered UI/API behavior into workflow-level actions. |
-| MAP-2 | P0 | System avoids exposing unrelated endpoints as tools. |
-| MAP-3 | P0 | System labels inputs, outputs, auth scopes, success signals, and forbidden paths. |
-| MAP-4 | P0 | System calculates confidence per mapped action. |
-| MAP-5 | P1 | System groups low-level API calls into one high-level tool when agent usability improves. |
+| ID    | Priority | Requirement                                                                               |
+| ----- | -------- | ----------------------------------------------------------------------------------------- |
+| MAP-1 | P0       | System converts discovered UI/API behavior into workflow-level actions.                   |
+| MAP-2 | P0       | System avoids exposing unrelated endpoints as tools.                                      |
+| MAP-3 | P0       | System labels inputs, outputs, auth scopes, success signals, and forbidden paths.         |
+| MAP-4 | P0       | System calculates confidence per mapped action.                                           |
+| MAP-5 | P1       | System groups low-level API calls into one high-level tool when agent usability improves. |
 
 ### 10.8 OpenAPI generation
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| OAPI-1 | P0 | System generates valid OpenAPI 3.x operation definitions for mapped actions. |
-| OAPI-2 | P0 | OpenAPI includes operation IDs, descriptions, request schemas, response schemas, error responses, auth requirements, examples, and tags. |
-| OAPI-3 | P0 | Generated spec validates before artifact can be marked ready. |
-| OAPI-4 | P0 | Generated operation names are stable and human-reviewable. |
-| OAPI-5 | P1 | Generated spec includes x-khanect metadata for evidence, confidence, source mappings, and readiness. |
-| OAPI-6 | P1 | System can diff generated spec versions between scans. |
+| ID     | Priority | Requirement                                                                                                                              |
+| ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| OAPI-1 | P0       | System generates valid OpenAPI 3.x operation definitions for mapped actions.                                                             |
+| OAPI-2 | P0       | OpenAPI includes operation IDs, descriptions, request schemas, response schemas, error responses, auth requirements, examples, and tags. |
+| OAPI-3 | P0       | Generated spec validates before artifact can be marked ready.                                                                            |
+| OAPI-4 | P0       | Generated operation names are stable and human-reviewable.                                                                               |
+| OAPI-5 | P1       | Generated spec includes x-khanect metadata for evidence, confidence, source mappings, and readiness.                                     |
+| OAPI-6 | P1       | System can diff generated spec versions between scans.                                                                                   |
 
 ### 10.9 MCP generation
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| MCP-1 | P0 | System generates MCP tool definitions for workflow-level actions. |
-| MCP-2 | P0 | Tool names are clear, compact, namespaced, and stable. |
-| MCP-3 | P0 | Tool descriptions explain when to use the tool, required inputs, outputs, side effects, and auth scope. |
-| MCP-4 | P0 | Tool schemas are strict enough for LLM use and validation. |
-| MCP-5 | P0 | MCP output envelope supports data, UI metadata, warnings, audit references, and fallback text. |
-| MCP-6 | P0 | Generated server scaffold can run locally through CLI. |
-| MCP-7 | P1 | Generated MCP avoids tool bloat by default and flags candidates excluded from beta tool surface. |
-| MCP-8 | P1 | MCP runtime supports versioning and rollback once hosted. |
+| ID    | Priority | Requirement                                                                                             |
+| ----- | -------- | ------------------------------------------------------------------------------------------------------- |
+| MCP-1 | P0       | System generates MCP tool definitions for workflow-level actions.                                       |
+| MCP-2 | P0       | Tool names are clear, compact, namespaced, and stable.                                                  |
+| MCP-3 | P0       | Tool descriptions explain when to use the tool, required inputs, outputs, side effects, and auth scope. |
+| MCP-4 | P0       | Tool schemas are strict enough for LLM use and validation.                                              |
+| MCP-5 | P0       | MCP output envelope supports data, UI metadata, warnings, audit references, and fallback text.          |
+| MCP-6 | P0       | Generated server scaffold can run locally through CLI.                                                  |
+| MCP-7 | P1       | Generated MCP avoids tool bloat by default and flags candidates excluded from beta tool surface.        |
+| MCP-8 | P1       | MCP runtime supports versioning and rollback once hosted.                                               |
 
 ### 10.10 Generative UI metadata
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| GUI-1 | P0 | System can emit UI metadata for common response shapes such as record card, table, and confirmation. |
-| GUI-2 | P0 | UI metadata includes fallback text for clients that cannot render custom UI. |
-| GUI-3 | P0 | UI metadata never becomes the only source of truth; structured data remains accessible. |
-| GUI-4 | P1 | UI metadata follows a stable protocol compatible with generated MCP output envelope. |
-| GUI-5 | P1 | Dashboard previews generated UI examples in the report. |
+| ID    | Priority | Requirement                                                                                          |
+| ----- | -------- | ---------------------------------------------------------------------------------------------------- |
+| GUI-1 | P0       | System can emit UI metadata for common response shapes such as record card, table, and confirmation. |
+| GUI-2 | P0       | UI metadata includes fallback text for clients that cannot render custom UI.                         |
+| GUI-3 | P0       | UI metadata never becomes the only source of truth; structured data remains accessible.              |
+| GUI-4 | P1       | UI metadata follows a stable protocol compatible with generated MCP output envelope.                 |
+| GUI-5 | P1       | Dashboard previews generated UI examples in the report.                                              |
 
 ### 10.11 Patch packaging
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| PATCH-1 | P0 | System packages generated runtime files and code changes as previewable patches. |
-| PATCH-2 | P0 | CLI can preview patch before apply. |
-| PATCH-3 | P0 | CLI requires explicit confirmation before applying changes. |
-| PATCH-4 | P0 | Generated files are placed under predictable project paths. |
-| PATCH-5 | P1 | Patches include comments explaining generated code boundaries. |
-| PATCH-6 | P1 | Patch apply can detect conflicts and stop safely. |
+| ID      | Priority | Requirement                                                                      |
+| ------- | -------- | -------------------------------------------------------------------------------- |
+| PATCH-1 | P0       | System packages generated runtime files and code changes as previewable patches. |
+| PATCH-2 | P0       | CLI can preview patch before apply.                                              |
+| PATCH-3 | P0       | CLI requires explicit confirmation before applying changes.                      |
+| PATCH-4 | P0       | Generated files are placed under predictable project paths.                      |
+| PATCH-5 | P1       | Patches include comments explaining generated code boundaries.                   |
+| PATCH-6 | P1       | Patch apply can detect conflicts and stop safely.                                |
 
 ### 10.12 Browser verification and readiness
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| VER-1 | P0 | System runs safe browser verification for workflows with sufficient safe inputs. |
-| VER-2 | P0 | Verification must not execute forbidden actions. |
-| VER-3 | P0 | Verification records transcript, status, and evidence. |
-| VER-4 | P0 | Readiness can be `needs_setup`, `blocked`, `partial`, `ready_local`, or `ready_hosted`. |
-| VER-5 | P0 | Hosted publish is blocked unless readiness meets hosted threshold. |
-| VER-6 | P1 | Verification can retry transient failures with bounded attempts. |
-| VER-7 | P1 | Verification report distinguishes model uncertainty from deterministic validation failure. |
+| ID    | Priority | Requirement                                                                                |
+| ----- | -------- | ------------------------------------------------------------------------------------------ |
+| VER-1 | P0       | System runs safe browser verification for workflows with sufficient safe inputs.           |
+| VER-2 | P0       | Verification must not execute forbidden actions.                                           |
+| VER-3 | P0       | Verification records transcript, status, and evidence.                                     |
+| VER-4 | P0       | Readiness can be `needs_setup`, `blocked`, `partial`, `ready_local`, or `ready_hosted`.    |
+| VER-5 | P0       | Hosted publish is blocked unless readiness meets hosted threshold.                         |
+| VER-6 | P1       | Verification can retry transient failures with bounded attempts.                           |
+| VER-7 | P1       | Verification report distinguishes model uncertainty from deterministic validation failure. |
 
 ### 10.13 Reports
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| REP-1 | P0 | Every completed scan produces a readiness report. |
-| REP-2 | P0 | Report includes summary, status, confidence, artifacts, evidence, failures, next steps, and generated commands. |
-| REP-3 | P0 | Report links to OpenAPI, MCP bundle, patch, logs, and verification transcript. |
-| REP-4 | P0 | Report explains why readiness is not higher when blocked or partial. |
-| REP-5 | P1 | Report includes business impact estimate and recommended next workflow. |
-| REP-6 | P1 | Report can be exported or shared. |
+| ID    | Priority | Requirement                                                                                                     |
+| ----- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| REP-1 | P0       | Every completed scan produces a readiness report.                                                               |
+| REP-2 | P0       | Report includes summary, status, confidence, artifacts, evidence, failures, next steps, and generated commands. |
+| REP-3 | P0       | Report links to OpenAPI, MCP bundle, patch, logs, and verification transcript.                                  |
+| REP-4 | P0       | Report explains why readiness is not higher when blocked or partial.                                            |
+| REP-5 | P1       | Report includes business impact estimate and recommended next workflow.                                         |
+| REP-6 | P1       | Report can be exported or shared.                                                                               |
 
 ### 10.14 CLI
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| CLI-1 | P0 | CLI supports `khanect login`, `logout`, `whoami`, `doctor`, and `version`. |
-| CLI-2 | P0 | CLI supports `khanect project link`. |
-| CLI-3 | P0 | CLI supports website status and scan commands. |
-| CLI-4 | P0 | CLI supports artifact preview and OpenAPI/MCP export. |
-| CLI-5 | P0 | CLI supports `khanect patch preview` and `khanect patch apply`. |
-| CLI-6 | P0 | CLI supports `khanect mcp run` and `khanect mcp tools`. |
-| CLI-7 | P1 | CLI supports hosted publish, status, pause, and rollback. |
-| CLI-8 | P1 | CLI outputs JSON for automation and human-readable output by default. |
+| ID    | Priority | Requirement                                                                |
+| ----- | -------- | -------------------------------------------------------------------------- |
+| CLI-1 | P0       | CLI supports `khanect login`, `logout`, `whoami`, `doctor`, and `version`. |
+| CLI-2 | P0       | CLI supports `khanect project link`.                                       |
+| CLI-3 | P0       | CLI supports website status and scan commands.                             |
+| CLI-4 | P0       | CLI supports artifact preview and OpenAPI/MCP export.                      |
+| CLI-5 | P0       | CLI supports `khanect patch preview` and `khanect patch apply`.            |
+| CLI-6 | P0       | CLI supports `khanect mcp run` and `khanect mcp tools`.                    |
+| CLI-7 | P1       | CLI supports hosted publish, status, pause, and rollback.                  |
+| CLI-8 | P1       | CLI outputs JSON for automation and human-readable output by default.      |
 
 ### 10.15 Hosted MCP runtime
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| HOST-1 | P1 | User can publish qualified artifact to hosted MCP. |
-| HOST-2 | P1 | Hosted runtime enforces scopes and auth wrapper. |
-| HOST-3 | P1 | Hosted runtime records usage events and audit logs. |
-| HOST-4 | P1 | Hosted runtime exposes status and version. |
-| HOST-5 | P1 | User can pause or rollback hosted MCP. |
-| HOST-6 | P2 | Hosted runtime supports custom domains or enterprise routing. |
+| ID     | Priority | Requirement                                                   |
+| ------ | -------- | ------------------------------------------------------------- |
+| HOST-1 | P1       | User can publish qualified artifact to hosted MCP.            |
+| HOST-2 | P1       | Hosted runtime enforces scopes and auth wrapper.              |
+| HOST-3 | P1       | Hosted runtime records usage events and audit logs.           |
+| HOST-4 | P1       | Hosted runtime exposes status and version.                    |
+| HOST-5 | P1       | User can pause or rollback hosted MCP.                        |
+| HOST-6 | P2       | Hosted runtime supports custom domains or enterprise routing. |
 
 ### 10.16 Analytics and billing
 
-| ID | Priority | Requirement |
-| --- | --- | --- |
-| ANA-1 | P0 | System records scan usage and artifact generation events. |
-| ANA-2 | P1 | System records MCP tool calls, success/failure, latency, and outcome metadata. |
-| ANA-3 | P1 | Dashboard shows workflow readiness, agent actions, failure rate, and hosted usage. |
-| ANA-4 | P1 | Billing account tracks plan, limits, usage, and hosted availability. |
-| ANA-5 | P2 | Analytics supports customer-level business outcome reporting. |
+| ID    | Priority | Requirement                                                                        |
+| ----- | -------- | ---------------------------------------------------------------------------------- |
+| ANA-1 | P0       | System records scan usage and artifact generation events.                          |
+| ANA-2 | P1       | System records MCP tool calls, success/failure, latency, and outcome metadata.     |
+| ANA-3 | P1       | Dashboard shows workflow readiness, agent actions, failure rate, and hosted usage. |
+| ANA-4 | P1       | Billing account tracks plan, limits, usage, and hosted availability.               |
+| ANA-5 | P2       | Analytics supports customer-level business outcome reporting.                      |
 
 ## 11. AI, Evaluation, and Generation Requirements
 
@@ -535,15 +535,15 @@ Because Khanect uses AI-assisted discovery and generation, requirements must inc
 
 Each scan should evaluate:
 
-| Dimension | Meaning | Minimum beta expectation |
-| --- | --- | --- |
-| Source evidence | Is there code/UI proof for mapped workflow? | Evidence exists for every ready action. |
-| Schema validity | Do OpenAPI/MCP schemas validate? | Required for `ready_local`. |
-| Tool usability | Can an LLM understand when/how to call tool? | Clear name, description, strict input schema. |
-| Safety | Are forbidden actions and destructive paths avoided? | Required for any ready status. |
-| Auth fit | Are scopes and auth wrapper requirements identified? | Required for `ready_hosted`. |
-| Browser proof | Did safe verification pass or explain why not? | Required for `ready_hosted`; preferred for `ready_local`. |
-| Patch quality | Are changes previewable and reversible? | Required before patch apply. |
+| Dimension       | Meaning                                              | Minimum beta expectation                                  |
+| --------------- | ---------------------------------------------------- | --------------------------------------------------------- |
+| Source evidence | Is there code/UI proof for mapped workflow?          | Evidence exists for every ready action.                   |
+| Schema validity | Do OpenAPI/MCP schemas validate?                     | Required for `ready_local`.                               |
+| Tool usability  | Can an LLM understand when/how to call tool?         | Clear name, description, strict input schema.             |
+| Safety          | Are forbidden actions and destructive paths avoided? | Required for any ready status.                            |
+| Auth fit        | Are scopes and auth wrapper requirements identified? | Required for `ready_hosted`.                              |
+| Browser proof   | Did safe verification pass or explain why not?       | Required for `ready_hosted`; preferred for `ready_local`. |
+| Patch quality   | Are changes previewable and reversible?              | Required before patch apply.                              |
 
 Current implementation note: `packages/readiness` computes deterministic mock-first readiness from scan status, validated artifacts, verification evidence, and redacted scan event metadata. `GET /scans/:id/readiness` returns score/status/gates/blockers/warnings/next actions; `GET /scans/:id/report` returns a report artifact payload with confidence, artifact refs, generated commands, summary counts, and redacted latest events. Hosted publish gates, durable report persistence, and real browser verification adapters remain later-phase work.
 
@@ -704,35 +704,35 @@ This is stronger than connected websites alone because it measures real agent-re
 
 ### 15.2 Activation metrics
 
-| Metric | Target meaning |
-| --- | --- |
-| Time to first connected website | Onboarding friction. |
-| Time to first workflow scan | Whether users understand next step. |
-| Time to first readiness report | Core product time-to-value. |
-| Time to first local MCP run | Developer activation. |
-| Workflow scan completion rate | Pipeline reliability and user setup quality. |
-| Patch preview-to-apply rate | Trust in generated changes. |
+| Metric                          | Target meaning                               |
+| ------------------------------- | -------------------------------------------- |
+| Time to first connected website | Onboarding friction.                         |
+| Time to first workflow scan     | Whether users understand next step.          |
+| Time to first readiness report  | Core product time-to-value.                  |
+| Time to first local MCP run     | Developer activation.                        |
+| Workflow scan completion rate   | Pipeline reliability and user setup quality. |
+| Patch preview-to-apply rate     | Trust in generated changes.                  |
 
 ### 15.3 Quality metrics
 
-| Metric | Target meaning |
-| --- | --- |
-| Workflow readiness rate | Percentage of scans reaching `ready_local` or better. |
-| Hosted readiness rate | Percentage of scans eligible for hosted publish. |
-| Verification pass rate | Safety and generation quality. |
-| Failure recovery rate | Whether retries and guidance unblock users. |
-| Schema validation pass rate | OpenAPI/MCP generation quality. |
-| Tool selection quality | Whether generated tool set is small and understandable. |
+| Metric                      | Target meaning                                          |
+| --------------------------- | ------------------------------------------------------- |
+| Workflow readiness rate     | Percentage of scans reaching `ready_local` or better.   |
+| Hosted readiness rate       | Percentage of scans eligible for hosted publish.        |
+| Verification pass rate      | Safety and generation quality.                          |
+| Failure recovery rate       | Whether retries and guidance unblock users.             |
+| Schema validation pass rate | OpenAPI/MCP generation quality.                         |
+| Tool selection quality      | Whether generated tool set is small and understandable. |
 
 ### 15.4 Business metrics
 
-| Metric | Target meaning |
-| --- | --- |
-| Hosted publish conversion | Local-to-paid conversion. |
-| Successful agent actions | Real usage and business value. |
-| Agent action failure rate | Runtime reliability. |
-| Usage expansion per website | Retention and expansion. |
-| Free-to-Pro conversion | Monetization effectiveness. |
+| Metric                      | Target meaning                 |
+| --------------------------- | ------------------------------ |
+| Hosted publish conversion   | Local-to-paid conversion.      |
+| Successful agent actions    | Real usage and business value. |
+| Agent action failure rate   | Runtime reliability.           |
+| Usage expansion per website | Retention and expansion.       |
+| Free-to-Pro conversion      | Monetization effectiveness.    |
 
 ## 16. Acceptance Criteria
 

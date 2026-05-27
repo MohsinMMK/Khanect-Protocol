@@ -17,41 +17,41 @@ The roadmap guides sequencing and launch decisions. Detailed story/task breakdow
 
 ## 2. Roadmap Principles
 
-| Principle | Roadmap impact |
-| --- | --- |
-| One safe vertical slice first | Optimize for one credible CRM-style workflow from scan to local MCP before broad framework coverage. |
-| Local before hosted | Users must preview artifacts, apply patches, and run MCP locally before hosted publish. |
-| Evidence before readiness | Readiness depends on schemas, source evidence, verification, confidence, and clear blocked reasons. |
-| Hosted equals higher bar | Hosted MCP requires auth scopes, policy gates, audit, usage metering, pause/rollback, and billing controls. |
+| Principle                       | Roadmap impact                                                                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| One safe vertical slice first   | Optimize for one credible CRM-style workflow from scan to local MCP before broad framework coverage.                                   |
+| Local before hosted             | Users must preview artifacts, apply patches, and run MCP locally before hosted publish.                                                |
+| Evidence before readiness       | Readiness depends on schemas, source evidence, verification, confidence, and clear blocked reasons.                                    |
+| Hosted equals higher bar        | Hosted MCP requires auth scopes, policy gates, audit, usage metering, pause/rollback, and billing controls.                            |
 | Security gates are launch gates | No beta launch without tenant isolation, secret redaction, non-destructive verification, support traceability, and incident readiness. |
-| Roadmap, not backlog | Phases define goals, gates, dependencies, metrics, and risks; backlog owns task-level implementation. |
+| Roadmap, not backlog            | Phases define goals, gates, dependencies, metrics, and risks; backlog owns task-level implementation.                                  |
 
 ## 3. Canonical Readiness Model
 
 Roadmap phases must use these readiness statuses consistently across dashboard, CLI, API, data model, reports, MCP manifests, and hosted publish gates.
 
-| Status | Meaning | User-facing next action |
-| --- | --- | --- |
-| `needs_setup` | Required repo, auth, safe inputs, or workflow hints are missing. | Complete setup step shown in dashboard/CLI. |
-| `blocked` | Non-retryable issue prevents progress until user/system changes something. | Fix explicit blocker with request ID and recovery path. |
-| `partial` | Some artifacts or evidence exist, but readiness gates are incomplete. | Review missing evidence, rerun scan, or add auth/safe inputs. |
-| `ready_local` | Valid artifacts can be inspected, patched, and run locally. | Preview/apply patch and run local MCP. |
-| `ready_hosted` | Hosted publish gates pass. | Publish, monitor, pause, or roll back hosted MCP. |
+| Status         | Meaning                                                                    | User-facing next action                                       |
+| -------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `needs_setup`  | Required repo, auth, safe inputs, or workflow hints are missing.           | Complete setup step shown in dashboard/CLI.                   |
+| `blocked`      | Non-retryable issue prevents progress until user/system changes something. | Fix explicit blocker with request ID and recovery path.       |
+| `partial`      | Some artifacts or evidence exist, but readiness gates are incomplete.      | Review missing evidence, rerun scan, or add auth/safe inputs. |
+| `ready_local`  | Valid artifacts can be inspected, patched, and run locally.                | Preview/apply patch and run local MCP.                        |
+| `ready_hosted` | Hosted publish gates pass.                                                 | Publish, monitor, pause, or roll back hosted MCP.             |
 
 ## 4. Phase Overview
 
-| Phase | Name | Primary owner/areas | Goal | Exit gate |
-| --- | --- | --- | --- | --- |
-| 0 | Documentation and foundation | Product, Eng, Security, Design, GTM | Align product, architecture, API, data, security, design, GTM, and backlog. | Docs agree on beta story, readiness model, launch gates, and implementation sequence. |
-| 1 | SaaS shell and data/security baseline | Frontend, Backend, Data, Security | Authenticated dashboard, API skeleton, data model, ownership, audit foundation. | User can sign in, create/connect website, see status, and authorization/RLS checks exist. |
-| 2 | CLI and project linking | CLI, Backend, Security | Install/login/link repo and expose website/project status without leaking secrets. | CLI can authenticate, link local repo, show status, and store safe project metadata. |
-| 3 | Workflow scan and evidence MVP | Product, Worker, Backend, Frontend | Guided workflow intake, scan lifecycle, events, URL/repo evidence, failure states. | One CRM-like workflow produces visible scan progress and actionable report skeleton. |
-| 4 | Artifact generation and reports | Worker, API, CLI, Design | Generate validated OpenAPI, MCP bundle, generative UI metadata, patch package, artifact previews, and report. | Artifacts are versioned, downloadable with authz, previewable, and schema-valid or clearly failed. |
-| 5 | Browser verification and readiness | Worker, Security, Frontend | Run non-destructive browser verification and compute readiness/confidence. | Reports distinguish `needs_setup`, `blocked`, `partial`, `ready_local`, and `ready_hosted` with evidence. |
-| 6 | Local MCP and patch apply | CLI, Runtime, Developer Experience | Preview/apply generated patch, run local MCP, inspect tools/logs. | User can run generated tools locally and understand schemas, responses, and logs. |
-| 7 | Hosted MCP, billing, usage, audit | Runtime, Backend, Security, Billing/Ops | Publish/pause/rollback hosted MCP with scopes, policy gates, metering, billing, and audit. | Hosted calls are gated, metered, auditable, rate-limited, pausable, and plan-controlled. |
-| 8 | Beta launch readiness | Product, Eng, Security, Support, GTM | Prepare external beta with docs, onboarding, analytics, support, security review, and feedback loop. | Launch gates pass and beta story repeats in staging/production-like conditions. |
-| 9 | Post-beta expansion | Product, Platform, Sales/CS | Expand integrations, teams, enterprise controls, marketplace, and compliance evidence. | Expansion decisions are driven by beta metrics and support patterns. |
+| Phase | Name                                  | Primary owner/areas                     | Goal                                                                                                          | Exit gate                                                                                                 |
+| ----- | ------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 0     | Documentation and foundation          | Product, Eng, Security, Design, GTM     | Align product, architecture, API, data, security, design, GTM, and backlog.                                   | Docs agree on beta story, readiness model, launch gates, and implementation sequence.                     |
+| 1     | SaaS shell and data/security baseline | Frontend, Backend, Data, Security       | Authenticated dashboard, API skeleton, data model, ownership, audit foundation.                               | User can sign in, create/connect website, see status, and authorization/RLS checks exist.                 |
+| 2     | CLI and project linking               | CLI, Backend, Security                  | Install/login/link repo and expose website/project status without leaking secrets.                            | CLI can authenticate, link local repo, show status, and store safe project metadata.                      |
+| 3     | Workflow scan and evidence MVP        | Product, Worker, Backend, Frontend      | Guided workflow intake, scan lifecycle, events, URL/repo evidence, failure states.                            | One CRM-like workflow produces visible scan progress and actionable report skeleton.                      |
+| 4     | Artifact generation and reports       | Worker, API, CLI, Design                | Generate validated OpenAPI, MCP bundle, generative UI metadata, patch package, artifact previews, and report. | Artifacts are versioned, downloadable with authz, previewable, and schema-valid or clearly failed.        |
+| 5     | Browser verification and readiness    | Worker, Security, Frontend              | Run non-destructive browser verification and compute readiness/confidence.                                    | Reports distinguish `needs_setup`, `blocked`, `partial`, `ready_local`, and `ready_hosted` with evidence. |
+| 6     | Local MCP and patch apply             | CLI, Runtime, Developer Experience      | Preview/apply generated patch, run local MCP, inspect tools/logs.                                             | User can run generated tools locally and understand schemas, responses, and logs.                         |
+| 7     | Hosted MCP, billing, usage, audit     | Runtime, Backend, Security, Billing/Ops | Publish/pause/rollback hosted MCP with scopes, policy gates, metering, billing, and audit.                    | Hosted calls are gated, metered, auditable, rate-limited, pausable, and plan-controlled.                  |
+| 8     | Beta launch readiness                 | Product, Eng, Security, Support, GTM    | Prepare external beta with docs, onboarding, analytics, support, security review, and feedback loop.          | Launch gates pass and beta story repeats in staging/production-like conditions.                           |
+| 9     | Post-beta expansion                   | Product, Platform, Sales/CS             | Expand integrations, teams, enterprise controls, marketplace, and compliance evidence.                        | Expansion decisions are driven by beta metrics and support patterns.                                      |
 
 ## 5. Phase Details
 
@@ -64,7 +64,7 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 - PRD, TRD, architecture, CLI, API/auth/OpenAPI, MCP/generative UI, design system, data model, security/compliance, GTM, and backlog docs.
 - Agreed readiness vocabulary and launch definition.
 - Initial repo/tooling decision, including JavaScript/TypeScript Vite+ (`vp`) usage and native Python tooling where applicable.
-- Implemented pnpm TypeScript workspace foundation with mock-first app/package scaffolds, source-based smoke tests, root `lint`/`test`/`build` gates, and localhost-only `pnpm dev` API/web demo surfaces.
+- Implemented Vite+ JavaScript/TypeScript workspace foundation with mock-first app/package scaffolds, Vite+/Vitest smoke tests, root `vp install`/`vp check`/`vp test`/`vp build` gates, `vp dev apps/web` route smoke for `/`, `/health`, and `/dev-shell.json`, and a Vite React web dashboard preview.
 - Beta story definition: website connection → workflow scan → artifacts → local MCP → optional hosted MCP.
 
 **Dependencies**
@@ -397,81 +397,81 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 
 ## 6. Dependency Map
 
-| Dependency | Unblocks | Gate |
-| --- | --- | --- |
-| Product scope and beta story | All phases | Docs agree one CRM-like vertical slice is beta proof. |
-| Auth/provider and RLS baseline | CLI, scans, artifacts, hosted runtime | Cross-tenant tests pass; ownership checks enforced. |
-| Website/project resources | CLI linking and workflow intake | Website state visible and actionable. |
-| CLI auth and project link | Repo analysis, local MCP, patch apply | No secrets in project config; CLI status works. |
-| Scan evidence and events | Artifact generation and reports | Evidence refs persisted with stage/failure taxonomy. |
-| OpenAPI/MCP validation | Readiness and local MCP | Invalid schemas cannot become `ready_local`. |
-| Non-destructive browser verification | `ready_hosted` and beta trust | Verification evidence recorded and unsafe actions blocked. |
-| `ready_local` artifacts | Local MCP runtime | Patch preview/apply and local run work. |
-| Policy/audit/usage/billing controls | Hosted MCP | Hosted publish blocked until controls pass. |
-| Support docs and request IDs | Beta launch | Support can trace and recover user failures. |
+| Dependency                           | Unblocks                              | Gate                                                       |
+| ------------------------------------ | ------------------------------------- | ---------------------------------------------------------- |
+| Product scope and beta story         | All phases                            | Docs agree one CRM-like vertical slice is beta proof.      |
+| Auth/provider and RLS baseline       | CLI, scans, artifacts, hosted runtime | Cross-tenant tests pass; ownership checks enforced.        |
+| Website/project resources            | CLI linking and workflow intake       | Website state visible and actionable.                      |
+| CLI auth and project link            | Repo analysis, local MCP, patch apply | No secrets in project config; CLI status works.            |
+| Scan evidence and events             | Artifact generation and reports       | Evidence refs persisted with stage/failure taxonomy.       |
+| OpenAPI/MCP validation               | Readiness and local MCP               | Invalid schemas cannot become `ready_local`.               |
+| Non-destructive browser verification | `ready_hosted` and beta trust         | Verification evidence recorded and unsafe actions blocked. |
+| `ready_local` artifacts              | Local MCP runtime                     | Patch preview/apply and local run work.                    |
+| Policy/audit/usage/billing controls  | Hosted MCP                            | Hosted publish blocked until controls pass.                |
+| Support docs and request IDs         | Beta launch                           | Support can trace and recover user failures.               |
 
 ## 7. Readiness Gate Matrix
 
-| Gate | `needs_setup` | `blocked` | `partial` | `ready_local` | `ready_hosted` |
-| --- | --- | --- | --- | --- | --- |
-| Required setup present | No | Maybe | Yes | Yes | Yes |
-| Valid OpenAPI | No | Maybe | Maybe | Required | Required |
-| Valid MCP bundle | No | Maybe | Maybe | Required | Required |
-| Evidence refs | Missing/incomplete | Blocker evidence | Partial | Required | Required |
-| Patch preview if patch exists | Not available | Maybe blocked | Maybe | Required; local TP-021 preview/apply safety available | Required before hosted claims; local TP-021 safety available |
-| Safe verification | Not run | Failed/blocked | Partial | Preferred | Required or approved exception |
-| Auth scope model | Missing if needed | Failed if unsafe | Partial | Required if auth needed | Required |
-| Policy gate | Not ready | Blocks unsafe action | Partial warning | Local warning acceptable | Required |
-| Audit logging | Basic setup | Block reason logged | Partial | Warning acceptable | Required |
-| Hosted runtime config | Not needed | Not allowed | Not complete | Not required | Required |
-| Usage/billing controls | Not needed | Not allowed | Not complete | Not required | Required when hosted/billing enabled |
+| Gate                          | `needs_setup`      | `blocked`            | `partial`       | `ready_local`                                         | `ready_hosted`                                               |
+| ----------------------------- | ------------------ | -------------------- | --------------- | ----------------------------------------------------- | ------------------------------------------------------------ |
+| Required setup present        | No                 | Maybe                | Yes             | Yes                                                   | Yes                                                          |
+| Valid OpenAPI                 | No                 | Maybe                | Maybe           | Required                                              | Required                                                     |
+| Valid MCP bundle              | No                 | Maybe                | Maybe           | Required                                              | Required                                                     |
+| Evidence refs                 | Missing/incomplete | Blocker evidence     | Partial         | Required                                              | Required                                                     |
+| Patch preview if patch exists | Not available      | Maybe blocked        | Maybe           | Required; local TP-021 preview/apply safety available | Required before hosted claims; local TP-021 safety available |
+| Safe verification             | Not run            | Failed/blocked       | Partial         | Preferred                                             | Required or approved exception                               |
+| Auth scope model              | Missing if needed  | Failed if unsafe     | Partial         | Required if auth needed                               | Required                                                     |
+| Policy gate                   | Not ready          | Blocks unsafe action | Partial warning | Local warning acceptable                              | Required                                                     |
+| Audit logging                 | Basic setup        | Block reason logged  | Partial         | Warning acceptable                                    | Required                                                     |
+| Hosted runtime config         | Not needed         | Not allowed          | Not complete    | Not required                                          | Required                                                     |
+| Usage/billing controls        | Not needed         | Not allowed          | Not complete    | Not required                                          | Required when hosted/billing enabled                         |
 
 ## 8. Beta Launch Gates
 
-| Gate area | Required before beta |
-| --- | --- |
-| Product path | User can repeat website → workflow scan → artifacts → local MCP → optional hosted MCP story. |
-| Security | Auth works with revocation; RLS/ownership tests pass; secrets encrypted/redacted; consent captured; incident runbook exists. |
-| Artifacts | OpenAPI/MCP/patch/report artifacts are versioned, validated, authorized, and evidence-linked. |
-| Verification | Browser verification is non-destructive by default and explains blocked/partial states. |
-| Hosted runtime | Publish requires `ready_hosted`; pause/rollback/revoke work; policy gate blocks unsafe actions. |
-| Billing/usage | Hosted access is plan-controlled; usage is visible; Stripe/webhooks or selected billing path process idempotently. |
-| Observability/support | Request IDs, logs, audit events, and support workflow can trace user failures without exposing secrets. |
-| Docs/onboarding | CLI install, local MCP, artifact preview, hosted publish, troubleshooting, and known limits are documented. |
-| GTM claims | Marketing avoids SOC2/HIPAA/PCI/ISO claims until certified and presents beta constraints clearly. |
+| Gate area             | Required before beta                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Product path          | User can repeat website → workflow scan → artifacts → local MCP → optional hosted MCP story.                                 |
+| Security              | Auth works with revocation; RLS/ownership tests pass; secrets encrypted/redacted; consent captured; incident runbook exists. |
+| Artifacts             | OpenAPI/MCP/patch/report artifacts are versioned, validated, authorized, and evidence-linked.                                |
+| Verification          | Browser verification is non-destructive by default and explains blocked/partial states.                                      |
+| Hosted runtime        | Publish requires `ready_hosted`; pause/rollback/revoke work; policy gate blocks unsafe actions.                              |
+| Billing/usage         | Hosted access is plan-controlled; usage is visible; Stripe/webhooks or selected billing path process idempotently.           |
+| Observability/support | Request IDs, logs, audit events, and support workflow can trace user failures without exposing secrets.                      |
+| Docs/onboarding       | CLI install, local MCP, artifact preview, hosted publish, troubleshooting, and known limits are documented.                  |
+| GTM claims            | Marketing avoids SOC2/HIPAA/PCI/ISO claims until certified and presents beta constraints clearly.                            |
 
 ## 9. Metrics By Stage
 
-| Metric | Used by | Target meaning |
-| --- | --- | --- |
-| Active connected workflows | Product/GTM | North-star: workflows at `ready_local`/`ready_hosted` with successful local or hosted tool call. |
-| Time to first connected website | Product/Design | Onboarding friction. |
-| Time to first workflow scan | Product/Worker | Whether next action is clear. |
-| Time to first readiness report | Worker/Product | Core product time-to-value. |
-| Time to first local MCP run | CLI/DevEx | Developer activation. |
-| Workflow scan completion rate | Worker/Product | Pipeline reliability and setup quality. |
-| Schema validation pass rate | Worker/API | OpenAPI/MCP generation quality. |
-| Verification pass rate | Worker/Security | Safety and evidence quality. |
-| Readiness distribution | Product/Support | Where users get stuck: setup, blocked, partial, local, hosted. |
-| Patch preview-to-apply rate | CLI/DevEx | Trust in generated changes. |
-| Hosted publish conversion | Billing/GTM | Local-to-paid conversion. |
-| Hosted MCP call success/failure rate | Runtime/Ops | Runtime reliability. |
-| Usage expansion per website | GTM/Billing | Retention and monetization. |
-| Support tickets by failure taxonomy | Support/Product | Recovery gaps and docs gaps. |
+| Metric                               | Used by         | Target meaning                                                                                   |
+| ------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------ |
+| Active connected workflows           | Product/GTM     | North-star: workflows at `ready_local`/`ready_hosted` with successful local or hosted tool call. |
+| Time to first connected website      | Product/Design  | Onboarding friction.                                                                             |
+| Time to first workflow scan          | Product/Worker  | Whether next action is clear.                                                                    |
+| Time to first readiness report       | Worker/Product  | Core product time-to-value.                                                                      |
+| Time to first local MCP run          | CLI/DevEx       | Developer activation.                                                                            |
+| Workflow scan completion rate        | Worker/Product  | Pipeline reliability and setup quality.                                                          |
+| Schema validation pass rate          | Worker/API      | OpenAPI/MCP generation quality.                                                                  |
+| Verification pass rate               | Worker/Security | Safety and evidence quality.                                                                     |
+| Readiness distribution               | Product/Support | Where users get stuck: setup, blocked, partial, local, hosted.                                   |
+| Patch preview-to-apply rate          | CLI/DevEx       | Trust in generated changes.                                                                      |
+| Hosted publish conversion            | Billing/GTM     | Local-to-paid conversion.                                                                        |
+| Hosted MCP call success/failure rate | Runtime/Ops     | Runtime reliability.                                                                             |
+| Usage expansion per website          | GTM/Billing     | Retention and monetization.                                                                      |
+| Support tickets by failure taxonomy  | Support/Product | Recovery gaps and docs gaps.                                                                     |
 
 ## 10. Roadmap Risk Register
 
-| Risk | Impact | Mitigation | Watch metric/gate |
-| --- | --- | --- | --- |
-| Generated artifacts are plausible but wrong | Trust loss and unsafe tools | Validation, evidence refs, browser verification, human preview, confidence labels. | Schema validation pass rate; verification pass rate. |
-| Tool bloat makes agents unreliable | Poor agent outcomes | Generate workflow-level tools and suppress unrelated endpoints. | Tool selection quality; support feedback. |
-| Verification mutates production data | High safety/security incident | Safe inputs, forbidden action intake, non-destructive defaults, policy gates. | Security tests; unsafe action blocks. |
-| Repo/framework coverage too broad | Delays and noisy failures | Start narrow, detect unsupported stacks, document beta limits. | Unsupported stack rate. |
-| Hosted runtime ships before controls | Security, billing, ops risk | Block hosted behind `ready_hosted`, policy, audit, usage, pause/rollback. | Hosted launch gates. |
-| Billing usage inaccurate | Customer trust and revenue risk | Idempotent usage events/webhooks, visible usage dashboard, audit trail. | Usage reconciliation and webhook success. |
-| Setup too complex | Activation drop-off | Guided templates, CLI doctor, clear `needs_setup`, local-first path. | Time to first scan/local MCP; setup blockers. |
-| Support lacks traceability | Slow beta recovery | Request IDs, audit logs, support runbook, failure taxonomy. | Support ticket resolution time. |
-| Claims exceed readiness | Compliance/trust risk | Avoid certification claims and hosted production promises before gates/certification. | GTM review gate. |
+| Risk                                        | Impact                          | Mitigation                                                                            | Watch metric/gate                                    |
+| ------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Generated artifacts are plausible but wrong | Trust loss and unsafe tools     | Validation, evidence refs, browser verification, human preview, confidence labels.    | Schema validation pass rate; verification pass rate. |
+| Tool bloat makes agents unreliable          | Poor agent outcomes             | Generate workflow-level tools and suppress unrelated endpoints.                       | Tool selection quality; support feedback.            |
+| Verification mutates production data        | High safety/security incident   | Safe inputs, forbidden action intake, non-destructive defaults, policy gates.         | Security tests; unsafe action blocks.                |
+| Repo/framework coverage too broad           | Delays and noisy failures       | Start narrow, detect unsupported stacks, document beta limits.                        | Unsupported stack rate.                              |
+| Hosted runtime ships before controls        | Security, billing, ops risk     | Block hosted behind `ready_hosted`, policy, audit, usage, pause/rollback.             | Hosted launch gates.                                 |
+| Billing usage inaccurate                    | Customer trust and revenue risk | Idempotent usage events/webhooks, visible usage dashboard, audit trail.               | Usage reconciliation and webhook success.            |
+| Setup too complex                           | Activation drop-off             | Guided templates, CLI doctor, clear `needs_setup`, local-first path.                  | Time to first scan/local MCP; setup blockers.        |
+| Support lacks traceability                  | Slow beta recovery              | Request IDs, audit logs, support runbook, failure taxonomy.                           | Support ticket resolution time.                      |
+| Claims exceed readiness                     | Compliance/trust risk           | Avoid certification claims and hosted production promises before gates/certification. | GTM review gate.                                     |
 
 ## 11. Backlog Relationship
 
@@ -483,16 +483,16 @@ Use backlog items to execute each phase, but do not treat backlog completion alo
 
 Post-beta work should be metric-driven and start only after beta data shows where trust, activation, and usage concentrate.
 
-| Expansion area | Trigger | Examples |
-| --- | --- | --- |
-| IDE-agent integrations | Local MCP usage is healthy and support load is manageable. | Cursor/Claude/other client setup, IDE workflow templates. |
-| Team workspaces | Multiple users/accounts request shared governance. | Roles, workspace members, team audit views. |
-| Enterprise controls | Larger customers require governance. | SSO, SCIM, advanced RBAC, longer retention, security questionnaires. |
-| Sandboxed mutation verification | Non-destructive beta path proves insufficient for high-value workflows. | Isolated test envs, synthetic data fixtures, approval workflows. |
-| Broader workflow autodiscovery | CRM-like vertical slice metrics are strong. | More frameworks, more workflow templates, route clustering. |
-| MCP marketplace/distribution | Hosted runtimes show repeatable value. | Public/private tool catalogs, version channels. |
-| Compliance evidence exports | Sales/support repeatedly need artifacts. | SOC2-ready evidence exports without claiming certification. |
-| Advanced analytics | Customers need outcome reporting. | Agent outcome analytics, ROI reporting, workflow health scores. |
+| Expansion area                  | Trigger                                                                 | Examples                                                             |
+| ------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| IDE-agent integrations          | Local MCP usage is healthy and support load is manageable.              | Cursor/Claude/other client setup, IDE workflow templates.            |
+| Team workspaces                 | Multiple users/accounts request shared governance.                      | Roles, workspace members, team audit views.                          |
+| Enterprise controls             | Larger customers require governance.                                    | SSO, SCIM, advanced RBAC, longer retention, security questionnaires. |
+| Sandboxed mutation verification | Non-destructive beta path proves insufficient for high-value workflows. | Isolated test envs, synthetic data fixtures, approval workflows.     |
+| Broader workflow autodiscovery  | CRM-like vertical slice metrics are strong.                             | More frameworks, more workflow templates, route clustering.          |
+| MCP marketplace/distribution    | Hosted runtimes show repeatable value.                                  | Public/private tool catalogs, version channels.                      |
+| Compliance evidence exports     | Sales/support repeatedly need artifacts.                                | SOC2-ready evidence exports without claiming certification.          |
+| Advanced analytics              | Customers need outcome reporting.                                       | Agent outcome analytics, ROI reporting, workflow health scores.      |
 
 ## 13. Open Sequencing Questions
 

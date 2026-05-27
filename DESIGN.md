@@ -416,8 +416,8 @@ Use the preset mapping pattern:
 
 ```css
 @theme inline {
-  --font-sans: 'Outfit Variable', sans-serif;
-  --font-heading: 'Instrument Sans Variable', sans-serif;
+  --font-sans: "Outfit Variable", sans-serif;
+  --font-heading: "Instrument Sans Variable", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -487,8 +487,8 @@ Use Outfit for the default interface font and Instrument Sans for headings.
 @import "@fontsource-variable/instrument-sans";
 
 @theme inline {
-  --font-sans: 'Outfit Variable', sans-serif;
-  --font-heading: 'Instrument Sans Variable', sans-serif;
+  --font-sans: "Outfit Variable", sans-serif;
+  --font-heading: "Instrument Sans Variable", sans-serif;
 }
 ```
 
@@ -502,29 +502,29 @@ Typography rules:
 
 Recommended type scale:
 
-| Token | Size | Use |
-| --- | --- | --- |
-| `text-xs` | 12px | Badges, metadata, helper labels. |
-| `text-sm` | 14px | Tables, nav, compact controls. |
-| `text-base` | 16px | Body, forms, standard UI. |
-| `text-lg` | 18px | Panel headings. |
-| `text-xl` | 20px | Section titles. |
-| `text-2xl` | 24px | Page titles. |
-| `text-3xl` | 30px | Rare onboarding or empty-state titles. |
+| Token       | Size | Use                                    |
+| ----------- | ---- | -------------------------------------- |
+| `text-xs`   | 12px | Badges, metadata, helper labels.       |
+| `text-sm`   | 14px | Tables, nav, compact controls.         |
+| `text-base` | 16px | Body, forms, standard UI.              |
+| `text-lg`   | 18px | Panel headings.                        |
+| `text-xl`   | 20px | Section titles.                        |
+| `text-2xl`  | 24px | Page titles.                           |
+| `text-3xl`  | 30px | Rare onboarding or empty-state titles. |
 
 ## Layout And Spacing
 
 Use a 4px spacing base. Keep the product spacious but operational.
 
-| Space | Use |
-| --- | --- |
-| 4px | Icon/text gaps, tight metadata. |
-| 8px | Button internals, badge gaps, dense rows. |
-| 12px | Form groups, toolbar clusters. |
-| 16px | Standard component padding. |
-| 24px | Panel and section spacing. |
-| 32px | Page group spacing. |
-| 48px | Major layout separation. |
+| Space | Use                                       |
+| ----- | ----------------------------------------- |
+| 4px   | Icon/text gaps, tight metadata.           |
+| 8px   | Button internals, badge gaps, dense rows. |
+| 12px  | Form groups, toolbar clusters.            |
+| 16px  | Standard component padding.               |
+| 24px  | Panel and section spacing.                |
+| 32px  | Page group spacing.                       |
+| 48px  | Major layout separation.                  |
 
 Layout constraints:
 
@@ -592,10 +592,10 @@ Recommended primary navigation:
 Generate shadcn components with Base UI primitives:
 
 ```bash
-vp dlx shadcn@latest init --template vite --preset b7qSYDHIyh --base base
+pnpm dlx shadcn@latest init --template vite --preset b7qSYDHIyh --base base --monorepo
 ```
 
-This command requires Vite+ to be installed and available as `vp`.
+This command follows the official shadcn CLI package-manager form. Vite+ remains the canonical project lifecycle tool for install, dev, check, test, and build.
 
 Do not apply this command automatically in this repository unless explicitly requested. This `DESIGN.md` documents the target system; it does not initialize the frontend app.
 
@@ -802,13 +802,13 @@ Do not:
 Preset decode:
 
 ```bash
-vp dlx shadcn@latest preset decode b7qSYDHIyh --json
+pnpm dlx shadcn@latest preset decode b7qSYDHIyh --json
 ```
 
 Non-mutating component documentation lookup:
 
 ```bash
-vp dlx shadcn@latest docs button --base base --json
+pnpm dlx shadcn@latest docs button --base base --json
 ```
 
 Preset create URL:

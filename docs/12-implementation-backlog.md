@@ -17,19 +17,19 @@ Guardrails:
 
 ### 2.1 Statuses
 
-| Status | Meaning |
-| --- | --- |
-| `Planned` | In beta or pre-beta scope, not yet implemented. |
-| `Blocked` | Requires upstream decision or dependency. |
-| `Deferred` | Explicitly out of beta or later roadmap phase. |
+| Status     | Meaning                                         |
+| ---------- | ----------------------------------------------- |
+| `Planned`  | In beta or pre-beta scope, not yet implemented. |
+| `Blocked`  | Requires upstream decision or dependency.       |
+| `Deferred` | Explicitly out of beta or later roadmap phase.  |
 
 ### 2.2 Priorities
 
-| Priority | Meaning |
-| --- | --- |
-| `P0` | Required for vertical slice, security launch gate, or beta readiness. |
-| `P1` | Required for complete beta experience after first vertical slice. |
-| `P2` | Useful hardening, scale, or post-beta expansion. |
+| Priority | Meaning                                                               |
+| -------- | --------------------------------------------------------------------- |
+| `P0`     | Required for vertical slice, security launch gate, or beta readiness. |
+| `P1`     | Required for complete beta experience after first vertical slice.     |
+| `P2`     | Useful hardening, scale, or post-beta expansion.                      |
 
 ### 2.3 Task Candidate Template
 
@@ -60,17 +60,17 @@ Future Taskplane packets should preserve these fields:
 
 ## 3. Phase And Epic Map
 
-| Roadmap phase | Backlog epics | Primary source docs | Exit theme |
-| --- | --- | --- | --- |
-| 1 Core SaaS shell and baseline | E01, E02, E03 | `01`, `02`, `03`, `07`, `08`, `09` | Authenticated shell, data model, tenant isolation. |
-| 2 CLI and project linking | E04 | `04`, `05`, `08`, `09` | CLI can authenticate, link repo/website, show safe status. |
-| 3 Workflow scan and evidence MVP | E05, E06, E07, E08 | `01`, `02`, `03`, `08`, `09`, `10` | Workflow produces scan progress and evidence/report skeleton. |
-| 4 Artifact generation and reports | E09, E10, E11, E12, E13 | `05`, `06`, `07`, `08` | OpenAPI/MCP/patch/report artifacts are valid and previewable. |
-| 5 Browser verification and readiness | E14 | `02`, `06`, `09`, `10` | Non-destructive verification creates readiness evidence. |
-| 6 Local MCP runtime and patch apply | E15 | `04`, `06`, `10` | Developer can run local MCP and apply patch safely. |
-| 7 Hosted MCP, billing, usage, audit | E16, E17, E18 | `05`, `06`, `08`, `09`, `11` | Hosted calls are gated, metered, auditable, and plan-controlled. |
-| 8 Beta launch readiness | E19 | `09`, `10`, `11` | Security/support/GTM gates pass for external beta. |
-| 9 Post-beta expansion | E20 | `01`, `08`, `10`, `11` | Expansion is explicitly deferred until beta evidence exists. |
+| Roadmap phase                        | Backlog epics           | Primary source docs                | Exit theme                                                       |
+| ------------------------------------ | ----------------------- | ---------------------------------- | ---------------------------------------------------------------- |
+| 1 Core SaaS shell and baseline       | E01, E02, E03           | `01`, `02`, `03`, `07`, `08`, `09` | Authenticated shell, data model, tenant isolation.               |
+| 2 CLI and project linking            | E04                     | `04`, `05`, `08`, `09`             | CLI can authenticate, link repo/website, show safe status.       |
+| 3 Workflow scan and evidence MVP     | E05, E06, E07, E08      | `01`, `02`, `03`, `08`, `09`, `10` | Workflow produces scan progress and evidence/report skeleton.    |
+| 4 Artifact generation and reports    | E09, E10, E11, E12, E13 | `05`, `06`, `07`, `08`             | OpenAPI/MCP/patch/report artifacts are valid and previewable.    |
+| 5 Browser verification and readiness | E14                     | `02`, `06`, `09`, `10`             | Non-destructive verification creates readiness evidence.         |
+| 6 Local MCP runtime and patch apply  | E15                     | `04`, `06`, `10`                   | Developer can run local MCP and apply patch safely.              |
+| 7 Hosted MCP, billing, usage, audit  | E16, E17, E18           | `05`, `06`, `08`, `09`, `11`       | Hosted calls are gated, metered, auditable, and plan-controlled. |
+| 8 Beta launch readiness              | E19                     | `09`, `10`, `11`                   | Security/support/GTM gates pass for external beta.               |
+| 9 Post-beta expansion                | E20                     | `01`, `08`, `10`, `11`             | Expansion is explicitly deferred until beta evidence exists.     |
 
 ## 4. Detailed Epics And Task Candidates
 
@@ -78,13 +78,13 @@ Future Taskplane packets should preserve these fields:
 
 **Target outcome:** Baseline authenticated product shell for managing websites, workflows, scans, artifacts, MCP servers, usage, billing, and audit.
 
-| Field | Value |
-| --- | --- |
-| Phase | 1 Core SaaS shell and data/security baseline |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `01-prd`, `02-trd`, `03-architecture`, `07-design-system`, `10-roadmap` |
-| Dependencies | None |
+| Field        | Value                                                                   |
+| ------------ | ----------------------------------------------------------------------- |
+| Phase        | 1 Core SaaS shell and data/security baseline                            |
+| Priority     | P0                                                                      |
+| Status       | Planned                                                                 |
+| Source docs  | `01-prd`, `02-trd`, `03-architecture`, `07-design-system`, `10-roadmap` |
+| Dependencies | None                                                                    |
 
 Task candidates:
 
@@ -92,12 +92,12 @@ Task candidates:
    - Inputs: design tokens and navigation requirements.
    - Outputs: Vite+ React/TypeScript app shell, protected route placeholders, layout primitives.
    - Acceptance criteria: authenticated shell includes dashboard, websites, workflows, scans, artifacts, MCP servers, billing, audit/settings navigation.
-   - Verification gates: frontend build/check, route smoke tests, accessibility smoke pass.
+   - Verification gates: `vp install`, `vp check`, `vp test`, `vp build`, plus route smoke for `vp dev apps/web` at `/`, `/health`, and `/dev-shell.json`.
 2. **Implement design-system foundation**
    - Inputs: root `DESIGN.md`, `docs/07-design-system.md`.
    - Outputs: shadcn/Base UI primitives, semantic Tailwind tokens, Hugeicons, fonts, status badges.
    - Acceptance criteria: readiness/status/risk colors use tokens; no raw custom color scatter.
-   - Verification gates: component stories or screenshots, lint/check, dark/light token review.
+   - Verification gates: `vp check`, `vp test`, `vp build`, package-local UI tests when `packages/ui` is touched, and dark/light token review.
 3. **Create dashboard home and empty states**
    - Inputs: PRD personas and design empty-state copy.
    - Outputs: dashboard cards for connected websites, workflows, readiness, hosted usage, blockers.
@@ -108,13 +108,13 @@ Task candidates:
 
 **Target outcome:** Core relational model exists with tenant ownership, lifecycle statuses, immutable artifact lineage, and future workspace path.
 
-| Field | Value |
-| --- | --- |
-| Phase | 1 Core SaaS shell and data/security baseline |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `08-data-model`, `05-api-auth-openapi`, `09-security-compliance` |
-| Dependencies | E01 shell/tooling choices |
+| Field        | Value                                                            |
+| ------------ | ---------------------------------------------------------------- |
+| Phase        | 1 Core SaaS shell and data/security baseline                     |
+| Priority     | P0                                                               |
+| Status       | Planned                                                          |
+| Source docs  | `08-data-model`, `05-api-auth-openapi`, `09-security-compliance` |
+| Dependencies | E01 shell/tooling choices                                        |
 
 Task candidates:
 
@@ -135,13 +135,13 @@ Task candidates:
 
 **Target outcome:** Control API exposes predictable authenticated resources with request IDs, error envelope, object authorization, redaction, and audit hooks.
 
-| Field | Value |
-| --- | --- |
-| Phase | 1 Core SaaS shell and data/security baseline |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `05-api-auth-openapi`, `08-data-model`, `09-security-compliance` |
-| Dependencies | E02 schema baseline |
+| Field        | Value                                                            |
+| ------------ | ---------------------------------------------------------------- |
+| Phase        | 1 Core SaaS shell and data/security baseline                     |
+| Priority     | P0                                                               |
+| Status       | Planned                                                          |
+| Source docs  | `05-api-auth-openapi`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E02 schema baseline                                              |
 
 Task candidates:
 
@@ -166,13 +166,13 @@ Task candidates:
 
 **Target outcome:** Developer can install CLI, authenticate, link local repo/website, inspect status, and receive stable text/JSON output without leaking secrets.
 
-| Field | Value |
-| --- | --- |
-| Phase | 2 CLI and project linking |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `04-cli-and-installation`, `05-api-auth-openapi`, `08-data-model`, `09-security-compliance` |
-| Dependencies | E03 auth/API foundation |
+| Field        | Value                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| Phase        | 2 CLI and project linking                                                                   |
+| Priority     | P0                                                                                          |
+| Status       | Planned                                                                                     |
+| Source docs  | `04-cli-and-installation`, `05-api-auth-openapi`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E03 auth/API foundation                                                                     |
 
 Task candidates:
 
@@ -197,13 +197,13 @@ Task candidates:
 
 **Target outcome:** SaaS target websites and repository linkages can be created, reviewed, scoped, and audited through UI, API, and CLI.
 
-| Field | Value |
-| --- | --- |
-| Phase | 3 Workflow scan and evidence MVP |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `01-prd`, `03-architecture`, `04-cli-and-installation`, `08-data-model`, `09-security-compliance` |
-| Dependencies | E02, E03, E04 |
+| Field        | Value                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| Phase        | 3 Workflow scan and evidence MVP                                                                  |
+| Priority     | P0                                                                                                |
+| Status       | Planned                                                                                           |
+| Source docs  | `01-prd`, `03-architecture`, `04-cli-and-installation`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E02, E03, E04                                                                                     |
 
 Task candidates:
 
@@ -220,13 +220,13 @@ Task candidates:
 
 **Target outcome:** User can define one business workflow with safe inputs, forbidden actions, success signals, and target auth metadata.
 
-| Field | Value |
-| --- | --- |
-| Phase | 3 Workflow scan and evidence MVP |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `01-prd`, `05-api-auth-openapi`, `07-design-system`, `08-data-model`, `09-security-compliance` |
-| Dependencies | E05 website/repository resources |
+| Field        | Value                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| Phase        | 3 Workflow scan and evidence MVP                                                               |
+| Priority     | P0                                                                                             |
+| Status       | Planned                                                                                        |
+| Source docs  | `01-prd`, `05-api-auth-openapi`, `07-design-system`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E05 website/repository resources                                                               |
 
 Task candidates:
 
@@ -247,13 +247,13 @@ Task candidates:
 
 **Target outcome:** Long-running scan jobs progress through documented stages, persist events, classify failures, and expose status through UI/API/CLI.
 
-| Field | Value |
-| --- | --- |
-| Phase | 3 Workflow scan and evidence MVP |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `02-trd`, `03-architecture`, `05-api-auth-openapi`, `08-data-model`, `10-roadmap` |
-| Dependencies | E06 workflow intake |
+| Field        | Value                                                                             |
+| ------------ | --------------------------------------------------------------------------------- |
+| Phase        | 3 Workflow scan and evidence MVP                                                  |
+| Priority     | P0                                                                                |
+| Status       | Planned                                                                           |
+| Source docs  | `02-trd`, `03-architecture`, `05-api-auth-openapi`, `08-data-model`, `10-roadmap` |
+| Dependencies | E06 workflow intake                                                               |
 
 Task candidates:
 
@@ -274,13 +274,13 @@ Task candidates:
 
 **Target outcome:** Scan pipeline gathers page and repository evidence needed for workflow mapping without destructive target behavior.
 
-| Field | Value |
-| --- | --- |
-| Phase | 3 Workflow scan and evidence MVP |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `01-prd`, `02-trd`, `03-architecture`, `08-data-model`, `09-security-compliance` |
-| Dependencies | E07 scan lifecycle |
+| Field        | Value                                                                            |
+| ------------ | -------------------------------------------------------------------------------- |
+| Phase        | 3 Workflow scan and evidence MVP                                                 |
+| Priority     | P0                                                                               |
+| Status       | Planned                                                                          |
+| Source docs  | `01-prd`, `02-trd`, `03-architecture`, `08-data-model`, `09-security-compliance` |
+| Dependencies | E07 scan lifecycle                                                               |
 
 Task candidates:
 
@@ -301,13 +301,13 @@ Task candidates:
 
 **Target outcome:** Workflow scan evidence can generate a validated workflow-level OpenAPI artifact with auth, examples, and `x-khanect` metadata.
 
-| Field | Value |
-| --- | --- |
-| Phase | 4 Artifact generation and reports |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `05-api-auth-openapi`, `06-mcp-generative-ui`, `02-trd` |
-| Dependencies | E08 evidence gathering |
+| Field        | Value                                                   |
+| ------------ | ------------------------------------------------------- |
+| Phase        | 4 Artifact generation and reports                       |
+| Priority     | P0                                                      |
+| Status       | Planned                                                 |
+| Source docs  | `05-api-auth-openapi`, `06-mcp-generative-ui`, `02-trd` |
+| Dependencies | E08 evidence gathering                                  |
 
 Task candidates:
 
@@ -328,13 +328,13 @@ Task candidates:
 
 **Target outcome:** Validated OpenAPI/evidence can generate MCP tool definitions, server scaffold, manifest, scopes, side effects, and policy metadata.
 
-| Field | Value |
-| --- | --- |
-| Phase | 4 Artifact generation and reports |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `06-mcp-generative-ui`, `05-api-auth-openapi`, `09-security-compliance` |
-| Dependencies | E09 OpenAPI generation |
+| Field        | Value                                                                   |
+| ------------ | ----------------------------------------------------------------------- |
+| Phase        | 4 Artifact generation and reports                                       |
+| Priority     | P0                                                                      |
+| Status       | Planned                                                                 |
+| Source docs  | `06-mcp-generative-ui`, `05-api-auth-openapi`, `09-security-compliance` |
+| Dependencies | E09 OpenAPI generation                                                  |
 
 Task candidates:
 
@@ -355,13 +355,13 @@ Task candidates:
 
 **Target outcome:** MCP tool responses can include renderer-independent UI metadata aligned to product components and fallbacks.
 
-| Field | Value |
-| --- | --- |
-| Phase | 4 Artifact generation and reports |
-| Priority | P1 |
-| Status | Planned |
-| Source docs | `06-mcp-generative-ui`, `07-design-system` |
-| Dependencies | E10 MCP bundle generation |
+| Field        | Value                                      |
+| ------------ | ------------------------------------------ |
+| Phase        | 4 Artifact generation and reports          |
+| Priority     | P1                                         |
+| Status       | Planned                                    |
+| Source docs  | `06-mcp-generative-ui`, `07-design-system` |
+| Dependencies | E10 MCP bundle generation                  |
 
 Task candidates:
 
@@ -378,13 +378,13 @@ Task candidates:
 
 **Target outcome:** Generated files are packaged into reviewable, reversible patches that CLI can preview/apply safely.
 
-| Field | Value |
-| --- | --- |
-| Phase | 4 Artifact generation and reports; Phase 6 local apply |
-| Priority | P0 |
-| Status | Implemented locally by TP-021 — TP-016 is superseded; mock-first patch bundle validation, preview, dry-run, confirmed apply, checksum/target preflight, and CLI fixture loading are covered by full-suite tests. |
-| Source docs | `04-cli-and-installation`, `06-mcp-generative-ui`, `09-security-compliance` |
-| Dependencies | E09, E10 |
+| Field        | Value                                                                                                                                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase        | 4 Artifact generation and reports; Phase 6 local apply                                                                                                                                                           |
+| Priority     | P0                                                                                                                                                                                                               |
+| Status       | Implemented locally by TP-021 — TP-016 is superseded; mock-first patch bundle validation, preview, dry-run, confirmed apply, checksum/target preflight, and CLI fixture loading are covered by full-suite tests. |
+| Source docs  | `04-cli-and-installation`, `06-mcp-generative-ui`, `09-security-compliance`                                                                                                                                      |
+| Dependencies | E09, E10                                                                                                                                                                                                         |
 
 Task candidates:
 
@@ -401,13 +401,13 @@ Task candidates:
 
 **Target outcome:** Users can inspect executive summary, evidence, artifacts, logs, and next actions from dashboard and CLI without misleading claims.
 
-| Field | Value |
-| --- | --- |
-| Phase | 4 Artifact generation and reports |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `01-prd`, `03-architecture`, `07-design-system`, `10-roadmap` |
-| Dependencies | E07 scan events, E09/E10/E12 artifacts |
+| Field        | Value                                                         |
+| ------------ | ------------------------------------------------------------- |
+| Phase        | 4 Artifact generation and reports                             |
+| Priority     | P0                                                            |
+| Status       | Planned                                                       |
+| Source docs  | `01-prd`, `03-architecture`, `07-design-system`, `10-roadmap` |
+| Dependencies | E07 scan events, E09/E10/E12 artifacts                        |
 
 Task candidates:
 
@@ -428,13 +428,13 @@ Task candidates:
 
 **Target outcome:** Non-destructive browser checks validate workflow assumptions and produce evidence for readiness gates.
 
-| Field | Value |
-| --- | --- |
-| Phase | 5 Browser verification and readiness |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `01-prd`, `02-trd`, `03-architecture`, `09-security-compliance`, `10-roadmap` |
-| Dependencies | E08 evidence, E09/E10 generated artifacts |
+| Field        | Value                                                                         |
+| ------------ | ----------------------------------------------------------------------------- |
+| Phase        | 5 Browser verification and readiness                                          |
+| Priority     | P0                                                                            |
+| Status       | Planned                                                                       |
+| Source docs  | `01-prd`, `02-trd`, `03-architecture`, `09-security-compliance`, `10-roadmap` |
+| Dependencies | E08 evidence, E09/E10 generated artifacts                                     |
 
 Task candidates:
 
@@ -455,13 +455,13 @@ Task candidates:
 
 **Target outcome:** Developer can run generated MCP locally, inspect tools, and see sanitized logs without hosted plan.
 
-| Field | Value |
-| --- | --- |
-| Phase | 6 Local MCP runtime and patch apply |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `04-cli-and-installation`, `06-mcp-generative-ui`, `09-security-compliance` |
-| Dependencies | E10 bundle generation, E12 patch packaging, E14 `ready_local` path |
+| Field        | Value                                                                       |
+| ------------ | --------------------------------------------------------------------------- |
+| Phase        | 6 Local MCP runtime and patch apply                                         |
+| Priority     | P0                                                                          |
+| Status       | Planned                                                                     |
+| Source docs  | `04-cli-and-installation`, `06-mcp-generative-ui`, `09-security-compliance` |
+| Dependencies | E10 bundle generation, E12 patch packaging, E14 `ready_local` path          |
 
 Task candidates:
 
@@ -482,13 +482,13 @@ Task candidates:
 
 **Target outcome:** Qualified workflows can publish immutable hosted MCP versions with policy gates, scopes, pause/resume/rollback, and runtime isolation.
 
-| Field | Value |
-| --- | --- |
-| Phase | 7 Hosted MCP, billing, usage, and audit |
-| Priority | P1 |
-| Status | Planned |
-| Source docs | `02-trd`, `03-architecture`, `05-api-auth-openapi`, `06-mcp-generative-ui`, `09-security-compliance` |
-| Dependencies | E10, E14 `ready_hosted`, E17 plan gate |
+| Field        | Value                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| Phase        | 7 Hosted MCP, billing, usage, and audit                                                              |
+| Priority     | P1                                                                                                   |
+| Status       | Planned                                                                                              |
+| Source docs  | `02-trd`, `03-architecture`, `05-api-auth-openapi`, `06-mcp-generative-ui`, `09-security-compliance` |
+| Dependencies | E10, E14 `ready_hosted`, E17 plan gate                                                               |
 
 Task candidates:
 
@@ -511,13 +511,13 @@ Task candidates:
 
 **Current implementation note:** Mock control API and dashboard contracts expose activation analytics, funnel stages, hosted usage summaries, readiness distribution, and support signals from in-memory scan/audit/usage state. Real Stripe metering persistence, analytics warehouse export, and retention policy remain deferred.
 
-| Field | Value |
-| --- | --- |
-| Phase | 7 Hosted MCP, billing, usage, and audit |
-| Priority | P1 |
-| Status | Planned |
-| Source docs | `08-data-model`, `09-security-compliance`, `11-gtm-monetization` |
-| Dependencies | E03 API/audit, E16 hosted runtime |
+| Field        | Value                                                            |
+| ------------ | ---------------------------------------------------------------- |
+| Phase        | 7 Hosted MCP, billing, usage, and audit                          |
+| Priority     | P1                                                               |
+| Status       | Planned                                                          |
+| Source docs  | `08-data-model`, `09-security-compliance`, `11-gtm-monetization` |
+| Dependencies | E03 API/audit, E16 hosted runtime                                |
 
 Task candidates:
 
@@ -538,13 +538,13 @@ Task candidates:
 
 **Target outcome:** Security controls from `docs/09` are explicitly implemented, evidenced, and treated as beta launch gates.
 
-| Field | Value |
-| --- | --- |
-| Phase | 1–8 cross-cutting, required before beta launch |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `09-security-compliance`, `10-roadmap` |
-| Dependencies | E02, E03, E07, E14, E16, E17 as relevant |
+| Field        | Value                                          |
+| ------------ | ---------------------------------------------- |
+| Phase        | 1–8 cross-cutting, required before beta launch |
+| Priority     | P0                                             |
+| Status       | Planned                                        |
+| Source docs  | `09-security-compliance`, `10-roadmap`         |
+| Dependencies | E02, E03, E07, E14, E16, E17 as relevant       |
 
 Task candidates:
 
@@ -571,13 +571,13 @@ Task candidates:
 
 **Current implementation note:** Dashboard view models now render a beta launch checklist covering product path, hosted gates, docs/onboarding, support traceability, and GTM claim review. TP-021 supersedes TP-016 and closes the mock-first patch apply safety blocker with tested local bundle preview/apply controls. Current release decision remains `not_release_ready` until public support contact, incident rota, canonical CRM demo app, hosted runtime production controls, browser/SSRF sandboxing, and external launch approval evidence are complete.
 
-| Field | Value |
-| --- | --- |
-| Phase | 8 Beta launch readiness |
-| Priority | P0 |
-| Status | Planned |
-| Source docs | `10-roadmap`, `11-gtm-monetization`, `09-security-compliance` |
-| Dependencies | E01–E18 launch gates |
+| Field        | Value                                                         |
+| ------------ | ------------------------------------------------------------- |
+| Phase        | 8 Beta launch readiness                                       |
+| Priority     | P0                                                            |
+| Status       | Planned                                                       |
+| Source docs  | `10-roadmap`, `11-gtm-monetization`, `09-security-compliance` |
+| Dependencies | E01–E18 launch gates                                          |
 
 Task candidates:
 
@@ -602,13 +602,13 @@ Task candidates:
 
 **Target outcome:** Non-beta work is visible but intentionally deferred until beta evidence supports it.
 
-| Field | Value |
-| --- | --- |
-| Phase | 9 Post-beta expansion |
-| Priority | P2 |
-| Status | Deferred |
-| Source docs | `01-prd`, `08-data-model`, `10-roadmap`, `11-gtm-monetization` |
-| Dependencies | Beta metrics and support patterns |
+| Field        | Value                                                          |
+| ------------ | -------------------------------------------------------------- |
+| Phase        | 9 Post-beta expansion                                          |
+| Priority     | P2                                                             |
+| Status       | Deferred                                                       |
+| Source docs  | `01-prd`, `08-data-model`, `10-roadmap`, `11-gtm-monetization` |
+| Dependencies | Beta metrics and support patterns                              |
 
 Deferred candidates:
 
@@ -638,33 +638,33 @@ Replace mocks in order: Firecrawl extraction → repo signal analysis → browse
 
 ## 6. Verification Gates By Workstream
 
-| Workstream | Minimum gates |
-| --- | --- |
-| Frontend/design | Build/check, route smoke tests, accessibility smoke checks, token/status copy review. |
-| API/auth | OpenAPI generation, authz integration tests, error envelope tests, idempotency tests. |
-| Data/RLS | Migration tests, schema lint, cross-tenant SQL/API tests, artifact lineage tests. |
-| CLI | Command tests, JSON snapshot tests, redaction tests, fixture repo tests. |
-| Worker/scan | State-machine tests, job lease tests, retry/failure taxonomy fixtures, adapter mocks. |
-| OpenAPI/MCP | Schema validation, golden fixtures, side-effect/scope policy tests, bundle smoke tests. |
-| Patch/local runtime | Dirty-file conflict tests, rollback manifest checks, local MCP mock-client smoke tests. |
-| Browser verification | Non-destructive fixture runs, forbidden-action tests, transcript redaction, readiness gate tests. |
-| Hosted runtime | Policy gate tests, tenant spoofing tests, rate-limit tests, pause/rollback/revoke tests. |
-| Billing/usage | Stripe webhook signature/idempotency tests, usage aggregation tests, quota/rate-limit tests. |
-| Security/compliance | Canary secret scans, SSRF/private IP tests, artifact ACL tests, audit evidence, incident tabletop. |
-| GTM/beta | Staging E2E demo, support request-ID drill, claims review, beta launch checklist. |
+| Workstream           | Minimum gates                                                                                                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend/design      | `vp install`, `vp check`, `vp test`, `vp build`, `vp dev apps/web` route smoke for `/`, `/health`, `/dev-shell.json`, accessibility smoke checks, token/status copy review. |
+| API/auth             | OpenAPI generation, authz integration tests, error envelope tests, idempotency tests.                                                                                       |
+| Data/RLS             | Migration tests, schema lint, cross-tenant SQL/API tests, artifact lineage tests.                                                                                           |
+| CLI                  | Command tests, JSON snapshot tests, redaction tests, fixture repo tests.                                                                                                    |
+| Worker/scan          | State-machine tests, job lease tests, retry/failure taxonomy fixtures, adapter mocks.                                                                                       |
+| OpenAPI/MCP          | Schema validation, golden fixtures, side-effect/scope policy tests, bundle smoke tests.                                                                                     |
+| Patch/local runtime  | Dirty-file conflict tests, rollback manifest checks, local MCP mock-client smoke tests.                                                                                     |
+| Browser verification | Non-destructive fixture runs, forbidden-action tests, transcript redaction, readiness gate tests.                                                                           |
+| Hosted runtime       | Policy gate tests, tenant spoofing tests, rate-limit tests, pause/rollback/revoke tests.                                                                                    |
+| Billing/usage        | Stripe webhook signature/idempotency tests, usage aggregation tests, quota/rate-limit tests.                                                                                |
+| Security/compliance  | Canary secret scans, SSRF/private IP tests, artifact ACL tests, audit evidence, incident tabletop.                                                                          |
+| GTM/beta             | Staging E2E demo, support request-ID drill, claims review, beta launch checklist.                                                                                           |
 
 ## 7. Open Questions And Blocked Decisions
 
-| Question | Impact | Owner | Needed before |
-| --- | --- | --- | --- |
-| Which auth provider/session model ships first? | Determines API auth, dashboard session, CLI login, CSRF controls. | Engineering/Product | E03/E04 implementation. |
-| Which database/provider and migration tool ships first? | Determines RLS mechanics and migration/test strategy. | Engineering | E02 implementation. |
-| Which queue/job system ships in beta? | Determines worker leases, retries, observability, and local dev setup. | Engineering | E07 implementation. |
-| Which secret manager/KMS is available for beta? | Determines `secret_ref` adapter and rotation/revocation controls. | Engineering/Ops | E03/E06/E16. |
-| Which browser verification adapter is approved? | Determines transcript format, safety model, and CI feasibility. | Engineering/Security | E14. |
-| How much target-site auth is allowed in first beta? | Affects readiness gates, hosted eligibility, and qualification. | Product/Security | E06/E14/E16. |
-| Does first beta include real Stripe billing or gated manual plans? | Affects hosted MCP launch and pricing validation. | Product/Ops | E16/E17. |
-| What exact CRM-like demo app/workflow anchors launch? | Affects E2E fixtures, GTM assets, and support runbooks. | Product/GTM/Engineering | E19. |
+| Question                                                           | Impact                                                                 | Owner                   | Needed before           |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------- | ----------------------- | ----------------------- |
+| Which auth provider/session model ships first?                     | Determines API auth, dashboard session, CLI login, CSRF controls.      | Engineering/Product     | E03/E04 implementation. |
+| Which database/provider and migration tool ships first?            | Determines RLS mechanics and migration/test strategy.                  | Engineering             | E02 implementation.     |
+| Which queue/job system ships in beta?                              | Determines worker leases, retries, observability, and local dev setup. | Engineering             | E07 implementation.     |
+| Which secret manager/KMS is available for beta?                    | Determines `secret_ref` adapter and rotation/revocation controls.      | Engineering/Ops         | E03/E06/E16.            |
+| Which browser verification adapter is approved?                    | Determines transcript format, safety model, and CI feasibility.        | Engineering/Security    | E14.                    |
+| How much target-site auth is allowed in first beta?                | Affects readiness gates, hosted eligibility, and qualification.        | Product/Security        | E06/E14/E16.            |
+| Does first beta include real Stripe billing or gated manual plans? | Affects hosted MCP launch and pricing validation.                      | Product/Ops             | E16/E17.                |
+| What exact CRM-like demo app/workflow anchors launch?              | Affects E2E fixtures, GTM assets, and support runbooks.                | Product/GTM/Engineering | E19.                    |
 
 ## 8. Explicit Out-Of-Scope For First Beta
 

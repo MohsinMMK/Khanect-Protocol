@@ -34,13 +34,13 @@ This data model aligns with:
 
 Recommended beta storage:
 
-| Store | Data |
-| --- | --- |
-| Postgres | relational entities, metadata, statuses, ownership, audit summaries. |
-| Object storage | generated artifacts, logs bundles, transcripts, specs, patch bundles. |
-| Secret manager/KMS/Vault | target auth secrets, API tokens, session secrets, webhook secrets. |
-| Queue/job store | worker job leases and retry metadata if not modeled in Postgres. |
-| Analytics warehouse/future | aggregated usage and product analytics. |
+| Store                      | Data                                                                  |
+| -------------------------- | --------------------------------------------------------------------- |
+| Postgres                   | relational entities, metadata, statuses, ownership, audit summaries.  |
+| Object storage             | generated artifacts, logs bundles, transcripts, specs, patch bundles. |
+| Secret manager/KMS/Vault   | target auth secrets, API tokens, session secrets, webhook secrets.    |
+| Queue/job store            | worker job leases and retry metadata if not modeled in Postgres.      |
+| Analytics warehouse/future | aggregated usage and product analytics.                               |
 
 Rules:
 
@@ -61,51 +61,51 @@ Current implementation note:
 
 IDs are opaque strings with prefixes.
 
-| Prefix | Entity |
-| --- | --- |
-| `usr_` | `users` |
-| `proj_` | `projects` |
-| `web_` | `websites` |
-| `repo_` | `repositories` |
-| `wf_` | `workflows` |
-| `scan_` | `scans` |
-| `ev_` | `scan_events` |
-| `art_` | `artifacts` |
+| Prefix   | Entity              |
+| -------- | ------------------- |
+| `usr_`   | `users`             |
+| `proj_`  | `projects`          |
+| `web_`   | `websites`          |
+| `repo_`  | `repositories`      |
+| `wf_`    | `workflows`         |
+| `scan_`  | `scans`             |
+| `ev_`    | `scan_events`       |
+| `art_`   | `artifacts`         |
 | `oauth_` | `oauth_connections` |
-| `mcp_` | `mcp_servers` |
-| `use_` | `usage_events` |
-| `bill_` | `billing_accounts` |
-| `audit_` | `audit_logs` |
+| `mcp_`   | `mcp_servers`       |
+| `use_`   | `usage_events`      |
+| `bill_`  | `billing_accounts`  |
+| `audit_` | `audit_logs`        |
 
 Common columns:
 
-| Column | Type | Rule |
-| --- | --- | --- |
-| `id` | text | opaque prefixed primary key. |
-| `created_at` | timestamptz | set on insert. |
-| `updated_at` | timestamptz | update on mutation. |
+| Column       | Type                 | Rule                             |
+| ------------ | -------------------- | -------------------------------- |
+| `id`         | text                 | opaque prefixed primary key.     |
+| `created_at` | timestamptz          | set on insert.                   |
+| `updated_at` | timestamptz          | update on mutation.              |
 | `deleted_at` | timestamptz nullable | soft delete/archive when needed. |
-| `metadata` | jsonb | non-secret structured metadata. |
+| `metadata`   | jsonb                | non-secret structured metadata.  |
 
 ## 5. Entity Summary
 
-| Entity | Purpose | Owner scope |
-| --- | --- | --- |
-| `users` | Khanect accounts. | self |
-| `projects` | Product container for one SaaS app/workspace unit. | `owner_user_id` |
-| `websites` | Connected SaaS applications. | project/user |
-| `repositories` | Repo metadata and CLI linkage. | project/website |
-| `workflows` | One agent-ready business workflow. | project/website |
-| `scans` | One analysis/generation run. | project/workflow |
-| `scan_events` | Stage logs, progress, retries, warnings. | scan |
-| `artifacts` | Generated outputs and object storage metadata. | scan/project |
-| `oauth_connections` | Target-site auth wrapper metadata and secret refs. | website/project |
-| `mcp_servers` | Local/self-hosted/hosted MCP server state. | project/workflow |
-| `usage_events` | Hosted MCP traffic and outcome metering. | project/MCP server |
-| `billing_accounts` | Plan, Stripe customer/subscription state. | owner/workspace |
-| `audit_logs` | Security and operational audit trail. | project/user |
-| `workspaces` | Future multi-user account container. | workspace |
-| `workspace_members` | Future roles/membership. | workspace |
+| Entity              | Purpose                                            | Owner scope        |
+| ------------------- | -------------------------------------------------- | ------------------ |
+| `users`             | Khanect accounts.                                  | self               |
+| `projects`          | Product container for one SaaS app/workspace unit. | `owner_user_id`    |
+| `websites`          | Connected SaaS applications.                       | project/user       |
+| `repositories`      | Repo metadata and CLI linkage.                     | project/website    |
+| `workflows`         | One agent-ready business workflow.                 | project/website    |
+| `scans`             | One analysis/generation run.                       | project/workflow   |
+| `scan_events`       | Stage logs, progress, retries, warnings.           | scan               |
+| `artifacts`         | Generated outputs and object storage metadata.     | scan/project       |
+| `oauth_connections` | Target-site auth wrapper metadata and secret refs. | website/project    |
+| `mcp_servers`       | Local/self-hosted/hosted MCP server state.         | project/workflow   |
+| `usage_events`      | Hosted MCP traffic and outcome metering.           | project/MCP server |
+| `billing_accounts`  | Plan, Stripe customer/subscription state.          | owner/workspace    |
+| `audit_logs`        | Security and operational audit trail.              | project/user       |
+| `workspaces`        | Future multi-user account container.               | workspace          |
+| `workspace_members` | Future roles/membership.                           | workspace          |
 
 ## 6. Relationship Overview
 
@@ -141,35 +141,35 @@ projects → audit_logs
 
 Use these across workflows, scans, artifacts, and MCP readiness summaries:
 
-| Status | Meaning |
-| --- | --- |
-| `needs_setup` | Required setup missing. |
-| `blocked` | Cannot proceed until user/system fixes issue. |
-| `partial` | Some outputs exist, not fully ready. |
-| `ready_local` | Safe enough for local MCP/install flow. |
-| `ready_hosted` | Safe enough for hosted MCP publish/runtime. |
+| Status         | Meaning                                       |
+| -------------- | --------------------------------------------- |
+| `needs_setup`  | Required setup missing.                       |
+| `blocked`      | Cannot proceed until user/system fixes issue. |
+| `partial`      | Some outputs exist, not fully ready.          |
+| `ready_local`  | Safe enough for local MCP/install flow.       |
+| `ready_hosted` | Safe enough for hosted MCP publish/runtime.   |
 
 ### 7.2 Scan statuses
 
-| Status | Meaning |
-| --- | --- |
-| `queued` | Waiting for worker. |
-| `running` | Worker active. |
+| Status      | Meaning                                             |
+| ----------- | --------------------------------------------------- |
+| `queued`    | Waiting for worker.                                 |
+| `running`   | Worker active.                                      |
 | `completed` | Run finished. Check readiness/artifacts for result. |
-| `failed` | Run ended with error. |
-| `cancelled` | User/system cancelled. |
+| `failed`    | Run ended with error.                               |
+| `cancelled` | User/system cancelled.                              |
 
 ### 7.3 MCP server statuses
 
-| Status | Meaning |
-| --- | --- |
-| `draft` | Created but not published/running. |
-| `publishing` | Hosted deployment in progress. |
-| `active` | Runtime accepting calls. |
-| `paused` | Runtime intentionally stopped. |
-| `failed` | Runtime/deploy failed. |
+| Status        | Meaning                               |
+| ------------- | ------------------------------------- |
+| `draft`       | Created but not published/running.    |
+| `publishing`  | Hosted deployment in progress.        |
+| `active`      | Runtime accepting calls.              |
+| `paused`      | Runtime intentionally stopped.        |
+| `failed`      | Runtime/deploy failed.                |
 | `rolled_back` | Runtime reverted to previous version. |
-| `archived` | No longer active. |
+| `archived`    | No longer active.                     |
 
 ## 8. `users`
 
@@ -177,19 +177,19 @@ Khanect account identity.
 
 ### 8.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `usr_` prefixed primary key. |
-| `email` | citext/text | yes | unique canonical email. |
-| `name` | text | no | display name. |
-| `avatar_url` | text | no | external avatar. |
-| `auth_provider` | text | no | `github`, `google`, `email`, etc. |
-| `auth_provider_subject` | text | no | provider subject ID. |
-| `status` | text | yes | `active`, `disabled`, `deleted`. |
-| `last_login_at` | timestamptz | no | auth analytics/support. |
-| `metadata` | jsonb | yes | non-secret preferences. |
-| `created_at` | timestamptz | yes | insert timestamp. |
-| `updated_at` | timestamptz | yes | mutation timestamp. |
+| Field                   | Type        | Required | Notes                             |
+| ----------------------- | ----------- | -------: | --------------------------------- |
+| `id`                    | text        |      yes | `usr_` prefixed primary key.      |
+| `email`                 | citext/text |      yes | unique canonical email.           |
+| `name`                  | text        |       no | display name.                     |
+| `avatar_url`            | text        |       no | external avatar.                  |
+| `auth_provider`         | text        |       no | `github`, `google`, `email`, etc. |
+| `auth_provider_subject` | text        |       no | provider subject ID.              |
+| `status`                | text        |      yes | `active`, `disabled`, `deleted`.  |
+| `last_login_at`         | timestamptz |       no | auth analytics/support.           |
+| `metadata`              | jsonb       |      yes | non-secret preferences.           |
+| `created_at`            | timestamptz |      yes | insert timestamp.                 |
+| `updated_at`            | timestamptz |      yes | mutation timestamp.               |
 
 ### 8.2 Constraints and indexes
 
@@ -208,19 +208,19 @@ Project is beta container for one customer app and related objects. It also crea
 
 ### 9.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `proj_` primary key. |
-| `owner_user_id` | text | yes | FK to `users.id`. |
-| `workspace_id` | text | no | future FK to `workspaces.id`. |
-| `name` | text | yes | display name. |
-| `slug` | text | yes | URL-safe within owner/workspace. |
-| `status` | text | yes | `active`, `disabled`, `archived`. |
-| `default_website_id` | text | no | optional FK to `websites.id`. |
-| `metadata` | jsonb | yes | non-secret project metadata. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
-| `deleted_at` | timestamptz | no | soft deletion. |
+| Field                | Type        | Required | Notes                             |
+| -------------------- | ----------- | -------: | --------------------------------- |
+| `id`                 | text        |      yes | `proj_` primary key.              |
+| `owner_user_id`      | text        |      yes | FK to `users.id`.                 |
+| `workspace_id`       | text        |       no | future FK to `workspaces.id`.     |
+| `name`               | text        |      yes | display name.                     |
+| `slug`               | text        |      yes | URL-safe within owner/workspace.  |
+| `status`             | text        |      yes | `active`, `disabled`, `archived`. |
+| `default_website_id` | text        |       no | optional FK to `websites.id`.     |
+| `metadata`           | jsonb       |      yes | non-secret project metadata.      |
+| `created_at`         | timestamptz |      yes | created.                          |
+| `updated_at`         | timestamptz |      yes | updated.                          |
+| `deleted_at`         | timestamptz |       no | soft deletion.                    |
 
 ### 9.2 Constraints and indexes
 
@@ -244,24 +244,24 @@ Connected SaaS application target.
 
 ### 10.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `web_` primary key. |
-| `project_id` | text | yes | FK to `projects.id`. |
-| `owner_user_id` | text | yes | denormalized for RLS/query speed. |
-| `name` | text | yes | user-facing app name. |
-| `url` | text | yes | canonical base URL. |
-| `normalized_host` | text | yes | host for uniqueness/reachability. |
-| `status` | text | yes | `needs_setup`, `connected`, `scan_ready`, `blocked`, `disabled`. |
-| `auth_required` | boolean | yes | whether target login needed. |
-| `repo_linked` | boolean | yes | true if repository linkage exists. |
-| `latest_scan_id` | text | no | FK to latest scan. |
-| `readiness` | text | yes | canonical readiness summary. |
-| `readiness_summary` | jsonb | yes | counts by readiness status. |
-| `metadata` | jsonb | yes | framework hints, labels, non-secret. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
-| `deleted_at` | timestamptz | no | soft deletion. |
+| Field               | Type        | Required | Notes                                                            |
+| ------------------- | ----------- | -------: | ---------------------------------------------------------------- |
+| `id`                | text        |      yes | `web_` primary key.                                              |
+| `project_id`        | text        |      yes | FK to `projects.id`.                                             |
+| `owner_user_id`     | text        |      yes | denormalized for RLS/query speed.                                |
+| `name`              | text        |      yes | user-facing app name.                                            |
+| `url`               | text        |      yes | canonical base URL.                                              |
+| `normalized_host`   | text        |      yes | host for uniqueness/reachability.                                |
+| `status`            | text        |      yes | `needs_setup`, `connected`, `scan_ready`, `blocked`, `disabled`. |
+| `auth_required`     | boolean     |      yes | whether target login needed.                                     |
+| `repo_linked`       | boolean     |      yes | true if repository linkage exists.                               |
+| `latest_scan_id`    | text        |       no | FK to latest scan.                                               |
+| `readiness`         | text        |      yes | canonical readiness summary.                                     |
+| `readiness_summary` | jsonb       |      yes | counts by readiness status.                                      |
+| `metadata`          | jsonb       |      yes | framework hints, labels, non-secret.                             |
+| `created_at`        | timestamptz |      yes | created.                                                         |
+| `updated_at`        | timestamptz |      yes | updated.                                                         |
+| `deleted_at`        | timestamptz |       no | soft deletion.                                                   |
 
 ### 10.2 Constraints and indexes
 
@@ -281,13 +281,13 @@ Connected SaaS application target.
 
 ### 10.4 Status values
 
-| Status | Meaning |
-| --- | --- |
+| Status        | Meaning                                   |
+| ------------- | ----------------------------------------- |
 | `needs_setup` | URL saved but repo/auth/workflow missing. |
-| `connected` | URL reachable and basic setup complete. |
-| `scan_ready` | Can start workflow scan. |
-| `blocked` | Setup or verification blocker exists. |
-| `disabled` | User disabled website. |
+| `connected`   | URL reachable and basic setup complete.   |
+| `scan_ready`  | Can start workflow scan.                  |
+| `blocked`     | Setup or verification blocker exists.     |
+| `disabled`    | User disabled website.                    |
 
 ## 11. `repositories`
 
@@ -295,25 +295,25 @@ Repository metadata and CLI linkage. Does not store source code by default.
 
 ### 11.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `repo_` primary key. |
-| `project_id` | text | yes | FK. |
-| `website_id` | text | yes | FK. |
-| `owner_user_id` | text | yes | denormalized. |
-| `provider` | text | yes | `local_cli`, `github`, `gitlab`, `manual`. |
-| `repo_url` | text | no | remote URL if connected. |
-| `repo_root_name` | text | no | local repo folder name. |
-| `framework` | text | no | detected framework. |
-| `package_manager` | text | no | npm/pnpm/yarn/bun/etc. |
-| `default_branch` | text | no | branch. |
-| `repo_fingerprint` | text | no | hash of non-secret project markers. |
-| `last_seen_commit` | text | no | commit SHA if available. |
-| `metadata` | jsonb | yes | detected routes, files, flags. |
-| `linked_at` | timestamptz | yes | initial link timestamp. |
-| `last_synced_at` | timestamptz | no | latest CLI/API sync. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
+| Field              | Type        | Required | Notes                                      |
+| ------------------ | ----------- | -------: | ------------------------------------------ |
+| `id`               | text        |      yes | `repo_` primary key.                       |
+| `project_id`       | text        |      yes | FK.                                        |
+| `website_id`       | text        |      yes | FK.                                        |
+| `owner_user_id`    | text        |      yes | denormalized.                              |
+| `provider`         | text        |      yes | `local_cli`, `github`, `gitlab`, `manual`. |
+| `repo_url`         | text        |       no | remote URL if connected.                   |
+| `repo_root_name`   | text        |       no | local repo folder name.                    |
+| `framework`        | text        |       no | detected framework.                        |
+| `package_manager`  | text        |       no | npm/pnpm/yarn/bun/etc.                     |
+| `default_branch`   | text        |       no | branch.                                    |
+| `repo_fingerprint` | text        |       no | hash of non-secret project markers.        |
+| `last_seen_commit` | text        |       no | commit SHA if available.                   |
+| `metadata`         | jsonb       |      yes | detected routes, files, flags.             |
+| `linked_at`        | timestamptz |      yes | initial link timestamp.                    |
+| `last_synced_at`   | timestamptz |       no | latest CLI/API sync.                       |
+| `created_at`       | timestamptz |      yes | created.                                   |
+| `updated_at`       | timestamptz |      yes | updated.                                   |
 
 ### 11.2 Constraints and indexes
 
@@ -335,27 +335,27 @@ One user-defined business workflow intended for agent readiness.
 
 ### 12.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `wf_` primary key. |
-| `project_id` | text | yes | FK. |
-| `website_id` | text | yes | FK. |
-| `owner_user_id` | text | yes | denormalized. |
-| `name` | text | yes | user-facing workflow name. |
-| `goal` | text | yes | natural-language objective. |
-| `start_url` | text | yes | start page/route. |
-| `entities` | text[]/jsonb | yes | business entities affected. |
-| `safe_inputs` | jsonb | yes | non-secret synthetic/approved inputs. |
-| `forbidden_actions` | jsonb | yes | user-declared forbidden actions. |
-| `success_signals` | jsonb | yes | expected verification evidence. |
-| `auth_hints` | jsonb | yes | role/login notes, no secrets. |
-| `status` | text | yes | `draft`, `scanning`, `active`, `archived`, `blocked`. |
-| `readiness` | text | yes | canonical readiness status. |
-| `latest_scan_id` | text | no | FK to scans. |
-| `metadata` | jsonb | yes | non-secret workflow metadata. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
-| `archived_at` | timestamptz | no | archived timestamp. |
+| Field               | Type         | Required | Notes                                                 |
+| ------------------- | ------------ | -------: | ----------------------------------------------------- |
+| `id`                | text         |      yes | `wf_` primary key.                                    |
+| `project_id`        | text         |      yes | FK.                                                   |
+| `website_id`        | text         |      yes | FK.                                                   |
+| `owner_user_id`     | text         |      yes | denormalized.                                         |
+| `name`              | text         |      yes | user-facing workflow name.                            |
+| `goal`              | text         |      yes | natural-language objective.                           |
+| `start_url`         | text         |      yes | start page/route.                                     |
+| `entities`          | text[]/jsonb |      yes | business entities affected.                           |
+| `safe_inputs`       | jsonb        |      yes | non-secret synthetic/approved inputs.                 |
+| `forbidden_actions` | jsonb        |      yes | user-declared forbidden actions.                      |
+| `success_signals`   | jsonb        |      yes | expected verification evidence.                       |
+| `auth_hints`        | jsonb        |      yes | role/login notes, no secrets.                         |
+| `status`            | text         |      yes | `draft`, `scanning`, `active`, `archived`, `blocked`. |
+| `readiness`         | text         |      yes | canonical readiness status.                           |
+| `latest_scan_id`    | text         |       no | FK to scans.                                          |
+| `metadata`          | jsonb        |      yes | non-secret workflow metadata.                         |
+| `created_at`        | timestamptz  |      yes | created.                                              |
+| `updated_at`        | timestamptz  |      yes | updated.                                              |
+| `archived_at`       | timestamptz  |       no | archived timestamp.                                   |
 
 ### 12.2 Constraints and indexes
 
@@ -375,13 +375,13 @@ One user-defined business workflow intended for agent readiness.
 
 ### 12.4 Workflow status
 
-| Status | Meaning |
-| --- | --- |
-| `draft` | Intake incomplete. |
-| `scanning` | Active scan in progress. |
-| `active` | Usable workflow definition. |
-| `blocked` | Missing setup or unsafe condition. |
-| `archived` | Hidden from active use. |
+| Status     | Meaning                            |
+| ---------- | ---------------------------------- |
+| `draft`    | Intake incomplete.                 |
+| `scanning` | Active scan in progress.           |
+| `active`   | Usable workflow definition.        |
+| `blocked`  | Missing setup or unsafe condition. |
+| `archived` | Hidden from active use.            |
 
 ## 13. `scans`
 
@@ -389,46 +389,46 @@ One pipeline run for analysis, generation, validation, and report output.
 
 ### 13.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `scan_` primary key. |
-| `project_id` | text | yes | FK. |
-| `website_id` | text | yes | FK. |
-| `workflow_id` | text | yes | FK. |
-| `owner_user_id` | text | yes | denormalized. |
-| `repository_id` | text | no | FK if repo linked. |
-| `status` | text | yes | scan status. |
-| `stage` | text | yes | current pipeline stage. |
-| `readiness` | text | yes | current output readiness. |
-| `mode` | text | yes | `full`, `quick`, `rerun`, `verification_only`. |
-| `priority` | text | yes | `low`, `normal`, `high`. |
-| `progress` | jsonb | yes | completed/total steps. |
-| `failure` | jsonb | no | error code/message/safe metadata. |
-| `retry_count` | integer | yes | retry attempts. |
-| `source_scan_id` | text | no | previous scan for rerun. |
-| `worker_id` | text | no | current worker/session. |
-| `request_id` | text | no | create request ID. |
-| `metadata` | jsonb | yes | non-secret run metadata. |
-| `created_at` | timestamptz | yes | queued timestamp. |
-| `started_at` | timestamptz | no | worker start. |
-| `completed_at` | timestamptz | no | terminal timestamp. |
-| `updated_at` | timestamptz | yes | latest mutation. |
+| Field            | Type        | Required | Notes                                          |
+| ---------------- | ----------- | -------: | ---------------------------------------------- |
+| `id`             | text        |      yes | `scan_` primary key.                           |
+| `project_id`     | text        |      yes | FK.                                            |
+| `website_id`     | text        |      yes | FK.                                            |
+| `workflow_id`    | text        |      yes | FK.                                            |
+| `owner_user_id`  | text        |      yes | denormalized.                                  |
+| `repository_id`  | text        |       no | FK if repo linked.                             |
+| `status`         | text        |      yes | scan status.                                   |
+| `stage`          | text        |      yes | current pipeline stage.                        |
+| `readiness`      | text        |      yes | current output readiness.                      |
+| `mode`           | text        |      yes | `full`, `quick`, `rerun`, `verification_only`. |
+| `priority`       | text        |      yes | `low`, `normal`, `high`.                       |
+| `progress`       | jsonb       |      yes | completed/total steps.                         |
+| `failure`        | jsonb       |       no | error code/message/safe metadata.              |
+| `retry_count`    | integer     |      yes | retry attempts.                                |
+| `source_scan_id` | text        |       no | previous scan for rerun.                       |
+| `worker_id`      | text        |       no | current worker/session.                        |
+| `request_id`     | text        |       no | create request ID.                             |
+| `metadata`       | jsonb       |      yes | non-secret run metadata.                       |
+| `created_at`     | timestamptz |      yes | queued timestamp.                              |
+| `started_at`     | timestamptz |       no | worker start.                                  |
+| `completed_at`   | timestamptz |       no | terminal timestamp.                            |
+| `updated_at`     | timestamptz |      yes | latest mutation.                               |
 
 ### 13.2 Stages
 
-| Stage | Meaning |
-| --- | --- |
-| `queued` | Awaiting worker. |
-| `url_extracting` | Target UI/URL evidence collection. |
-| `repo_analyzing` | Repository route/API/form analysis. |
-| `workflow_mapping` | Workflow-to-endpoint/form mapping. |
-| `openapi_generating` | Generated OpenAPI artifact creation. |
-| `mcp_generating` | MCP bundle/tool generation. |
-| `patch_packaging` | CLI patch bundle creation. |
-| `browser_verifying` | Browser verification/non-destructive checks. |
-| `report_generating` | Readiness/report generation. |
-| `completed` | Terminal successful pipeline state. |
-| `failed` | Terminal failure state. |
+| Stage                | Meaning                                      |
+| -------------------- | -------------------------------------------- |
+| `queued`             | Awaiting worker.                             |
+| `url_extracting`     | Target UI/URL evidence collection.           |
+| `repo_analyzing`     | Repository route/API/form analysis.          |
+| `workflow_mapping`   | Workflow-to-endpoint/form mapping.           |
+| `openapi_generating` | Generated OpenAPI artifact creation.         |
+| `mcp_generating`     | MCP bundle/tool generation.                  |
+| `patch_packaging`    | CLI patch bundle creation.                   |
+| `browser_verifying`  | Browser verification/non-destructive checks. |
+| `report_generating`  | Readiness/report generation.                 |
+| `completed`          | Terminal successful pipeline state.          |
+| `failed`             | Terminal failure state.                      |
 
 ### 13.3 Constraints and indexes
 
@@ -447,22 +447,22 @@ Append-only event log for scan progress, warnings, retries, and sanitized diagno
 
 ### 14.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `ev_` primary key. |
-| `scan_id` | text | yes | FK. |
-| `project_id` | text | yes | denormalized. |
-| `website_id` | text | yes | denormalized. |
-| `workflow_id` | text | yes | denormalized. |
-| `stage` | text | yes | pipeline stage. |
-| `level` | text | yes | `debug`, `info`, `warning`, `error`. |
-| `event_type` | text | yes | structured event type. |
-| `message` | text | yes | safe human text. |
-| `metadata` | jsonb | yes | redacted structured context. |
-| `duration_ms` | integer | no | stage/action duration. |
-| `retry_count` | integer | yes | retries at event. |
-| `request_id` | text | no | correlation ID. |
-| `created_at` | timestamptz | yes | append timestamp. |
+| Field         | Type        | Required | Notes                                |
+| ------------- | ----------- | -------: | ------------------------------------ |
+| `id`          | text        |      yes | `ev_` primary key.                   |
+| `scan_id`     | text        |      yes | FK.                                  |
+| `project_id`  | text        |      yes | denormalized.                        |
+| `website_id`  | text        |      yes | denormalized.                        |
+| `workflow_id` | text        |      yes | denormalized.                        |
+| `stage`       | text        |      yes | pipeline stage.                      |
+| `level`       | text        |      yes | `debug`, `info`, `warning`, `error`. |
+| `event_type`  | text        |      yes | structured event type.               |
+| `message`     | text        |      yes | safe human text.                     |
+| `metadata`    | jsonb       |      yes | redacted structured context.         |
+| `duration_ms` | integer     |       no | stage/action duration.               |
+| `retry_count` | integer     |      yes | retries at event.                    |
+| `request_id`  | text        |       no | correlation ID.                      |
+| `created_at`  | timestamptz |      yes | append timestamp.                    |
 
 ### 14.2 Constraints and indexes
 
@@ -482,41 +482,41 @@ Generated immutable metadata for specs, MCP bundles, patches, reports, transcrip
 
 ### 15.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `art_` primary key. |
-| `project_id` | text | yes | FK. |
-| `website_id` | text | yes | FK. |
-| `workflow_id` | text | yes | FK. |
-| `scan_id` | text | yes | FK. |
-| `owner_user_id` | text | yes | denormalized. |
-| `type` | text | yes | artifact type. |
-| `version` | text | yes | immutable artifact version label. |
-| `status` | text | yes | `available`, `expired`, `deleted`, `failed`. |
-| `validation_status` | text | yes | `pending`, `passed`, `failed`, `skipped`. |
-| `readiness` | text | yes | canonical readiness. |
-| `storage_key` | text | yes | object storage key. |
-| `checksum` | text | yes | content checksum. |
-| `size_bytes` | bigint | no | content size. |
-| `content_type` | text | no | MIME type. |
-| `schema_version` | text | no | artifact schema version. |
-| `source_artifact_id` | text | no | lineage/reference. |
-| `metadata` | jsonb | yes | tool counts, file summaries, scopes. |
-| `created_at` | timestamptz | yes | created. |
-| `expires_at` | timestamptz | no | optional retention expiry. |
-| `deleted_at` | timestamptz | no | soft delete. |
+| Field                | Type        | Required | Notes                                        |
+| -------------------- | ----------- | -------: | -------------------------------------------- |
+| `id`                 | text        |      yes | `art_` primary key.                          |
+| `project_id`         | text        |      yes | FK.                                          |
+| `website_id`         | text        |      yes | FK.                                          |
+| `workflow_id`        | text        |      yes | FK.                                          |
+| `scan_id`            | text        |      yes | FK.                                          |
+| `owner_user_id`      | text        |      yes | denormalized.                                |
+| `type`               | text        |      yes | artifact type.                               |
+| `version`            | text        |      yes | immutable artifact version label.            |
+| `status`             | text        |      yes | `available`, `expired`, `deleted`, `failed`. |
+| `validation_status`  | text        |      yes | `pending`, `passed`, `failed`, `skipped`.    |
+| `readiness`          | text        |      yes | canonical readiness.                         |
+| `storage_key`        | text        |      yes | object storage key.                          |
+| `checksum`           | text        |      yes | content checksum.                            |
+| `size_bytes`         | bigint      |       no | content size.                                |
+| `content_type`       | text        |       no | MIME type.                                   |
+| `schema_version`     | text        |       no | artifact schema version.                     |
+| `source_artifact_id` | text        |       no | lineage/reference.                           |
+| `metadata`           | jsonb       |      yes | tool counts, file summaries, scopes.         |
+| `created_at`         | timestamptz |      yes | created.                                     |
+| `expires_at`         | timestamptz |       no | optional retention expiry.                   |
+| `deleted_at`         | timestamptz |       no | soft delete.                                 |
 
 ### 15.2 Types
 
-| Type | Purpose |
-| --- | --- |
-| `openapi_spec` | Generated OpenAPI spec. |
-| `mcp_bundle` | Generated MCP server/tool bundle. |
-| `cli_patch` | Patch package for local repo. |
-| `verification_transcript` | Browser verification evidence. |
-| `readiness_report` | Human-readable readiness report. |
-| `generative_ui_examples` | MCP UI example payloads. |
-| `logs_bundle` | Sanitized logs archive. |
+| Type                      | Purpose                           |
+| ------------------------- | --------------------------------- |
+| `openapi_spec`            | Generated OpenAPI spec.           |
+| `mcp_bundle`              | Generated MCP server/tool bundle. |
+| `cli_patch`               | Patch package for local repo.     |
+| `verification_transcript` | Browser verification evidence.    |
+| `readiness_report`        | Human-readable readiness report.  |
+| `generative_ui_examples`  | MCP UI example payloads.          |
+| `logs_bundle`             | Sanitized logs archive.           |
 
 ### 15.3 Constraints and indexes
 
@@ -554,26 +554,26 @@ Target-site auth wrapper metadata. Name kept for OAuth-style wrapper, even when 
 
 ### 16.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `oauth_` primary key. |
-| `project_id` | text | yes | FK. |
-| `website_id` | text | yes | FK. |
-| `owner_user_id` | text | yes | denormalized. |
-| `workflow_id` | text | no | optional workflow-specific auth. |
-| `type` | text | yes | `target_site_session`, `oauth`, `api_key`, `browser_capture_reference`. |
-| `display_name` | text | yes | user-facing label. |
-| `status` | text | yes | `active`, `expired`, `revoked`, `failed`, `needs_rotation`. |
-| `scopes` | text[]/jsonb | yes | allowed workflow scopes. |
-| `secret_ref` | text | yes | secret manager reference only. |
-| `expires_at` | timestamptz | no | credential expiry. |
-| `last_rotated_at` | timestamptz | no | rotation timestamp. |
-| `last_tested_at` | timestamptz | no | last connection test. |
-| `failure` | jsonb | no | safe error info. |
-| `metadata` | jsonb | yes | non-secret auth metadata. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
-| `revoked_at` | timestamptz | no | revoked timestamp. |
+| Field             | Type         | Required | Notes                                                                   |
+| ----------------- | ------------ | -------: | ----------------------------------------------------------------------- |
+| `id`              | text         |      yes | `oauth_` primary key.                                                   |
+| `project_id`      | text         |      yes | FK.                                                                     |
+| `website_id`      | text         |      yes | FK.                                                                     |
+| `owner_user_id`   | text         |      yes | denormalized.                                                           |
+| `workflow_id`     | text         |       no | optional workflow-specific auth.                                        |
+| `type`            | text         |      yes | `target_site_session`, `oauth`, `api_key`, `browser_capture_reference`. |
+| `display_name`    | text         |      yes | user-facing label.                                                      |
+| `status`          | text         |      yes | `active`, `expired`, `revoked`, `failed`, `needs_rotation`.             |
+| `scopes`          | text[]/jsonb |      yes | allowed workflow scopes.                                                |
+| `secret_ref`      | text         |      yes | secret manager reference only.                                          |
+| `expires_at`      | timestamptz  |       no | credential expiry.                                                      |
+| `last_rotated_at` | timestamptz  |       no | rotation timestamp.                                                     |
+| `last_tested_at`  | timestamptz  |       no | last connection test.                                                   |
+| `failure`         | jsonb        |       no | safe error info.                                                        |
+| `metadata`        | jsonb        |      yes | non-secret auth metadata.                                               |
+| `created_at`      | timestamptz  |      yes | created.                                                                |
+| `updated_at`      | timestamptz  |      yes | updated.                                                                |
+| `revoked_at`      | timestamptz  |       no | revoked timestamp.                                                      |
 
 ### 16.2 Constraints and indexes
 
@@ -596,31 +596,31 @@ MCP server state for local, self-hosted, and hosted runtimes.
 
 ### 17.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `mcp_` primary key. |
-| `project_id` | text | yes | FK. |
-| `website_id` | text | yes | FK. |
-| `workflow_id` | text | yes | FK. |
-| `artifact_id` | text | yes | FK to active/current MCP bundle. |
-| `target_auth_connection_id` | text | no | FK to `oauth_connections`. |
-| `owner_user_id` | text | yes | denormalized. |
-| `name` | text | yes | display name. |
-| `mode` | text | yes | `local`, `self_hosted`, `hosted`. |
-| `status` | text | yes | MCP status. |
-| `readiness` | text | yes | canonical readiness. |
-| `endpoint_url` | text | no | hosted/self-hosted endpoint. |
-| `active_version` | text | no | artifact/runtime version. |
-| `scopes` | text[]/jsonb | yes | scopes server can expose. |
-| `tool_manifest` | jsonb | yes | generated tools summary, no secrets. |
-| `policy_config` | jsonb | yes | side effects/confirmation rules. |
-| `last_health_check_at` | timestamptz | no | runtime health. |
-| `published_at` | timestamptz | no | hosted publish timestamp. |
-| `paused_at` | timestamptz | no | pause timestamp. |
-| `metadata` | jsonb | yes | non-secret runtime metadata. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
-| `archived_at` | timestamptz | no | archived timestamp. |
+| Field                       | Type         | Required | Notes                                |
+| --------------------------- | ------------ | -------: | ------------------------------------ |
+| `id`                        | text         |      yes | `mcp_` primary key.                  |
+| `project_id`                | text         |      yes | FK.                                  |
+| `website_id`                | text         |      yes | FK.                                  |
+| `workflow_id`               | text         |      yes | FK.                                  |
+| `artifact_id`               | text         |      yes | FK to active/current MCP bundle.     |
+| `target_auth_connection_id` | text         |       no | FK to `oauth_connections`.           |
+| `owner_user_id`             | text         |      yes | denormalized.                        |
+| `name`                      | text         |      yes | display name.                        |
+| `mode`                      | text         |      yes | `local`, `self_hosted`, `hosted`.    |
+| `status`                    | text         |      yes | MCP status.                          |
+| `readiness`                 | text         |      yes | canonical readiness.                 |
+| `endpoint_url`              | text         |       no | hosted/self-hosted endpoint.         |
+| `active_version`            | text         |       no | artifact/runtime version.            |
+| `scopes`                    | text[]/jsonb |      yes | scopes server can expose.            |
+| `tool_manifest`             | jsonb        |      yes | generated tools summary, no secrets. |
+| `policy_config`             | jsonb        |      yes | side effects/confirmation rules.     |
+| `last_health_check_at`      | timestamptz  |       no | runtime health.                      |
+| `published_at`              | timestamptz  |       no | hosted publish timestamp.            |
+| `paused_at`                 | timestamptz  |       no | pause timestamp.                     |
+| `metadata`                  | jsonb        |      yes | non-secret runtime metadata.         |
+| `created_at`                | timestamptz  |      yes | created.                             |
+| `updated_at`                | timestamptz  |      yes | updated.                             |
+| `archived_at`               | timestamptz  |       no | archived timestamp.                  |
 
 ### 17.2 Constraints and indexes
 
@@ -640,7 +640,7 @@ Hosted MCP active state requires:
 - `mode = hosted`,
 - `status = active`,
 - `readiness = ready_hosted`,
-- active artifact, 
+- active artifact,
 - active target auth connection when required,
 - policy config valid,
 - scopes non-empty for mutating tools.
@@ -651,24 +651,24 @@ Metered runtime and business outcome events.
 
 ### 18.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `use_` primary key. |
-| `project_id` | text | yes | FK. |
-| `website_id` | text | no | FK when known. |
-| `workflow_id` | text | no | FK when tool/workflow scoped. |
-| `mcp_server_id` | text | no | FK for hosted runtime. |
-| `owner_user_id` | text | yes | denormalized. |
-| `tool_name` | text | no | MCP tool name. |
-| `event_type` | text | yes | usage event type. |
-| `status` | text | yes | `succeeded`, `failed`, `blocked`, `rate_limited`. |
-| `latency_ms` | integer | no | runtime latency. |
-| `billable` | boolean | yes | whether event counts for billing. |
-| `billable_units` | numeric | yes | units counted. |
-| `business_outcome` | text | no | outcome label. |
-| `request_id` | text | no | correlation ID. |
-| `metadata` | jsonb | yes | redacted event metadata. |
-| `created_at` | timestamptz | yes | event timestamp. |
+| Field              | Type        | Required | Notes                                             |
+| ------------------ | ----------- | -------: | ------------------------------------------------- |
+| `id`               | text        |      yes | `use_` primary key.                               |
+| `project_id`       | text        |      yes | FK.                                               |
+| `website_id`       | text        |       no | FK when known.                                    |
+| `workflow_id`      | text        |       no | FK when tool/workflow scoped.                     |
+| `mcp_server_id`    | text        |       no | FK for hosted runtime.                            |
+| `owner_user_id`    | text        |      yes | denormalized.                                     |
+| `tool_name`        | text        |       no | MCP tool name.                                    |
+| `event_type`       | text        |      yes | usage event type.                                 |
+| `status`           | text        |      yes | `succeeded`, `failed`, `blocked`, `rate_limited`. |
+| `latency_ms`       | integer     |       no | runtime latency.                                  |
+| `billable`         | boolean     |      yes | whether event counts for billing.                 |
+| `billable_units`   | numeric     |      yes | units counted.                                    |
+| `business_outcome` | text        |       no | outcome label.                                    |
+| `request_id`       | text        |       no | correlation ID.                                   |
+| `metadata`         | jsonb       |      yes | redacted event metadata.                          |
+| `created_at`       | timestamptz |      yes | event timestamp.                                  |
 
 ### 18.2 Event types
 
@@ -700,23 +700,23 @@ Stripe/customer plan state.
 
 ### 19.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `bill_` primary key. |
-| `owner_user_id` | text | yes | FK to users. |
-| `project_id` | text | no | FK if project-scoped billing. |
-| `workspace_id` | text | no | future workspace billing. |
-| `stripe_customer_id` | text | no | Stripe customer. |
-| `stripe_subscription_id` | text | no | Stripe subscription. |
-| `plan` | text | yes | `free`, `pro`, `growth`, `enterprise`. |
-| `status` | text | yes | `trialing`, `active`, `past_due`, `canceled`, `incomplete`. |
-| `current_period_start` | timestamptz | no | billing period. |
-| `current_period_end` | timestamptz | no | billing period. |
-| `limits` | jsonb | yes | websites/scans/hosted calls/etc. |
-| `usage_snapshot` | jsonb | yes | cached usage summary. |
-| `metadata` | jsonb | yes | non-sensitive Stripe metadata. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
+| Field                    | Type        | Required | Notes                                                       |
+| ------------------------ | ----------- | -------: | ----------------------------------------------------------- |
+| `id`                     | text        |      yes | `bill_` primary key.                                        |
+| `owner_user_id`          | text        |      yes | FK to users.                                                |
+| `project_id`             | text        |       no | FK if project-scoped billing.                               |
+| `workspace_id`           | text        |       no | future workspace billing.                                   |
+| `stripe_customer_id`     | text        |       no | Stripe customer.                                            |
+| `stripe_subscription_id` | text        |       no | Stripe subscription.                                        |
+| `plan`                   | text        |      yes | `free`, `pro`, `growth`, `enterprise`.                      |
+| `status`                 | text        |      yes | `trialing`, `active`, `past_due`, `canceled`, `incomplete`. |
+| `current_period_start`   | timestamptz |       no | billing period.                                             |
+| `current_period_end`     | timestamptz |       no | billing period.                                             |
+| `limits`                 | jsonb       |      yes | websites/scans/hosted calls/etc.                            |
+| `usage_snapshot`         | jsonb       |      yes | cached usage summary.                                       |
+| `metadata`               | jsonb       |      yes | non-sensitive Stripe metadata.                              |
+| `created_at`             | timestamptz |      yes | created.                                                    |
+| `updated_at`             | timestamptz |      yes | updated.                                                    |
 
 ### 19.2 Constraints and indexes
 
@@ -745,43 +745,43 @@ Security and operational audit trail.
 
 ### 20.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `audit_` primary key. |
-| `actor_user_id` | text | no | FK to users; null for system/webhook. |
-| `project_id` | text | no | FK when project scoped. |
-| `website_id` | text | no | FK when website scoped. |
-| `resource_type` | text | yes | affected entity type. |
-| `resource_id` | text | no | affected ID. |
-| `action` | text | yes | canonical action name. |
-| `severity` | text | yes | `info`, `warning`, `critical`. |
-| `ip_address` | inet/text | no | request IP when available. |
-| `user_agent` | text | no | client UA. |
-| `request_id` | text | no | correlation ID. |
-| `metadata` | jsonb | yes | redacted details. |
-| `created_at` | timestamptz | yes | event timestamp. |
+| Field           | Type        | Required | Notes                                 |
+| --------------- | ----------- | -------: | ------------------------------------- |
+| `id`            | text        |      yes | `audit_` primary key.                 |
+| `actor_user_id` | text        |       no | FK to users; null for system/webhook. |
+| `project_id`    | text        |       no | FK when project scoped.               |
+| `website_id`    | text        |       no | FK when website scoped.               |
+| `resource_type` | text        |      yes | affected entity type.                 |
+| `resource_id`   | text        |       no | affected ID.                          |
+| `action`        | text        |      yes | canonical action name.                |
+| `severity`      | text        |      yes | `info`, `warning`, `critical`.        |
+| `ip_address`    | inet/text   |       no | request IP when available.            |
+| `user_agent`    | text        |       no | client UA.                            |
+| `request_id`    | text        |       no | correlation ID.                       |
+| `metadata`      | jsonb       |      yes | redacted details.                     |
+| `created_at`    | timestamptz |      yes | event timestamp.                      |
 
 ### 20.2 Required actions
 
-| Action | Trigger |
-| --- | --- |
-| `auth.login` | user logs in. |
-| `website.created` | website connected. |
-| `website.updated` | website changed. |
-| `website.disabled` | website disabled/deleted. |
-| `credential.added` | target auth added. |
-| `credential.rotated` | target auth rotated. |
-| `credential.revoked` | target auth revoked. |
-| `scan.started` | scan queued/started. |
-| `scan.retried` | scan rerun. |
-| `artifact.generated` | artifact created. |
-| `artifact.downloaded` | artifact download URL/stream requested. |
-| `patch.applied` | patch apply metadata reported. |
-| `hosted_mcp.published` | hosted MCP published. |
-| `hosted_mcp.paused` | hosted MCP paused. |
-| `hosted_mcp.rolled_back` | hosted MCP rollback. |
-| `mcp.tool_called` | sensitive/mutating tool executed. |
-| `billing.changed` | plan/subscription changed. |
+| Action                   | Trigger                                 |
+| ------------------------ | --------------------------------------- |
+| `auth.login`             | user logs in.                           |
+| `website.created`        | website connected.                      |
+| `website.updated`        | website changed.                        |
+| `website.disabled`       | website disabled/deleted.               |
+| `credential.added`       | target auth added.                      |
+| `credential.rotated`     | target auth rotated.                    |
+| `credential.revoked`     | target auth revoked.                    |
+| `scan.started`           | scan queued/started.                    |
+| `scan.retried`           | scan rerun.                             |
+| `artifact.generated`     | artifact created.                       |
+| `artifact.downloaded`    | artifact download URL/stream requested. |
+| `patch.applied`          | patch apply metadata reported.          |
+| `hosted_mcp.published`   | hosted MCP published.                   |
+| `hosted_mcp.paused`      | hosted MCP paused.                      |
+| `hosted_mcp.rolled_back` | hosted MCP rollback.                    |
+| `mcp.tool_called`        | sensitive/mutating tool executed.       |
+| `billing.changed`        | plan/subscription changed.              |
 
 ### 20.3 Constraints and indexes
 
@@ -809,20 +809,20 @@ If queue provider does not supply durable job metadata, use `worker_jobs`.
 
 ### 21.1 Fields
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | job ID. |
-| `scan_id` | text | yes | related scan. |
-| `type` | text | yes | job type/stage. |
-| `status` | text | yes | `queued`, `leased`, `completed`, `failed`, `cancelled`. |
-| `lease_owner` | text | no | worker ID. |
-| `lease_expires_at` | timestamptz | no | lease expiry. |
-| `attempts` | integer | yes | attempt count. |
-| `max_attempts` | integer | yes | retry ceiling. |
-| `payload` | jsonb | yes | non-secret job payload. |
-| `last_error` | jsonb | no | safe error info. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
+| Field              | Type        | Required | Notes                                                   |
+| ------------------ | ----------- | -------: | ------------------------------------------------------- |
+| `id`               | text        |      yes | job ID.                                                 |
+| `scan_id`          | text        |      yes | related scan.                                           |
+| `type`             | text        |      yes | job type/stage.                                         |
+| `status`           | text        |      yes | `queued`, `leased`, `completed`, `failed`, `cancelled`. |
+| `lease_owner`      | text        |       no | worker ID.                                              |
+| `lease_expires_at` | timestamptz |       no | lease expiry.                                           |
+| `attempts`         | integer     |      yes | attempt count.                                          |
+| `max_attempts`     | integer     |      yes | retry ceiling.                                          |
+| `payload`          | jsonb       |      yes | non-secret job payload.                                 |
+| `last_error`       | jsonb       |       no | safe error info.                                        |
+| `created_at`       | timestamptz |      yes | created.                                                |
+| `updated_at`       | timestamptz |      yes | updated.                                                |
 
 ## 22. Future Workspace Model
 
@@ -830,28 +830,28 @@ Beta can ship solo-user but should reserve workspace fields.
 
 ### 22.1 `workspaces`
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | `ws_` primary key. |
-| `name` | text | yes | workspace name. |
-| `slug` | text | yes | unique slug. |
-| `owner_user_id` | text | yes | workspace owner. |
-| `status` | text | yes | `active`, `disabled`, `archived`. |
-| `metadata` | jsonb | yes | non-secret metadata. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
+| Field           | Type        | Required | Notes                             |
+| --------------- | ----------- | -------: | --------------------------------- |
+| `id`            | text        |      yes | `ws_` primary key.                |
+| `name`          | text        |      yes | workspace name.                   |
+| `slug`          | text        |      yes | unique slug.                      |
+| `owner_user_id` | text        |      yes | workspace owner.                  |
+| `status`        | text        |      yes | `active`, `disabled`, `archived`. |
+| `metadata`      | jsonb       |      yes | non-secret metadata.              |
+| `created_at`    | timestamptz |      yes | created.                          |
+| `updated_at`    | timestamptz |      yes | updated.                          |
 
 ### 22.2 `workspace_members`
 
-| Field | Type | Required | Notes |
-| --- | --- | ---: | --- |
-| `id` | text | yes | member ID. |
-| `workspace_id` | text | yes | FK. |
-| `user_id` | text | yes | FK. |
-| `role` | text | yes | `owner`, `admin`, `developer`, `viewer`, `billing`. |
-| `status` | text | yes | `active`, `invited`, `removed`. |
-| `created_at` | timestamptz | yes | created. |
-| `updated_at` | timestamptz | yes | updated. |
+| Field          | Type        | Required | Notes                                               |
+| -------------- | ----------- | -------: | --------------------------------------------------- |
+| `id`           | text        |      yes | member ID.                                          |
+| `workspace_id` | text        |      yes | FK.                                                 |
+| `user_id`      | text        |      yes | FK.                                                 |
+| `role`         | text        |      yes | `owner`, `admin`, `developer`, `viewer`, `billing`. |
+| `status`       | text        |      yes | `active`, `invited`, `removed`.                     |
+| `created_at`   | timestamptz |      yes | created.                                            |
+| `updated_at`   | timestamptz |      yes | updated.                                            |
 
 Migration rule: all tenant-owned tables add nullable `workspace_id`; RLS can check either solo owner or workspace membership.
 
@@ -871,21 +871,21 @@ For records without direct `owner_user_id`, enforce through parent join or denor
 
 ### 23.2 Access matrix
 
-| Entity | Read | Write |
-| --- | --- | --- |
-| `users` | self | self-limited |
-| `projects` | owner/future member | owner/admin |
-| `websites` | project access | owner/admin/developer |
-| `repositories` | website access | owner/admin/developer |
-| `workflows` | website access | owner/admin/developer |
-| `scans` | workflow access | owner/admin/developer for create/cancel/rerun |
-| `scan_events` | scan access | worker/system only |
-| `artifacts` | scan access | worker/system only; user delete/download actions |
-| `oauth_connections` | website access | owner/admin; secret operations audited |
-| `mcp_servers` | project access | owner/admin/developer for publish/pause/rollback |
-| `usage_events` | project access | system write |
-| `billing_accounts` | owner/billing role | owner/billing role |
-| `audit_logs` | owner/admin | system append only |
+| Entity              | Read                | Write                                            |
+| ------------------- | ------------------- | ------------------------------------------------ |
+| `users`             | self                | self-limited                                     |
+| `projects`          | owner/future member | owner/admin                                      |
+| `websites`          | project access      | owner/admin/developer                            |
+| `repositories`      | website access      | owner/admin/developer                            |
+| `workflows`         | website access      | owner/admin/developer                            |
+| `scans`             | workflow access     | owner/admin/developer for create/cancel/rerun    |
+| `scan_events`       | scan access         | worker/system only                               |
+| `artifacts`         | scan access         | worker/system only; user delete/download actions |
+| `oauth_connections` | website access      | owner/admin; secret operations audited           |
+| `mcp_servers`       | project access      | owner/admin/developer for publish/pause/rollback |
+| `usage_events`      | project access      | system write                                     |
+| `billing_accounts`  | owner/billing role  | owner/billing role                               |
+| `audit_logs`        | owner/admin         | system append only                               |
 
 ### 23.3 Denormalization
 
@@ -895,18 +895,18 @@ Denormalize `project_id`, `website_id`, `workflow_id`, `owner_user_id` into chil
 
 Core dashboard queries:
 
-| Query | Index |
-| --- | --- |
-| user's projects | `projects(owner_user_id, status)` |
-| project websites | `websites(project_id, created_at desc)` |
-| website workflows by readiness | `workflows(website_id, readiness)` |
-| latest scans | `scans(project_id, created_at desc)` |
-| scan timeline | `scan_events(scan_id, created_at asc)` |
-| scan artifacts | `artifacts(scan_id, type, version)` |
-| hosted MCP list | `mcp_servers(project_id, status)` |
-| usage summary | `usage_events(project_id, created_at desc)` |
-| audit events | `audit_logs(project_id, created_at desc)` |
-| expiring credentials | `oauth_connections(expires_at) where status='active'` |
+| Query                          | Index                                                 |
+| ------------------------------ | ----------------------------------------------------- |
+| user's projects                | `projects(owner_user_id, status)`                     |
+| project websites               | `websites(project_id, created_at desc)`               |
+| website workflows by readiness | `workflows(website_id, readiness)`                    |
+| latest scans                   | `scans(project_id, created_at desc)`                  |
+| scan timeline                  | `scan_events(scan_id, created_at asc)`                |
+| scan artifacts                 | `artifacts(scan_id, type, version)`                   |
+| hosted MCP list                | `mcp_servers(project_id, status)`                     |
+| usage summary                  | `usage_events(project_id, created_at desc)`           |
+| audit events                   | `audit_logs(project_id, created_at desc)`             |
+| expiring credentials           | `oauth_connections(expires_at) where status='active'` |
 
 Use JSONB GIN indexes sparingly after query patterns are real.
 
@@ -914,16 +914,16 @@ Use JSONB GIN indexes sparingly after query patterns are real.
 
 Beta defaults:
 
-| Data | Retention |
-| --- | --- |
-| User/project metadata | until deletion. |
-| Websites/workflows | until archived/deleted. |
-| Scan events | retained while website active; configurable later. |
-| Artifacts | retained by version unless website/project deleted or plan expiry. |
-| Verification transcripts | retained with scan/report; redact sensitive data. |
-| Usage events | retained for billing/analytics period. |
-| Audit logs | retained for security review; longer than operational logs. |
-| Secrets | revoked/deleted when connection/website deleted. |
+| Data                     | Retention                                                          |
+| ------------------------ | ------------------------------------------------------------------ |
+| User/project metadata    | until deletion.                                                    |
+| Websites/workflows       | until archived/deleted.                                            |
+| Scan events              | retained while website active; configurable later.                 |
+| Artifacts                | retained by version unless website/project deleted or plan expiry. |
+| Verification transcripts | retained with scan/report; redact sensitive data.                  |
+| Usage events             | retained for billing/analytics period.                             |
+| Audit logs               | retained for security review; longer than operational logs.        |
+| Secrets                  | revoked/deleted when connection/website deleted.                   |
 
 Deletion behavior:
 

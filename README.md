@@ -24,21 +24,21 @@ The first beta targets authenticated SaaS applications, using a generic CRM as t
 
 ## Documentation Index
 
-| File | Purpose |
-| --- | --- |
-| [Root Design Contract](DESIGN.md) | Google-compatible DESIGN.md file with shadcn preset `b7qSYDHIyh`, semantic tokens, exports, and implementation rules. |
-| [Product Requirements](docs/01-prd.md) | Personas, scope, journeys, requirements, metrics, acceptance criteria, and product risks. |
-| [Technical Requirements](docs/02-trd.md) | Frontend, backend, workers, infrastructure, runtime, observability, and delivery constraints. |
-| [Architecture](docs/03-architecture.md) | Split-plane architecture, ingestion, workflow scanning, generation pipeline, data flow, retries, and failure modes. |
-| [CLI and Installation](docs/04-cli-and-installation.md) | CLI-first onboarding, commands, artifact preview, patch application, local runtime, and hosted publish flow. |
-| [API, Auth, and OpenAPI](docs/05-api-auth-openapi.md) | REST resources, auth model, OAuth wrapper, generated OpenAPI lifecycle, scopes, and external access. |
-| [MCP and Generative UI](docs/06-mcp-generative-ui.md) | MCP generation, tool contracts, runtime behavior, Generative UI payloads, CRM examples, and fallbacks. |
-| [Design System](docs/07-design-system.md) | Spacious premium enterprise UI direction, tokens, layout, components, states, charts, and accessibility. |
-| [Data Model](docs/08-data-model.md) | Core entities, relationships, lifecycle state, billing usage, audit logs, and future workspace support. |
-| [Security and Compliance](docs/09-security-compliance.md) | Tenant isolation, secrets, consent, safe crawling, rate limits, auditability, and beta security posture. |
-| [Roadmap](docs/10-roadmap.md) | Phased delivery plan, launch gates, dependencies, hosted runtime expansion, and future IDE support. |
-| [GTM and Monetization](docs/11-gtm-monetization.md) | Positioning, pricing, agent-traffic billing, acquisition channels, and expansion paths. |
-| [Implementation Backlog](docs/12-implementation-backlog.md) | Ordered epics, stories, acceptance criteria, dependencies, and suggested build sequence. |
+| File                                                        | Purpose                                                                                                               |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [Root Design Contract](DESIGN.md)                           | Google-compatible DESIGN.md file with shadcn preset `b7qSYDHIyh`, semantic tokens, exports, and implementation rules. |
+| [Product Requirements](docs/01-prd.md)                      | Personas, scope, journeys, requirements, metrics, acceptance criteria, and product risks.                             |
+| [Technical Requirements](docs/02-trd.md)                    | Frontend, backend, workers, infrastructure, runtime, observability, and delivery constraints.                         |
+| [Architecture](docs/03-architecture.md)                     | Split-plane architecture, ingestion, workflow scanning, generation pipeline, data flow, retries, and failure modes.   |
+| [CLI and Installation](docs/04-cli-and-installation.md)     | CLI-first onboarding, commands, artifact preview, patch application, local runtime, and hosted publish flow.          |
+| [API, Auth, and OpenAPI](docs/05-api-auth-openapi.md)       | REST resources, auth model, OAuth wrapper, generated OpenAPI lifecycle, scopes, and external access.                  |
+| [MCP and Generative UI](docs/06-mcp-generative-ui.md)       | MCP generation, tool contracts, runtime behavior, Generative UI payloads, CRM examples, and fallbacks.                |
+| [Design System](docs/07-design-system.md)                   | Spacious premium enterprise UI direction, tokens, layout, components, states, charts, and accessibility.              |
+| [Data Model](docs/08-data-model.md)                         | Core entities, relationships, lifecycle state, billing usage, audit logs, and future workspace support.               |
+| [Security and Compliance](docs/09-security-compliance.md)   | Tenant isolation, secrets, consent, safe crawling, rate limits, auditability, and beta security posture.              |
+| [Roadmap](docs/10-roadmap.md)                               | Phased delivery plan, launch gates, dependencies, hosted runtime expansion, and future IDE support.                   |
+| [GTM and Monetization](docs/11-gtm-monetization.md)         | Positioning, pricing, agent-traffic billing, acquisition channels, and expansion paths.                               |
+| [Implementation Backlog](docs/12-implementation-backlog.md) | Ordered epics, stories, acceptance criteria, dependencies, and suggested build sequence.                              |
 
 ## Core Principles
 
@@ -51,38 +51,43 @@ The first beta targets authenticated SaaS applications, using a generic CRM as t
 
 ## Beta Stack
 
-| Area | Selection |
-| --- | --- |
-| Frontend | React, TypeScript, TanStack Query, Vite+ (`vp`) |
+| Area                          | Selection                                                                                                                                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend                      | React, TypeScript, TanStack Query, Vite+ (`vp`)                                                                                                                                                                                                                                             |
 | JavaScript/TypeScript tooling | Vite+ manages JS/TS create, install, dependency updates, env setup, upgrades, dev, check, test, build, preview, package scripts, hooks, staged checks, CI tasks, shadcn commands, and future npm-distributed CLI workflows. Vite remains the underlying web dev/build engine through Vite+. |
-| UI | Tailwind CSS v4, shadcn UI `base-luma`, Base UI primitives, olive preset `b7qSYDHIyh`, Hugeicons, Outfit, Instrument Sans |
-| Backend | FastAPI and Python async workers with native Python tooling, not `vp` |
-| Data | Supabase/PostgreSQL with row-level security |
-| Crawl | Firecrawl for structured discovery and markdown extraction |
-| Browser verification | browser-use for guided non-destructive checks |
-| Protocol runtime | Python MCP SDK |
-| API docs | OpenAPI 3.1 and Swagger UI |
-| Billing | Stripe |
-| Product analytics | PostHog or Mixpanel |
-| Secrets | Supabase metadata with KMS/Vault-backed encrypted secret storage |
+| UI                            | Tailwind CSS v4, shadcn UI `base-luma`, Base UI primitives, olive preset `b7qSYDHIyh`, Hugeicons, Outfit, Instrument Sans                                                                                                                                                                   |
+| Backend                       | FastAPI and Python async workers with native Python tooling, not `vp`                                                                                                                                                                                                                       |
+| Data                          | Supabase/PostgreSQL with row-level security                                                                                                                                                                                                                                                 |
+| Crawl                         | Firecrawl for structured discovery and markdown extraction                                                                                                                                                                                                                                  |
+| Browser verification          | browser-use for guided non-destructive checks                                                                                                                                                                                                                                               |
+| Protocol runtime              | Python MCP SDK                                                                                                                                                                                                                                                                              |
+| API docs                      | OpenAPI 3.1 and Swagger UI                                                                                                                                                                                                                                                                  |
+| Billing                       | Stripe                                                                                                                                                                                                                                                                                      |
+| Product analytics             | PostHog or Mixpanel                                                                                                                                                                                                                                                                         |
+| Secrets                       | Supabase metadata with KMS/Vault-backed encrypted secret storage                                                                                                                                                                                                                            |
 
 ## Local Development
 
-Install dependencies, then start the mock-first local dev surfaces from the repository root:
+Install Vite+ (`vp`) using the official Vite+ installer, then use Vite+ commands from the repository root:
 
 ```bash
-pnpm install
-pnpm dev
+vp install
+vp dev apps/web
+vp check
+vp test
+vp build
+vp preview apps/web
 ```
 
-`pnpm dev` builds the workspace, then starts localhost-only servers:
+`vp dev apps/web` starts the Vite React dashboard from the official Vite+ app-root target form. `vp preview apps/web` previews the production build. The web app remains mock-safe and exposes Vite-supported plugin routes for local checks:
 
-| Surface | Default URL | Purpose |
-| --- | --- | --- |
-| API dev server | `http://127.0.0.1:4310/health`, `http://127.0.0.1:4310/api/demo` | Mock-safe JSON health, descriptor, and demo payloads. |
-| Web dev dashboard | `http://127.0.0.1:4320/`, `http://127.0.0.1:4320/dev-shell.json` | Static local dashboard generated from existing web shell view models. |
+| Surface        | Default URL         | Purpose                                                                    |
+| -------------- | ------------------- | -------------------------------------------------------------------------- |
+| Web dashboard  | Vite dev server URL | React dashboard using shadcn semantic tokens and the `b7qSYDHIyh` preset.  |
+| Web health     | `/health`           | Mock-safe JSON health response served through the Vite plugin pipeline.    |
+| Web shell JSON | `/dev-shell.json`   | Mock-safe dashboard preview model served through the Vite plugin pipeline. |
 
-Optional commands: `pnpm dev:api` starts only the API server, and `pnpm dev:web` builds then starts only the web surface. Override loopback ports with `KHANECT_API_PORT` or `KHANECT_WEB_PORT`; hosts are restricted to `127.0.0.1`, `localhost`, or `::1`. Stop servers with `Ctrl+C`.
+`vp install`, `vp check`, `vp test`, and `vp build` are the canonical local validation gates. Backend mock surfaces remain package-specific until their owning implementation tasks migrate them.
 
 ## Glossary
 

@@ -45,12 +45,12 @@ Best beta categories:
 
 ### 3.2 Personas
 
-| Persona | Job | Pain | Khanect value | Buying trigger |
-| --- | --- | --- | --- | --- |
-| Technical SaaS founder | Launch agent-ready workflow quickly | No time to hand-build OpenAPI, MCP, auth wrapper, analytics | Local-first generated artifacts and readiness evidence | Customer asks for AI-agent access or MCP support |
-| Product engineer | Inspect and integrate generated artifacts | Generated code may be unsafe or incompatible | CLI preview/apply, schemas, logs, report evidence | Needs fast prototype without losing repo control |
-| GTM/customer success operator | Explain readiness and value | Cannot show which workflows work or fail | Readiness states, usage/outcome analytics, support traceability | Beta users need onboarding/support proof |
-| Security-conscious buyer | Approve hosted agent access | External agents can trigger risky actions | Scopes, policy gate, non-destructive verification, audit, pause/rollback | Hosted MCP or enterprise pilot request |
+| Persona                       | Job                                       | Pain                                                        | Khanect value                                                            | Buying trigger                                   |
+| ----------------------------- | ----------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------ |
+| Technical SaaS founder        | Launch agent-ready workflow quickly       | No time to hand-build OpenAPI, MCP, auth wrapper, analytics | Local-first generated artifacts and readiness evidence                   | Customer asks for AI-agent access or MCP support |
+| Product engineer              | Inspect and integrate generated artifacts | Generated code may be unsafe or incompatible                | CLI preview/apply, schemas, logs, report evidence                        | Needs fast prototype without losing repo control |
+| GTM/customer success operator | Explain readiness and value               | Cannot show which workflows work or fail                    | Readiness states, usage/outcome analytics, support traceability          | Beta users need onboarding/support proof         |
+| Security-conscious buyer      | Approve hosted agent access               | External agents can trigger risky actions                   | Scopes, policy gate, non-destructive verification, audit, pause/rollback | Hosted MCP or enterprise pilot request           |
 
 ## 4. Use Cases And Jobs To Be Done
 
@@ -76,18 +76,18 @@ Prices and limits below are beta hypotheses, not final commercial commitments. P
 
 ### 5.2 Plan Matrix
 
-| Capability | Free Developer | Pro | Growth / Enterprise |
-| --- | --- | --- | --- |
-| Ideal user | Evaluating one workflow | Active founder shipping beta workflow | Team or higher-volume SaaS |
-| Connected websites | 1 | Multiple | Higher/custom |
-| Workflow scans | Low monthly cap | Higher monthly cap | Custom/high volume |
-| Generated OpenAPI/MCP/patch/report | Included with caps | Included with higher caps | Included with priority options |
-| Local MCP | Included | Included | Included |
-| Hosted MCP publish | Not included; current mock blocks publish | Included after `ready_hosted` gates; current mock allows deterministic publish only | Included with higher controls; current mock uses same gate model |
-| Hosted usage | None | Included calls + overage; current mock uses 1,000 included calls | Committed volume/custom terms; current mock uses 10,000 included calls |
-| Usage analytics | Basic local/report analytics | Hosted usage and outcome analytics | Advanced exports/retention |
-| Audit/support | Basic request IDs | Standard support and audit views | Priority support/security review |
-| Team/workspace controls | Not included | Limited/future | Roles, SSO/SCIM future |
+| Capability                         | Free Developer                            | Pro                                                                                 | Growth / Enterprise                                                    |
+| ---------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Ideal user                         | Evaluating one workflow                   | Active founder shipping beta workflow                                               | Team or higher-volume SaaS                                             |
+| Connected websites                 | 1                                         | Multiple                                                                            | Higher/custom                                                          |
+| Workflow scans                     | Low monthly cap                           | Higher monthly cap                                                                  | Custom/high volume                                                     |
+| Generated OpenAPI/MCP/patch/report | Included with caps                        | Included with higher caps                                                           | Included with priority options                                         |
+| Local MCP                          | Included                                  | Included                                                                            | Included                                                               |
+| Hosted MCP publish                 | Not included; current mock blocks publish | Included after `ready_hosted` gates; current mock allows deterministic publish only | Included with higher controls; current mock uses same gate model       |
+| Hosted usage                       | None                                      | Included calls + overage; current mock uses 1,000 included calls                    | Committed volume/custom terms; current mock uses 10,000 included calls |
+| Usage analytics                    | Basic local/report analytics              | Hosted usage and outcome analytics                                                  | Advanced exports/retention                                             |
+| Audit/support                      | Basic request IDs                         | Standard support and audit views                                                    | Priority support/security review                                       |
+| Team/workspace controls            | Not included                              | Limited/future                                                                      | Roles, SSO/SCIM future                                                 |
 
 ### 5.3 Usage-Based Hosted MCP Monetization
 
@@ -175,15 +175,15 @@ Open-source examples should prove interoperability without exposing proprietary 
 
 Activation path must match product and CLI docs.
 
-| Funnel stage | User action | Product signal | Success metric | Main drop-off risk |
-| --- | --- | --- | --- | --- |
-| Website connect | Connect target SaaS URL | Website record created | Time to first connected website | Unclear consent or auth setup |
-| Project link | Run CLI login/link | Repo metadata linked without secrets | Project link success rate | Install/auth friction |
-| Workflow scan | Provide workflow goal/safe inputs | Scan starts and stage events appear | Time to first scan | Too much setup detail |
-| Artifact review | Review report/artifacts | OpenAPI/MCP/patch/report generated or actionable failure | Artifact generation success rate | Plausible but untrusted output |
-| Patch/local MCP | Preview/apply and run local MCP | `ready_local` workflow runs locally | Time to first local MCP run | Patch conflicts or runtime env issues |
-| Hosted publish | Publish qualified workflow | `ready_hosted` hosted MCP active | Hosted publish conversion | Security/billing gates incomplete |
-| Usage analytics | Agents call hosted MCP | Usage/outcome events visible | Hosted call success/failure, expansion | Low value visibility |
+| Funnel stage    | User action                       | Product signal                                           | Success metric                         | Main drop-off risk                    |
+| --------------- | --------------------------------- | -------------------------------------------------------- | -------------------------------------- | ------------------------------------- |
+| Website connect | Connect target SaaS URL           | Website record created                                   | Time to first connected website        | Unclear consent or auth setup         |
+| Project link    | Run CLI login/link                | Repo metadata linked without secrets                     | Project link success rate              | Install/auth friction                 |
+| Workflow scan   | Provide workflow goal/safe inputs | Scan starts and stage events appear                      | Time to first scan                     | Too much setup detail                 |
+| Artifact review | Review report/artifacts           | OpenAPI/MCP/patch/report generated or actionable failure | Artifact generation success rate       | Plausible but untrusted output        |
+| Patch/local MCP | Preview/apply and run local MCP   | `ready_local` workflow runs locally                      | Time to first local MCP run            | Patch conflicts or runtime env issues |
+| Hosted publish  | Publish qualified workflow        | `ready_hosted` hosted MCP active                         | Hosted publish conversion              | Security/billing gates incomplete     |
+| Usage analytics | Agents call hosted MCP            | Usage/outcome events visible                             | Hosted call success/failure, expansion | Low value visibility                  |
 
 Primary activation event: first successful local MCP run for one workflow.
 
@@ -276,28 +276,28 @@ Security/compliance language may say Khanect is designed for SOC2-readiness evid
 
 ### 11.1 Readiness Statuses
 
-| Status | GTM meaning | Allowed claim |
-| --- | --- | --- |
-| `needs_setup` | Customer has not provided required repo/auth/safe input/hints. | "Setup required before scan/runtime." |
-| `blocked` | Non-retryable issue prevents progress. | "Khanect found blocker with next action." |
-| `partial` | Evidence/artifacts exist but gates are incomplete. | "Partially ready; review missing gates." |
-| `ready_local` | Valid artifacts can be inspected and run locally. | "Ready for local MCP validation." |
-| `ready_hosted` | Hosted policy, auth, audit, usage, billing, and safety gates pass. | "Ready for hosted MCP publish." |
+| Status         | GTM meaning                                                        | Allowed claim                             |
+| -------------- | ------------------------------------------------------------------ | ----------------------------------------- |
+| `needs_setup`  | Customer has not provided required repo/auth/safe input/hints.     | "Setup required before scan/runtime."     |
+| `blocked`      | Non-retryable issue prevents progress.                             | "Khanect found blocker with next action." |
+| `partial`      | Evidence/artifacts exist but gates are incomplete.                 | "Partially ready; review missing gates."  |
+| `ready_local`  | Valid artifacts can be inspected and run locally.                  | "Ready for local MCP validation."         |
+| `ready_hosted` | Hosted policy, auth, audit, usage, billing, and safety gates pass. | "Ready for hosted MCP publish."           |
 
 ### 11.2 Roadmap Phase Alignment
 
-| Phase | GTM posture | Monetization posture |
-| --- | --- | --- |
-| Phase 0 Documentation/foundation | Internal alignment only | No pricing commitment |
-| Phase 1 SaaS shell/data/security | Private demos of dashboard shell | No paid usage |
-| Phase 2 CLI/project linking | Developer onboarding proof | Free Developer path validated |
-| Phase 3 Workflow scan/evidence | Show scan progress and report skeleton | No hosted claims |
-| Phase 4 Artifact generation/reports | Demo artifact value and report evidence | Validate Pro willingness, no hosted revenue dependency |
-| Phase 5 Verification/readiness | Market trust/readiness model | Package around verified local value |
-| Phase 6 Local MCP/patch apply | External beta activation target | Free-to-Pro conversion hypothesis begins |
-| Phase 7 Hosted MCP/billing/usage/audit | Paid hosted MCP available behind gates | Pro/Growth monetization begins |
-| Phase 8 Beta launch readiness | Public beta GTM with constraints | Plan limits and hosted usage tested |
-| Phase 9 Post-beta expansion | Segment expansion by metrics | Enterprise/team/advanced analytics expansion |
+| Phase                                  | GTM posture                             | Monetization posture                                   |
+| -------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
+| Phase 0 Documentation/foundation       | Internal alignment only                 | No pricing commitment                                  |
+| Phase 1 SaaS shell/data/security       | Private demos of dashboard shell        | No paid usage                                          |
+| Phase 2 CLI/project linking            | Developer onboarding proof              | Free Developer path validated                          |
+| Phase 3 Workflow scan/evidence         | Show scan progress and report skeleton  | No hosted claims                                       |
+| Phase 4 Artifact generation/reports    | Demo artifact value and report evidence | Validate Pro willingness, no hosted revenue dependency |
+| Phase 5 Verification/readiness         | Market trust/readiness model            | Package around verified local value                    |
+| Phase 6 Local MCP/patch apply          | External beta activation target         | Free-to-Pro conversion hypothesis begins               |
+| Phase 7 Hosted MCP/billing/usage/audit | Paid hosted MCP available behind gates  | Pro/Growth monetization begins                         |
+| Phase 8 Beta launch readiness          | Public beta GTM with constraints        | Plan limits and hosted usage tested                    |
+| Phase 9 Post-beta expansion            | Segment expansion by metrics            | Enterprise/team/advanced analytics expansion           |
 
 ### 11.3 Beta Launch Gates For GTM
 
@@ -315,57 +315,57 @@ GTM can launch external beta only when:
 
 Current mock implementation exposes activation analytics and funnel summaries for connected websites, linked repositories, workflow scans, artifact review, local MCP readiness, hosted publish, usage visibility, readiness distribution, failed scans, policy-blocked calls, and support request IDs. These metrics are in-memory/control-plane derived for beta validation; warehouse instrumentation, export format, retention windows, and attribution vendor are deferred until production analytics decisions.
 
-| Metric | Stage | Owner | Why it matters |
-| --- | --- | --- | --- |
-| Time to first connected website | Activation | Product/GTM | Measures website onboarding friction |
-| Project link success rate | Activation | DevEx | Measures CLI onboarding viability |
-| Time to first workflow scan | Activation | Product/Worker | Measures setup clarity |
-| Scan completion rate | Core value | Worker/Product | Measures pipeline reliability |
-| Artifact generation success rate | Core value | Worker/API | Measures generated artifact usefulness |
-| Schema validation pass rate | Trust | API/MCP | Measures OpenAPI/MCP quality |
-| Readiness distribution | Trust/support | Product/Support | Shows where customers get stuck |
-| Time to first local MCP run | Activation | CLI/GTM | Primary activation event |
-| Patch preview-to-apply rate | Trust | DevEx | Measures generated patch confidence |
-| Hosted publish conversion | Monetization | GTM/Billing | Measures local-to-paid conversion |
-| Hosted MCP call success/failure | Runtime | Ops/GTM | Measures paid runtime value/reliability |
-| Usage expansion per website | Monetization | GTM/Billing | Measures retention and expansion |
-| Support tickets by failure taxonomy | Support | Success/Product | Finds docs/product gaps |
+| Metric                              | Stage         | Owner           | Why it matters                          |
+| ----------------------------------- | ------------- | --------------- | --------------------------------------- |
+| Time to first connected website     | Activation    | Product/GTM     | Measures website onboarding friction    |
+| Project link success rate           | Activation    | DevEx           | Measures CLI onboarding viability       |
+| Time to first workflow scan         | Activation    | Product/Worker  | Measures setup clarity                  |
+| Scan completion rate                | Core value    | Worker/Product  | Measures pipeline reliability           |
+| Artifact generation success rate    | Core value    | Worker/API      | Measures generated artifact usefulness  |
+| Schema validation pass rate         | Trust         | API/MCP         | Measures OpenAPI/MCP quality            |
+| Readiness distribution              | Trust/support | Product/Support | Shows where customers get stuck         |
+| Time to first local MCP run         | Activation    | CLI/GTM         | Primary activation event                |
+| Patch preview-to-apply rate         | Trust         | DevEx           | Measures generated patch confidence     |
+| Hosted publish conversion           | Monetization  | GTM/Billing     | Measures local-to-paid conversion       |
+| Hosted MCP call success/failure     | Runtime       | Ops/GTM         | Measures paid runtime value/reliability |
+| Usage expansion per website         | Monetization  | GTM/Billing     | Measures retention and expansion        |
+| Support tickets by failure taxonomy | Support       | Success/Product | Finds docs/product gaps                 |
 
 ## 13. Experiments
 
-| Experiment | Hypothesis | Success signal | Guardrail |
-| --- | --- | --- | --- |
-| CRM workflow design partner cohort | Narrow CRM-like workflow beats broad app positioning | More users reach local MCP | Do not generalize beyond supported workflows |
-| Free Developer local-first offer | Free local MCP increases trust and Pro conversion | Local MCP activation, later hosted publish | Free caps protect scan/runtime costs |
-| Hosted MCP usage dashboard | Visible usage/outcomes justify paid Pro | Hosted publish and retention | Usage must be accurate and explainable |
-| Security guardrails copy test | Evidence/gates messaging increases buyer trust | Demo-to-beta conversion, fewer security objections | No compliance overclaims |
-| Open-source MCP sample | Developer proof reduces skepticism | CLI installs, repo stars, qualified signups | Avoid exposing proprietary generation logic |
-| Blocker-first report UX | Actionable blocked states reduce churn | Higher rerun/fix rate | Do not hide risk to improve conversion |
+| Experiment                         | Hypothesis                                           | Success signal                                     | Guardrail                                    |
+| ---------------------------------- | ---------------------------------------------------- | -------------------------------------------------- | -------------------------------------------- |
+| CRM workflow design partner cohort | Narrow CRM-like workflow beats broad app positioning | More users reach local MCP                         | Do not generalize beyond supported workflows |
+| Free Developer local-first offer   | Free local MCP increases trust and Pro conversion    | Local MCP activation, later hosted publish         | Free caps protect scan/runtime costs         |
+| Hosted MCP usage dashboard         | Visible usage/outcomes justify paid Pro              | Hosted publish and retention                       | Usage must be accurate and explainable       |
+| Security guardrails copy test      | Evidence/gates messaging increases buyer trust       | Demo-to-beta conversion, fewer security objections | No compliance overclaims                     |
+| Open-source MCP sample             | Developer proof reduces skepticism                   | CLI installs, repo stars, qualified signups        | Avoid exposing proprietary generation logic  |
+| Blocker-first report UX            | Actionable blocked states reduce churn               | Higher rerun/fix rate                              | Do not hide risk to improve conversion       |
 
 ## 14. Objections And Responses
 
-| Objection | Response |
-| --- | --- |
+| Objection                                   | Response                                                                                                                                                                            |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "Can agents safely mutate production data?" | Beta defaults to non-destructive verification, safe inputs, forbidden actions, scopes, policy gates, confirmations, and audit. Risky hosted calls require gates and may be blocked. |
-| "Do you replace our API team?" | No. Khanect generates reviewable workflow-level artifacts and patches; developers inspect, validate, and choose what to apply or host. |
-| "Can you support our whole app?" | Beta focuses on one high-value workflow at a time, starting with CRM-like patterns. Broader coverage follows evidence and metrics. |
-| "Are you SOC2/HIPAA/PCI compliant?" | Not certified yet. Khanect is designed with beta security controls and SOC2-readiness evidence, but makes no certification claim until audited/certified. |
-| "Why pay if local MCP works?" | Local MCP proves value. Paid plans add hosted runtime, managed auth wrapper, usage analytics, higher limits, support, audit, and expansion controls. |
-| "Will generated artifacts be wrong?" | Khanect uses validation, evidence links, confidence, browser verification, and human preview to avoid hidden false-ready claims. |
-| "Is hosted usage billing transparent?" | Usage dashboard should show included usage, overage risk, event IDs, success/failure, rate limits, and audit trail. |
+| "Do you replace our API team?"              | No. Khanect generates reviewable workflow-level artifacts and patches; developers inspect, validate, and choose what to apply or host.                                              |
+| "Can you support our whole app?"            | Beta focuses on one high-value workflow at a time, starting with CRM-like patterns. Broader coverage follows evidence and metrics.                                                  |
+| "Are you SOC2/HIPAA/PCI compliant?"         | Not certified yet. Khanect is designed with beta security controls and SOC2-readiness evidence, but makes no certification claim until audited/certified.                           |
+| "Why pay if local MCP works?"               | Local MCP proves value. Paid plans add hosted runtime, managed auth wrapper, usage analytics, higher limits, support, audit, and expansion controls.                                |
+| "Will generated artifacts be wrong?"        | Khanect uses validation, evidence links, confidence, browser verification, and human preview to avoid hidden false-ready claims.                                                    |
+| "Is hosted usage billing transparent?"      | Usage dashboard should show included usage, overage risk, event IDs, success/failure, rate limits, and audit trail.                                                                 |
 
 ## 15. Risks And Mitigations
 
-| Risk | GTM impact | Mitigation |
-| --- | --- | --- |
-| Claims outrun readiness | Trust and compliance risk | Use gated readiness/status language and beta constraints |
-| Hosted runtime ships before controls | Security/billing/support risk | Block hosted behind Phase 7 gates and `ready_hosted` |
-| Setup friction kills activation | Low conversion | Invest in CLI doctor, guided workflow intake, clear next actions |
-| Generated artifacts feel untrusted | Low patch/local MCP activation | Evidence links, validation, preview, confidence, reversible patches |
-| Free plan cost too high | Cost leakage | Cap scans, artifacts, retention, and hosted access |
-| Usage billing disputes | Revenue/trust risk | Idempotent usage events, transparent dashboard, audit IDs |
-| Support cannot diagnose beta failures | Churn | Request IDs, failure taxonomy, support runbook, known limits |
-| ICP too broad | Weak messaging | Start with technical SaaS founders and CRM-like workflows |
+| Risk                                  | GTM impact                     | Mitigation                                                          |
+| ------------------------------------- | ------------------------------ | ------------------------------------------------------------------- |
+| Claims outrun readiness               | Trust and compliance risk      | Use gated readiness/status language and beta constraints            |
+| Hosted runtime ships before controls  | Security/billing/support risk  | Block hosted behind Phase 7 gates and `ready_hosted`                |
+| Setup friction kills activation       | Low conversion                 | Invest in CLI doctor, guided workflow intake, clear next actions    |
+| Generated artifacts feel untrusted    | Low patch/local MCP activation | Evidence links, validation, preview, confidence, reversible patches |
+| Free plan cost too high               | Cost leakage                   | Cap scans, artifacts, retention, and hosted access                  |
+| Usage billing disputes                | Revenue/trust risk             | Idempotent usage events, transparent dashboard, audit IDs           |
+| Support cannot diagnose beta failures | Churn                          | Request IDs, failure taxonomy, support runbook, known limits        |
+| ICP too broad                         | Weak messaging                 | Start with technical SaaS founders and CRM-like workflows           |
 
 ## 16. Acceptance Criteria For This GTM Spec
 

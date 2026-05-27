@@ -72,18 +72,18 @@ flowchart LR
 
 ### Context summary
 
-| Actor/system | Role |
-| --- | --- |
-| SaaS founder/engineer | Uses dashboard and CLI to connect, scan, review, run, publish. |
-| Dashboard | Human control center for product workflow. |
-| CLI | Local developer bridge for repo linking, patch apply, local MCP. |
-| Control API | Authenticated resource API and orchestration entrypoint. |
-| Worker service | Executes scan/generation/verification pipeline. |
-| Artifact registry | Stores immutable generated outputs and reports. |
-| Local MCP runtime | Runs generated MCP bundle in developer environment. |
-| Hosted MCP runtime | Production endpoint for external agent tool calls. |
-| Target SaaS | Website/repo being made agent-ready. |
-| External AI agent | Calls hosted MCP tools once published. |
+| Actor/system          | Role                                                             |
+| --------------------- | ---------------------------------------------------------------- |
+| SaaS founder/engineer | Uses dashboard and CLI to connect, scan, review, run, publish.   |
+| Dashboard             | Human control center for product workflow.                       |
+| CLI                   | Local developer bridge for repo linking, patch apply, local MCP. |
+| Control API           | Authenticated resource API and orchestration entrypoint.         |
+| Worker service        | Executes scan/generation/verification pipeline.                  |
+| Artifact registry     | Stores immutable generated outputs and reports.                  |
+| Local MCP runtime     | Runs generated MCP bundle in developer environment.              |
+| Hosted MCP runtime    | Production endpoint for external agent tool calls.               |
+| Target SaaS           | Website/repo being made agent-ready.                             |
+| External AI agent     | Calls hosted MCP tools once published.                           |
 
 ## 4. Architecture Style
 
@@ -364,12 +364,12 @@ sequenceDiagram
 
 Status outcomes:
 
-| Status | Meaning |
-| --- | --- |
-| `needs_setup` | User must provide repo/auth/safe inputs. |
-| `connected` | Website reachable and owned/accepted. |
-| `scan_ready` | Enough context exists for workflow intake. |
-| `blocked` | Reachability/auth/consent problem blocks scans. |
+| Status        | Meaning                                         |
+| ------------- | ----------------------------------------------- |
+| `needs_setup` | User must provide repo/auth/safe inputs.        |
+| `connected`   | Website reachable and owned/accepted.           |
+| `scan_ready`  | Enough context exists for workflow intake.      |
+| `blocked`     | Reachability/auth/consent problem blocks scans. |
 
 ## 8. Repository Link Flow
 
@@ -429,18 +429,18 @@ stateDiagram-v2
 
 Canonical stages:
 
-| Stage | Owner | Output |
-| --- | --- | --- |
-| `queued` | API/queue | job lease candidate |
-| `url_extracting` | worker | sanitized website evidence |
-| `repo_analyzing` | worker | repo fingerprint and code evidence |
-| `workflow_mapping` | worker | candidate actions and confidence |
-| `openapi_generating` | worker | validated OpenAPI artifact |
-| `mcp_generating` | worker | MCP bundle and tool schemas |
-| `patch_packaging` | worker | patch bundle + manifest |
-| `browser_verifying` | worker | safe transcript and verification status |
-| `report_generating` | worker | readiness report |
-| `completed`/`failed` | worker/API | terminal scan state |
+| Stage                | Owner      | Output                                  |
+| -------------------- | ---------- | --------------------------------------- |
+| `queued`             | API/queue  | job lease candidate                     |
+| `url_extracting`     | worker     | sanitized website evidence              |
+| `repo_analyzing`     | worker     | repo fingerprint and code evidence      |
+| `workflow_mapping`   | worker     | candidate actions and confidence        |
+| `openapi_generating` | worker     | validated OpenAPI artifact              |
+| `mcp_generating`     | worker     | MCP bundle and tool schemas             |
+| `patch_packaging`    | worker     | patch bundle + manifest                 |
+| `browser_verifying`  | worker     | safe transcript and verification status |
+| `report_generating`  | worker     | readiness report                        |
+| `completed`/`failed` | worker/API | terminal scan state                     |
 
 Every transition writes `scan_events` with timestamp, stage, status, message, metadata, duration, retry count, and request/job IDs.
 
@@ -619,27 +619,27 @@ flowchart LR
 
 Status meanings:
 
-| Status | Meaning |
-| --- | --- |
-| `needs_setup` | Missing repo/auth/safe inputs or required config. |
-| `blocked` | Non-retryable blocker. |
-| `partial` | Artifacts exist but gates incomplete. |
-| `ready_local` | Valid artifacts can be inspected and run locally. |
-| `ready_hosted` | Hosted publish gates passed. |
+| Status         | Meaning                                           |
+| -------------- | ------------------------------------------------- |
+| `needs_setup`  | Missing repo/auth/safe inputs or required config. |
+| `blocked`      | Non-retryable blocker.                            |
+| `partial`      | Artifacts exist but gates incomplete.             |
+| `ready_local`  | Valid artifacts can be inspected and run locally. |
+| `ready_hosted` | Hosted publish gates passed.                      |
 
 Gate ownership:
 
-| Gate | Owner | Required for local | Required for hosted |
-| --- | --- | ---: | ---: |
-| OpenAPI validation | worker/generator | yes | yes |
-| MCP validation | worker/generator | yes | yes |
-| Evidence references | mapper | yes | yes |
-| Safe inputs/forbidden actions | intake/verifier | yes | yes |
-| Browser verification | verifier | preferred | yes |
-| Scope model | mapper/auth | when needed | yes |
-| Policy gate | runtime/control | warning | yes |
-| Audit logging | runtime/control | warning | yes |
-| Hosted config | control/runtime | no | yes |
+| Gate                          | Owner            | Required for local | Required for hosted |
+| ----------------------------- | ---------------- | -----------------: | ------------------: |
+| OpenAPI validation            | worker/generator |                yes |                 yes |
+| MCP validation                | worker/generator |                yes |                 yes |
+| Evidence references           | mapper           |                yes |                 yes |
+| Safe inputs/forbidden actions | intake/verifier  |                yes |                 yes |
+| Browser verification          | verifier         |          preferred |                 yes |
+| Scope model                   | mapper/auth      |        when needed |                 yes |
+| Policy gate                   | runtime/control  |            warning |                 yes |
+| Audit logging                 | runtime/control  |            warning |                 yes |
+| Hosted config                 | control/runtime  |                 no |                 yes |
 
 ## 12. Data Architecture
 
@@ -661,32 +661,32 @@ erDiagram
 
 ### Core persistence
 
-| Entity | Purpose |
-| --- | --- |
-| users | Khanect identity. |
+| Entity              | Purpose                                      |
+| ------------------- | -------------------------------------------- |
+| users               | Khanect identity.                            |
 | projects/workspaces | Ownership and future collaboration boundary. |
-| websites | Connected SaaS apps. |
-| repositories | Linked local/cloud repo metadata. |
-| workflows | User-defined business actions. |
-| scans | One pipeline run for one workflow. |
-| scan_events | Stage progress, logs, retry metadata. |
-| artifacts | Versioned generated outputs. |
-| oauth_connections | Target-site auth wrappers/metadata. |
-| mcp_servers | Hosted runtime deployments. |
-| usage_events | Hosted/local usage and billing signals. |
-| billing_accounts | Plan, usage, limits. |
-| audit_logs | Security-sensitive events. |
+| websites            | Connected SaaS apps.                         |
+| repositories        | Linked local/cloud repo metadata.            |
+| workflows           | User-defined business actions.               |
+| scans               | One pipeline run for one workflow.           |
+| scan_events         | Stage progress, logs, retry metadata.        |
+| artifacts           | Versioned generated outputs.                 |
+| oauth_connections   | Target-site auth wrappers/metadata.          |
+| mcp_servers         | Hosted runtime deployments.                  |
+| usage_events        | Hosted/local usage and billing signals.      |
+| billing_accounts    | Plan, usage, limits.                         |
+| audit_logs          | Security-sensitive events.                   |
 
 ### Storage split
 
-| Content | Location |
-| --- | --- |
-| Metadata | Postgres/Supabase. |
-| Artifact bytes | Object storage. |
-| Secrets | KMS/Vault/managed secret store. |
+| Content          | Location                               |
+| ---------------- | -------------------------------------- |
+| Metadata         | Postgres/Supabase.                     |
+| Artifact bytes   | Object storage.                        |
+| Secrets          | KMS/Vault/managed secret store.        |
 | Logs/transcripts | Object storage or append-only DB refs. |
-| Audit logs | Append-only DB table. |
-| Usage events | DB table, later warehouse/export. |
+| Audit logs       | Append-only DB table.                  |
+| Usage events     | DB table, later warehouse/export.      |
 
 ## 13. API Architecture
 
@@ -794,17 +794,17 @@ sequenceDiagram
 
 ### Hosted runtime components
 
-| Component | Responsibility |
-| --- | --- |
-| MCP transport | Serve MCP-compatible endpoint. |
-| Auth layer | Verify caller identity/token. |
-| Scope layer | Check tool-level permissions. |
-| Policy gate | Allow/deny based on readiness, side effect, tenant, state. |
-| Tool executor | Executes generated tool adapter. |
-| Target auth wrapper | Safely uses target-site credentials/session. |
-| Usage writer | Records billable/non-billable usage. |
-| Audit writer | Records security trail. |
-| Health/version endpoint | Runtime status and rollback support. |
+| Component               | Responsibility                                             |
+| ----------------------- | ---------------------------------------------------------- |
+| MCP transport           | Serve MCP-compatible endpoint.                             |
+| Auth layer              | Verify caller identity/token.                              |
+| Scope layer             | Check tool-level permissions.                              |
+| Policy gate             | Allow/deny based on readiness, side effect, tenant, state. |
+| Tool executor           | Executes generated tool adapter.                           |
+| Target auth wrapper     | Safely uses target-site credentials/session.               |
+| Usage writer            | Records billable/non-billable usage.                       |
+| Audit writer            | Records security trail.                                    |
+| Health/version endpoint | Runtime status and rollback support.                       |
 
 ### Hosted lifecycle
 
@@ -839,17 +839,17 @@ Beta may run direct hosted MCP runtime per deployment. Post-beta, if many hosted
 
 ### 16.1 Trust boundaries
 
-| Boundary | Control |
-| --- | --- |
-| User → Dashboard | Khanect auth, session protection. |
-| CLI → API | token auth, request IDs, rate limits. |
-| API → DB | service auth, row ownership checks. |
-| API/Worker → Object storage | scoped signed URLs/service credentials. |
-| API/Worker/Runtime → Secrets | least-privilege secret references. |
-| Worker → Target website | safe crawling, auth wrapper, rate limits. |
-| Worker → Repo | least-privilege access, redaction. |
-| Agent → Hosted MCP | auth, scopes, policy, rate limits. |
-| Hosted MCP → Target SaaS | scoped delegated auth, audit. |
+| Boundary                     | Control                                   |
+| ---------------------------- | ----------------------------------------- |
+| User → Dashboard             | Khanect auth, session protection.         |
+| CLI → API                    | token auth, request IDs, rate limits.     |
+| API → DB                     | service auth, row ownership checks.       |
+| API/Worker → Object storage  | scoped signed URLs/service credentials.   |
+| API/Worker/Runtime → Secrets | least-privilege secret references.        |
+| Worker → Target website      | safe crawling, auth wrapper, rate limits. |
+| Worker → Repo                | least-privilege access, redaction.        |
+| Agent → Hosted MCP           | auth, scopes, policy, rate limits.        |
+| Hosted MCP → Target SaaS     | scoped delegated auth, audit.             |
 
 ### 16.2 Tenant isolation
 
@@ -920,14 +920,14 @@ request_id / trace_id
 
 ### Signals
 
-| Signal | Examples |
-| --- | --- |
-| Metrics | API p95, scan durations, retry counts, validation failures, MCP call latency. |
-| Logs | structured JSON, request ID, stage, code, duration, sanitized details. |
-| Traces | API → queue → worker → artifact → runtime correlation. |
-| Scan events | user-visible progress and technical metadata. |
-| Audit logs | security-sensitive actions. |
-| Usage events | hosted tool calls and billing signals. |
+| Signal       | Examples                                                                      |
+| ------------ | ----------------------------------------------------------------------------- |
+| Metrics      | API p95, scan durations, retry counts, validation failures, MCP call latency. |
+| Logs         | structured JSON, request ID, stage, code, duration, sanitized details.        |
+| Traces       | API → queue → worker → artifact → runtime correlation.                        |
+| Scan events  | user-visible progress and technical metadata.                                 |
+| Audit logs   | security-sensitive actions.                                                   |
+| Usage events | hosted tool calls and billing signals.                                        |
 
 ### Redaction pipeline
 
@@ -1006,16 +1006,16 @@ Rules:
 
 Failure taxonomy:
 
-| Code | Meaning |
-| --- | --- |
-| `missing_setup` | User must provide repo/auth/safe inputs/config. |
-| `unsupported_stack` | Framework or repo pattern unsupported. |
-| `insufficient_evidence` | Scan cannot prove mapping safely. |
-| `schema_invalid` | Generated OpenAPI/MCP failed validation. |
-| `verification_failed` | Browser verification did not reach success signal. |
+| Code                    | Meaning                                            |
+| ----------------------- | -------------------------------------------------- |
+| `missing_setup`         | User must provide repo/auth/safe inputs/config.    |
+| `unsupported_stack`     | Framework or repo pattern unsupported.             |
+| `insufficient_evidence` | Scan cannot prove mapping safely.                  |
+| `schema_invalid`        | Generated OpenAPI/MCP failed validation.           |
+| `verification_failed`   | Browser verification did not reach success signal. |
 | `forbidden_action_risk` | Workflow may perform destructive/forbidden action. |
-| `auth_blocked` | Target auth/session unavailable or invalid. |
-| `transient_error` | Network/provider/worker/rate-limit issue. |
+| `auth_blocked`          | Target auth/session unavailable or invalid.        |
+| `transient_error`       | Network/provider/worker/rate-limit issue.          |
 
 Failure response must include:
 
@@ -1050,11 +1050,11 @@ Private/managed services
 
 ### Environment separation
 
-| Environment | Purpose |
-| --- | --- |
-| local | development, local API/worker/CLI/runtime. |
-| staging | full integration and golden-path validation. |
-| production | beta users and hosted runtime. |
+| Environment | Purpose                                      |
+| ----------- | -------------------------------------------- |
+| local       | development, local API/worker/CLI/runtime.   |
+| staging     | full integration and golden-path validation. |
+| production  | beta users and hosted runtime.               |
 
 Deployment rules:
 
@@ -1071,14 +1071,14 @@ Beta scale target is modest but architecture must not block growth.
 
 Scale dimensions:
 
-| Dimension | Beta approach | Later evolution |
-| --- | --- | --- |
-| API | single scalable service | autoscaled API replicas |
-| Workers | shared queue/leases | per-stage queues and worker pools |
-| Artifacts | object storage | lifecycle policies and CDN/signed ranges |
-| Hosted MCP | isolated service/container pool | gateway + per-tenant/runtime routing |
-| Usage events | DB writes | stream/warehouse aggregation |
-| Observability | shared stack | trace backend + dashboards + alerts |
+| Dimension     | Beta approach                   | Later evolution                          |
+| ------------- | ------------------------------- | ---------------------------------------- |
+| API           | single scalable service         | autoscaled API replicas                  |
+| Workers       | shared queue/leases             | per-stage queues and worker pools        |
+| Artifacts     | object storage                  | lifecycle policies and CDN/signed ranges |
+| Hosted MCP    | isolated service/container pool | gateway + per-tenant/runtime routing     |
+| Usage events  | DB writes                       | stream/warehouse aggregation             |
+| Observability | shared stack                    | trace backend + dashboards + alerts      |
 
 Avoid premature microservices, but keep hosted runtime and workers separate because security and workload profiles differ.
 
@@ -1131,16 +1131,16 @@ scan reaches browser verification
 
 ## 24. Architecture Decisions
 
-| Decision | Rationale |
-| --- | --- |
-| Separate worker service from API | Long-running scans need retries, leases, and provider calls without blocking API. |
-| Separate hosted MCP runtime | Production agent calls need stricter auth, scopes, policy, scaling, and isolation. |
+| Decision                                  | Rationale                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| Separate worker service from API          | Long-running scans need retries, leases, and provider calls without blocking API.     |
+| Separate hosted MCP runtime               | Production agent calls need stricter auth, scopes, policy, scaling, and isolation.    |
 | Artifact registry with immutable versions | Reports, patches, local runtime, and hosted runtime need stable reproducible outputs. |
-| Local-first MCP | Developers need trust before hosted publish or paid runtime. |
-| Workflow-first mapping | Endpoint dumps cause tool bloat and poor agent behavior. |
-| Policy gates before hosted execution | Valid tool call is not automatically safe action. |
-| DB leases acceptable for beta | Simpler than dedicated queue; can evolve to queue by stage. |
-| Mermaid + tables in docs | Diagrams explain flow; tables make requirements actionable. |
+| Local-first MCP                           | Developers need trust before hosted publish or paid runtime.                          |
+| Workflow-first mapping                    | Endpoint dumps cause tool bloat and poor agent behavior.                              |
+| Policy gates before hosted execution      | Valid tool call is not automatically safe action.                                     |
+| DB leases acceptable for beta             | Simpler than dedicated queue; can evolve to queue by stage.                           |
+| Mermaid + tables in docs                  | Diagrams explain flow; tables make requirements actionable.                           |
 
 ## 25. Evolution Path
 

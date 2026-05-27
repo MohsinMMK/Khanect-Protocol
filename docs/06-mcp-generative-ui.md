@@ -28,17 +28,17 @@ This spec aligns with:
 
 ## 3. Definitions
 
-| Term | Meaning |
-| --- | --- |
-| MCP server | Runtime that exposes generated tools to MCP clients. |
-| MCP tool | Callable workflow operation with name, description, JSON Schema input, output contract, auth scopes. |
-| MCP resource | Optional linked content/artifact exposed through MCP. |
-| Hosted MCP | Khanect-managed runtime endpoint. |
-| Local MCP | Runtime generated into user's repo or downloaded bundle. |
-| Generated OpenAPI | Workflow-level API artifact produced by scan pipeline. |
-| Generative UI | Structured UI payload attached to tool responses for agent/client rendering. |
-| UI fallback | Text/markdown output used when client cannot render structured UI. |
-| Policy gate | Runtime decision layer that blocks unsafe/unauthorized tool calls. |
+| Term              | Meaning                                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| MCP server        | Runtime that exposes generated tools to MCP clients.                                                 |
+| MCP tool          | Callable workflow operation with name, description, JSON Schema input, output contract, auth scopes. |
+| MCP resource      | Optional linked content/artifact exposed through MCP.                                                |
+| Hosted MCP        | Khanect-managed runtime endpoint.                                                                    |
+| Local MCP         | Runtime generated into user's repo or downloaded bundle.                                             |
+| Generated OpenAPI | Workflow-level API artifact produced by scan pipeline.                                               |
+| Generative UI     | Structured UI payload attached to tool responses for agent/client rendering.                         |
+| UI fallback       | Text/markdown output used when client cannot render structured UI.                                   |
+| Policy gate       | Runtime decision layer that blocks unsafe/unauthorized tool calls.                                   |
 
 ## 4. MCP Generation Model
 
@@ -202,32 +202,32 @@ If renamed, store mapping:
 
 ### 7.2 Required tool fields
 
-| Field | Required | Purpose |
-| --- | ---: | --- |
-| `name` | yes | Stable MCP tool name. |
-| `title` | yes | Human-readable label. |
-| `description` | yes | Agent-facing usage guidance. |
-| `version` | yes | Tool contract version. |
-| `input_schema` | yes | JSON Schema for validated input. |
-| `output_schema` | yes | JSON Schema for normalized output. |
-| `required_scopes` | yes | Scope gate. |
-| `side_effect` | yes | Runtime safety classification. |
-| `confirmation_required` | yes | Whether caller/user confirmation needed. |
-| `readiness` | yes | `needs_setup`, `blocked`, `partial`, `ready_local`, `ready_hosted`. |
-| `x_khanect` | yes | Evidence and artifact lineage. |
+| Field                   | Required | Purpose                                                             |
+| ----------------------- | -------: | ------------------------------------------------------------------- |
+| `name`                  |      yes | Stable MCP tool name.                                               |
+| `title`                 |      yes | Human-readable label.                                               |
+| `description`           |      yes | Agent-facing usage guidance.                                        |
+| `version`               |      yes | Tool contract version.                                              |
+| `input_schema`          |      yes | JSON Schema for validated input.                                    |
+| `output_schema`         |      yes | JSON Schema for normalized output.                                  |
+| `required_scopes`       |      yes | Scope gate.                                                         |
+| `side_effect`           |      yes | Runtime safety classification.                                      |
+| `confirmation_required` |      yes | Whether caller/user confirmation needed.                            |
+| `readiness`             |      yes | `needs_setup`, `blocked`, `partial`, `ready_local`, `ready_hosted`. |
+| `x_khanect`             |      yes | Evidence and artifact lineage.                                      |
 
 ## 8. Side Effect Model
 
-| Side effect | Meaning | Confirmation default |
-| --- | --- | ---: |
-| `read_only` | Reads data only. | no |
-| `create_record` | Creates new record. | no, unless sensitive |
-| `update_record` | Updates existing record. | maybe |
-| `send_message` | Sends email/SMS/chat/invite. | yes |
-| `trigger_workflow` | Triggers automation/job. | yes |
-| `delete_record` | Deletes or archives data. | yes; beta usually blocked |
-| `billing_action` | Changes billing/subscription/payment. | yes; beta usually blocked |
-| `unknown` | Side effect unclear. | blocked |
+| Side effect        | Meaning                               |      Confirmation default |
+| ------------------ | ------------------------------------- | ------------------------: |
+| `read_only`        | Reads data only.                      |                        no |
+| `create_record`    | Creates new record.                   |      no, unless sensitive |
+| `update_record`    | Updates existing record.              |                     maybe |
+| `send_message`     | Sends email/SMS/chat/invite.          |                       yes |
+| `trigger_workflow` | Triggers automation/job.              |                       yes |
+| `delete_record`    | Deletes or archives data.             | yes; beta usually blocked |
+| `billing_action`   | Changes billing/subscription/payment. | yes; beta usually blocked |
+| `unknown`          | Side effect unclear.                  |                   blocked |
 
 Runtime policy gate uses this classification before execution.
 
@@ -521,17 +521,17 @@ Rules:
 
 ### 12.1 Component matrix
 
-| Type | Purpose | Common fields |
-| --- | --- | --- |
-| `record_card` | One entity result. | title, subtitle, fields, badges, actions. |
-| `records_table` | Multiple entities. | columns, rows, row_actions, pagination. |
-| `form_error` | Validation failure. | fields, message, next_action. |
-| `confirmation` | Confirm risky side effect. | severity, actions, proposed_action. |
-| `status_panel` | Scan/tool progress state. | status, steps, current_step. |
-| `metric_grid` | Usage/business metrics. | metrics, period. |
-| `timeline` | Events/audit/progress. | events. |
-| `artifact_preview` | Patch/spec/report preview. | files, checks, commands. |
-| `fallback_text` | Minimal renderer. | text. |
+| Type               | Purpose                    | Common fields                             |
+| ------------------ | -------------------------- | ----------------------------------------- |
+| `record_card`      | One entity result.         | title, subtitle, fields, badges, actions. |
+| `records_table`    | Multiple entities.         | columns, rows, row_actions, pagination.   |
+| `form_error`       | Validation failure.        | fields, message, next_action.             |
+| `confirmation`     | Confirm risky side effect. | severity, actions, proposed_action.       |
+| `status_panel`     | Scan/tool progress state.  | status, steps, current_step.              |
+| `metric_grid`      | Usage/business metrics.    | metrics, period.                          |
+| `timeline`         | Events/audit/progress.     | events.                                   |
+| `artifact_preview` | Patch/spec/report preview. | files, checks, commands.                  |
+| `fallback_text`    | Minimal renderer.          | text.                                     |
 
 ### 12.2 Status and severity
 
@@ -589,7 +589,10 @@ Map to design system tokens, not hardcoded colors.
         "properties": {
           "label": { "type": "string" },
           "value": { "type": ["string", "number", "boolean", "null"] },
-          "format": { "type": "string", "enum": ["text", "email", "url", "date", "datetime", "currency", "number"] }
+          "format": {
+            "type": "string",
+            "enum": ["text", "email", "url", "date", "datetime", "currency", "number"]
+          }
         }
       }
     },
@@ -719,7 +722,10 @@ Map to design system tokens, not hardcoded colors.
     "type": { "const": "status_panel" },
     "version": { "type": "string" },
     "title": { "type": "string" },
-    "status": { "type": "string", "enum": ["pending", "running", "success", "warning", "error", "blocked"] },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "running", "success", "warning", "error", "blocked"]
+    },
     "current_step": { "type": "string" },
     "steps": {
       "type": "array",
@@ -1078,21 +1084,21 @@ Beta should block destructive actions unless explicitly in scope and verified.
 
 ## 18. Error Taxonomy
 
-| Code | Meaning | Recoverable |
-| --- | --- | ---: |
-| `input.validation_failed` | Tool input invalid. | yes |
-| `auth.missing_scope` | Caller lacks required scope. | maybe |
-| `auth.target_connection_missing` | Target auth not configured. | yes |
-| `auth.target_connection_expired` | Target auth expired/revoked. | yes |
-| `policy.confirmation_required` | Risky action needs confirmation. | yes |
-| `policy.unsafe_operation_blocked` | Forbidden/destructive action blocked. | no |
-| `runtime.readiness_gate_failed` | Tool not ready for requested runtime. | yes |
-| `target.validation_failed` | Target rejected fields. | yes |
-| `target.not_found` | Target record missing. | maybe |
-| `target.rate_limited` | Target rate limit. | yes |
-| `target.unavailable` | Target unavailable. | yes |
-| `runtime.transient_error` | Internal retryable error. | yes |
-| `runtime.artifact_version_mismatch` | Client/runtime version conflict. | yes |
+| Code                                | Meaning                               | Recoverable |
+| ----------------------------------- | ------------------------------------- | ----------: |
+| `input.validation_failed`           | Tool input invalid.                   |         yes |
+| `auth.missing_scope`                | Caller lacks required scope.          |       maybe |
+| `auth.target_connection_missing`    | Target auth not configured.           |         yes |
+| `auth.target_connection_expired`    | Target auth expired/revoked.          |         yes |
+| `policy.confirmation_required`      | Risky action needs confirmation.      |         yes |
+| `policy.unsafe_operation_blocked`   | Forbidden/destructive action blocked. |          no |
+| `runtime.readiness_gate_failed`     | Tool not ready for requested runtime. |         yes |
+| `target.validation_failed`          | Target rejected fields.               |         yes |
+| `target.not_found`                  | Target record missing.                |       maybe |
+| `target.rate_limited`               | Target rate limit.                    |         yes |
+| `target.unavailable`                | Target unavailable.                   |         yes |
+| `runtime.transient_error`           | Internal retryable error.             |         yes |
+| `runtime.artifact_version_mismatch` | Client/runtime version conflict.      |         yes |
 
 ## 19. Compatibility Rules
 

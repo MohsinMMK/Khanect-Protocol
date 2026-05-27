@@ -51,13 +51,13 @@ CLI behavior should favor exactness over magic. Any command that mutates local f
 
 Beta should support at least one primary install path and keep future paths documented.
 
-| Channel | Command | Status | Notes |
-| --- | --- | --- | --- |
-| npm | `npm install -g khanect` | Primary beta candidate | Fast for JS/TS developers. |
-| pnpm | `pnpm add -g khanect` | Optional | Same package, alternate manager. |
-| Homebrew | `brew install khanect` | Future | Good macOS developer UX. |
-| Standalone binary | Download from releases | Future | Good CI/headless UX. |
-| npx | `npx khanect ...` | Optional trial | Useful for install-free commands, limited for auth/token persistence. |
+| Channel           | Command                  | Status                 | Notes                                                                 |
+| ----------------- | ------------------------ | ---------------------- | --------------------------------------------------------------------- |
+| npm               | `npm install -g khanect` | Primary beta candidate | Fast for JS/TS developers.                                            |
+| pnpm              | `pnpm add -g khanect`    | Optional               | Same package, alternate manager.                                      |
+| Homebrew          | `brew install khanect`   | Future                 | Good macOS developer UX.                                              |
+| Standalone binary | Download from releases   | Future                 | Good CI/headless UX.                                                  |
+| npx               | `npx khanect ...`        | Optional trial         | Useful for install-free commands, limited for auth/token persistence. |
 
 ### 4.2 Installation examples
 
@@ -145,19 +145,19 @@ khanect mcp run
 
 ### 5.2 Global flags
 
-| Flag | Purpose |
-| --- | --- |
-| `--json` | Emit stable JSON output. |
-| `--api-url <url>` | Override API base URL for command. |
-| `--profile <name>` | Use named local profile. |
-| `--project <id>` | Override linked project ID. |
-| `--website <id>` | Override linked website ID. |
-| `--cwd <path>` | Use another project directory. |
-| `--no-color` | Disable ANSI colors. |
-| `--verbose` | Print additional diagnostic details. |
-| `--quiet` | Print only essential output. |
-| `--yes` / `-y` | Accept safe prompts where allowed. Never bypass security gates. |
-| `--help` | Show help. |
+| Flag               | Purpose                                                         |
+| ------------------ | --------------------------------------------------------------- |
+| `--json`           | Emit stable JSON output.                                        |
+| `--api-url <url>`  | Override API base URL for command.                              |
+| `--profile <name>` | Use named local profile.                                        |
+| `--project <id>`   | Override linked project ID.                                     |
+| `--website <id>`   | Override linked website ID.                                     |
+| `--cwd <path>`     | Use another project directory.                                  |
+| `--no-color`       | Disable ANSI colors.                                            |
+| `--verbose`        | Print additional diagnostic details.                            |
+| `--quiet`          | Print only essential output.                                    |
+| `--yes` / `-y`     | Accept safe prompts where allowed. Never bypass security gates. |
+| `--help`           | Show help.                                                      |
 
 ### 5.3 Naming conventions
 
@@ -169,37 +169,37 @@ khanect mcp run
 
 ## 6. Command Matrix
 
-| Command | Purpose | Mutates local files | Mutates cloud state |
-| --- | --- | ---: | ---: |
-| `khanect version` | Print CLI version. | no | no |
-| `khanect update` | Update CLI when supported. | yes | no |
-| `khanect doctor` | Check environment, auth, project link, runtime prerequisites. | no | no |
-| `khanect completion <shell>` | Print shell completion script. | no | no |
-| `khanect config get <key>` | Read local config. | no | no |
-| `khanect config set <key> <value>` | Write non-secret config. | yes | no |
-| `khanect config list` | Print active config. | no | no |
-| `khanect login` | Start browser/device login. | yes | maybe |
-| `khanect logout` | Delete/revoke local session. | yes | maybe |
-| `khanect whoami` | Print authenticated account. | no | no |
-| `khanect project link` | Link local repo to project/website. | yes | yes |
-| `khanect website connect` | Create/update website. | no | yes |
-| `khanect website status` | Show website state. | no | no |
-| `khanect scan create` | Start workflow scan. | no | yes |
-| `khanect scan status <scan_id>` | Show scan stage and readiness. | no | no |
-| `khanect scan logs <scan_id>` | Stream sanitized scan events. | no | no |
-| `khanect scan report <scan_id>` | Show readiness report summary. | no | no |
-| `khanect artifacts list` | List artifacts. | no | no |
-| `khanect artifacts preview <artifact_id>` | Preview artifact metadata/content. | no | no |
-| `khanect artifacts openapi <artifact_id>` | Print/download OpenAPI. | maybe | no |
-| `khanect artifacts mcp <artifact_id>` | Print/download MCP bundle metadata. | maybe | no |
-| `khanect patch preview <artifact_id>` | Show patch effects without writes. | no | no |
-| `khanect patch apply <artifact_id>` | Apply generated files after confirmation. | yes | audit only |
-| `khanect mcp run` | Run generated MCP locally. | no | no |
-| `khanect mcp tools` | List generated tools. | no | no |
-| `khanect mcp publish` | Publish hosted MCP. | no | yes |
-| `khanect mcp status` | Show hosted runtime state. | no | no |
-| `khanect mcp pause` | Pause hosted runtime. | no | yes |
-| `khanect mcp rollback <version>` | Roll back hosted runtime. | no | yes |
+| Command                                   | Purpose                                                       | Mutates local files | Mutates cloud state |
+| ----------------------------------------- | ------------------------------------------------------------- | ------------------: | ------------------: |
+| `khanect version`                         | Print CLI version.                                            |                  no |                  no |
+| `khanect update`                          | Update CLI when supported.                                    |                 yes |                  no |
+| `khanect doctor`                          | Check environment, auth, project link, runtime prerequisites. |                  no |                  no |
+| `khanect completion <shell>`              | Print shell completion script.                                |                  no |                  no |
+| `khanect config get <key>`                | Read local config.                                            |                  no |                  no |
+| `khanect config set <key> <value>`        | Write non-secret config.                                      |                 yes |                  no |
+| `khanect config list`                     | Print active config.                                          |                  no |                  no |
+| `khanect login`                           | Start browser/device login.                                   |                 yes |               maybe |
+| `khanect logout`                          | Delete/revoke local session.                                  |                 yes |               maybe |
+| `khanect whoami`                          | Print authenticated account.                                  |                  no |                  no |
+| `khanect project link`                    | Link local repo to project/website.                           |                 yes |                 yes |
+| `khanect website connect`                 | Create/update website.                                        |                  no |                 yes |
+| `khanect website status`                  | Show website state.                                           |                  no |                  no |
+| `khanect scan create`                     | Start workflow scan.                                          |                  no |                 yes |
+| `khanect scan status <scan_id>`           | Show scan stage and readiness.                                |                  no |                  no |
+| `khanect scan logs <scan_id>`             | Stream sanitized scan events.                                 |                  no |                  no |
+| `khanect scan report <scan_id>`           | Show readiness report summary.                                |                  no |                  no |
+| `khanect artifacts list`                  | List artifacts.                                               |                  no |                  no |
+| `khanect artifacts preview <artifact_id>` | Preview artifact metadata/content.                            |                  no |                  no |
+| `khanect artifacts openapi <artifact_id>` | Print/download OpenAPI.                                       |               maybe |                  no |
+| `khanect artifacts mcp <artifact_id>`     | Print/download MCP bundle metadata.                           |               maybe |                  no |
+| `khanect patch preview <artifact_id>`     | Show patch effects without writes.                            |                  no |                  no |
+| `khanect patch apply <artifact_id>`       | Apply generated files after confirmation.                     |                 yes |          audit only |
+| `khanect mcp run`                         | Run generated MCP locally.                                    |                  no |                  no |
+| `khanect mcp tools`                       | List generated tools.                                         |                  no |                  no |
+| `khanect mcp publish`                     | Publish hosted MCP.                                           |                  no |                 yes |
+| `khanect mcp status`                      | Show hosted runtime state.                                    |                  no |                  no |
+| `khanect mcp pause`                       | Pause hosted runtime.                                         |                  no |                 yes |
+| `khanect mcp rollback <version>`          | Roll back hosted runtime.                                     |                  no |                 yes |
 
 ## 7. First-Run Happy Path
 
@@ -348,14 +348,14 @@ Rules:
 
 Common keys:
 
-| Key | Purpose |
-| --- | --- |
-| `api_url` | Khanect API base URL. |
-| `profile` | Active profile. |
-| `output` | `text` or `json`. |
-| `color` | `auto`, `always`, `never`. |
+| Key            | Purpose                    |
+| -------------- | -------------------------- |
+| `api_url`      | Khanect API base URL.      |
+| `profile`      | Active profile.            |
+| `output`       | `text` or `json`.          |
+| `color`        | `auto`, `always`, `never`. |
 | `artifact_dir` | Local artifact cache path. |
-| `mcp_port` | Default local MCP port. |
+| `mcp_port`     | Default local MCP port.    |
 
 ## 9. Authentication Commands
 
@@ -884,12 +884,12 @@ Minimal bundle shape:
       "expected_existing_checksum": "sha256:<64 lowercase hex>"
     }
   ],
-  "commands_after_apply": ["pnpm install"],
+  "commands_after_apply": ["<detected package-manager> install"],
   "rollback": ["Review git diff and revert generated files if needed."]
 }
 ```
 
-`checksum` is SHA-256 of `content`. `modify` entries require `expected_existing_checksum`; `create` entries are create-only and fail if target already exists.
+`checksum` is SHA-256 of `content`. `modify` entries require `expected_existing_checksum`; `create` entries are create-only and fail if target already exists. `commands_after_apply` applies to the generated target project and should use the detected target package manager; Khanect repo validation remains `vp install`, `vp check`, `vp test`, and `vp build`.
 
 ### 14.3 `khanect patch preview <artifact_id>`
 
@@ -1197,19 +1197,19 @@ For AI agents and scripts:
 
 ## 18. Exit Codes
 
-| Code | Meaning | Examples |
-| --- | --- | --- |
-| `0` | Success. | Command completed. |
-| `1` | General failure. | Unexpected internal error. |
-| `2` | Invalid arguments or unsupported command. | Missing required flag. |
-| `3` | Authentication required or expired. | Need `khanect login`. |
-| `4` | Permission denied or plan blocked. | Hosted MCP not available. |
-| `5` | Network/API unavailable after retry. | API unreachable. |
-| `6` | Local project state blocks command. | Not linked, dirty working tree, missing files. |
-| `7` | Validation failed. | Schema invalid, patch conflict, readiness gate failed. |
-| `8` | User cancelled. | Confirmation declined. |
-| `9` | Unsafe operation blocked. | Forbidden action, secret leak risk. |
-| `10` | Partial success. | Some files written; follow-up required. |
+| Code | Meaning                                   | Examples                                               |
+| ---- | ----------------------------------------- | ------------------------------------------------------ |
+| `0`  | Success.                                  | Command completed.                                     |
+| `1`  | General failure.                          | Unexpected internal error.                             |
+| `2`  | Invalid arguments or unsupported command. | Missing required flag.                                 |
+| `3`  | Authentication required or expired.       | Need `khanect login`.                                  |
+| `4`  | Permission denied or plan blocked.        | Hosted MCP not available.                              |
+| `5`  | Network/API unavailable after retry.      | API unreachable.                                       |
+| `6`  | Local project state blocks command.       | Not linked, dirty working tree, missing files.         |
+| `7`  | Validation failed.                        | Schema invalid, patch conflict, readiness gate failed. |
+| `8`  | User cancelled.                           | Confirmation declined.                                 |
+| `9`  | Unsafe operation blocked.                 | Forbidden action, secret leak risk.                    |
+| `10` | Partial success.                          | Some files written; follow-up required.                |
 
 Exit codes must remain stable across beta unless major version changes.
 
@@ -1238,18 +1238,18 @@ Request ID: req_123
 
 ### 19.2 Common error codes
 
-| Code | Meaning | Next action |
-| --- | --- | --- |
-| `AUTH_REQUIRED` | No valid session. | `khanect login` |
-| `PROJECT_NOT_LINKED` | Missing `.khanect/project.json`. | `khanect project link` |
-| `WEBSITE_UNREACHABLE` | Website cannot be reached. | Check URL/auth. |
-| `SCAN_NOT_FOUND` | Scan ID invalid/inaccessible. | Check `scan status` or dashboard. |
-| `ARTIFACT_NOT_FOUND` | Artifact invalid/inaccessible. | `artifacts list` |
-| `PATCH_CONFLICT` | Patch cannot apply cleanly. | Commit/stash or regenerate. |
-| `READINESS_GATE_FAILED` | Hosted/local gate failed. | Review report. |
-| `UNSAFE_OPERATION_BLOCKED` | Forbidden/destructive action risk. | Adjust workflow/safe inputs. |
-| `TOKEN_STORAGE_FAILED` | Keychain/file token write failed. | Run doctor or choose profile. |
-| `RATE_LIMITED` | API/runtime rate limit hit. | Wait or upgrade plan. |
+| Code                       | Meaning                            | Next action                       |
+| -------------------------- | ---------------------------------- | --------------------------------- |
+| `AUTH_REQUIRED`            | No valid session.                  | `khanect login`                   |
+| `PROJECT_NOT_LINKED`       | Missing `.khanect/project.json`.   | `khanect project link`            |
+| `WEBSITE_UNREACHABLE`      | Website cannot be reached.         | Check URL/auth.                   |
+| `SCAN_NOT_FOUND`           | Scan ID invalid/inaccessible.      | Check `scan status` or dashboard. |
+| `ARTIFACT_NOT_FOUND`       | Artifact invalid/inaccessible.     | `artifacts list`                  |
+| `PATCH_CONFLICT`           | Patch cannot apply cleanly.        | Commit/stash or regenerate.       |
+| `READINESS_GATE_FAILED`    | Hosted/local gate failed.          | Review report.                    |
+| `UNSAFE_OPERATION_BLOCKED` | Forbidden/destructive action risk. | Adjust workflow/safe inputs.      |
+| `TOKEN_STORAGE_FAILED`     | Keychain/file token write failed.  | Run doctor or choose profile.     |
+| `RATE_LIMITED`             | API/runtime rate limit hit.        | Wait or upgrade plan.             |
 
 ## 20. Local Files And Directories
 
@@ -1339,15 +1339,15 @@ khanect artifacts openapi art_123 --out ./openapi.json
 
 Non-interactive flags:
 
-| Flag | Use |
-| --- | --- |
-| `--json` | Machine output. |
-| `--yes` | Confirm safe prompts where allowed. |
-| `--no-browser` | Avoid opening local browser. |
-| `--device` | Device auth flow. |
-| `--quiet` | Reduce output. |
-| `--out <path>` | Write artifact to explicit path. |
-| `--dry-run` | Validate without mutation. |
+| Flag           | Use                                 |
+| -------------- | ----------------------------------- |
+| `--json`       | Machine output.                     |
+| `--yes`        | Confirm safe prompts where allowed. |
+| `--no-browser` | Avoid opening local browser.        |
+| `--device`     | Device auth flow.                   |
+| `--quiet`      | Reduce output.                      |
+| `--out <path>` | Write artifact to explicit path.    |
+| `--dry-run`    | Validate without mutation.          |
 
 CI limitations:
 

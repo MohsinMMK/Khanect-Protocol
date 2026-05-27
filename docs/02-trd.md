@@ -69,77 +69,77 @@ Where docs conflict, use this precedence:
 
 ### 4.1 Frontend
 
-| Layer | Requirement |
-| --- | --- |
-| Framework | Vite+ generated React app using TypeScript. |
-| Routing | File-based or explicit route registry aligned with Vite+ conventions. |
-| Styling | Tailwind CSS and design tokens from `docs/07-design-system.md`. |
-| Components | shadcn-style primitives or local component system using design tokens. |
-| Data fetching | TanStack Query or equivalent cache/query layer. |
-| Forms | Type-safe forms with schema validation, preferably Zod-compatible. |
-| State | Server state through query cache; local UI state only where needed. |
-| Charts | Lightweight chart layer for scan/usage/billing metrics. |
-| Accessibility | Keyboard support, semantic controls, visible focus, status text. |
+| Layer         | Requirement                                                            |
+| ------------- | ---------------------------------------------------------------------- |
+| Framework     | Vite+ generated React app using TypeScript.                            |
+| Routing       | File-based or explicit route registry aligned with Vite+ conventions.  |
+| Styling       | Tailwind CSS and design tokens from `docs/07-design-system.md`.        |
+| Components    | shadcn-style primitives or local component system using design tokens. |
+| Data fetching | TanStack Query or equivalent cache/query layer.                        |
+| Forms         | Type-safe forms with schema validation, preferably Zod-compatible.     |
+| State         | Server state through query cache; local UI state only where needed.    |
+| Charts        | Lightweight chart layer for scan/usage/billing metrics.                |
+| Accessibility | Keyboard support, semantic controls, visible focus, status text.       |
 
 ### 4.2 Backend API
 
-| Layer | Requirement |
-| --- | --- |
-| Runtime | Python FastAPI or equivalent typed API service. |
-| Validation | Pydantic models or equivalent request/response schemas. |
-| Auth | Session/JWT auth for Khanect users; future workspace roles. |
-| Database | PostgreSQL-compatible database; Supabase acceptable for beta. |
-| ORM/query | SQLAlchemy, Prisma, or Supabase client, chosen for schema migrations and type safety. |
-| Jobs | Queue-backed worker dispatch for long-running scans. |
-| Storage | Object storage for artifacts, logs, transcripts, patch bundles. |
-| API shape | REST JSON for dashboard and CLI; OpenAPI generated from backend. |
+| Layer      | Requirement                                                                           |
+| ---------- | ------------------------------------------------------------------------------------- |
+| Runtime    | Python FastAPI or equivalent typed API service.                                       |
+| Validation | Pydantic models or equivalent request/response schemas.                               |
+| Auth       | Session/JWT auth for Khanect users; future workspace roles.                           |
+| Database   | PostgreSQL-compatible database; Supabase acceptable for beta.                         |
+| ORM/query  | SQLAlchemy, Prisma, or Supabase client, chosen for schema migrations and type safety. |
+| Jobs       | Queue-backed worker dispatch for long-running scans.                                  |
+| Storage    | Object storage for artifacts, logs, transcripts, patch bundles.                       |
+| API shape  | REST JSON for dashboard and CLI; OpenAPI generated from backend.                      |
 
 ### 4.3 Worker system
 
-| Layer | Requirement |
-| --- | --- |
-| Worker runtime | Separate worker process/service from API. |
-| Queue | Durable queue or DB-backed job leasing in beta; current mock worker leases queued scans from in-memory storage with deterministic heartbeats, retries, and completion/failure transitions. |
-| Stages | URL extraction, repo analysis, mapping, OpenAPI generation, MCP generation, patch packaging, browser verification, report generation. |
+| Layer          | Requirement                                                                                                                                                                                                                                                                                                                                                    |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Worker runtime | Separate worker process/service from API.                                                                                                                                                                                                                                                                                                                      |
+| Queue          | Durable queue or DB-backed job leasing in beta; current mock worker leases queued scans from in-memory storage with deterministic heartbeats, retries, and completion/failure transitions.                                                                                                                                                                     |
+| Stages         | URL extraction, repo analysis, mapping, OpenAPI generation, MCP generation, patch packaging, browser verification, report generation.                                                                                                                                                                                                                          |
 | External tools | Firecrawl or equivalent extraction; browser automation for verification; code analysis tools for repo scanning. Current mock analyzer implementation uses caller-supplied fixtures only: no network fetches, no browser clicks, no form submissions, no repo cloning, and no file-system mutation. Production Firecrawl/browser/repo adapters remain deferred. |
-| AI generation | Provider-abstracted LLM calls with structured prompts, schema validation, retries, cost tracking. |
-| State | Workers write progress to DB and artifacts to storage; workers remain mostly stateless. |
+| AI generation  | Provider-abstracted LLM calls with structured prompts, schema validation, retries, cost tracking.                                                                                                                                                                                                                                                              |
+| State          | Workers write progress to DB and artifacts to storage; workers remain mostly stateless.                                                                                                                                                                                                                                                                        |
 
 ### 4.4 CLI
 
-| Layer | Requirement |
-| --- | --- |
-| Runtime | Node.js/TypeScript or Python, optimized for easy installation. |
-| Distribution | npm, standalone binary, or package manager path; beta can start with npm. |
-| Auth | Device code or browser login; stores token in local secure config when available. |
-| Config | `.khanect/project.json` plus user-level config. |
-| Output | Human-readable by default; `--json` for automation. |
-| Patch apply | Preview-first, confirmation-required, conflict-aware. |
-| Local MCP | Runs generated bundle from local project or artifact cache. |
+| Layer        | Requirement                                                                       |
+| ------------ | --------------------------------------------------------------------------------- |
+| Runtime      | Node.js/TypeScript or Python, optimized for easy installation.                    |
+| Distribution | npm, standalone binary, or package manager path; beta can start with npm.         |
+| Auth         | Device code or browser login; stores token in local secure config when available. |
+| Config       | `.khanect/project.json` plus user-level config.                                   |
+| Output       | Human-readable by default; `--json` for automation.                               |
+| Patch apply  | Preview-first, confirmation-required, conflict-aware.                             |
+| Local MCP    | Runs generated bundle from local project or artifact cache.                       |
 
 ### 4.4.1 Implemented workspace foundation
 
-The repository foundation uses a pnpm TypeScript workspace with canonical paths aligned to downstream tasks:
+The repository foundation uses a Vite+ managed pnpm TypeScript workspace with canonical paths aligned to downstream tasks:
 
 - apps: `apps/web`, `apps/api`, `apps/worker`, `apps/cli`, `apps/local-mcp`, `apps/hosted-runtime`.
 - packages: `packages/shared`, `packages/storage`, `packages/ui`, `packages/cli-core`, `packages/workers`, `packages/analyzers`, `packages/artifacts`, `packages/readiness`, `packages/generators`, `packages/generative-ui`, `packages/redaction`, `packages/observability`, `packages/patches`, `packages/mcp-runtime`, `packages/billing`.
 
-Current code is mock-first scaffold only. `packages/analyzers` provides safe fixture-only URL extraction and repository signal analysis; `packages/workers` can attach deterministic analyzer summaries to `url_extracting` and `repo_analyzing` stage progress/events from explicit fixtures. Local development is available through `pnpm dev`, which builds the workspace and starts localhost-only mock API (`127.0.0.1:4310`) and web dashboard (`127.0.0.1:4320`) surfaces with no external services, deploys, or real secrets. Real FastAPI/Python services, Supabase, Firecrawl, browser verification, Stripe, secrets, hosted runtime behavior, remote repository cloning, and deploy infrastructure remain deferred to owning implementation tasks. Root quality gates are `pnpm lint`, `pnpm test`, and `pnpm build`; smoke tests run from TypeScript source and do not require external services.
+Current code is mock-first scaffold only. `packages/analyzers` provides safe fixture-only URL extraction and repository signal analysis; `packages/workers` can attach deterministic analyzer summaries to `url_extracting` and `repo_analyzing` stage progress/events from explicit fixtures. The dashboard is a Vite React app in `apps/web` using the shadcn monorepo UI package in `packages/ui`; Vite serves mock-safe `/health` and `/dev-shell.json` preview routes without a custom Node web server. Real FastAPI/Python services, Supabase, Firecrawl, browser verification, Stripe, secrets, hosted runtime behavior, remote repository cloning, and deploy infrastructure remain deferred to owning implementation tasks. Root JavaScript/TypeScript gates are `vp install`, `vp check`, `vp test`, and `vp build`; production preview uses `vp preview apps/web`; local route smoke covers `/`, `/health`, and `/dev-shell.json` through Vite. Smoke tests run through Vite+/Vitest and do not require external services.
 
 ### 4.5 Hosted MCP runtime
 
-| Layer | Requirement |
-| --- | --- |
-| Runtime | Isolated server processes or containers, separate from core API. |
-| Protocol | MCP-compatible server transport, with auth and scopes. |
-| Auth | OAuth/resource-scoped or token-based delegated access model. |
-| Policy | Tool-call policy gate before execution. |
-| Observability | Per-tool call logs, latency, status, request ID, audit link. |
-| Versioning | Publish creates immutable version; pause and rollback supported. |
+| Layer         | Requirement                                                      |
+| ------------- | ---------------------------------------------------------------- |
+| Runtime       | Isolated server processes or containers, separate from core API. |
+| Protocol      | MCP-compatible server transport, with auth and scopes.           |
+| Auth          | OAuth/resource-scoped or token-based delegated access model.     |
+| Policy        | Tool-call policy gate before execution.                          |
+| Observability | Per-tool call logs, latency, status, request ID, audit link.     |
+| Versioning    | Publish creates immutable version; pause and rollback supported. |
 
 ## 5. Vite+ Usage Model
 
-Vite+ is the preferred application generator and project structure driver for the Khanect dashboard and possibly generated customer patches when compatible.
+Vite+ is the canonical JavaScript/TypeScript workflow for the Khanect workspace. The dashboard is already a Vite React app under `apps/web`, and repo-wide JS/TS lifecycle commands run through `vp`.
 
 ### 5.1 Vite+ prerequisites
 
@@ -154,13 +154,15 @@ The implementation must account for Vite+'s current expectations:
 
 ### 5.2 Vite+ roles in Khanect
 
-Vite+ may be used for:
+Vite+ is used for:
 
-- bootstrapping Khanect dashboard app,
-- maintaining consistent frontend conventions,
-- generating route/component scaffolds,
-- producing installable UI/runtime patches for target apps where supported,
-- creating sample/demo SaaS apps for verification.
+- running the Khanect dashboard app with `vp dev apps/web`,
+- previewing the dashboard with `vp preview apps/web`,
+- installing workspace dependencies with `vp install`,
+- running static checks with `vp check`,
+- running Vitest suites with `vp test`,
+- producing production frontend output with `vp build`,
+- executing package-local test scripts through Vite+/Vitest-compatible commands.
 
 ### 5.3 Vite+ constraints
 
@@ -168,32 +170,35 @@ Vite+ may be used for:
 - Generated patches must be clearly reviewable even if Vite+ generated them.
 - Target SaaS apps may not use Vite; Khanect must degrade gracefully.
 - Framework-specific patch generation must be gated by repo fingerprint confidence.
+- shadcn write-stage commands use official package-manager forms (`pnpm dlx` or `npx`) rather than `vp dlx` for `init`/`add`.
 
 ### 5.4 Vite+ command matrix
 
-| Command | Technical requirement |
-| --- | --- |
-| create app | Generate Khanect dashboard shell with TypeScript/Tailwind. |
-| add page/route | Add dashboard screens using design system. |
-| add component | Generate reusable components under controlled paths. |
-| build | Produce static frontend output. |
-| test/lint | Run project quality gates when configured. |
-| update | Upgrade generated structure with reviewable diffs. |
+| Command                    | Technical requirement                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------- |
+| `vp install`               | Install dependencies through the detected workspace package manager.               |
+| `vp dev apps/web`          | Serve the Vite React dashboard and mock-safe `/health` + `/dev-shell.json` routes. |
+| `vp preview apps/web`      | Preview the production dashboard and Vite plugin routes.                           |
+| `vp check`                 | Run formatting, linting, and type checks together.                                 |
+| `vp test`                  | Run repo-wide Vite+/Vitest tests.                                                  |
+| `vp build`                 | Produce static frontend output.                                                    |
+| package-local `test`       | Delegate to `vp test run <workspace>` from repo root.                              |
+| shadcn package-manager CLI | Generate or add components with official shadcn `pnpm dlx`/`npx` commands.         |
 
 ## 6. System Architecture Requirements
 
 ### 6.1 Major subsystems
 
-| Subsystem | Responsibilities |
-| --- | --- |
-| Dashboard | Web UI for onboarding, websites, workflows, scans, reports, artifacts, hosted MCP, billing. |
-| Control API | Auth, CRUD, scan orchestration, artifact metadata, CLI endpoints, billing, hosted control. |
-| Worker system | Long-running scan and generation pipeline. |
-| Artifact registry | Stores generated OpenAPI, MCP, patches, reports, transcripts, logs, versions. |
-| CLI | Local auth, project linking, patch preview/apply, local MCP run, scan/report commands. |
-| Local MCP runtime | Runs generated server bundle in user's repo or artifact cache. |
-| Hosted MCP runtime | Production agent endpoint with scopes, auth, audit, usage, rollback. |
-| Observability plane | Metrics, logs, traces, scan events, audit events. |
+| Subsystem           | Responsibilities                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| Dashboard           | Web UI for onboarding, websites, workflows, scans, reports, artifacts, hosted MCP, billing. |
+| Control API         | Auth, CRUD, scan orchestration, artifact metadata, CLI endpoints, billing, hosted control.  |
+| Worker system       | Long-running scan and generation pipeline.                                                  |
+| Artifact registry   | Stores generated OpenAPI, MCP, patches, reports, transcripts, logs, versions.               |
+| CLI                 | Local auth, project linking, patch preview/apply, local MCP run, scan/report commands.      |
+| Local MCP runtime   | Runs generated server bundle in user's repo or artifact cache.                              |
+| Hosted MCP runtime  | Production agent endpoint with scopes, auth, audit, usage, rollback.                        |
+| Observability plane | Metrics, logs, traces, scan events, audit events.                                           |
 
 ### 6.2 Data flow
 
@@ -213,16 +218,16 @@ Vite+ may be used for:
 
 ### 6.3 Trust boundaries
 
-| Boundary | Requirement |
-| --- | --- |
-| User browser ↔ Dashboard | User auth, CSRF/session protection where applicable. |
-| Dashboard/CLI ↔ API | Authenticated JSON API; request IDs; rate limits. |
-| API ↔ Worker | Internal auth or trusted network; job lease protection. |
-| Worker ↔ external website | Safe crawling, auth wrapper, rate limits, consent. |
-| Worker ↔ repository | Least-privilege repo access; no secret leakage. |
-| API/Worker ↔ object storage | Signed access; tenant isolation. |
-| Hosted MCP ↔ target SaaS | Scoped delegated auth; policy gate; audit. |
-| External agents ↔ Hosted MCP | MCP auth, scopes, rate limits, tool-call validation. |
+| Boundary                     | Requirement                                             |
+| ---------------------------- | ------------------------------------------------------- |
+| User browser ↔ Dashboard     | User auth, CSRF/session protection where applicable.    |
+| Dashboard/CLI ↔ API          | Authenticated JSON API; request IDs; rate limits.       |
+| API ↔ Worker                 | Internal auth or trusted network; job lease protection. |
+| Worker ↔ external website    | Safe crawling, auth wrapper, rate limits, consent.      |
+| Worker ↔ repository          | Least-privilege repo access; no secret leakage.         |
+| API/Worker ↔ object storage  | Signed access; tenant isolation.                        |
+| Hosted MCP ↔ target SaaS     | Scoped delegated auth; policy gate; audit.              |
+| External agents ↔ Hosted MCP | MCP auth, scopes, rate limits, tool-call validation.    |
 
 ## 7. Frontend Requirements
 
@@ -247,17 +252,17 @@ Dashboard should include:
 
 ### 7.2 Dashboard UX requirements
 
-| Area | Requirement |
-| --- | --- |
-| Home | Show connected websites, recent scans, readiness stats, and next action. |
-| Website detail | Show status, repo linkage, workflows, scans, hosted endpoints. |
-| Scan wizard | Collect workflow name, start URL, goal, entities, safe inputs, auth hints, forbidden actions, success signals. |
-| Scan progress | Show scan status, stage, percent, retries, recent events, and next action from framework-neutral view-model contracts; raw logs/evidence previews arrive in later artifact/report tasks. |
-| Report | Show readiness status, confidence, artifacts, evidence, failures, next steps. |
-| Artifacts | Preview OpenAPI, MCP bundle, patch, UI examples, transcript. |
-| CLI setup | Show install, login, link, preview/apply, local run commands. |
-| Hosted MCP | Show publish eligibility, scopes, endpoint, version, status, rollback. |
-| Analytics | Show usage, successful tool calls, failure rates, billing usage. |
+| Area           | Requirement                                                                                                                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home           | Show connected websites, recent scans, readiness stats, and next action.                                                                                                                 |
+| Website detail | Show status, repo linkage, workflows, scans, hosted endpoints.                                                                                                                           |
+| Scan wizard    | Collect workflow name, start URL, goal, entities, safe inputs, auth hints, forbidden actions, success signals.                                                                           |
+| Scan progress  | Show scan status, stage, percent, retries, recent events, and next action from framework-neutral view-model contracts; raw logs/evidence previews arrive in later artifact/report tasks. |
+| Report         | Show readiness status, confidence, artifacts, evidence, failures, next steps.                                                                                                            |
+| Artifacts      | Preview OpenAPI, MCP bundle, patch, UI examples, transcript.                                                                                                                             |
+| CLI setup      | Show install, login, link, preview/apply, local run commands.                                                                                                                            |
+| Hosted MCP     | Show publish eligibility, scopes, endpoint, version, status, rollback.                                                                                                                   |
+| Analytics      | Show usage, successful tool calls, failure rates, billing usage.                                                                                                                         |
 
 ### 7.3 State and fetching
 
@@ -299,18 +304,18 @@ Dashboard should include:
 
 ### 8.2 Core API groups
 
-| Group | Required capabilities |
-| --- | --- |
-| Auth | Login/session, logout, current user, token refresh where needed. |
-| Projects/workspaces | Create/list/update project, future member roles. |
-| Websites | Connect, validate, list, detail, status, repo linkage. |
-| Repositories | Link local repo metadata, fingerprint, status, supported stack info. |
-| Workflows | Create/list/update workflow intake and safe inputs. |
-| Scans | Create, status, events, logs, cancel, rerun, report. |
-| Artifacts | List, preview, download, OpenAPI export, MCP export, patch export. |
-| MCP servers | Publish, status, pause, rollback, versions, scopes. |
-| Usage/billing | Usage summary, plan, limits, billing events. |
-| Audit | Security-sensitive event listing for owner/admin. |
+| Group               | Required capabilities                                                |
+| ------------------- | -------------------------------------------------------------------- |
+| Auth                | Login/session, logout, current user, token refresh where needed.     |
+| Projects/workspaces | Create/list/update project, future member roles.                     |
+| Websites            | Connect, validate, list, detail, status, repo linkage.               |
+| Repositories        | Link local repo metadata, fingerprint, status, supported stack info. |
+| Workflows           | Create/list/update workflow intake and safe inputs.                  |
+| Scans               | Create, status, events, logs, cancel, rerun, report.                 |
+| Artifacts           | List, preview, download, OpenAPI export, MCP export, patch export.   |
+| MCP servers         | Publish, status, pause, rollback, versions, scopes.                  |
+| Usage/billing       | Usage summary, plan, limits, billing events.                         |
+| Audit               | Security-sensitive event listing for owner/admin.                    |
 
 ### 8.3 Error model
 
@@ -367,15 +372,15 @@ Use `docs/08-data-model.md` as canonical entity map. Technical implementation mu
 
 ### 9.2 Storage requirements
 
-| Data type | Storage |
-| --- | --- |
-| Metadata | PostgreSQL tables. |
-| Artifacts | Object storage with DB metadata. |
-| Logs/transcripts | Object storage or append-only log table with retention. |
-| Secrets/tokens | Vault-backed or encrypted secret storage; never plain DB. |
-| Generated specs | Object storage; content-addressed where possible. |
-| Usage events | DB table optimized for aggregation; later warehouse/export. |
-| Audit logs | Append-only DB table with retention policy. |
+| Data type        | Storage                                                     |
+| ---------------- | ----------------------------------------------------------- |
+| Metadata         | PostgreSQL tables.                                          |
+| Artifacts        | Object storage with DB metadata.                            |
+| Logs/transcripts | Object storage or append-only log table with retention.     |
+| Secrets/tokens   | Vault-backed or encrypted secret storage; never plain DB.   |
+| Generated specs  | Object storage; content-addressed where possible.           |
+| Usage events     | DB table optimized for aggregation; later warehouse/export. |
+| Audit logs       | Append-only DB table with retention policy.                 |
 
 ### 9.3 Versioning
 
@@ -427,15 +432,15 @@ Requirements:
 
 Minimum beta authorization:
 
-| Resource | Owner rule |
-| --- | --- |
-| Project | User owns or belongs to project. |
-| Website | User can access parent project. |
-| Workflow | User can access website. |
-| Scan | User can access workflow/website. |
-| Artifact | User can access scan. |
-| MCP server | User can access source artifact/project. |
-| Billing | User owns billing account or project role permits access. |
+| Resource   | Owner rule                                                |
+| ---------- | --------------------------------------------------------- |
+| Project    | User owns or belongs to project.                          |
+| Website    | User can access parent project.                           |
+| Workflow   | User can access website.                                  |
+| Scan       | User can access workflow/website.                         |
+| Artifact   | User can access scan.                                     |
+| MCP server | User can access source artifact/project.                  |
+| Billing    | User owns billing account or project role permits access. |
 
 ## 11. CLI Requirements
 
@@ -533,16 +538,16 @@ Canonical scan stages:
 
 ### 12.3 Stage outputs
 
-| Stage | Output |
-| --- | --- |
-| URL extraction | page/form/link/content evidence, safe crawl log. |
-| Repo analysis | route/handler/schema/auth/form/data mappings, repo fingerprint. |
-| Workflow mapping | candidate workflow actions, inputs, outputs, scopes, confidence. |
-| OpenAPI generation | validated OpenAPI spec artifact. |
-| MCP generation | tool definitions, server scaffold, output envelope. |
-| Patch packaging | previewable patch bundle and manifest. |
-| Browser verification | transcript, pass/fail, screenshots/DOM evidence where allowed. |
-| Report generation | readiness report with artifacts, evidence, failures, next steps. |
+| Stage                | Output                                                           |
+| -------------------- | ---------------------------------------------------------------- |
+| URL extraction       | page/form/link/content evidence, safe crawl log.                 |
+| Repo analysis        | route/handler/schema/auth/form/data mappings, repo fingerprint.  |
+| Workflow mapping     | candidate workflow actions, inputs, outputs, scopes, confidence. |
+| OpenAPI generation   | validated OpenAPI spec artifact.                                 |
+| MCP generation       | tool definitions, server scaffold, output envelope.              |
+| Patch packaging      | previewable patch bundle and manifest.                           |
+| Browser verification | transcript, pass/fail, screenshots/DOM evidence where allowed.   |
+| Report generation    | readiness report with artifacts, evidence, failures, next steps. |
 
 ### 12.4 Retry behavior
 
@@ -816,27 +821,27 @@ Verification gates:
 
 Statuses:
 
-| Status | Meaning |
-| --- | --- |
-| `needs_setup` | User must connect repo/auth/safe inputs before scan can succeed. |
-| `blocked` | System found non-retryable blocker. |
-| `partial` | Some artifacts exist but readiness gates not satisfied. |
-| `ready_local` | Valid artifacts can be inspected and run locally. |
-| `ready_hosted` | Hosted MCP publish gates passed. |
+| Status         | Meaning                                                          |
+| -------------- | ---------------------------------------------------------------- |
+| `needs_setup`  | User must connect repo/auth/safe inputs before scan can succeed. |
+| `blocked`      | System found non-retryable blocker.                              |
+| `partial`      | Some artifacts exist but readiness gates not satisfied.          |
+| `ready_local`  | Valid artifacts can be inspected and run locally.                |
+| `ready_hosted` | Hosted MCP publish gates passed.                                 |
 
 Readiness gate matrix:
 
-| Gate | ready_local | ready_hosted |
-| --- | --- | --- |
-| Valid OpenAPI | Required | Required |
-| Valid MCP bundle | Required | Required |
-| Evidence links | Required | Required |
-| Patch preview | Required if patch exists | Required if patch exists |
-| Safe verification | Preferred | Required |
-| Auth scope model | Required if auth needed | Required |
-| Policy gate | Optional local warning | Required |
-| Audit logging | Optional local warning | Required |
-| Hosted config | Not required | Required |
+| Gate              | ready_local              | ready_hosted             |
+| ----------------- | ------------------------ | ------------------------ |
+| Valid OpenAPI     | Required                 | Required                 |
+| Valid MCP bundle  | Required                 | Required                 |
+| Evidence links    | Required                 | Required                 |
+| Patch preview     | Required if patch exists | Required if patch exists |
+| Safe verification | Preferred                | Required                 |
+| Auth scope model  | Required if auth needed  | Required                 |
+| Policy gate       | Optional local warning   | Required                 |
+| Audit logging     | Optional local warning   | Required                 |
+| Hosted config     | Not required             | Required                 |
 
 ## 22. Hosted MCP Runtime Requirements
 
@@ -986,15 +991,15 @@ Policy output should include allow/deny, reason, required scope, audit metadata,
 
 Beta targets:
 
-| Area | Target |
-| --- | --- |
-| Dashboard core page load | Fast enough for interactive use; avoid multi-second blocking fetch chains. |
-| API p95 for simple reads | Under 500ms excluding cold starts where possible. |
-| CLI simple commands | Under 2s for local/config commands; remote commands return progress quickly. |
-| Scan start | Returns scan ID within seconds. |
-| Scan progress updates | Visible within 5s of stage changes. |
-| Local MCP startup | Under 10s for generated beta bundle. |
-| Hosted MCP tool overhead | Low enough to preserve agent UX; measure per tool. |
+| Area                     | Target                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| Dashboard core page load | Fast enough for interactive use; avoid multi-second blocking fetch chains.   |
+| API p95 for simple reads | Under 500ms excluding cold starts where possible.                            |
+| CLI simple commands      | Under 2s for local/config commands; remote commands return progress quickly. |
+| Scan start               | Returns scan ID within seconds.                                              |
+| Scan progress updates    | Visible within 5s of stage changes.                                          |
+| Local MCP startup        | Under 10s for generated beta bundle.                                         |
+| Hosted MCP tool overhead | Low enough to preserve agent UX; measure per tool.                           |
 
 Long-running scans may take minutes, but must show progress, stage, and logs.
 
@@ -1055,16 +1060,16 @@ Deployment requirements:
 
 ### 29.1 Test categories
 
-| Category | Requirement |
-| --- | --- |
-| Unit | Core validators, readiness gates, schema transforms, policy gates. |
-| API integration | Auth, CRUD, scans, artifacts, hosted MCP control. |
-| Worker integration | Stage execution with mocked external services. |
-| CLI integration | Login mock, project link, patch preview/apply, local MCP run. |
-| Contract | Backend OpenAPI, generated OpenAPI, MCP schemas. |
-| Browser/e2e | Dashboard onboarding, scan wizard, report view. |
-| Security | Authz checks, redaction, secret handling, tenant isolation. |
-| Load smoke | Queue/worker and hosted MCP basic concurrency. |
+| Category           | Requirement                                                        |
+| ------------------ | ------------------------------------------------------------------ |
+| Unit               | Core validators, readiness gates, schema transforms, policy gates. |
+| API integration    | Auth, CRUD, scans, artifacts, hosted MCP control.                  |
+| Worker integration | Stage execution with mocked external services.                     |
+| CLI integration    | Login mock, project link, patch preview/apply, local MCP run.      |
+| Contract           | Backend OpenAPI, generated OpenAPI, MCP schemas.                   |
+| Browser/e2e        | Dashboard onboarding, scan wizard, report view.                    |
+| Security           | Authz checks, redaction, secret handling, tenant isolation.        |
+| Load smoke         | Queue/worker and hosted MCP basic concurrency.                     |
 
 ### 29.2 Golden path test
 
@@ -1093,6 +1098,8 @@ A beta golden path test should validate:
 - Hallucinated fields/routes fail evidence checks.
 
 ## 30. CI/CD Requirements
+
+CI should follow the official Vite+ CI path when a workflow is added: install `vp` with the official setup action, then run `vp install`, `vp check`, `vp test`, and `vp build` before any repo-specific gates. For frontend release checks, add `vp preview apps/web` or equivalent preview smoke plus `/`, `/health`, and `/dev-shell.json` route checks when CI support exists.
 
 CI must run:
 

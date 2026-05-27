@@ -36,14 +36,14 @@ API design principles:
 
 ## 3. API Surfaces
 
-| Surface | Consumers | Purpose | Auth |
-| --- | --- | --- | --- |
-| Dashboard API | Khanect web app | Product UI data/mutations. | User session/JWT. |
-| CLI API | Khanect CLI | Local linking, scans, artifacts, MCP control. | CLI token via PKCE/device flow. |
-| Worker internal API/jobs | Khanect workers | Pipeline progress and artifacts. | Internal service auth/job lease. |
-| Hosted MCP control API | Dashboard/CLI | Publish/pause/rollback hosted MCP. | User auth + readiness gates. |
-| Hosted MCP runtime | External MCP clients/agents | Tool execution. | MCP auth/scopes/policy gate. |
-| Generated customer OpenAPI | Artifacts/MCP generation | Describes target workflow actions. | Target-site auth scheme metadata. |
+| Surface                    | Consumers                   | Purpose                                       | Auth                              |
+| -------------------------- | --------------------------- | --------------------------------------------- | --------------------------------- |
+| Dashboard API              | Khanect web app             | Product UI data/mutations.                    | User session/JWT.                 |
+| CLI API                    | Khanect CLI                 | Local linking, scans, artifacts, MCP control. | CLI token via PKCE/device flow.   |
+| Worker internal API/jobs   | Khanect workers             | Pipeline progress and artifacts.              | Internal service auth/job lease.  |
+| Hosted MCP control API     | Dashboard/CLI               | Publish/pause/rollback hosted MCP.            | User auth + readiness gates.      |
+| Hosted MCP runtime         | External MCP clients/agents | Tool execution.                               | MCP auth/scopes/policy gate.      |
+| Generated customer OpenAPI | Artifacts/MCP generation    | Describes target workflow actions.            | Target-site auth scheme metadata. |
 
 ## 4. Base Conventions
 
@@ -66,33 +66,33 @@ Rules:
 
 Opaque prefixed IDs:
 
-| Prefix | Resource |
-| --- | --- |
-| `usr_` | user |
-| `proj_` | project/workspace |
-| `web_` | website |
-| `repo_` | repository linkage |
-| `wf_` | workflow |
-| `scan_` | scan |
-| `ev_` | scan event |
-| `art_` | artifact |
-| `oauth_` | OAuth/target auth connection |
-| `mcp_` | MCP server |
-| `use_` | usage event |
-| `bill_` | billing account/subscription record |
-| `audit_` | audit log |
-| `req_` | request ID |
+| Prefix   | Resource                            |
+| -------- | ----------------------------------- |
+| `usr_`   | user                                |
+| `proj_`  | project/workspace                   |
+| `web_`   | website                             |
+| `repo_`  | repository linkage                  |
+| `wf_`    | workflow                            |
+| `scan_`  | scan                                |
+| `ev_`    | scan event                          |
+| `art_`   | artifact                            |
+| `oauth_` | OAuth/target auth connection        |
+| `mcp_`   | MCP server                          |
+| `use_`   | usage event                         |
+| `bill_`  | billing account/subscription record |
+| `audit_` | audit log                           |
+| `req_`   | request ID                          |
 
 IDs must not encode tenant, email, URL, or sensitive values.
 
 ### 4.3 HTTP semantics
 
-| Method | Use |
-| --- | --- |
-| `GET` | Read/list resources. |
-| `POST` | Create resources or trigger actions. |
-| `PATCH` | Partial update. |
-| `DELETE` | Delete/archive where supported. |
+| Method   | Use                                  |
+| -------- | ------------------------------------ |
+| `GET`    | Read/list resources.                 |
+| `POST`   | Create resources or trigger actions. |
+| `PATCH`  | Partial update.                      |
+| `DELETE` | Delete/archive where supported.      |
 
 Rules:
 
@@ -106,25 +106,25 @@ Rules:
 
 Request headers:
 
-| Header | Required | Purpose |
-| --- | ---: | --- |
-| `Authorization: Bearer <token>` | yes except public auth callbacks | User/CLI auth. |
-| `Content-Type: application/json` | mutations | JSON body. |
-| `Accept: application/json` | recommended | JSON responses. |
-| `Idempotency-Key` | retryable mutations | Prevent duplicate side effects. |
-| `X-Khanect-Client` | optional | `dashboard`, `cli`, `worker`. |
-| `X-Khanect-CLI-Version` | CLI | Compatibility diagnostics. |
-| `X-Request-ID` | optional | Client-provided correlation. |
+| Header                           |                         Required | Purpose                         |
+| -------------------------------- | -------------------------------: | ------------------------------- |
+| `Authorization: Bearer <token>`  | yes except public auth callbacks | User/CLI auth.                  |
+| `Content-Type: application/json` |                        mutations | JSON body.                      |
+| `Accept: application/json`       |                      recommended | JSON responses.                 |
+| `Idempotency-Key`                |              retryable mutations | Prevent duplicate side effects. |
+| `X-Khanect-Client`               |                         optional | `dashboard`, `cli`, `worker`.   |
+| `X-Khanect-CLI-Version`          |                              CLI | Compatibility diagnostics.      |
+| `X-Request-ID`                   |                         optional | Client-provided correlation.    |
 
 Response headers:
 
-| Header | Purpose |
-| --- | --- |
-| `X-Request-ID` | Server request ID. |
-| `X-RateLimit-Limit` | Rate limit ceiling. |
-| `X-RateLimit-Remaining` | Remaining requests. |
-| `X-RateLimit-Reset` | Reset timestamp. |
-| `Retry-After` | Retry delay for `429`/transient. |
+| Header                  | Purpose                          |
+| ----------------------- | -------------------------------- |
+| `X-Request-ID`          | Server request ID.               |
+| `X-RateLimit-Limit`     | Rate limit ceiling.              |
+| `X-RateLimit-Remaining` | Remaining requests.              |
+| `X-RateLimit-Reset`     | Reset timestamp.                 |
+| `Retry-After`           | Retry delay for `429`/transient. |
 
 ### 4.5 Envelope rules
 
@@ -192,25 +192,25 @@ Action responses:
 
 ### 5.2 Common error codes
 
-| Code | HTTP | Meaning |
-| --- | ---: | --- |
-| `AUTH_REQUIRED` | 401 | Missing/expired auth. |
-| `FORBIDDEN` | 403 | Authenticated but not allowed. |
-| `NOT_FOUND` | 404 | Resource missing/inaccessible. |
-| `VALIDATION_FAILED` | 422 | Request shape/fields invalid. |
-| `CONFLICT` | 409 | State/version conflict. |
-| `RATE_LIMITED` | 429 | Rate limit exceeded. |
-| `IDEMPOTENCY_CONFLICT` | 409 | Same key with different body. |
-| `WEBSITE_UNREACHABLE` | 422 | Target website cannot be reached. |
-| `PROJECT_NOT_LINKED` | 422 | Local/API project linkage missing. |
-| `SCAN_NOT_READY` | 409 | Action requires later scan state. |
-| `READINESS_GATE_FAILED` | 409 | Artifact/runtime action blocked by readiness. |
-| `ARTIFACT_NOT_FOUND` | 404 | Artifact missing/inaccessible. |
-| `PATCH_CONFLICT` | 409 | Generated patch cannot apply safely. |
-| `HOSTED_MCP_NOT_ALLOWED` | 403 | Plan/readiness/security gate blocks hosted MCP. |
-| `UNSAFE_OPERATION_BLOCKED` | 409 | Forbidden/destructive action risk. |
-| `AUTH_WRAPPER_REQUIRED` | 422 | Target-site auth missing. |
-| `TRANSIENT_ERROR` | 503 | Retryable upstream/internal failure. |
+| Code                       | HTTP | Meaning                                         |
+| -------------------------- | ---: | ----------------------------------------------- |
+| `AUTH_REQUIRED`            |  401 | Missing/expired auth.                           |
+| `FORBIDDEN`                |  403 | Authenticated but not allowed.                  |
+| `NOT_FOUND`                |  404 | Resource missing/inaccessible.                  |
+| `VALIDATION_FAILED`        |  422 | Request shape/fields invalid.                   |
+| `CONFLICT`                 |  409 | State/version conflict.                         |
+| `RATE_LIMITED`             |  429 | Rate limit exceeded.                            |
+| `IDEMPOTENCY_CONFLICT`     |  409 | Same key with different body.                   |
+| `WEBSITE_UNREACHABLE`      |  422 | Target website cannot be reached.               |
+| `PROJECT_NOT_LINKED`       |  422 | Local/API project linkage missing.              |
+| `SCAN_NOT_READY`           |  409 | Action requires later scan state.               |
+| `READINESS_GATE_FAILED`    |  409 | Artifact/runtime action blocked by readiness.   |
+| `ARTIFACT_NOT_FOUND`       |  404 | Artifact missing/inaccessible.                  |
+| `PATCH_CONFLICT`           |  409 | Generated patch cannot apply safely.            |
+| `HOSTED_MCP_NOT_ALLOWED`   |  403 | Plan/readiness/security gate blocks hosted MCP. |
+| `UNSAFE_OPERATION_BLOCKED` |  409 | Forbidden/destructive action risk.              |
+| `AUTH_WRAPPER_REQUIRED`    |  422 | Target-site auth missing.                       |
+| `TRANSIENT_ERROR`          |  503 | Retryable upstream/internal failure.            |
 
 ### 5.3 Validation error detail schema
 
@@ -371,20 +371,20 @@ OAuth 2.1-style PKCE/resource/scopes are preferred for production hosted MCP. Be
 
 ### 9.1 Ownership rules
 
-| Resource | Access rule |
-| --- | --- |
-| project | User owns project or has future workspace membership. |
-| website | User can access parent project. |
-| repository | User can access website/project. |
-| workflow | User can access website. |
-| scan | User can access workflow/website. |
-| scan event | User can access scan. |
-| artifact | User can access scan. |
-| oauth connection | User can access website and has owner/admin role. |
-| MCP server | User can access source artifact/project. |
-| usage event | User can access project/MCP server. |
-| billing | User owns billing account or role permits. |
-| audit log | User owns project or role permits. |
+| Resource         | Access rule                                           |
+| ---------------- | ----------------------------------------------------- |
+| project          | User owns project or has future workspace membership. |
+| website          | User can access parent project.                       |
+| repository       | User can access website/project.                      |
+| workflow         | User can access website.                              |
+| scan             | User can access workflow/website.                     |
+| scan event       | User can access scan.                                 |
+| artifact         | User can access scan.                                 |
+| oauth connection | User can access website and has owner/admin role.     |
+| MCP server       | User can access source artifact/project.              |
+| usage event      | User can access project/MCP server.                   |
+| billing          | User owns billing account or role permits.            |
+| audit log        | User owns project or role permits.                    |
 
 ### 9.2 Row-level isolation
 
@@ -757,16 +757,16 @@ Audit metadata must not include secrets.
 
 ### 11.1 Auth endpoints
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/auth/session` | Return current session. |
-| `POST` | `/auth/logout` | Revoke/delete session. |
-| `POST` | `/auth/cli/pkce/start` | Start CLI PKCE login. |
-| `POST` | `/auth/cli/pkce/complete` | Complete CLI PKCE login. |
-| `POST` | `/auth/cli/device/start` | Start device flow. |
-| `POST` | `/auth/cli/device/poll` | Poll device flow. |
-| `GET` | `/auth/oauth/{provider}/start` | Start dashboard OAuth. |
-| `GET` | `/auth/oauth/{provider}/callback` | Complete dashboard OAuth. |
+| Method | Path                              | Purpose                   |
+| ------ | --------------------------------- | ------------------------- |
+| `GET`  | `/auth/session`                   | Return current session.   |
+| `POST` | `/auth/logout`                    | Revoke/delete session.    |
+| `POST` | `/auth/cli/pkce/start`            | Start CLI PKCE login.     |
+| `POST` | `/auth/cli/pkce/complete`         | Complete CLI PKCE login.  |
+| `POST` | `/auth/cli/device/start`          | Start device flow.        |
+| `POST` | `/auth/cli/device/poll`           | Poll device flow.         |
+| `GET`  | `/auth/oauth/{provider}/start`    | Start dashboard OAuth.    |
+| `GET`  | `/auth/oauth/{provider}/callback` | Complete dashboard OAuth. |
 
 #### `GET /auth/session`
 
@@ -854,12 +854,12 @@ Current implementation note (TP-008): `apps/api/src/resources.ts` provides frame
 
 ### 12.1 Projects
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/projects` | List accessible projects. |
-| `POST` | `/projects` | Create project. |
-| `GET` | `/projects/{project_id}` | Project detail. |
-| `PATCH` | `/projects/{project_id}` | Update project metadata. |
+| Method  | Path                     | Purpose                   |
+| ------- | ------------------------ | ------------------------- |
+| `GET`   | `/projects`              | List accessible projects. |
+| `POST`  | `/projects`              | Create project.           |
+| `GET`   | `/projects/{project_id}` | Project detail.           |
+| `PATCH` | `/projects/{project_id}` | Update project metadata.  |
 
 Create project request:
 
@@ -871,14 +871,14 @@ Create project request:
 
 ### 12.2 Websites
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/websites` | List websites. |
-| `POST` | `/websites` | Connect website. |
-| `GET` | `/websites/{website_id}` | Website detail. |
-| `PATCH` | `/websites/{website_id}` | Update website. |
-| `GET` | `/websites/{website_id}/status` | Website readiness/status summary. |
-| `POST` | `/websites/{website_id}/validate` | Reachability validation (deferred in TP-008 mock; no real network reachability checks yet). |
+| Method  | Path                              | Purpose                                                                                     |
+| ------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
+| `GET`   | `/websites`                       | List websites.                                                                              |
+| `POST`  | `/websites`                       | Connect website.                                                                            |
+| `GET`   | `/websites/{website_id}`          | Website detail.                                                                             |
+| `PATCH` | `/websites/{website_id}`          | Update website.                                                                             |
+| `GET`   | `/websites/{website_id}/status`   | Website readiness/status summary.                                                           |
+| `POST`  | `/websites/{website_id}/validate` | Reachability validation (deferred in TP-008 mock; no real network reachability checks yet). |
 
 #### `POST /websites`
 
@@ -911,13 +911,13 @@ Response:
 
 ## 13. Repository Endpoints
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/websites/{website_id}/repositories` | List repo linkages. |
-| `POST` | `/websites/{website_id}/repositories` | Create/update repo linkage from CLI. |
-| `GET` | `/repositories/{repository_id}` | Repo linkage detail. |
-| `PATCH` | `/repositories/{repository_id}` | Update repo metadata. |
-| `POST` | `/repositories/{repository_id}/fingerprint` | Update repo fingerprint. |
+| Method  | Path                                        | Purpose                              |
+| ------- | ------------------------------------------- | ------------------------------------ |
+| `GET`   | `/websites/{website_id}/repositories`       | List repo linkages.                  |
+| `POST`  | `/websites/{website_id}/repositories`       | Create/update repo linkage from CLI. |
+| `GET`   | `/repositories/{repository_id}`             | Repo linkage detail.                 |
+| `PATCH` | `/repositories/{repository_id}`             | Update repo metadata.                |
+| `POST`  | `/repositories/{repository_id}/fingerprint` | Update repo fingerprint.             |
 
 ### `POST /websites/{website_id}/repositories`
 
@@ -954,13 +954,13 @@ Response:
 
 ## 14. Workflow Endpoints
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/websites/{website_id}/workflows` | List workflows. |
-| `POST` | `/websites/{website_id}/workflows` | Create workflow. |
-| `GET` | `/workflows/{workflow_id}` | Workflow detail. |
-| `PATCH` | `/workflows/{workflow_id}` | Update workflow. |
-| `DELETE` | `/workflows/{workflow_id}` | Archive workflow. |
+| Method   | Path                               | Purpose           |
+| -------- | ---------------------------------- | ----------------- |
+| `GET`    | `/websites/{website_id}/workflows` | List workflows.   |
+| `POST`   | `/websites/{website_id}/workflows` | Create workflow.  |
+| `GET`    | `/workflows/{workflow_id}`         | Workflow detail.  |
+| `PATCH`  | `/workflows/{workflow_id}`         | Update workflow.  |
+| `DELETE` | `/workflows/{workflow_id}`         | Archive workflow. |
 
 ### `POST /websites/{website_id}/workflows`
 
@@ -1003,16 +1003,16 @@ Response:
 
 ## 15. Scan Endpoints
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/workflows/{workflow_id}/scans` | List workflow scans. |
-| `POST` | `/workflows/{workflow_id}/scans` | Create scan. |
-| `GET` | `/scans/{scan_id}` | Scan detail. |
-| `GET` | `/scans/{scan_id}/events` | Scan event list. |
-| `GET` | `/scans/{scan_id}/logs` | Sanitized scan logs (deferred beyond current mock API). |
-| `GET` | `/scans/{scan_id}/report` | Readiness report summary (deferred beyond current mock API). |
-| `POST` | `/scans/{scan_id}/cancel` | Cancel active scan (deferred beyond current mock API). |
-| `POST` | `/scans/{scan_id}/rerun` | Rerun scan. |
+| Method | Path                             | Purpose                                                      |
+| ------ | -------------------------------- | ------------------------------------------------------------ |
+| `GET`  | `/workflows/{workflow_id}/scans` | List workflow scans.                                         |
+| `POST` | `/workflows/{workflow_id}/scans` | Create scan.                                                 |
+| `GET`  | `/scans/{scan_id}`               | Scan detail.                                                 |
+| `GET`  | `/scans/{scan_id}/events`        | Scan event list.                                             |
+| `GET`  | `/scans/{scan_id}/logs`          | Sanitized scan logs (deferred beyond current mock API).      |
+| `GET`  | `/scans/{scan_id}/report`        | Readiness report summary (deferred beyond current mock API). |
+| `POST` | `/scans/{scan_id}/cancel`        | Cancel active scan (deferred beyond current mock API).       |
+| `POST` | `/scans/{scan_id}/rerun`         | Rerun scan.                                                  |
 
 ### `POST /workflows/{workflow_id}/scans`
 
@@ -1086,14 +1086,14 @@ Response:
 
 ## 16. Artifact Endpoints
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/scans/{scan_id}/artifacts` | List scan artifacts. |
-| `GET` | `/artifacts/{artifact_id}` | Artifact metadata. |
-| `GET` | `/artifacts/{artifact_id}/preview` | Preview artifact or patch summary. |
-| `GET` | `/artifacts/{artifact_id}/download` | Signed download URL or stream. |
-| `GET` | `/artifacts/{artifact_id}/openapi` | Export generated OpenAPI. |
-| `GET` | `/artifacts/{artifact_id}/mcp` | Export MCP bundle metadata/content. |
+| Method | Path                                | Purpose                             |
+| ------ | ----------------------------------- | ----------------------------------- |
+| `GET`  | `/scans/{scan_id}/artifacts`        | List scan artifacts.                |
+| `GET`  | `/artifacts/{artifact_id}`          | Artifact metadata.                  |
+| `GET`  | `/artifacts/{artifact_id}/preview`  | Preview artifact or patch summary.  |
+| `GET`  | `/artifacts/{artifact_id}/download` | Signed download URL or stream.      |
+| `GET`  | `/artifacts/{artifact_id}/openapi`  | Export generated OpenAPI.           |
+| `GET`  | `/artifacts/{artifact_id}/mcp`      | Export MCP bundle metadata/content. |
 
 ### `GET /artifacts/{artifact_id}/preview`
 
@@ -1115,10 +1115,7 @@ Response for patch artifact:
       "conflicts_known": false,
       "requires_confirmation": true
     },
-    "next_commands": [
-      "khanect patch preview art_patch_123",
-      "khanect patch apply art_patch_123"
-    ]
+    "next_commands": ["khanect patch preview art_patch_123", "khanect patch apply art_patch_123"]
   },
   "request_id": "req_123"
 }
@@ -1148,15 +1145,15 @@ Signed URLs or inline streams must be generated only after scan-lineage authoriz
 
 Target-site auth wrapper converts existing customer website auth into scoped, auditable agent-facing access.
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/websites/{website_id}/auth-connections` | List target auth connections. |
-| `POST` | `/websites/{website_id}/auth-connections` | Create auth connection metadata. |
-| `GET` | `/auth-connections/{connection_id}` | Connection detail. |
-| `PATCH` | `/auth-connections/{connection_id}` | Update metadata/scopes. |
-| `POST` | `/auth-connections/{connection_id}/rotate` | Rotate secret/session. |
-| `POST` | `/auth-connections/{connection_id}/revoke` | Revoke connection. |
-| `POST` | `/auth-connections/{connection_id}/test` | Test auth without exposing secret. |
+| Method  | Path                                       | Purpose                            |
+| ------- | ------------------------------------------ | ---------------------------------- |
+| `GET`   | `/websites/{website_id}/auth-connections`  | List target auth connections.      |
+| `POST`  | `/websites/{website_id}/auth-connections`  | Create auth connection metadata.   |
+| `GET`   | `/auth-connections/{connection_id}`        | Connection detail.                 |
+| `PATCH` | `/auth-connections/{connection_id}`        | Update metadata/scopes.            |
+| `POST`  | `/auth-connections/{connection_id}/rotate` | Rotate secret/session.             |
+| `POST`  | `/auth-connections/{connection_id}/revoke` | Revoke connection.                 |
+| `POST`  | `/auth-connections/{connection_id}/test`   | Test auth without exposing secret. |
 
 ### `POST /websites/{website_id}/auth-connections`
 
@@ -1203,15 +1200,15 @@ Rules:
 
 Current local implementation is deterministic mock control-plane behavior only: it stores MCP servers in the per-instance API mock, derives project/website/workflow ownership from `mcp_bundle` artifacts, never provisions external endpoints, and returns mock endpoint URLs only after publish gates pass. Production hosted runtime deployment, rollback execution, secret storage, OAuth client registration, and paid checkout remain future work.
 
-| Method | Path | Purpose | Current mock status |
-| --- | --- | --- | --- |
-| `GET` | `/mcp-servers` | List hosted MCP servers. | Implemented |
-| `POST` | `/mcp-servers` | Create draft server from artifact. | Implemented |
-| `GET` | `/mcp-servers/{mcp_id}` | Server status/detail. | Implemented |
-| `POST` | `/mcp-servers/{mcp_id}/publish` | Publish active runtime. | Mock publish only; no deployment |
-| `POST` | `/mcp-servers/{mcp_id}/pause` | Pause runtime. | Implemented |
-| `POST` | `/mcp-servers/{mcp_id}/rollback` | Roll back to version. | Deferred |
-| `GET` | `/mcp-servers/{mcp_id}/usage` | Usage summary. | Implemented |
+| Method | Path                             | Purpose                            | Current mock status              |
+| ------ | -------------------------------- | ---------------------------------- | -------------------------------- |
+| `GET`  | `/mcp-servers`                   | List hosted MCP servers.           | Implemented                      |
+| `POST` | `/mcp-servers`                   | Create draft server from artifact. | Implemented                      |
+| `GET`  | `/mcp-servers/{mcp_id}`          | Server status/detail.              | Implemented                      |
+| `POST` | `/mcp-servers/{mcp_id}/publish`  | Publish active runtime.            | Mock publish only; no deployment |
+| `POST` | `/mcp-servers/{mcp_id}/pause`    | Pause runtime.                     | Implemented                      |
+| `POST` | `/mcp-servers/{mcp_id}/rollback` | Roll back to version.              | Deferred                         |
+| `GET`  | `/mcp-servers/{mcp_id}/usage`    | Usage summary.                     | Implemented                      |
 
 ### `POST /mcp-servers`
 
@@ -1286,11 +1283,11 @@ Other mock publish blockers use same envelope shape with one detail object per f
 
 ### 19.1 Usage
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/usage/summary` | Agent traffic and business outcome summary. |
-| `GET` | `/usage/events` | Usage event list. |
-| `GET` | `/mcp-servers/{mcp_id}/usage` | Runtime usage. |
+| Method | Path                          | Purpose                                     |
+| ------ | ----------------------------- | ------------------------------------------- |
+| `GET`  | `/usage/summary`              | Agent traffic and business outcome summary. |
+| `GET`  | `/usage/events`               | Usage event list.                           |
+| `GET`  | `/mcp-servers/{mcp_id}/usage` | Runtime usage.                              |
 
 Usage summary response:
 
@@ -1327,21 +1324,21 @@ Mock usage events are generated deterministically per MCP server with unique `us
 
 ### 19.2 Billing
 
-| Method | Path | Purpose | Current mock status |
-| --- | --- | --- | --- |
-| `GET` | `/billing/subscription` | Current plan and limits. | Implemented as deterministic mock |
-| `POST` | `/billing/checkout` | Create checkout session. | Deferred |
-| `POST` | `/billing/portal` | Create billing portal session. | Deferred |
-| `POST` | `/billing/webhooks/stripe` | Stripe webhook. | Deferred |
+| Method | Path                       | Purpose                        | Current mock status               |
+| ------ | -------------------------- | ------------------------------ | --------------------------------- |
+| `GET`  | `/billing/subscription`    | Current plan and limits.       | Implemented as deterministic mock |
+| `POST` | `/billing/checkout`        | Create checkout session.       | Deferred                          |
+| `POST` | `/billing/portal`          | Create billing portal session. | Deferred                          |
+| `POST` | `/billing/webhooks/stripe` | Stripe webhook.                | Deferred                          |
 
 `GET /billing/subscription` returns mock account/subscription data, plan limits, current usage summary, latest draft invoice, and `hosted_publish_entitled`. It is generated from local fixtures and same-tenant project state; it does not call Stripe or persist paid billing records.
 
 ### 19.3 Audit
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/audit/events` | List audit events. |
-| `GET` | `/audit/events/{audit_id}` | Audit event detail. |
+| Method | Path                       | Purpose             |
+| ------ | -------------------------- | ------------------- |
+| `GET`  | `/audit/events`            | List audit events.  |
+| `GET`  | `/audit/events/{audit_id}` | Audit event detail. |
 
 Audit list filters:
 
@@ -1562,14 +1559,14 @@ Control API is not external agent execution surface.
 
 Beta rate limit dimensions:
 
-| Dimension | Applies to |
-| --- | --- |
-| user | dashboard/CLI API requests. |
-| project | scan creation and artifact downloads. |
-| website | extraction and verification. |
-| hosted MCP server | external tool calls. |
-| token/client | CLI/device auth. |
-| billing plan | scans, hosted calls, retention. |
+| Dimension         | Applies to                            |
+| ----------------- | ------------------------------------- |
+| user              | dashboard/CLI API requests.           |
+| project           | scan creation and artifact downloads. |
+| website           | extraction and verification.          |
+| hosted MCP server | external tool calls.                  |
+| token/client      | CLI/device auth.                      |
+| billing plan      | scans, hosted calls, retention.       |
 
 Rate-limited response:
 

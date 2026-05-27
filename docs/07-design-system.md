@@ -31,15 +31,15 @@ This design system aligns with:
 
 Design surfaces:
 
-| Surface | Primary job |
-| --- | --- |
-| Marketing-adjacent landing | Explain product and onboarding entry point. |
-| Authenticated dashboard | Manage websites, workflows, scans, artifacts, hosted MCP. |
-| Scan wizard | Collect workflow inputs safely. |
-| Report interface | Show evidence, readiness, artifacts, warnings, commands. |
-| CLI companion UI | Explain local commands, link project, copy/apply patches. |
-| Hosted MCP management | Publish, pause, rollback, inspect usage and audit. |
-| Generative UI | Render MCP tool results inside agent clients. |
+| Surface                    | Primary job                                               |
+| -------------------------- | --------------------------------------------------------- |
+| Marketing-adjacent landing | Explain product and onboarding entry point.               |
+| Authenticated dashboard    | Manage websites, workflows, scans, artifacts, hosted MCP. |
+| Scan wizard                | Collect workflow inputs safely.                           |
+| Report interface           | Show evidence, readiness, artifacts, warnings, commands.  |
+| CLI companion UI           | Explain local commands, link project, copy/apply patches. |
+| Hosted MCP management      | Publish, pause, rollback, inspect usage and audit.        |
+| Generative UI              | Render MCP tool results inside agent clients.             |
 
 ## 3. Design Direction
 
@@ -68,11 +68,12 @@ Avoid:
 
 ## 4. Preset Contract
 
-Use the design preset described by current project docs:
+Use the root `DESIGN.md` shadcn preset contract:
 
-- shadcn-style components,
+- preset code `b7qSYDHIyh`,
+- official shadcn package-manager generation with `--template vite --preset b7qSYDHIyh --base base --monorepo`,
 - Tailwind semantic tokens,
-- `--base base`,
+- `tailwind.baseColor: "olive"` in generated `components.json` files when preset decode and generated output drift,
 - Hugeicons for iconography,
 - Outfit for interface/body,
 - Instrument Sans for headings,
@@ -83,17 +84,17 @@ Component implementation should prefer shadcn primitives and local composition o
 
 Required implementation posture:
 
-| Area | Rule |
-| --- | --- |
-| Colors | Use CSS variables and Tailwind semantic utilities. |
-| Components | Use shadcn primitives as baseline. |
-| Icons | Use one icon family consistently. |
-| Fonts | Use configured font variables. |
-| Charts | Use tokenized chart colors. |
-| Code blocks | Use monospace and copy actions. |
-| Forms | Use inline validation and accessible labels. |
-| Dialogs | Use for risky actions and focused setup. |
-| Data tables | Use for operational resource lists. |
+| Area        | Rule                                               |
+| ----------- | -------------------------------------------------- |
+| Colors      | Use CSS variables and Tailwind semantic utilities. |
+| Components  | Use shadcn primitives as baseline.                 |
+| Icons       | Use one icon family consistently.                  |
+| Fonts       | Use configured font variables.                     |
+| Charts      | Use tokenized chart colors.                        |
+| Code blocks | Use monospace and copy actions.                    |
+| Forms       | Use inline validation and accessible labels.       |
+| Dialogs     | Use for risky actions and focused setup.           |
+| Data tables | Use for operational resource lists.                |
 
 ## 5. Design Principles
 
@@ -171,30 +172,30 @@ Generative UI payloads must map to product components where possible. `record_ca
 
 Use semantic variables:
 
-| Token | Purpose |
-| --- | --- |
-| `--background` | App background. |
-| `--foreground` | Main text. |
-| `--card` | Cards/panels. |
-| `--card-foreground` | Card text. |
-| `--popover` | Dialog/popover surface. |
-| `--popover-foreground` | Dialog/popover text. |
-| `--primary` | Primary action. |
-| `--primary-foreground` | Primary action text. |
-| `--secondary` | Secondary controls. |
-| `--secondary-foreground` | Secondary text. |
-| `--muted` | Muted panels. |
-| `--muted-foreground` | Metadata/helper text. |
-| `--accent` | Active nav/highlight. |
-| `--accent-foreground` | Accent text. |
-| `--destructive` | Destructive/risky action. |
-| `--destructive-foreground` | Destructive action text. |
-| `--border` | Default borders. |
-| `--input` | Form borders. |
-| `--ring` | Focus ring. |
-| `--chart-1..5` | Chart series. |
-| `--sidebar` | Sidebar background. |
-| `--sidebar-foreground` | Sidebar text. |
+| Token                      | Purpose                   |
+| -------------------------- | ------------------------- |
+| `--background`             | App background.           |
+| `--foreground`             | Main text.                |
+| `--card`                   | Cards/panels.             |
+| `--card-foreground`        | Card text.                |
+| `--popover`                | Dialog/popover surface.   |
+| `--popover-foreground`     | Dialog/popover text.      |
+| `--primary`                | Primary action.           |
+| `--primary-foreground`     | Primary action text.      |
+| `--secondary`              | Secondary controls.       |
+| `--secondary-foreground`   | Secondary text.           |
+| `--muted`                  | Muted panels.             |
+| `--muted-foreground`       | Metadata/helper text.     |
+| `--accent`                 | Active nav/highlight.     |
+| `--accent-foreground`      | Accent text.              |
+| `--destructive`            | Destructive/risky action. |
+| `--destructive-foreground` | Destructive action text.  |
+| `--border`                 | Default borders.          |
+| `--input`                  | Form borders.             |
+| `--ring`                   | Focus ring.               |
+| `--chart-1..5`             | Chart series.             |
+| `--sidebar`                | Sidebar background.       |
+| `--sidebar-foreground`     | Sidebar text.             |
 
 ### 6.2 Light theme
 
@@ -220,7 +221,7 @@ Recommended token intent:
   --accent-foreground: oklch(0.25 0.08 260);
   --destructive: oklch(0.58 0.2 25);
   --destructive-foreground: oklch(0.98 0.01 25);
-  --border: oklch(0.90 0.01 260);
+  --border: oklch(0.9 0.01 260);
   --input: oklch(0.88 0.01 260);
   --ring: oklch(0.55 0.16 260);
 }
@@ -238,19 +239,19 @@ Dark theme should remain readable for long technical sessions.
   --card-foreground: oklch(0.96 0.01 260);
   --popover: oklch(0.18 0.02 260);
   --popover-foreground: oklch(0.96 0.01 260);
-  --primary: oklch(0.70 0.15 260);
+  --primary: oklch(0.7 0.15 260);
   --primary-foreground: oklch(0.12 0.02 260);
   --secondary: oklch(0.24 0.02 260);
   --secondary-foreground: oklch(0.94 0.01 260);
   --muted: oklch(0.22 0.02 260);
-  --muted-foreground: oklch(0.70 0.02 260);
+  --muted-foreground: oklch(0.7 0.02 260);
   --accent: oklch(0.25 0.04 260);
   --accent-foreground: oklch(0.94 0.02 260);
   --destructive: oklch(0.65 0.18 25);
   --destructive-foreground: oklch(0.98 0.01 25);
-  --border: oklch(0.30 0.02 260);
+  --border: oklch(0.3 0.02 260);
   --input: oklch(0.32 0.02 260);
-  --ring: oklch(0.70 0.15 260);
+  --ring: oklch(0.7 0.15 260);
 }
 ```
 
@@ -258,13 +259,13 @@ Dark theme should remain readable for long technical sessions.
 
 Use semantic variants. Do not rely on color alone.
 
-| Variant | Meaning | Typical token mapping |
-| --- | --- | --- |
-| `neutral` | Informational/default. | `secondary`/`muted`. |
-| `success` | Ready/passed/active. | green semantic utility or chart token. |
-| `warning` | Needs attention/partial. | amber semantic utility. |
-| `danger` | Blocked/failed/destructive. | `destructive`. |
-| `info` | Running/queued/setup. | blue/cyan semantic utility. |
+| Variant   | Meaning                     | Typical token mapping                  |
+| --------- | --------------------------- | -------------------------------------- |
+| `neutral` | Informational/default.      | `secondary`/`muted`.                   |
+| `success` | Ready/passed/active.        | green semantic utility or chart token. |
+| `warning` | Needs attention/partial.    | amber semantic utility.                |
+| `danger`  | Blocked/failed/destructive. | `destructive`.                         |
+| `info`    | Running/queued/setup.       | blue/cyan semantic utility.            |
 
 ## 7. Typography
 
@@ -275,8 +276,8 @@ Use Outfit for interface font and Instrument Sans for headings.
 @import "@fontsource-variable/instrument-sans";
 
 @theme inline {
-  --font-sans: 'Outfit Variable', sans-serif;
-  --font-heading: 'Instrument Sans Variable', sans-serif;
+  --font-sans: "Outfit Variable", sans-serif;
+  --font-heading: "Instrument Sans Variable", sans-serif;
 }
 ```
 
@@ -291,41 +292,41 @@ Typography rules:
 
 Type scale:
 
-| Token | Size | Use |
-| --- | ---: | --- |
-| `text-xs` | 12px | Badges, metadata, request IDs, timestamps. |
-| `text-sm` | 14px | Tables, nav, compact controls, helper text. |
-| `text-base` | 16px | Body, forms, standard UI. |
-| `text-lg` | 18px | Panel headings. |
-| `text-xl` | 20px | Section titles. |
-| `text-2xl` | 24px | Page titles. |
-| `text-3xl` | 30px | Onboarding/empty-state hero. |
+| Token       | Size | Use                                         |
+| ----------- | ---: | ------------------------------------------- |
+| `text-xs`   | 12px | Badges, metadata, request IDs, timestamps.  |
+| `text-sm`   | 14px | Tables, nav, compact controls, helper text. |
+| `text-base` | 16px | Body, forms, standard UI.                   |
+| `text-lg`   | 18px | Panel headings.                             |
+| `text-xl`   | 20px | Section titles.                             |
+| `text-2xl`  | 24px | Page titles.                                |
+| `text-3xl`  | 30px | Onboarding/empty-state hero.                |
 
 ## 8. Layout And Spacing
 
 Use a 4px spacing base.
 
-| Space | Use |
-| --- | --- |
-| 4px | Icon/text gaps, tight metadata. |
-| 8px | Button internals, badge gaps, dense rows. |
-| 12px | Form groups, toolbar clusters. |
-| 16px | Standard component padding. |
-| 24px | Panel/section spacing. |
-| 32px | Page group spacing. |
-| 48px | Major layout separation. |
-| 64px | Rare onboarding/empty-state separation. |
+| Space | Use                                       |
+| ----- | ----------------------------------------- |
+| 4px   | Icon/text gaps, tight metadata.           |
+| 8px   | Button internals, badge gaps, dense rows. |
+| 12px  | Form groups, toolbar clusters.            |
+| 16px  | Standard component padding.               |
+| 24px  | Panel/section spacing.                    |
+| 32px  | Page group spacing.                       |
+| 48px  | Major layout separation.                  |
+| 64px  | Rare onboarding/empty-state separation.   |
 
 Layout constraints:
 
-| Surface | Max width | Notes |
-| --- | ---: | --- |
-| Dashboard content | 1440px | Multi-panel operational layout. |
-| Report content | 1280px | Evidence + artifacts + logs. |
-| Workflow wizard | 880px | Focused form flow. |
-| Auth/setup pages | 520px | Centered or split layout. |
-| Code/schema viewer | full width | Horizontal space preferred. |
-| Generative UI card | host-defined | Must degrade to compact width. |
+| Surface            |    Max width | Notes                           |
+| ------------------ | -----------: | ------------------------------- |
+| Dashboard content  |       1440px | Multi-panel operational layout. |
+| Report content     |       1280px | Evidence + artifacts + logs.    |
+| Workflow wizard    |        880px | Focused form flow.              |
+| Auth/setup pages   |        520px | Centered or split layout.       |
+| Code/schema viewer |   full width | Horizontal space preferred.     |
+| Generative UI card | host-defined | Must degrade to compact width.  |
 
 Rules:
 
@@ -339,13 +340,13 @@ Rules:
 
 Radius:
 
-| Token | Use |
-| --- | --- |
-| `rounded-sm` | Badges, inline chips. |
-| `rounded-md` | Inputs, buttons, table row menus. |
-| `rounded-lg` | Cards, panels. |
-| `rounded-xl` | Major dashboard panels, dialogs. |
-| `rounded-2xl` | Rare onboarding/hero panels. |
+| Token         | Use                               |
+| ------------- | --------------------------------- |
+| `rounded-sm`  | Badges, inline chips.             |
+| `rounded-md`  | Inputs, buttons, table row menus. |
+| `rounded-lg`  | Cards, panels.                    |
+| `rounded-xl`  | Major dashboard panels, dialogs.  |
+| `rounded-2xl` | Rare onboarding/hero panels.      |
 
 Border/shadow rules:
 
@@ -368,18 +369,18 @@ Icon rules:
 
 Suggested entity icons:
 
-| Entity | Icon intent |
-| --- | --- |
-| Website | globe/browser |
-| Repository | git branch/repo |
-| Workflow | route/flow |
-| Scan | radar/search |
-| Artifact | file/package |
-| MCP server | plug/server |
-| Auth connection | key/shield |
-| Usage | chart/activity |
-| Audit | receipt/log |
-| Billing | credit card |
+| Entity          | Icon intent     |
+| --------------- | --------------- |
+| Website         | globe/browser   |
+| Repository      | git branch/repo |
+| Workflow        | route/flow      |
+| Scan            | radar/search    |
+| Artifact        | file/package    |
+| MCP server      | plug/server     |
+| Auth connection | key/shield      |
+| Usage           | chart/activity  |
+| Audit           | receipt/log     |
+| Billing         | credit card     |
 
 ## 11. Navigation And App Shell
 
@@ -442,12 +443,12 @@ Recommended layout:
 
 Metric cards:
 
-| Metric | Description |
-| --- | --- |
-| Connected websites | Total configured websites. |
-| Ready workflows | Count of `ready_local` and `ready_hosted`. |
-| Hosted MCP calls | Usage in current billing period. |
-| Blocked items | Scans/workflows needing action. |
+| Metric             | Description                                |
+| ------------------ | ------------------------------------------ |
+| Connected websites | Total configured websites.                 |
+| Ready workflows    | Count of `ready_local` and `ready_hosted`. |
+| Hosted MCP calls   | Usage in current billing period.           |
+| Blocked items      | Scans/workflows needing action.            |
 
 ### 12.2 Website detail
 
@@ -530,7 +531,7 @@ Report should be structured:
 
 Report must expose confidence and limitations clearly.
 
-Current implementation note: framework-neutral web contracts expose a `ReadinessReportViewModel` with readiness badge, score label, warnings, next-action buttons, and artifact preview panels. The mock API report payload exposes confidence, artifact refs, generated commands, summary counts, and sanitized event metadata; rendered browser routes remain future app-shell work.
+Current implementation note: the Vite React dashboard in `apps/web` consumes shared report/view-model helpers and exposes a `ReadinessReportViewModel` with readiness badge, score label, warnings, next-action buttons, and artifact preview panels. The mock API report payload exposes confidence, artifact refs, generated commands, summary counts, and sanitized event metadata; rendered Vite routes now provide the mock-safe app shell and preview endpoints.
 
 ### 12.7 Hosted MCP page
 
@@ -588,14 +589,14 @@ Never render secret values from audit metadata.
 
 Variants:
 
-| Variant | Use |
-| --- | --- |
-| `default` | Primary safe action. |
-| `secondary` | Secondary action. |
-| `outline` | Low-emphasis action. |
-| `ghost` | Navigation/row actions. |
-| `destructive` | Destructive/risky action. |
-| `link` | External/internal link action. |
+| Variant       | Use                            |
+| ------------- | ------------------------------ |
+| `default`     | Primary safe action.           |
+| `secondary`   | Secondary action.              |
+| `outline`     | Low-emphasis action.           |
+| `ghost`       | Navigation/row actions.        |
+| `destructive` | Destructive/risky action.      |
+| `link`        | External/internal link action. |
 
 Rules:
 
@@ -608,13 +609,13 @@ Rules:
 
 Badge variants:
 
-| Variant | Use |
-| --- | --- |
-| `neutral` | metadata, default state. |
-| `info` | running, setup, queued. |
-| `success` | ready, active, passed. |
+| Variant   | Use                             |
+| --------- | ------------------------------- |
+| `neutral` | metadata, default state.        |
+| `info`    | running, setup, queued.         |
+| `success` | ready, active, passed.          |
 | `warning` | partial, needs input, expiring. |
-| `danger` | blocked, failed, revoked. |
+| `danger`  | blocked, failed, revoked.       |
 
 Badge anatomy:
 
@@ -758,28 +759,28 @@ Do not use metric cards for values user cannot act on.
 
 ### 14.1 Canonical readiness statuses
 
-| Status | Variant | Meaning | User copy |
-| --- | --- | --- | --- |
-| `needs_setup` | info | More setup required before scan/runtime. | Needs setup |
-| `blocked` | danger | Cannot proceed until issue fixed. | Blocked |
-| `partial` | warning | Some artifacts or checks exist, not fully ready. | Partially ready |
-| `ready_local` | success | Safe enough for local MCP/install flow. | Ready for local |
-| `ready_hosted` | success | Safe enough for hosted MCP publish. | Ready for hosted |
+| Status         | Variant | Meaning                                          | User copy        |
+| -------------- | ------- | ------------------------------------------------ | ---------------- |
+| `needs_setup`  | info    | More setup required before scan/runtime.         | Needs setup      |
+| `blocked`      | danger  | Cannot proceed until issue fixed.                | Blocked          |
+| `partial`      | warning | Some artifacts or checks exist, not fully ready. | Partially ready  |
+| `ready_local`  | success | Safe enough for local MCP/install flow.          | Ready for local  |
+| `ready_hosted` | success | Safe enough for hosted MCP publish.              | Ready for hosted |
 
 ### 14.2 Operational statuses
 
-| Status | Variant | Use |
-| --- | --- | --- |
-| `draft` | neutral | Workflow/server not active yet. |
-| `queued` | info | Scan/job waiting. |
-| `running` | info | Active scan/job. |
-| `completed` | success | Finished successfully. |
-| `failed` | danger | Finished with failure. |
-| `cancelled` | neutral | User/system cancelled. |
-| `active` | success | Hosted server/auth connection active. |
-| `paused` | warning | Runtime intentionally stopped. |
-| `revoked` | danger | Credential/server no longer usable. |
-| `expired` | warning | Credential expired. |
+| Status      | Variant | Use                                   |
+| ----------- | ------- | ------------------------------------- |
+| `draft`     | neutral | Workflow/server not active yet.       |
+| `queued`    | info    | Scan/job waiting.                     |
+| `running`   | info    | Active scan/job.                      |
+| `completed` | success | Finished successfully.                |
+| `failed`    | danger  | Finished with failure.                |
+| `cancelled` | neutral | User/system cancelled.                |
+| `active`    | success | Hosted server/auth connection active. |
+| `paused`    | warning | Runtime intentionally stopped.        |
+| `revoked`   | danger  | Credential/server no longer usable.   |
+| `expired`   | warning | Credential expired.                   |
 
 ### 14.3 Copy rules
 
@@ -810,14 +811,14 @@ Empty states must include:
 
 Examples:
 
-| Surface | Title | Action |
-| --- | --- | --- |
-| Websites | `Connect your first SaaS app` | `Add website` |
-| Workflows | `Describe a workflow to scan` | `Create workflow` |
-| Scans | `No scans yet` | `Start scan` |
-| Artifacts | `No generated artifacts` | `Run scan` |
-| MCP servers | `No hosted MCP servers` | `Publish from artifact` |
-| Audit | `No audit events yet` | none or docs link |
+| Surface     | Title                         | Action                  |
+| ----------- | ----------------------------- | ----------------------- |
+| Websites    | `Connect your first SaaS app` | `Add website`           |
+| Workflows   | `Describe a workflow to scan` | `Create workflow`       |
+| Scans       | `No scans yet`                | `Start scan`            |
+| Artifacts   | `No generated artifacts`      | `Run scan`              |
+| MCP servers | `No hosted MCP servers`       | `Publish from artifact` |
+| Audit       | `No audit events yet`         | none or docs link       |
 
 ## 16. Error, Warning, And Recovery UI
 
@@ -887,17 +888,17 @@ Generative UI from MCP tools must map to design components while staying rendere
 
 ### 18.1 Mapping
 
-| Generative UI type | Product component | Use |
-| --- | --- | --- |
-| `record_card` | Card | One created/found record. |
-| `records_table` | Table | Multiple records/search result. |
-| `form_error` | Form error panel | Tool input/target validation failure. |
-| `confirmation` | Dialog/confirmation card | Risky side effect confirmation. |
-| `status_panel` | Status panel/timeline | Scan/tool/runtime progress. |
-| `metric_grid` | Metric cards | Usage/summary result. |
-| `timeline` | Timeline | Events/audit/progress. |
-| `artifact_preview` | Artifact preview panel | Spec/patch/report result. |
-| `fallback_text` | Text block | Minimal renderer fallback. |
+| Generative UI type | Product component        | Use                                   |
+| ------------------ | ------------------------ | ------------------------------------- |
+| `record_card`      | Card                     | One created/found record.             |
+| `records_table`    | Table                    | Multiple records/search result.       |
+| `form_error`       | Form error panel         | Tool input/target validation failure. |
+| `confirmation`     | Dialog/confirmation card | Risky side effect confirmation.       |
+| `status_panel`     | Status panel/timeline    | Scan/tool/runtime progress.           |
+| `metric_grid`      | Metric cards             | Usage/summary result.                 |
+| `timeline`         | Timeline                 | Events/audit/progress.                |
+| `artifact_preview` | Artifact preview panel   | Spec/patch/report result.             |
+| `fallback_text`    | Text block               | Minimal renderer fallback.            |
 
 ### 18.2 Generative UI rules
 
@@ -919,9 +920,7 @@ Generative UI from MCP tools must map to design components while staying rendere
   "title": "Contact created",
   "subtitle": "Ava Patel · ava.patel@example.com",
   "status": "success",
-  "badges": [
-    { "label": "New contact", "variant": "success" }
-  ],
+  "badges": [{ "label": "New contact", "variant": "success" }],
   "fields": [
     { "label": "Name", "value": "Ava Patel", "format": "text" },
     { "label": "Email", "value": "ava.patel@example.com", "format": "email" }
@@ -1077,12 +1076,12 @@ Breakpoints should follow Tailwind defaults unless product needs force otherwise
 
 Responsive rules:
 
-| Width | Behavior |
-| --- | --- |
-| `<640px` | Single column, drawer nav, cards over tables where possible. |
-| `640–1024px` | Two-column where safe, tables scroll horizontally. |
-| `>1024px` | Sidebar + content, split panels allowed. |
-| `>1280px` | Dense operational layouts, side evidence panels. |
+| Width        | Behavior                                                     |
+| ------------ | ------------------------------------------------------------ |
+| `<640px`     | Single column, drawer nav, cards over tables where possible. |
+| `640–1024px` | Two-column where safe, tables scroll horizontally.           |
+| `>1024px`    | Sidebar + content, split panels allowed.                     |
+| `>1280px`    | Dense operational layouts, side evidence panels.             |
 
 Tables on mobile:
 
@@ -1144,17 +1143,17 @@ Avoid:
 
 Tailwind utility examples:
 
-| UI part | Classes |
-| --- | --- |
-| App background | `bg-background text-foreground` |
-| Card | `bg-card text-card-foreground border border-border rounded-xl` |
-| Muted text | `text-muted-foreground` |
-| Input | `border-input bg-background focus-visible:ring-ring` |
-| Popover | `bg-popover text-popover-foreground border-border` |
-| Primary button | `bg-primary text-primary-foreground` |
-| Destructive button | `bg-destructive text-destructive-foreground` |
-| Sidebar | `bg-sidebar text-sidebar-foreground` |
-| Code block | `font-mono bg-muted text-foreground border border-border` |
+| UI part            | Classes                                                        |
+| ------------------ | -------------------------------------------------------------- |
+| App background     | `bg-background text-foreground`                                |
+| Card               | `bg-card text-card-foreground border border-border rounded-xl` |
+| Muted text         | `text-muted-foreground`                                        |
+| Input              | `border-input bg-background focus-visible:ring-ring`           |
+| Popover            | `bg-popover text-popover-foreground border-border`             |
+| Primary button     | `bg-primary text-primary-foreground`                           |
+| Destructive button | `bg-destructive text-destructive-foreground`                   |
+| Sidebar            | `bg-sidebar text-sidebar-foreground`                           |
+| Code block         | `font-mono bg-muted text-foreground border border-border`      |
 
 Implementation rules:
 
@@ -1167,35 +1166,35 @@ Implementation rules:
 
 Current implementation:
 
-- `packages/ui` exposes framework-neutral semantic token constants for color, radius, spacing, and typography.
+- `packages/ui` exposes shadcn-compatible semantic token constants for color, radius, spacing, and typography.
 - `packages/ui` exposes status tone mapping plus badge, action, card, and empty-state view-model helpers.
-- `apps/web` consumes those helpers for typed shell, dashboard, onboarding, and mock API contract models until a browser framework is selected.
+- `apps/web` consumes those helpers in the Vite React dashboard, imports `@khanect/ui/globals.css`, and serves mock-safe `/health` and `/dev-shell.json` routes through Vite config.
 
 ## 27. Component Inventory
 
 Minimum beta component inventory:
 
-| Component | Needed by |
-| --- | --- |
-| App shell/sidebar | Dashboard. |
-| Page header | All product pages. |
-| Status badge | All resource lists. |
-| Readiness badge | Workflows/scans/artifacts/MCP. |
-| Metric card | Dashboard/usage. |
-| Data table | Websites/scans/artifacts/audit/usage. |
-| Evidence panel | Reports/scans. |
-| Artifact preview | Reports/artifacts/CLI companion/MCP UI. |
-| Code viewer | OpenAPI/MCP/patch/logs. |
-| Command block | CLI/install/report. |
-| Stepper | Scan wizard/pipeline. |
-| Timeline | Scan events/audit. |
-| Secret state panel | Auth wrapper/settings. |
-| Confirmation dialog | Risky actions. |
-| Generative UI renderer | MCP examples/tool results. |
-| Empty state | All empty resource lists. |
-| Action model | Dashboard CTAs, onboarding steps, disabled future actions. |
-| Shell route model | Sidebar/header navigation contracts before browser framework integration. |
-| Error panel | API/runtime errors. |
+| Component              | Needed by                                                                 |
+| ---------------------- | ------------------------------------------------------------------------- |
+| App shell/sidebar      | Dashboard.                                                                |
+| Page header            | All product pages.                                                        |
+| Status badge           | All resource lists.                                                       |
+| Readiness badge        | Workflows/scans/artifacts/MCP.                                            |
+| Metric card            | Dashboard/usage.                                                          |
+| Data table             | Websites/scans/artifacts/audit/usage.                                     |
+| Evidence panel         | Reports/scans.                                                            |
+| Artifact preview       | Reports/artifacts/CLI companion/MCP UI.                                   |
+| Code viewer            | OpenAPI/MCP/patch/logs.                                                   |
+| Command block          | CLI/install/report.                                                       |
+| Stepper                | Scan wizard/pipeline.                                                     |
+| Timeline               | Scan events/audit.                                                        |
+| Secret state panel     | Auth wrapper/settings.                                                    |
+| Confirmation dialog    | Risky actions.                                                            |
+| Generative UI renderer | MCP examples/tool results.                                                |
+| Empty state            | All empty resource lists.                                                 |
+| Action model           | Dashboard CTAs, onboarding steps, disabled future actions.                |
+| Shell route model      | Sidebar/header navigation contracts consumed by the Vite React dashboard. |
+| Error panel            | API/runtime errors.                                                       |
 
 ## 28. Acceptance Criteria
 
