@@ -1,7 +1,18 @@
 # @khanect/web
 
-dashboard web UI.
+Vite React dashboard app for Khanect Protocol.
 
 Kind: app.
 
-Current implementation is mock-first scaffold only. No external services, secrets, deploys, network calls, or product behavior live here yet. Later Taskplane tasks replace descriptors with tested implementation.
+The app uses the shared shadcn monorepo UI package at `packages/ui`, imports `@khanect/ui/globals.css`, and stays mock-safe. Vite serves `/health` and `/dev-shell.json` preview routes through the Vite plugin pipeline; there is no custom Node web mock server.
+
+Use root Vite+ gates:
+
+```bash
+vp install
+vp dev apps/web
+vp check
+vp test
+vp build
+vp preview apps/web
+```
