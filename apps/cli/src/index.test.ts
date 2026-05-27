@@ -1,63 +1,74 @@
-import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { promisify } from 'node:util';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
-import test from 'node:test';
-import { describeWorkspace, runCli } from './index.js';
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { promisify } from "node:util";
+import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import { test } from "vite-plus/test";
+import { describeWorkspace, runCli } from "./index.js";
 
 const execFileAsync = promisify(execFile);
+const CLI_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const REPO_ROOT = dirname(dirname(CLI_ROOT));
 
-test('@khanect/cli exposes ready mock-safe executable descriptor', () => {
+test("@khanect/cli exposes ready mock-safe executable descriptor", () => {
   const descriptor = describeWorkspace();
 
-  assert.equal(descriptor.name, '@khanect/cli');
+  assert.equal(descriptor.name, "@khanect/cli");
   assert.equal(descriptor.mockSafe, true);
-  assert.equal(descriptor.readiness, 'ready_local');
+  assert.equal(descriptor.readiness, "ready_local");
 });
 
-test('runCli delegates command behavior and honors isolated config home', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'khanect-cli-app-'));
-  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, 'config') };
+test("runCli delegates command behavior and honors isolated config home", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "khanect-cli-app-"));
+  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, "config") };
 
-  const login = await runCli(['login', '--json'], env, cwd);
+  const login = await runCli(["login", "--json"], env, cwd);
   assert.equal(login.exitCode, 0);
   assert.match(login.stdout, /mock.user@khanect.local/);
   assert.doesNotMatch(login.stdout, /access_token|refresh_token|Bearer|mock_[A-Za-z0-9_-]*token/i);
 
-  const link = await runCli(['project', 'link', '--website', 'https://app.example-crm.com', '--json'], env, cwd);
+  const link = await runCli(
+    ["project", "link", "--website", "https://app.example-crm.com", "--json"],
+    env,
+    cwd,
+  );
   assert.equal(link.exitCode, 0);
   assert.match(link.stdout, /web_[a-f0-9]{12}/);
 
-  const project = await readFile(join(cwd, '.khanect', 'project.json'), 'utf8');
+  const project = await readFile(join(cwd, ".khanect", "project.json"), "utf8");
   assert.match(project, /https:\/\/app.example-crm.com/);
   assert.doesNotMatch(project, /token|secret|password|cookie/i);
 });
 
-test('runCli previews and dry-runs local patch bundle fixtures safely', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'khanect-cli-patch-app-'));
-  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, 'config') };
-  await runCli(['login'], env, cwd);
-  await runCli(['project', 'link', '--website', 'web_123'], env, cwd);
-  await writeFile(join(cwd, 'existing.txt'), 'before\n', 'utf8');
-  await writeCliPatchBundle(cwd, 'art_patch_app');
+test("runCli previews and dry-runs local patch bundle fixtures safely", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "khanect-cli-patch-app-"));
+  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, "config") };
+  await runCli(["login"], env, cwd);
+  await runCli(["project", "link", "--website", "web_123"], env, cwd);
+  await writeFile(join(cwd, "existing.txt"), "before\n", "utf8");
+  await writeCliPatchBundle(cwd, "art_patch_app");
 
-  const preview = await runCli(['patch', 'preview', 'art_patch_app', '--json'], env, cwd);
-  const dryRun = await runCli(['patch', 'apply', 'art_patch_app', '--dry-run', '--json'], env, cwd);
+  const preview = await runCli(["patch", "preview", "art_patch_app", "--json"], env, cwd);
+  const dryRun = await runCli(["patch", "apply", "art_patch_app", "--dry-run", "--json"], env, cwd);
 
   assert.equal(preview.exitCode, 0);
   assert.match(preview.stdout, /art_patch_app/);
   assert.equal(dryRun.exitCode, 0);
   assert.match(dryRun.stdout, /"dry_run": true/);
-  assert.equal(await readFile(join(cwd, 'existing.txt'), 'utf8'), 'before\n');
+  assert.equal(await readFile(join(cwd, "existing.txt"), "utf8"), "before\n");
 });
 
-test('runCli exposes mcp tools from mock bundle fixture', async () => {
-  const cwd = process.cwd();
-  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, '.tmp-test-config') };
-  const result = await runCli(['mcp', 'tools', '--bundle', 'src/fixtures/mock-mcp-bundle.json', '--json'], env, cwd);
+test("runCli exposes mcp tools from mock bundle fixture", async () => {
+  const cwd = CLI_ROOT;
+  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, ".tmp-test-config") };
+  const result = await runCli(
+    ["mcp", "tools", "--bundle", "src/fixtures/mock-mcp-bundle.json", "--json"],
+    env,
+    cwd,
+  );
 
   assert.equal(result.exitCode, 0);
   assert.match(result.stdout, /crm_lookup_contact/);
@@ -65,37 +76,64 @@ test('runCli exposes mcp tools from mock bundle fixture', async () => {
   assert.doesNotMatch(result.stdout, /access_token|refresh_token|Bearer|secret|password|cookie/i);
 });
 
-test('runCli returns structured errors without throwing', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'khanect-cli-app-error-'));
-  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, 'config') };
+test("runCli returns structured errors without throwing", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "khanect-cli-app-error-"));
+  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, "config") };
 
-  const result = await runCli(['project', 'link', '--website', 'web_123', '--json'], env, cwd);
+  const result = await runCli(["project", "link", "--website", "web_123", "--json"], env, cwd);
 
   assert.equal(result.exitCode, 3);
-  assert.equal(result.stdout, '');
+  assert.equal(result.stdout, "");
   assert.match(result.stderr, /AUTH_REQUIRED/);
 });
 
 async function writeCliPatchBundle(cwd: string, artifactId: string): Promise<void> {
-  const patchDir = join(cwd, '.khanect', 'generated', 'patches');
+  const patchDir = join(cwd, ".khanect", "generated", "patches");
   await mkdir(patchDir, { recursive: true });
   const bundle = {
-    schema_version: '2026-05',
+    schema_version: "2026-05",
     artifact_id: artifactId,
     files: [
-      { path: 'generated.txt', operation: 'create', content: 'created\n', checksum: sha256('created\n') },
-      { path: 'existing.txt', operation: 'modify', content: 'after\n', checksum: sha256('after\n'), expected_existing_checksum: sha256('before\n') },
+      {
+        path: "generated.txt",
+        operation: "create",
+        content: "created\n",
+        checksum: sha256("created\n"),
+      },
+      {
+        path: "existing.txt",
+        operation: "modify",
+        content: "after\n",
+        checksum: sha256("after\n"),
+        expected_existing_checksum: sha256("before\n"),
+      },
     ],
   };
-  await writeFile(join(patchDir, `${artifactId}.json`), `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
+  await writeFile(
+    join(patchDir, `${artifactId}.json`),
+    `${JSON.stringify(bundle, null, 2)}\n`,
+    "utf8",
+  );
 }
 
 function sha256(content: string): `sha256:${string}` {
-  return `sha256:${createHash('sha256').update(content, 'utf8').digest('hex')}`;
+  return `sha256:${createHash("sha256").update(content, "utf8").digest("hex")}`;
 }
 
-test('built CLI entrypoint runs when repo path contains spaces', async () => {
-  const { stdout } = await execFileAsync(process.execPath, ['dist/index.js', 'version'], { cwd: process.cwd() });
+test("built CLI entrypoint runs when repo path contains spaces", async () => {
+  await Promise.all([
+    rm(join(CLI_ROOT, "dist"), { recursive: true, force: true }),
+    rm(join(REPO_ROOT, "packages", "cli-core", "dist"), { recursive: true, force: true }),
+    rm(join(REPO_ROOT, "packages", "mcp-runtime", "dist"), { recursive: true, force: true }),
+    rm(join(REPO_ROOT, "packages", "patches", "dist"), { recursive: true, force: true }),
+  ]);
+  await execFileAsync("pnpm", ["--filter", "@khanect/mcp-runtime", "build"], { cwd: REPO_ROOT });
+  await execFileAsync("pnpm", ["--filter", "@khanect/patches", "build"], { cwd: REPO_ROOT });
+  await execFileAsync("pnpm", ["--filter", "@khanect/cli-core", "build"], { cwd: REPO_ROOT });
+  await execFileAsync("pnpm", ["--dir", CLI_ROOT, "build"], { cwd: REPO_ROOT });
+  const { stdout } = await execFileAsync(process.execPath, ["dist/index.js", "version"], {
+    cwd: CLI_ROOT,
+  });
 
   assert.match(stdout, /Khanect CLI 0.1.0-beta/);
 });

@@ -1,232 +1,358 @@
-import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
-import test from 'node:test';
-import { describeWorkspace, runKhanectCli } from './index.js';
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { test } from "vite-plus/test";
+import { describeWorkspace, runKhanectCli } from "./index.js";
 
-async function tempWorkspace(): Promise<{ cwd: string; configHome: string; env: NodeJS.ProcessEnv }> {
-  const root = await mkdtemp(join(tmpdir(), 'khanect-cli-core-'));
+async function tempWorkspace(): Promise<{
+  cwd: string;
+  configHome: string;
+  env: NodeJS.ProcessEnv;
+}> {
+  const root = await mkdtemp(join(tmpdir(), "khanect-cli-core-"));
   return {
     cwd: root,
-    configHome: join(root, 'config'),
-    env: { ...process.env, KHANECT_CONFIG_HOME: join(root, 'config') },
+    configHome: join(root, "config"),
+    env: { ...process.env, KHANECT_CONFIG_HOME: join(root, "config") },
   };
 }
 
-test('@khanect/cli-core exposes ready mock-safe descriptor', () => {
+test("@khanect/cli-core exposes ready mock-safe descriptor", () => {
   const descriptor = describeWorkspace();
 
-  assert.equal(descriptor.name, '@khanect/cli-core');
+  assert.equal(descriptor.name, "@khanect/cli-core");
   assert.equal(descriptor.mockSafe, true);
-  assert.equal(descriptor.readiness, 'ready_local');
+  assert.equal(descriptor.readiness, "ready_local");
 });
 
-test('version supports stable JSON output', async () => {
+test("version supports stable JSON output", async () => {
   const { cwd, env } = await tempWorkspace();
-  const result = await runKhanectCli({ argv: ['version', '--json'], cwd, env });
+  const result = await runKhanectCli({ argv: ["version", "--json"], cwd, env });
 
   assert.equal(result.exitCode, 0);
-  const body = JSON.parse(result.stdout) as { ok: boolean; data: { cli_version: string; api_compatibility: string } };
+  const body = JSON.parse(result.stdout) as {
+    ok: boolean;
+    data: { cli_version: string; api_compatibility: string };
+  };
   assert.equal(body.ok, true);
-  assert.equal(body.data.cli_version, '0.1.0-beta');
-  assert.equal(body.data.api_compatibility, '2026-05');
+  assert.equal(body.data.cli_version, "0.1.0-beta");
+  assert.equal(body.data.api_compatibility, "2026-05");
 });
 
-test('mock login persists redacted session with private file mode where supported', async () => {
+test("mock login persists redacted session with private file mode where supported", async () => {
   const { cwd, configHome, env } = await tempWorkspace();
-  const result = await runKhanectCli({ argv: ['login', '--json'], cwd, env, now: new Date('2026-05-26T00:00:00.000Z') });
+  const result = await runKhanectCli({
+    argv: ["login", "--json"],
+    cwd,
+    env,
+    now: new Date("2026-05-26T00:00:00.000Z"),
+  });
 
   assert.equal(result.exitCode, 0);
   assert.doesNotMatch(result.stdout, /access_token|refresh_token|Bearer|mock_[A-Za-z0-9_-]*token/i);
   assert.match(result.stdout, /\[redacted\]/);
 
-  const sessionText = await readFile(join(configHome, 'session.json'), 'utf8');
+  const sessionText = await readFile(join(configHome, "session.json"), "utf8");
   assert.doesNotMatch(sessionText, /access_token|refresh_token|Bearer/i);
   assert.match(sessionText, /mock-token-redacted/);
 
-  const mode = (await stat(join(configHome, 'session.json'))).mode & 0o777;
-  if (process.platform !== 'win32') assert.equal(mode, 0o600);
+  const mode = (await stat(join(configHome, "session.json"))).mode & 0o777;
+  if (process.platform !== "win32") assert.equal(mode, 0o600);
 });
 
-test('whoami requires auth then reports mock user without raw token', async () => {
+test("whoami requires auth then reports mock user without raw token", async () => {
   const { cwd, env } = await tempWorkspace();
-  const missing = await runKhanectCli({ argv: ['whoami', '--json'], cwd, env });
+  const missing = await runKhanectCli({ argv: ["whoami", "--json"], cwd, env });
   assert.equal(missing.exitCode, 3);
   assert.match(missing.stderr, /AUTH_REQUIRED/);
   assert.match(missing.stderr, /Run khanect login/);
 
-  await runKhanectCli({ argv: ['login'], cwd, env });
-  const result = await runKhanectCli({ argv: ['whoami', '--json'], cwd, env });
+  await runKhanectCli({ argv: ["login"], cwd, env });
+  const result = await runKhanectCli({ argv: ["whoami", "--json"], cwd, env });
   assert.equal(result.exitCode, 0);
   assert.match(result.stdout, /mock.user@khanect.local/);
   assert.doesNotMatch(result.stdout, /mock-token-redacted/);
   assert.match(result.stdout, /\[redacted\]/);
 });
 
-test('project link and unlink persist only safe repository metadata', async () => {
+test("project link and unlink persist only safe repository metadata", async () => {
   const { cwd, env } = await tempWorkspace();
-  await runKhanectCli({ argv: ['login'], cwd, env, now: new Date('2026-05-26T00:00:00.000Z') });
+  await runKhanectCli({ argv: ["login"], cwd, env, now: new Date("2026-05-26T00:00:00.000Z") });
 
   const link = await runKhanectCli({
-    argv: ['project', 'link', '--website', 'web_123', '--project', 'proj_123', '--framework', 'vite-react', '--json'],
+    argv: [
+      "project",
+      "link",
+      "--website",
+      "web_123",
+      "--project",
+      "proj_123",
+      "--framework",
+      "vite-react",
+      "--json",
+    ],
     cwd,
     env,
-    now: new Date('2026-05-26T00:00:00.000Z'),
+    now: new Date("2026-05-26T00:00:00.000Z"),
   });
   assert.equal(link.exitCode, 0);
   assert.match(link.stdout, /proj_123/);
   assert.match(link.stdout, /web_123/);
 
-  const projectText = await readFile(join(cwd, '.khanect', 'project.json'), 'utf8');
-  const project = JSON.parse(projectText) as { project_id: string; website_id: string; framework: string; repo_fingerprint: string };
-  assert.equal(project.project_id, 'proj_123');
-  assert.equal(project.website_id, 'web_123');
-  assert.equal(project.framework, 'vite-react');
+  const projectText = await readFile(join(cwd, ".khanect", "project.json"), "utf8");
+  const project = JSON.parse(projectText) as {
+    project_id: string;
+    website_id: string;
+    framework: string;
+    repo_fingerprint: string;
+  };
+  assert.equal(project.project_id, "proj_123");
+  assert.equal(project.website_id, "web_123");
+  assert.equal(project.framework, "vite-react");
   assert.match(project.repo_fingerprint, /^[a-f0-9]{64}$/);
   assert.doesNotMatch(projectText, /token|secret|password|cookie/i);
 
-  const unlink = await runKhanectCli({ argv: ['project', 'unlink', '--json'], cwd, env });
+  const unlink = await runKhanectCli({ argv: ["project", "unlink", "--json"], cwd, env });
   assert.equal(unlink.exitCode, 0);
-  const doctor = await runKhanectCli({ argv: ['doctor', '--json'], cwd, env });
+  const doctor = await runKhanectCli({ argv: ["doctor", "--json"], cwd, env });
   assert.match(doctor.stdout, /"project_link": "missing"/);
 });
 
-test('project link honors global --cwd for metadata and project file path', async () => {
+test("project link honors global --cwd for metadata and project file path", async () => {
   const { cwd, env } = await tempWorkspace();
-  const projectCwd = join(cwd, 'vite-customer-app');
+  const projectCwd = join(cwd, "vite-customer-app");
   await mkdir(projectCwd, { recursive: true });
-  await runKhanectCli({ argv: ['login'], cwd, env });
+  await runKhanectCli({ argv: ["login"], cwd, env });
 
-  const result = await runKhanectCli({ argv: ['project', 'link', '--website', 'web_123', '--cwd', projectCwd, '--json'], cwd, env });
+  const result = await runKhanectCli({
+    argv: ["project", "link", "--website", "web_123", "--cwd", projectCwd, "--json"],
+    cwd,
+    env,
+  });
 
   assert.equal(result.exitCode, 0);
-  const projectText = await readFile(join(projectCwd, '.khanect', 'project.json'), 'utf8');
+  const projectText = await readFile(join(projectCwd, ".khanect", "project.json"), "utf8");
   const project = JSON.parse(projectText) as { framework: string; repo_fingerprint: string };
-  assert.equal(project.framework, 'vite-react');
+  assert.equal(project.framework, "vite-react");
   assert.equal(project.repo_fingerprint.length, 64);
 });
 
-test('redacts sensitive URL query parameters in JSON output and persisted config', async () => {
+test("redacts sensitive URL query parameters in JSON output and persisted config", async () => {
   const { cwd, configHome, env } = await tempWorkspace();
-  await runKhanectCli({ argv: ['login', '--api-url', 'https://api.example.test?token=abc123&safe=ok'], cwd, env });
-  const sessionText = await readFile(join(configHome, 'session.json'), 'utf8');
+  await runKhanectCli({
+    argv: ["login", "--api-url", "https://api.example.test?token=abc123&safe=ok"],
+    cwd,
+    env,
+  });
+  const sessionText = await readFile(join(configHome, "session.json"), "utf8");
   assert.doesNotMatch(sessionText, /token=abc123/);
   assert.match(sessionText, /token=(\[redacted\]|%5Bredacted%5D)/);
 
-  const result = await runKhanectCli({ argv: ['project', 'link', '--website=https://app.example.test/path?token=abc123&safe=ok', '--api-url=https://api.example.test?token=abc123&safe=ok', '--json'], cwd, env });
+  const result = await runKhanectCli({
+    argv: [
+      "project",
+      "link",
+      "--website=https://app.example.test/path?token=abc123&safe=ok",
+      "--api-url=https://api.example.test?token=abc123&safe=ok",
+      "--json",
+    ],
+    cwd,
+    env,
+  });
 
   assert.equal(result.exitCode, 0);
   assert.doesNotMatch(result.stdout, /token=abc123/);
   assert.match(result.stdout, /token=\[redacted\]/);
 
-  const projectText = await readFile(join(cwd, '.khanect', 'project.json'), 'utf8');
+  const projectText = await readFile(join(cwd, ".khanect", "project.json"), "utf8");
   assert.doesNotMatch(projectText, /token=abc123/);
   assert.match(projectText, /token=(\[redacted\]|%5Bredacted%5D)/);
   assert.match(projectText, /api.example.test/);
   assert.match(projectText, /safe=ok/);
 });
 
-test('patch preview loads linked local fixture with stable JSON output', async () => {
+test("patch preview loads linked local fixture with stable JSON output", async () => {
   const { cwd, env } = await tempWorkspace();
   await linkProject(cwd, env);
-  await writeFile(join(cwd, 'existing.txt'), 'before\n', 'utf8');
-  await writeMockPatchBundle(cwd, 'art_patch_safe');
+  await writeFile(join(cwd, "existing.txt"), "before\n", "utf8");
+  await writeMockPatchBundle(cwd, "art_patch_safe");
 
-  const result = await runKhanectCli({ argv: ['patch', 'preview', 'art_patch_safe', '--json'], cwd, env });
+  const result = await runKhanectCli({
+    argv: ["patch", "preview", "art_patch_safe", "--json"],
+    cwd,
+    env,
+  });
 
   assert.equal(result.exitCode, 0);
-  const body = JSON.parse(result.stdout) as { ok: boolean; data: { artifact_id: string; totals: { create: number; modify: number }; files: Array<{ path: string }> } };
+  const body = JSON.parse(result.stdout) as {
+    ok: boolean;
+    data: {
+      artifact_id: string;
+      totals: { create: number; modify: number };
+      files: Array<{ path: string }>;
+    };
+  };
   assert.equal(body.ok, true);
-  assert.equal(body.data.artifact_id, 'art_patch_safe');
+  assert.equal(body.data.artifact_id, "art_patch_safe");
   assert.deepEqual(body.data.totals, { create: 1, modify: 1, bytes: 14 });
-  assert.deepEqual(body.data.files.map((file) => file.path), ['generated.txt', 'existing.txt']);
+  assert.deepEqual(
+    body.data.files.map((file) => file.path),
+    ["generated.txt", "existing.txt"],
+  );
 });
 
-test('patch apply blocks without confirmation and dry-run writes nothing', async () => {
+test("patch apply blocks without confirmation and dry-run writes nothing", async () => {
   const { cwd, env } = await tempWorkspace();
   await linkProject(cwd, env);
-  await writeFile(join(cwd, 'existing.txt'), 'before\n', 'utf8');
-  await writeMockPatchBundle(cwd, 'art_patch_safe');
+  await writeFile(join(cwd, "existing.txt"), "before\n", "utf8");
+  await writeMockPatchBundle(cwd, "art_patch_safe");
 
-  const blocked = await runKhanectCli({ argv: ['patch', 'apply', 'art_patch_safe', '--json'], cwd, env });
-  const dryRun = await runKhanectCli({ argv: ['patch', 'apply', 'art_patch_safe', '--dry-run', '--json'], cwd, env });
+  const blocked = await runKhanectCli({
+    argv: ["patch", "apply", "art_patch_safe", "--json"],
+    cwd,
+    env,
+  });
+  const dryRun = await runKhanectCli({
+    argv: ["patch", "apply", "art_patch_safe", "--dry-run", "--json"],
+    cwd,
+    env,
+  });
 
   assert.equal(blocked.exitCode, 2);
   assert.match(blocked.stderr, /CONFIRMATION_REQUIRED/);
   assert.equal(dryRun.exitCode, 0);
   assert.match(dryRun.stdout, /"dry_run": true/);
-  assert.equal(await readFile(join(cwd, 'existing.txt'), 'utf8'), 'before\n');
-  await assert.rejects(stat(join(cwd, 'generated.txt')));
+  assert.equal(await readFile(join(cwd, "existing.txt"), "utf8"), "before\n");
+  await assert.rejects(stat(join(cwd, "generated.txt")));
 });
 
-test('patch apply with confirmation writes safe local fixture', async () => {
+test("patch apply with confirmation writes safe local fixture", async () => {
   const { cwd, env } = await tempWorkspace();
   await linkProject(cwd, env);
-  await writeFile(join(cwd, 'existing.txt'), 'before\n', 'utf8');
-  await writeMockPatchBundle(cwd, 'art_patch_safe');
+  await writeFile(join(cwd, "existing.txt"), "before\n", "utf8");
+  await writeMockPatchBundle(cwd, "art_patch_safe");
 
-  const result = await runKhanectCli({ argv: ['patch', 'apply', 'art_patch_safe', '--yes', '--json'], cwd, env });
+  const result = await runKhanectCli({
+    argv: ["patch", "apply", "art_patch_safe", "--yes", "--json"],
+    cwd,
+    env,
+  });
 
   assert.equal(result.exitCode, 0);
   assert.match(result.stdout, /"wrote": \[/);
-  assert.equal(await readFile(join(cwd, 'existing.txt'), 'utf8'), 'after\n');
-  assert.equal(await readFile(join(cwd, 'generated.txt'), 'utf8'), 'created\n');
+  assert.equal(await readFile(join(cwd, "existing.txt"), "utf8"), "after\n");
+  assert.equal(await readFile(join(cwd, "generated.txt"), "utf8"), "created\n");
 });
 
-test('patch commands reject missing link, missing fixture, unsafe bundle, path-like IDs, and mismatched IDs', async () => {
+test("patch commands reject missing link, missing fixture, unsafe bundle, path-like IDs, and mismatched IDs", async () => {
   const { cwd, env } = await tempWorkspace();
-  const noProject = await runKhanectCli({ argv: ['patch', 'preview', 'art_patch_safe', '--json'], cwd, env });
+  const noProject = await runKhanectCli({
+    argv: ["patch", "preview", "art_patch_safe", "--json"],
+    cwd,
+    env,
+  });
   assert.equal(noProject.exitCode, 3);
   assert.match(noProject.stderr, /PROJECT_REQUIRED/);
 
   await linkProject(cwd, env);
-  const pathId = await runKhanectCli({ argv: ['patch', 'preview', '../evil', '--json'], cwd, env });
+  const pathId = await runKhanectCli({ argv: ["patch", "preview", "../evil", "--json"], cwd, env });
   assert.equal(pathId.exitCode, 2);
   assert.match(pathId.stderr, /INVALID_ARTIFACT_ID/);
 
-  const missing = await runKhanectCli({ argv: ['patch', 'preview', 'art_missing', '--json'], cwd, env });
+  const missing = await runKhanectCli({
+    argv: ["patch", "preview", "art_missing", "--json"],
+    cwd,
+    env,
+  });
   assert.equal(missing.exitCode, 4);
   assert.match(missing.stderr, /ARTIFACT_NOT_FOUND/);
 
-  await writeMockPatchBundle(cwd, 'art_safe_name', { artifact_id: 'art_other' });
-  const mismatch = await runKhanectCli({ argv: ['patch', 'preview', 'art_safe_name', '--json'], cwd, env });
+  await writeMockPatchBundle(cwd, "art_safe_name", { artifact_id: "art_other" });
+  const mismatch = await runKhanectCli({
+    argv: ["patch", "preview", "art_safe_name", "--json"],
+    cwd,
+    env,
+  });
   assert.equal(mismatch.exitCode, 2);
   assert.match(mismatch.stderr, /ARTIFACT_ID_MISMATCH/);
 
-  await writeMockPatchBundle(cwd, 'art_unsafe', { files: [{ path: '../evil.txt', operation: 'create', content: 'x', checksum: sha256('x') }] });
-  const unsafe = await runKhanectCli({ argv: ['patch', 'preview', 'art_unsafe', '--json'], cwd, env });
+  await writeMockPatchBundle(cwd, "art_unsafe", {
+    files: [{ path: "../evil.txt", operation: "create", content: "x", checksum: sha256("x") }],
+  });
+  const unsafe = await runKhanectCli({
+    argv: ["patch", "preview", "art_unsafe", "--json"],
+    cwd,
+    env,
+  });
   assert.equal(unsafe.exitCode, 4);
   assert.match(unsafe.stderr, /UNSAFE_PATH/);
 });
 
-test('help lists patch preview and apply commands', async () => {
+test("help lists patch preview and apply commands", async () => {
   const { cwd, env } = await tempWorkspace();
-  const result = await runKhanectCli({ argv: ['--help'], cwd, env });
+  const result = await runKhanectCli({ argv: ["--help"], cwd, env });
 
   assert.equal(result.exitCode, 0);
   assert.match(result.stdout, /patch preview/);
   assert.match(result.stdout, /patch apply/);
 });
 
-test('mcp tools lists mock bundle tools with stable JSON output', async () => {
+test("mcp tools lists mock bundle tools with stable JSON output", async () => {
   const { cwd, env } = await tempWorkspace();
   const bundlePath = await writeMockMcpBundle(cwd);
-  const result = await runKhanectCli({ argv: ['mcp', 'tools', '--bundle', bundlePath, '--json'], cwd, env });
+  const result = await runKhanectCli({
+    argv: ["mcp", "tools", "--bundle", bundlePath, "--json"],
+    cwd,
+    env,
+  });
 
   assert.equal(result.exitCode, 0);
-  const body = JSON.parse(result.stdout) as { ok: boolean; data: { tools: Array<{ name: string; side_effect: string; confirmation_required: boolean }> } };
+  const body = JSON.parse(result.stdout) as {
+    ok: boolean;
+    data: { tools: Array<{ name: string; side_effect: string; confirmation_required: boolean }> };
+  };
   assert.equal(body.ok, true);
-  assert.deepEqual(body.data.tools.map((tool) => tool.name), ['crm_lookup_contact', 'crm_send_message']);
+  assert.deepEqual(
+    body.data.tools.map((tool) => tool.name),
+    ["crm_lookup_contact", "crm_send_message"],
+  );
   assert.equal(body.data.tools[1]!.confirmation_required, true);
 });
 
-test('mcp run returns policy confirmation and confirmed mock envelopes', async () => {
+test("mcp run returns policy confirmation and confirmed mock envelopes", async () => {
   const { cwd, env } = await tempWorkspace();
   const bundlePath = await writeMockMcpBundle(cwd);
-  const needsConfirmation = await runKhanectCli({ argv: ['mcp', 'run', 'crm_send_message', '--bundle', bundlePath, '--input', '{"body":"hello"}', '--json'], cwd, env });
-  const confirmed = await runKhanectCli({ argv: ['mcp', 'run', 'crm_send_message', '--bundle', bundlePath, '--input', '{"body":"hello"}', '--confirm', '--json'], cwd, env });
+  const needsConfirmation = await runKhanectCli({
+    argv: [
+      "mcp",
+      "run",
+      "crm_send_message",
+      "--bundle",
+      bundlePath,
+      "--input",
+      '{"body":"hello"}',
+      "--json",
+    ],
+    cwd,
+    env,
+  });
+  const confirmed = await runKhanectCli({
+    argv: [
+      "mcp",
+      "run",
+      "crm_send_message",
+      "--bundle",
+      bundlePath,
+      "--input",
+      '{"body":"hello"}',
+      "--confirm",
+      "--json",
+    ],
+    cwd,
+    env,
+  });
 
   assert.equal(needsConfirmation.exitCode, 0);
   assert.match(needsConfirmation.stdout, /CONFIRMATION_REQUIRED/);
@@ -236,95 +362,147 @@ test('mcp run returns policy confirmation and confirmed mock envelopes', async (
   assert.doesNotMatch(confirmed.stdout, /token|secret|password|cookie/i);
 });
 
-test('mcp run maps runtime invocation failures to deterministic CLI errors', async () => {
+test("mcp run maps runtime invocation failures to deterministic CLI errors", async () => {
   const { cwd, env } = await tempWorkspace();
   const bundlePath = await writeMockMcpBundle(cwd);
-  const missingTool = await runKhanectCli({ argv: ['mcp', 'run', 'missing_tool', '--bundle', bundlePath, '--json'], cwd, env });
-  const unsafeInput = await runKhanectCli({ argv: ['mcp', 'run', 'crm_lookup_contact', '--bundle', bundlePath, '--input', '{"access_token":"mock_token_should_not_persist"}', '--json'], cwd, env });
+  const missingTool = await runKhanectCli({
+    argv: ["mcp", "run", "missing_tool", "--bundle", bundlePath, "--json"],
+    cwd,
+    env,
+  });
+  const unsafeInput = await runKhanectCli({
+    argv: [
+      "mcp",
+      "run",
+      "crm_lookup_contact",
+      "--bundle",
+      bundlePath,
+      "--input",
+      '{"access_token":"mock_token_should_not_persist"}',
+      "--json",
+    ],
+    cwd,
+    env,
+  });
 
   assert.equal(missingTool.exitCode, 4);
-  assert.equal(missingTool.stdout, '');
+  assert.equal(missingTool.stdout, "");
   assert.match(missingTool.stderr, /TOOL_NOT_FOUND/);
   assert.equal(unsafeInput.exitCode, 2);
-  assert.equal(unsafeInput.stdout, '');
+  assert.equal(unsafeInput.stdout, "");
   assert.match(unsafeInput.stderr, /UNSAFE_INPUT/);
   assert.doesNotMatch(unsafeInput.stderr, /mock_token_should_not_persist/);
 });
 
-test('unsupported commands produce deterministic error code', async () => {
+test("unsupported commands produce deterministic error code", async () => {
   const { cwd, env } = await tempWorkspace();
-  const result = await runKhanectCli({ argv: ['scan', 'create', '--json'], cwd, env });
+  const result = await runKhanectCli({ argv: ["scan", "create", "--json"], cwd, env });
 
   assert.equal(result.exitCode, 2);
-  assert.equal(result.stdout, '');
+  assert.equal(result.stdout, "");
   assert.match(result.stderr, /UNKNOWN_COMMAND/);
   assert.match(result.stderr, /khanect --help/);
 });
 
 async function linkProject(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
-  await runKhanectCli({ argv: ['login'], cwd, env, now: new Date('2026-05-26T00:00:00.000Z') });
-  const link = await runKhanectCli({ argv: ['project', 'link', '--website', 'web_123'], cwd, env, now: new Date('2026-05-26T00:00:00.000Z') });
+  await runKhanectCli({ argv: ["login"], cwd, env, now: new Date("2026-05-26T00:00:00.000Z") });
+  const link = await runKhanectCli({
+    argv: ["project", "link", "--website", "web_123"],
+    cwd,
+    env,
+    now: new Date("2026-05-26T00:00:00.000Z"),
+  });
   assert.equal(link.exitCode, 0);
 }
 
-async function writeMockPatchBundle(cwd: string, artifactId: string, overrides: Record<string, unknown> = {}): Promise<string> {
-  const patchDir = join(cwd, '.khanect', 'generated', 'patches');
+async function writeMockPatchBundle(
+  cwd: string,
+  artifactId: string,
+  overrides: Record<string, unknown> = {},
+): Promise<string> {
+  const patchDir = join(cwd, ".khanect", "generated", "patches");
   await mkdir(patchDir, { recursive: true });
   const bundle = {
-    schema_version: '2026-05',
+    schema_version: "2026-05",
     artifact_id: artifactId,
-    summary: 'Safe local fixture patch',
+    summary: "Safe local fixture patch",
     files: [
-      { path: 'generated.txt', operation: 'create', content: 'created\n', checksum: sha256('created\n') },
-      { path: 'existing.txt', operation: 'modify', content: 'after\n', checksum: sha256('after\n'), expected_existing_checksum: sha256('before\n') },
+      {
+        path: "generated.txt",
+        operation: "create",
+        content: "created\n",
+        checksum: sha256("created\n"),
+      },
+      {
+        path: "existing.txt",
+        operation: "modify",
+        content: "after\n",
+        checksum: sha256("after\n"),
+        expected_existing_checksum: sha256("before\n"),
+      },
     ],
     ...overrides,
   };
   const path = join(patchDir, `${artifactId}.json`);
-  await writeFile(path, `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
+  await writeFile(path, `${JSON.stringify(bundle, null, 2)}\n`, "utf8");
   return path;
 }
 
 function sha256(content: string): `sha256:${string}` {
-  return `sha256:${createHash('sha256').update(content, 'utf8').digest('hex')}`;
+  return `sha256:${createHash("sha256").update(content, "utf8").digest("hex")}`;
 }
 
 async function writeMockMcpBundle(cwd: string): Promise<string> {
-  const bundlePath = join(cwd, 'mock-mcp-bundle.json');
-  await writeFile(bundlePath, `${JSON.stringify({
-    kind: 'khanect.mcp_bundle',
-    version: 'v1',
-    manifest: { name: 'demo', tool_count: 2 },
-    tools: [
+  const bundlePath = join(cwd, "mock-mcp-bundle.json");
+  await writeFile(
+    bundlePath,
+    `${JSON.stringify(
       {
-        name: 'crm_lookup_contact',
-        title: 'Lookup contact',
-        description: 'Read contact',
-        version: '1.0.0',
-        input_schema: { type: 'object' },
-        output_schema: { type: 'object' },
-        required_scopes: ['contacts.read'],
-        side_effect: 'read_only',
-        confirmation_required: false,
-        readiness: 'ready_local',
-        x_khanect: { workflow_id: 'wf_demo', scan_id: 'scan_demo', mcp_artifact_id: 'art_mcp_demo' },
+        kind: "khanect.mcp_bundle",
+        version: "v1",
+        manifest: { name: "demo", tool_count: 2 },
+        tools: [
+          {
+            name: "crm_lookup_contact",
+            title: "Lookup contact",
+            description: "Read contact",
+            version: "1.0.0",
+            input_schema: { type: "object" },
+            output_schema: { type: "object" },
+            required_scopes: ["contacts.read"],
+            side_effect: "read_only",
+            confirmation_required: false,
+            readiness: "ready_local",
+            x_khanect: {
+              workflow_id: "wf_demo",
+              scan_id: "scan_demo",
+              mcp_artifact_id: "art_mcp_demo",
+            },
+          },
+          {
+            name: "crm_send_message",
+            title: "Send message",
+            description: "Send message",
+            version: "1.0.0",
+            input_schema: { type: "object" },
+            output_schema: { type: "object" },
+            required_scopes: ["messages.send"],
+            side_effect: "send_message",
+            confirmation_required: true,
+            readiness: "ready_local",
+            x_khanect: {
+              workflow_id: "wf_demo",
+              scan_id: "scan_demo",
+              mcp_artifact_id: "art_mcp_demo",
+            },
+          },
+        ],
+        policy_config: { beta_destructive_actions_blocked: true },
+        x_khanect: { workflow_id: "wf_demo" },
       },
-      {
-        name: 'crm_send_message',
-        title: 'Send message',
-        description: 'Send message',
-        version: '1.0.0',
-        input_schema: { type: 'object' },
-        output_schema: { type: 'object' },
-        required_scopes: ['messages.send'],
-        side_effect: 'send_message',
-        confirmation_required: true,
-        readiness: 'ready_local',
-        x_khanect: { workflow_id: 'wf_demo', scan_id: 'scan_demo', mcp_artifact_id: 'art_mcp_demo' },
-      },
-    ],
-    policy_config: { beta_destructive_actions_blocked: true },
-    x_khanect: { workflow_id: 'wf_demo' },
-  }, null, 2)}\n`);
+      null,
+      2,
+    )}\n`,
+  );
   return bundlePath;
 }

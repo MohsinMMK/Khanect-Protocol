@@ -1,18 +1,26 @@
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { createHash, randomUUID } from 'node:crypto';
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { createHash, randomUUID } from "node:crypto";
 
 export const MCP_RUNTIME_DESCRIPTOR = {
-  name: '@khanect/mcp-runtime',
-  summary: 'Local MCP runtime loader and policy gate',
-  layer: 'runtime package',
-  readiness: 'ready_local',
+  name: "@khanect/mcp-runtime",
+  summary: "Local MCP runtime loader and policy gate",
+  layer: "runtime package",
+  readiness: "ready_local",
   mockSafe: true,
 } as const;
 
 export type KhanectDescriptor = typeof MCP_RUNTIME_DESCRIPTOR;
-export type McpSideEffect = 'read_only' | 'create_record' | 'update_record' | 'send_message' | 'trigger_workflow' | 'delete_record' | 'billing_action' | 'unknown';
-export type RuntimeStatus = 'success' | 'error' | 'needs_confirmation' | 'blocked';
+export type McpSideEffect =
+  | "read_only"
+  | "create_record"
+  | "update_record"
+  | "send_message"
+  | "trigger_workflow"
+  | "delete_record"
+  | "billing_action"
+  | "unknown";
+export type RuntimeStatus = "success" | "error" | "needs_confirmation" | "blocked";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 export type JsonObject = { [key: string]: JsonValue };
@@ -32,7 +40,7 @@ export interface RuntimeToolDefinition {
 }
 
 export interface RuntimeBundle {
-  kind: 'khanect.mcp_bundle';
+  kind: "khanect.mcp_bundle";
   version: string;
   manifest: JsonObject;
   tools: RuntimeToolDefinition[];
@@ -83,8 +91,14 @@ export interface RuntimeInvocationEnvelope {
   };
 }
 
-const RISKY_SIDE_EFFECTS = new Set<McpSideEffect>(['send_message', 'trigger_workflow', 'delete_record', 'billing_action', 'unknown']);
-const DESTRUCTIVE_BETA_BLOCKED = new Set<McpSideEffect>(['delete_record', 'billing_action']);
+const RISKY_SIDE_EFFECTS = new Set<McpSideEffect>([
+  "send_message",
+  "trigger_workflow",
+  "delete_record",
+  "billing_action",
+  "unknown",
+]);
+const DESTRUCTIVE_BETA_BLOCKED = new Set<McpSideEffect>(["delete_record", "billing_action"]);
 const SENSITIVE_PATTERN = /(token|secret|password|cookie|authorization|api[_-]?key)/i;
 
 export function describeWorkspace(): KhanectDescriptor {
@@ -92,20 +106,29 @@ export function describeWorkspace(): KhanectDescriptor {
 }
 
 export async function loadMcpRuntimeBundle(options: LoadBundleOptions): Promise<RuntimeBundle> {
-  const raw = options.bundlePath === undefined ? options.bundle : JSON.parse(await readFile(resolve(options.cwd ?? process.cwd(), options.bundlePath), 'utf8')) as unknown;
+  const raw =
+    options.bundlePath === undefined
+      ? options.bundle
+      : (JSON.parse(
+          await readFile(resolve(options.cwd ?? process.cwd(), options.bundlePath), "utf8"),
+        ) as unknown);
   return validateRuntimeBundle(raw);
 }
 
 export function validateRuntimeBundle(raw: unknown): RuntimeBundle {
-  if (!isObject(raw)) throw new McpRuntimeError('INVALID_BUNDLE', 'MCP bundle must be a JSON object.');
-  if (raw.kind !== 'khanect.mcp_bundle') throw new McpRuntimeError('INVALID_BUNDLE', 'MCP bundle kind must be khanect.mcp_bundle.');
-  if (!Array.isArray(raw.tools) || raw.tools.length === 0) throw new McpRuntimeError('INVALID_BUNDLE', 'MCP bundle must include at least one tool.');
+  if (!isObject(raw))
+    throw new McpRuntimeError("INVALID_BUNDLE", "MCP bundle must be a JSON object.");
+  if (raw.kind !== "khanect.mcp_bundle")
+    throw new McpRuntimeError("INVALID_BUNDLE", "MCP bundle kind must be khanect.mcp_bundle.");
+  if (!Array.isArray(raw.tools) || raw.tools.length === 0)
+    throw new McpRuntimeError("INVALID_BUNDLE", "MCP bundle must include at least one tool.");
   const tools = raw.tools.map((tool) => validateTool(tool));
   const duplicate = firstDuplicate(tools.map((tool) => tool.name));
-  if (duplicate !== undefined) throw new McpRuntimeError('INVALID_BUNDLE', `MCP bundle has duplicate tool ${duplicate}.`);
+  if (duplicate !== undefined)
+    throw new McpRuntimeError("INVALID_BUNDLE", `MCP bundle has duplicate tool ${duplicate}.`);
   return {
-    kind: 'khanect.mcp_bundle',
-    version: typeof raw.version === 'string' ? raw.version : 'v1',
+    kind: "khanect.mcp_bundle",
+    version: typeof raw.version === "string" ? raw.version : "v1",
     manifest: jsonObject(raw.manifest),
     tools,
     policy_config: jsonObject(raw.policy_config),
@@ -126,15 +149,19 @@ export function listRuntimeTools(bundle: RuntimeBundle): RuntimeToolSummary[] {
   }));
 }
 
-export async function invokeRuntimeTool(bundle: RuntimeBundle, options: RuntimeInvocationOptions): Promise<RuntimeInvocationEnvelope> {
+export async function invokeRuntimeTool(
+  bundle: RuntimeBundle,
+  options: RuntimeInvocationOptions,
+): Promise<RuntimeInvocationEnvelope> {
   const tool = bundle.tools.find((candidate) => candidate.name === options.toolName);
-  if (tool === undefined) throw new McpRuntimeError('TOOL_NOT_FOUND', `Tool ${options.toolName} not found.`);
+  if (tool === undefined)
+    throw new McpRuntimeError("TOOL_NOT_FOUND", `Tool ${options.toolName} not found.`);
   const input = options.input ?? {};
   assertSafeInput(input);
   const confirmed = options.confirmed === true;
   const requestId = options.requestId ?? randomUUID();
   const generatedAt = (options.now ?? new Date()).toISOString();
-  const meta: RuntimeInvocationEnvelope['meta'] = {
+  const meta: RuntimeInvocationEnvelope["meta"] = {
     tool: tool.name,
     request_id: requestId,
     side_effect: tool.side_effect,
@@ -151,15 +178,33 @@ export async function invokeRuntimeTool(bundle: RuntimeBundle, options: RuntimeI
   if (mcpArtifactId !== undefined) meta.mcp_artifact_id = mcpArtifactId;
 
   if (DESTRUCTIVE_BETA_BLOCKED.has(tool.side_effect)) {
-    return { status: 'blocked', error: { code: 'POLICY_BLOCKED', message: `${tool.side_effect} tools are blocked in beta local mock runtime.`, recoverable: false, next_action: 'Use non-destructive read/create/update mock tools only.' }, meta };
+    return {
+      status: "blocked",
+      error: {
+        code: "POLICY_BLOCKED",
+        message: `${tool.side_effect} tools are blocked in beta local mock runtime.`,
+        recoverable: false,
+        next_action: "Use non-destructive read/create/update mock tools only.",
+      },
+      meta,
+    };
   }
 
   if ((tool.confirmation_required || RISKY_SIDE_EFFECTS.has(tool.side_effect)) && !confirmed) {
-    return { status: 'needs_confirmation', error: { code: 'CONFIRMATION_REQUIRED', message: `Tool ${tool.name} requires explicit confirmation.`, recoverable: true, next_action: 'Re-run with --confirm or -y after reviewing side effects.' }, meta };
+    return {
+      status: "needs_confirmation",
+      error: {
+        code: "CONFIRMATION_REQUIRED",
+        message: `Tool ${tool.name} requires explicit confirmation.`,
+        recoverable: true,
+        next_action: "Re-run with --confirm or -y after reviewing side effects.",
+      },
+      meta,
+    };
   }
 
   return {
-    status: 'success',
+    status: "success",
     data: {
       ok: true,
       mock: true,
@@ -173,50 +218,72 @@ export async function invokeRuntimeTool(bundle: RuntimeBundle, options: RuntimeI
 }
 
 function validateTool(raw: unknown): RuntimeToolDefinition {
-  if (!isObject(raw)) throw new McpRuntimeError('INVALID_BUNDLE', 'MCP tool must be a JSON object.');
+  if (!isObject(raw))
+    throw new McpRuntimeError("INVALID_BUNDLE", "MCP tool must be a JSON object.");
   const name = stringField(raw.name);
-  if (name === undefined || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(name)) throw new McpRuntimeError('INVALID_BUNDLE', 'MCP tool name must be snake_case.');
+  if (name === undefined || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(name))
+    throw new McpRuntimeError("INVALID_BUNDLE", "MCP tool name must be snake_case.");
   const sideEffect = sideEffectField(raw.side_effect);
   return {
     name,
     title: stringField(raw.title) ?? name,
     description: stringField(raw.description) ?? `Run ${name}.`,
-    version: stringField(raw.version) ?? '1.0.0',
+    version: stringField(raw.version) ?? "1.0.0",
     input_schema: jsonObject(raw.input_schema),
     output_schema: jsonObject(raw.output_schema),
     required_scopes: stringArray(raw.required_scopes),
     side_effect: sideEffect,
     confirmation_required: raw.confirmation_required === true,
-    readiness: stringField(raw.readiness) ?? 'ready_local',
+    readiness: stringField(raw.readiness) ?? "ready_local",
     x_khanect: jsonObject(raw.x_khanect),
   };
 }
 
 function assertSafeInput(input: JsonObject): void {
   for (const key of Object.keys(flattenJson(input))) {
-    if (SENSITIVE_PATTERN.test(key)) throw new McpRuntimeError('UNSAFE_INPUT', `Input field ${key} looks sensitive and is not accepted by mock runtime.`);
+    if (SENSITIVE_PATTERN.test(key))
+      throw new McpRuntimeError(
+        "UNSAFE_INPUT",
+        `Input field ${key} looks sensitive and is not accepted by mock runtime.`,
+      );
   }
 }
 
-function flattenJson(value: JsonValue, prefix = ''): Record<string, JsonValue> {
+function flattenJson(value: JsonValue, prefix = ""): Record<string, JsonValue> {
   if (!isObject(value)) return prefix ? { [prefix]: value } : {};
-  return Object.fromEntries(Object.entries(value).flatMap(([key, child]) => Object.entries(flattenJson(child, prefix ? `${prefix}.${key}` : key))));
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([key, child]) =>
+      Object.entries(flattenJson(child, prefix ? `${prefix}.${key}` : key)),
+    ),
+  );
 }
 
 function redactJson(value: JsonValue): JsonValue {
   if (Array.isArray(value)) return value.map((item) => redactJson(item));
   if (!isObject(value)) return value;
-  return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, SENSITIVE_PATTERN.test(key) ? '[redacted]' : redactJson(child)]));
+  return Object.fromEntries(
+    Object.entries(value).map(([key, child]) => [
+      key,
+      SENSITIVE_PATTERN.test(key) ? "[redacted]" : redactJson(child),
+    ]),
+  );
 }
 
 function stableHash(value: JsonValue): string {
-  return createHash('sha256').update(JSON.stringify(sortJson(value))).digest('hex').slice(0, 16);
+  return createHash("sha256")
+    .update(JSON.stringify(sortJson(value)))
+    .digest("hex")
+    .slice(0, 16);
 }
 
 function sortJson(value: JsonValue): JsonValue {
   if (Array.isArray(value)) return value.map((item) => sortJson(item));
   if (!isObject(value)) return value;
-  return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sortJson(value[key] ?? null)]));
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map((key) => [key, sortJson(value[key] ?? null)]),
+  );
 }
 
 function jsonObject(value: unknown): JsonObject {
@@ -224,21 +291,33 @@ function jsonObject(value: unknown): JsonObject {
 }
 
 function isObject(value: unknown): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function stringField(value: unknown): string | undefined {
-  return typeof value === 'string' && value.length > 0 ? value : undefined;
+  return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
 function stringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && item.length > 0) : [];
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string" && item.length > 0)
+    : [];
 }
 
 function sideEffectField(value: unknown): McpSideEffect {
   const sideEffect = stringField(value);
-  if (sideEffect === 'read_only' || sideEffect === 'create_record' || sideEffect === 'update_record' || sideEffect === 'send_message' || sideEffect === 'trigger_workflow' || sideEffect === 'delete_record' || sideEffect === 'billing_action' || sideEffect === 'unknown') return sideEffect;
-  return 'unknown';
+  if (
+    sideEffect === "read_only" ||
+    sideEffect === "create_record" ||
+    sideEffect === "update_record" ||
+    sideEffect === "send_message" ||
+    sideEffect === "trigger_workflow" ||
+    sideEffect === "delete_record" ||
+    sideEffect === "billing_action" ||
+    sideEffect === "unknown"
+  )
+    return sideEffect;
+  return "unknown";
 }
 
 function firstDuplicate(values: string[]): string | undefined {
@@ -251,8 +330,11 @@ function firstDuplicate(values: string[]): string | undefined {
 }
 
 export class McpRuntimeError extends Error {
-  constructor(public readonly code: string, message: string) {
+  constructor(
+    public readonly code: string,
+    message: string,
+  ) {
     super(message);
-    this.name = 'McpRuntimeError';
+    this.name = "McpRuntimeError";
   }
 }

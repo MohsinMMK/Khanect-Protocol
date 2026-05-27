@@ -7,8 +7,8 @@ import {
   type AuthenticatedRequestLike,
   type OwnedResource,
   type TenantContext,
-} from '@khanect/auth';
-import { InMemoryAuditSink, type AuditLog, type JsonObject } from '@khanect/shared';
+} from "@khanect/auth";
+import { InMemoryAuditSink, type AuditLog, type JsonObject } from "@khanect/shared";
 
 export interface ApiAuthResult {
   context: TenantContext;
@@ -25,10 +25,10 @@ export function requireApiAuth(request: AuthenticatedRequestLike): ApiAuthResult
   const context = authenticateRequest(request);
   const audit = apiAuditSink.write(
     auditAuthEvent(context, {
-      resourceType: 'api_session',
+      resourceType: "api_session",
       resourceId: context.ownerUserId,
-      action: 'auth.session.validated',
-      severity: 'info',
+      action: "auth.session.validated",
+      severity: "info",
       metadata: { auth_method: context.session.authMethod, token: context.session.tokenId },
     }),
   );
@@ -45,11 +45,11 @@ export function requireOwnedResource<TResource extends OwnedResource>(
     assertTenantAccess(context, resource, action);
     const audit = apiAuditSink.write(
       auditAuthEvent(context, {
-        resourceType: 'tenant_resource',
+        resourceType: "tenant_resource",
         resourceId: resource.project_id ?? resource.owner_user_id,
         action,
-        severity: 'info',
-        metadata: { outcome: 'allowed', owner_user_id: resource.owner_user_id },
+        severity: "info",
+        metadata: { outcome: "allowed", owner_user_id: resource.owner_user_id },
       }),
     );
     return { context, audit, resource };
@@ -57,11 +57,11 @@ export function requireOwnedResource<TResource extends OwnedResource>(
     if (error instanceof AuthError) {
       apiAuditSink.write(
         auditAuthEvent(context, {
-          resourceType: 'tenant_resource',
+          resourceType: "tenant_resource",
           resourceId: resource.project_id ?? resource.owner_user_id,
           action,
-          severity: 'warning',
-          metadata: { outcome: 'denied', ...error.auditMetadata },
+          severity: "warning",
+          metadata: { outcome: "denied", ...error.auditMetadata },
         }),
       );
     }
@@ -69,6 +69,9 @@ export function requireOwnedResource<TResource extends OwnedResource>(
   }
 }
 
-export function apiAuthErrorResponse(error: unknown): { status: number; body: { error: { code: string; message: string; metadata: JsonObject } } } {
+export function apiAuthErrorResponse(error: unknown): {
+  status: number;
+  body: { error: { code: string; message: string; metadata: JsonObject } };
+} {
   return toAuthErrorResponse(error);
 }

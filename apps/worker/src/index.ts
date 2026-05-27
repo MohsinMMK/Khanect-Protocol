@@ -1,8 +1,8 @@
 export const WORKER_DESCRIPTOR = {
-  name: '@khanect/worker',
-  summary: 'scan/generation worker',
-  layer: 'worker app',
-  readiness: 'blocked',
+  name: "@khanect/worker",
+  summary: "scan/generation worker",
+  layer: "worker app",
+  readiness: "blocked",
   mockSafe: true,
 } as const;
 

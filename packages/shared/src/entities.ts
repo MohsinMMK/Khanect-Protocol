@@ -1,4 +1,4 @@
-import type { KhanectId } from './ids.js';
+import type { KhanectId } from "./ids.js";
 import type {
   ArtifactStatus,
   ArtifactType,
@@ -21,7 +21,7 @@ import type {
   ValidationStatus,
   WebsiteStatus,
   WorkflowStatus,
-} from './statuses.js';
+} from "./statuses.js";
 
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue = JsonPrimitive | JsonObject | JsonValue[];
@@ -39,7 +39,7 @@ export interface SoftDeletable {
 }
 
 export interface User extends Timestamped {
-  id: KhanectId<'user'>;
+  id: KhanectId<"user">;
   email: string;
   name?: string | null;
   avatar_url?: string | null;
@@ -51,37 +51,37 @@ export interface User extends Timestamped {
 }
 
 export interface Project extends Timestamped, SoftDeletable {
-  id: KhanectId<'project'>;
-  owner_user_id: KhanectId<'user'>;
+  id: KhanectId<"project">;
+  owner_user_id: KhanectId<"user">;
   workspace_id?: string | null;
   name: string;
   slug: string;
   status: ProjectStatus;
-  default_website_id?: KhanectId<'website'> | null;
+  default_website_id?: KhanectId<"website"> | null;
   metadata: JsonObject;
 }
 
 export interface Website extends Timestamped, SoftDeletable {
-  id: KhanectId<'website'>;
-  project_id: KhanectId<'project'>;
-  owner_user_id: KhanectId<'user'>;
+  id: KhanectId<"website">;
+  project_id: KhanectId<"project">;
+  owner_user_id: KhanectId<"user">;
   name: string;
   url: string;
   normalized_host: string;
   status: WebsiteStatus;
   auth_required: boolean;
   repo_linked: boolean;
-  latest_scan_id?: KhanectId<'scan'> | null;
+  latest_scan_id?: KhanectId<"scan"> | null;
   readiness: ReadinessStatus;
   readiness_summary: Partial<Record<ReadinessStatus, number>>;
   metadata: JsonObject;
 }
 
 export interface Repository extends Timestamped {
-  id: KhanectId<'repository'>;
-  project_id: KhanectId<'project'>;
-  website_id: KhanectId<'website'>;
-  owner_user_id: KhanectId<'user'>;
+  id: KhanectId<"repository">;
+  project_id: KhanectId<"project">;
+  website_id: KhanectId<"website">;
+  owner_user_id: KhanectId<"user">;
   provider: RepositoryProvider;
   repo_url?: string | null;
   repo_root_name?: string | null;
@@ -96,10 +96,10 @@ export interface Repository extends Timestamped {
 }
 
 export interface Workflow extends Timestamped {
-  id: KhanectId<'workflow'>;
-  project_id: KhanectId<'project'>;
-  website_id: KhanectId<'website'>;
-  owner_user_id: KhanectId<'user'>;
+  id: KhanectId<"workflow">;
+  project_id: KhanectId<"project">;
+  website_id: KhanectId<"website">;
+  owner_user_id: KhanectId<"user">;
   name: string;
   goal: string;
   start_url: string;
@@ -110,27 +110,27 @@ export interface Workflow extends Timestamped {
   auth_hints: JsonObject;
   status: WorkflowStatus;
   readiness: ReadinessStatus;
-  latest_scan_id?: KhanectId<'scan'> | null;
+  latest_scan_id?: KhanectId<"scan"> | null;
   metadata: JsonObject;
   archived_at?: string | null;
 }
 
 export interface Scan extends Timestamped {
-  id: KhanectId<'scan'>;
-  project_id: KhanectId<'project'>;
-  website_id: KhanectId<'website'>;
-  workflow_id: KhanectId<'workflow'>;
-  owner_user_id: KhanectId<'user'>;
-  repository_id?: KhanectId<'repository'> | null;
+  id: KhanectId<"scan">;
+  project_id: KhanectId<"project">;
+  website_id: KhanectId<"website">;
+  workflow_id: KhanectId<"workflow">;
+  owner_user_id: KhanectId<"user">;
+  repository_id?: KhanectId<"repository"> | null;
   status: ScanStatus;
   stage: ScanStage;
   readiness: ReadinessStatus;
-  mode: 'full' | 'quick' | 'rerun' | 'verification_only';
-  priority: 'low' | 'normal' | 'high';
+  mode: "full" | "quick" | "rerun" | "verification_only";
+  priority: "low" | "normal" | "high";
   progress: JsonObject;
   failure?: JsonObject | null;
   retry_count: number;
-  source_scan_id?: KhanectId<'scan'> | null;
+  source_scan_id?: KhanectId<"scan"> | null;
   worker_id?: string | null;
   request_id?: string | null;
   metadata: JsonObject;
@@ -139,11 +139,11 @@ export interface Scan extends Timestamped {
 }
 
 export interface ScanEvent {
-  id: KhanectId<'scanEvent'>;
-  scan_id: KhanectId<'scan'>;
-  project_id: KhanectId<'project'>;
-  website_id: KhanectId<'website'>;
-  workflow_id: KhanectId<'workflow'>;
+  id: KhanectId<"scanEvent">;
+  scan_id: KhanectId<"scan">;
+  project_id: KhanectId<"project">;
+  website_id: KhanectId<"website">;
+  workflow_id: KhanectId<"workflow">;
   stage: ScanStage;
   level: ScanEventLevel;
   event_type: string;
@@ -156,12 +156,12 @@ export interface ScanEvent {
 }
 
 export interface Artifact extends SoftDeletable {
-  id: KhanectId<'artifact'>;
-  project_id: KhanectId<'project'>;
-  website_id: KhanectId<'website'>;
-  workflow_id: KhanectId<'workflow'>;
-  scan_id: KhanectId<'scan'>;
-  owner_user_id: KhanectId<'user'>;
+  id: KhanectId<"artifact">;
+  project_id: KhanectId<"project">;
+  website_id: KhanectId<"website">;
+  workflow_id: KhanectId<"workflow">;
+  scan_id: KhanectId<"scan">;
+  owner_user_id: KhanectId<"user">;
   type: ArtifactType;
   version: string;
   status: ArtifactStatus;
@@ -172,18 +172,18 @@ export interface Artifact extends SoftDeletable {
   size_bytes?: number | null;
   content_type?: string | null;
   schema_version?: string | null;
-  source_artifact_id?: KhanectId<'artifact'> | null;
+  source_artifact_id?: KhanectId<"artifact"> | null;
   metadata: JsonObject;
   created_at: string;
   expires_at?: string | null;
 }
 
 export interface OAuthConnection extends Timestamped {
-  id: KhanectId<'oauthConnection'>;
-  project_id: KhanectId<'project'>;
-  website_id: KhanectId<'website'>;
-  owner_user_id: KhanectId<'user'>;
-  workflow_id?: KhanectId<'workflow'> | null;
+  id: KhanectId<"oauthConnection">;
+  project_id: KhanectId<"project">;
+  website_id: KhanectId<"website">;
+  owner_user_id: KhanectId<"user">;
+  workflow_id?: KhanectId<"workflow"> | null;
   type: OAuthConnectionType;
   display_name: string;
   status: OAuthConnectionStatus;
@@ -198,13 +198,13 @@ export interface OAuthConnection extends Timestamped {
 }
 
 export interface McpServer extends Timestamped {
-  id: KhanectId<'mcpServer'>;
-  project_id: KhanectId<'project'>;
-  website_id: KhanectId<'website'>;
-  workflow_id: KhanectId<'workflow'>;
-  artifact_id: KhanectId<'artifact'>;
-  target_auth_connection_id?: KhanectId<'oauthConnection'> | null;
-  owner_user_id: KhanectId<'user'>;
+  id: KhanectId<"mcpServer">;
+  project_id: KhanectId<"project">;
+  website_id: KhanectId<"website">;
+  workflow_id: KhanectId<"workflow">;
+  artifact_id: KhanectId<"artifact">;
+  target_auth_connection_id?: KhanectId<"oauthConnection"> | null;
+  owner_user_id: KhanectId<"user">;
   name: string;
   mode: McpServerMode;
   status: McpServerStatus;
@@ -222,12 +222,12 @@ export interface McpServer extends Timestamped {
 }
 
 export interface UsageEvent {
-  id: KhanectId<'usageEvent'>;
-  project_id: KhanectId<'project'>;
-  website_id?: KhanectId<'website'> | null;
-  workflow_id?: KhanectId<'workflow'> | null;
-  mcp_server_id?: KhanectId<'mcpServer'> | null;
-  owner_user_id: KhanectId<'user'>;
+  id: KhanectId<"usageEvent">;
+  project_id: KhanectId<"project">;
+  website_id?: KhanectId<"website"> | null;
+  workflow_id?: KhanectId<"workflow"> | null;
+  mcp_server_id?: KhanectId<"mcpServer"> | null;
+  owner_user_id: KhanectId<"user">;
   tool_name?: string | null;
   event_type: UsageEventType;
   status: UsageEventStatus;
@@ -241,9 +241,9 @@ export interface UsageEvent {
 }
 
 export interface BillingAccount extends Timestamped {
-  id: KhanectId<'billingAccount'>;
-  owner_user_id: KhanectId<'user'>;
-  project_id?: KhanectId<'project'> | null;
+  id: KhanectId<"billingAccount">;
+  owner_user_id: KhanectId<"user">;
+  project_id?: KhanectId<"project"> | null;
   workspace_id?: string | null;
   stripe_customer_id?: string | null;
   stripe_subscription_id?: string | null;
@@ -257,10 +257,10 @@ export interface BillingAccount extends Timestamped {
 }
 
 export interface AuditLog {
-  id: KhanectId<'auditLog'>;
-  actor_user_id?: KhanectId<'user'> | null;
-  project_id?: KhanectId<'project'> | null;
-  website_id?: KhanectId<'website'> | null;
+  id: KhanectId<"auditLog">;
+  actor_user_id?: KhanectId<"user"> | null;
+  project_id?: KhanectId<"project"> | null;
+  website_id?: KhanectId<"website"> | null;
   resource_type: string;
   resource_id?: string | null;
   action: string;

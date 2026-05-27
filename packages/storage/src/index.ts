@@ -1,8 +1,8 @@
 export const STORAGE_DESCRIPTOR = {
-  name: '@khanect/storage',
-  summary: 'mock persistence contracts',
-  layer: 'shared package',
-  readiness: 'ready_local',
+  name: "@khanect/storage",
+  summary: "mock persistence contracts",
+  layer: "shared package",
+  readiness: "ready_local",
   mockSafe: true,
 } as const;
 
@@ -12,4 +12,4 @@ export function describeWorkspace(): KhanectDescriptor {
   return STORAGE_DESCRIPTOR;
 }
 
-export * from './memory-store.js';
+export * from "./memory-store.js";

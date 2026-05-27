@@ -1,10 +1,16 @@
-import { invokeRuntimeTool, listRuntimeTools, loadMcpRuntimeBundle, type LoadBundleOptions, type RuntimeInvocationOptions } from '@khanect/mcp-runtime';
+import {
+  invokeRuntimeTool,
+  listRuntimeTools,
+  loadMcpRuntimeBundle,
+  type LoadBundleOptions,
+  type RuntimeInvocationOptions,
+} from "@khanect/mcp-runtime";
 
 export const LOCAL_MCP_DESCRIPTOR = {
-  name: '@khanect/local-mcp',
-  summary: 'local MCP runtime app facade',
-  layer: 'runtime app',
-  readiness: 'ready_local',
+  name: "@khanect/local-mcp",
+  summary: "local MCP runtime app facade",
+  layer: "runtime app",
+  readiness: "ready_local",
   mockSafe: true,
 } as const;
 
@@ -19,7 +25,10 @@ export async function listLocalMcpTools(options: LoadBundleOptions) {
   return listRuntimeTools(bundle);
 }
 
-export async function runLocalMcpTool(loadOptions: LoadBundleOptions, invocation: RuntimeInvocationOptions) {
+export async function runLocalMcpTool(
+  loadOptions: LoadBundleOptions,
+  invocation: RuntimeInvocationOptions,
+) {
   const bundle = await loadMcpRuntimeBundle(loadOptions);
   return invokeRuntimeTool(bundle, invocation);
 }

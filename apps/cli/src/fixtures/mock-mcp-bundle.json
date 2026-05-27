@@ -12,26 +12,42 @@
       "title": "Lookup contact",
       "description": "Read CRM contact details.",
       "version": "1.0.0",
-      "input_schema": { "type": "object", "properties": { "email": { "type": "string" } }, "required": ["email"] },
+      "input_schema": {
+        "type": "object",
+        "properties": { "email": { "type": "string" } },
+        "required": ["email"]
+      },
       "output_schema": { "type": "object" },
       "required_scopes": ["contacts.read"],
       "side_effect": "read_only",
       "confirmation_required": false,
       "readiness": "ready_local",
-      "x_khanect": { "workflow_id": "wf_demo", "scan_id": "scan_demo", "mcp_artifact_id": "art_mcp_demo" }
+      "x_khanect": {
+        "workflow_id": "wf_demo",
+        "scan_id": "scan_demo",
+        "mcp_artifact_id": "art_mcp_demo"
+      }
     },
     {
       "name": "crm_send_message",
       "title": "Send message",
       "description": "Send mock CRM message.",
       "version": "1.0.0",
-      "input_schema": { "type": "object", "properties": { "body": { "type": "string" } }, "required": ["body"] },
+      "input_schema": {
+        "type": "object",
+        "properties": { "body": { "type": "string" } },
+        "required": ["body"]
+      },
       "output_schema": { "type": "object" },
       "required_scopes": ["messages.send"],
       "side_effect": "send_message",
       "confirmation_required": true,
       "readiness": "ready_local",
-      "x_khanect": { "workflow_id": "wf_demo", "scan_id": "scan_demo", "mcp_artifact_id": "art_mcp_demo" }
+      "x_khanect": {
+        "workflow_id": "wf_demo",
+        "scan_id": "scan_demo",
+        "mcp_artifact_id": "art_mcp_demo"
+      }
     },
     {
       "name": "crm_delete_contact",
@@ -44,7 +60,11 @@
       "side_effect": "delete_record",
       "confirmation_required": true,
       "readiness": "ready_local",
-      "x_khanect": { "workflow_id": "wf_demo", "scan_id": "scan_demo", "mcp_artifact_id": "art_mcp_demo" }
+      "x_khanect": {
+        "workflow_id": "wf_demo",
+        "scan_id": "scan_demo",
+        "mcp_artifact_id": "art_mcp_demo"
+      }
     }
   ],
   "policy_config": {

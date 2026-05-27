@@ -1,8 +1,8 @@
 export const REDACTION_DESCRIPTOR = {
-  name: '@khanect/redaction',
-  summary: 'secret redaction helpers',
-  layer: 'security package',
-  readiness: 'ready_local',
+  name: "@khanect/redaction",
+  summary: "secret redaction helpers",
+  layer: "security package",
+  readiness: "ready_local",
   mockSafe: true,
 } as const;
 

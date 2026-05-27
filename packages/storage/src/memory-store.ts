@@ -4,11 +4,11 @@ import {
   type EntityMap,
   type EntityTable,
   type KhanectId,
-} from '@khanect/shared';
+} from "@khanect/shared";
 
 export interface TenantContext {
-  ownerUserId: KhanectId<'user'>;
-  projectId?: KhanectId<'project'>;
+  ownerUserId: KhanectId<"user">;
+  projectId?: KhanectId<"project">;
 }
 
 export interface ListOptions<T extends EntityTable> {
@@ -16,26 +16,26 @@ export interface ListOptions<T extends EntityTable> {
 }
 
 export class TenantAccessError extends Error {
-  constructor(message = 'Tenant boundary violation') {
+  constructor(message = "Tenant boundary violation") {
     super(message);
-    this.name = 'TenantAccessError';
+    this.name = "TenantAccessError";
   }
 }
 
 const TABLES: EntityTable[] = [
-  'users',
-  'projects',
-  'websites',
-  'repositories',
-  'workflows',
-  'scans',
-  'scan_events',
-  'artifacts',
-  'oauth_connections',
-  'mcp_servers',
-  'usage_events',
-  'billing_accounts',
-  'audit_logs',
+  "users",
+  "projects",
+  "websites",
+  "repositories",
+  "workflows",
+  "scans",
+  "scan_events",
+  "artifacts",
+  "oauth_connections",
+  "mcp_servers",
+  "usage_events",
+  "billing_accounts",
+  "audit_logs",
 ];
 
 export class InMemoryKhanectStore {
@@ -53,7 +53,11 @@ export class InMemoryKhanectStore {
     }
   }
 
-  create<T extends EntityTable>(context: TenantContext, table: T, record: EntityMap[T]): EntityMap[T] {
+  create<T extends EntityTable>(
+    context: TenantContext,
+    table: T,
+    record: EntityMap[T],
+  ): EntityMap[T] {
     const validated = validateEntity(table, record);
     this.assertVisible(context, validated as VisibilityRecord);
     this.table(table).set(validated.id, cloneEntity(table, validated));
@@ -63,7 +67,7 @@ export class InMemoryKhanectStore {
   update<T extends EntityTable>(
     context: TenantContext,
     table: T,
-    id: EntityMap[T]['id'],
+    id: EntityMap[T]["id"],
     patch: Partial<EntityMap[T]>,
   ): EntityMap[T] {
     const existing = this.get(context, table, id);
@@ -74,20 +78,28 @@ export class InMemoryKhanectStore {
     return cloneEntity(table, next);
   }
 
-  get<T extends EntityTable>(context: TenantContext, table: T, id: EntityMap[T]['id']): EntityMap[T] | undefined {
+  get<T extends EntityTable>(
+    context: TenantContext,
+    table: T,
+    id: EntityMap[T]["id"],
+  ): EntityMap[T] | undefined {
     const record = this.table(table).get(String(id));
     if (!record || !this.isVisible(context, record as VisibilityRecord)) return undefined;
     return cloneEntity(table, record);
   }
 
-  list<T extends EntityTable>(context: TenantContext, table: T, options: ListOptions<T> = {}): EntityMap[T][] {
+  list<T extends EntityTable>(
+    context: TenantContext,
+    table: T,
+    options: ListOptions<T> = {},
+  ): EntityMap[T][] {
     return [...this.table(table).values()]
       .filter((record) => this.isVisible(context, record as VisibilityRecord))
       .filter((record) => matchesFilter(record, options.filter))
       .map((record) => cloneEntity(table, record));
   }
 
-  delete<T extends EntityTable>(context: TenantContext, table: T, id: EntityMap[T]['id']): boolean {
+  delete<T extends EntityTable>(context: TenantContext, table: T, id: EntityMap[T]["id"]): boolean {
     const existing = this.get(context, table, id);
     if (!existing) return false;
     return this.table(table).delete(String(id));
@@ -123,11 +135,18 @@ export class InMemoryKhanectStore {
 
 type VisibilityRecord = { owner_user_id?: unknown; project_id?: unknown; actor_user_id?: unknown };
 
-function matchesFilter<T extends EntityTable>(record: EntityMap[T], filter?: Partial<EntityMap[T]>): boolean {
+function matchesFilter<T extends EntityTable>(
+  record: EntityMap[T],
+  filter?: Partial<EntityMap[T]>,
+): boolean {
   if (!filter) return true;
-  return Object.entries(filter).every(([key, value]) => (record as unknown as Record<string, unknown>)[key] === value);
+  return Object.entries(filter).every(
+    ([key, value]) => (record as unknown as Record<string, unknown>)[key] === value,
+  );
 }
 
-export function createInMemoryKhanectStore(seed?: ConstructorParameters<typeof InMemoryKhanectStore>[0]): InMemoryKhanectStore {
+export function createInMemoryKhanectStore(
+  seed?: ConstructorParameters<typeof InMemoryKhanectStore>[0],
+): InMemoryKhanectStore {
   return new InMemoryKhanectStore(seed);
 }

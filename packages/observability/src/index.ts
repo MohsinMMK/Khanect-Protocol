@@ -1,8 +1,8 @@
 export const OBSERVABILITY_DESCRIPTOR = {
-  name: '@khanect/observability',
-  summary: 'request ID and event helpers',
-  layer: 'shared package',
-  readiness: 'ready_local',
+  name: "@khanect/observability",
+  summary: "request ID and event helpers",
+  layer: "shared package",
+  readiness: "ready_local",
   mockSafe: true,
 } as const;
 

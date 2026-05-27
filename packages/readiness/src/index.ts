@@ -1,17 +1,31 @@
-import { redactJsonValue, type Artifact, type ArtifactType, type JsonObject, type ReadinessStatus, type Scan, type ScanEvent, type ValidationStatus } from '@khanect/shared';
+import {
+  redactJsonValue,
+  type Artifact,
+  type ArtifactType,
+  type JsonObject,
+  type ReadinessStatus,
+  type Scan,
+  type ScanEvent,
+  type ValidationStatus,
+} from "@khanect/shared";
 
 export const READINESS_DESCRIPTOR = {
-  name: '@khanect/readiness',
-  summary: 'deterministic readiness scoring and report helpers',
-  layer: 'shared package',
-  readiness: 'ready_local',
+  name: "@khanect/readiness",
+  summary: "deterministic readiness scoring and report helpers",
+  layer: "shared package",
+  readiness: "ready_local",
   mockSafe: true,
 } as const;
 
 export type KhanectDescriptor = typeof READINESS_DESCRIPTOR;
 
-export type ReadinessGateId = 'scan_completed' | 'openapi_ready' | 'mcp_ready' | 'generative_ui_ready' | 'verification_ready';
-export type ReadinessGateStatus = 'passed' | 'warning' | 'failed';
+export type ReadinessGateId =
+  | "scan_completed"
+  | "openapi_ready"
+  | "mcp_ready"
+  | "generative_ui_ready"
+  | "verification_ready";
+export type ReadinessGateStatus = "passed" | "warning" | "failed";
 
 export interface ReadinessGate {
   id: ReadinessGateId;
@@ -23,9 +37,9 @@ export interface ReadinessGate {
 }
 
 export interface ReadinessEvaluation {
-  scan_id: Scan['id'];
-  project_id: Scan['project_id'];
-  workflow_id: Scan['workflow_id'];
+  scan_id: Scan["id"];
+  project_id: Scan["project_id"];
+  workflow_id: Scan["workflow_id"];
   status: ReadinessStatus;
   score: number;
   max_score: number;
@@ -37,7 +51,7 @@ export interface ReadinessEvaluation {
 }
 
 export interface ReadinessArtifactRef {
-  artifact_id: Artifact['id'];
+  artifact_id: Artifact["id"];
   type: ArtifactType;
   version: string;
   readiness: ReadinessStatus;
@@ -47,18 +61,20 @@ export interface ReadinessArtifactRef {
 }
 
 export interface ReadinessReport extends ReadinessEvaluation {
-  kind: 'khanect.readiness_report';
-  schema_version: 'v1';
+  kind: "khanect.readiness_report";
+  schema_version: "v1";
   summary: string;
-  confidence: 'low' | 'medium' | 'high';
+  confidence: "low" | "medium" | "high";
   artifacts: ReadinessArtifactRef[];
   generated_commands: string[];
   evidence: {
-    scan_stage: Scan['stage'];
-    scan_status: Scan['status'];
+    scan_stage: Scan["stage"];
+    scan_status: Scan["status"];
     artifact_counts: Record<string, number>;
     validation_counts: Partial<Record<ValidationStatus, number>>;
-    latest_events: Array<Pick<ScanEvent, 'stage' | 'level' | 'event_type' | 'created_at'> & { message: string }>;
+    latest_events: Array<
+      Pick<ScanEvent, "stage" | "level" | "event_type" | "created_at"> & { message: string }
+    >;
   };
 }
 
@@ -70,19 +86,22 @@ export interface ReadinessInput {
 }
 
 export type ReleaseAuditGateId =
-  | 'auth_tenant_audit'
-  | 'secret_redaction'
-  | 'non_destructive_verification'
-  | 'artifact_generation'
-  | 'local_mcp_runtime'
-  | 'patch_apply_safety'
-  | 'hosted_runtime_controls'
-  | 'usage_billing_audit'
-  | 'docs_support'
-  | 'validation_gate';
+  | "auth_tenant_audit"
+  | "secret_redaction"
+  | "non_destructive_verification"
+  | "artifact_generation"
+  | "local_mcp_runtime"
+  | "patch_apply_safety"
+  | "hosted_runtime_controls"
+  | "usage_billing_audit"
+  | "docs_support"
+  | "validation_gate";
 
-export type ReleaseAuditGateStatus = 'passed' | 'warning' | 'blocked';
-export type ReleaseLaunchDecision = 'release_ready' | 'beta_foundation_ready_with_warnings' | 'not_release_ready';
+export type ReleaseAuditGateStatus = "passed" | "warning" | "blocked";
+export type ReleaseLaunchDecision =
+  | "release_ready"
+  | "beta_foundation_ready_with_warnings"
+  | "not_release_ready";
 
 export interface ReleaseAuditGate {
   id: ReleaseAuditGateId;
@@ -90,23 +109,23 @@ export interface ReleaseAuditGate {
   status: ReleaseAuditGateStatus;
   control_refs: string[];
   evidence: string;
-  owner: 'Product' | 'Engineering' | 'Security' | 'Ops' | 'Support';
+  owner: "Product" | "Engineering" | "Security" | "Ops" | "Support";
   next_action: string | null;
 }
 
 export interface ReleaseAuditDependencyException {
   task_id: string;
   title: string;
-  status: 'skipped' | 'blocked' | 'deferred';
+  status: "skipped" | "blocked" | "deferred";
   impact: string;
   required_before_release: boolean;
 }
 
 export interface ReleaseAuditValidationEvidence {
-  lint?: 'passed' | 'failed' | 'not_run';
-  test?: 'passed' | 'failed' | 'not_run';
-  build?: 'passed' | 'failed' | 'not_run';
-  smoke?: 'passed' | 'failed' | 'not_run';
+  lint?: "passed" | "failed" | "not_run";
+  test?: "passed" | "failed" | "not_run";
+  build?: "passed" | "failed" | "not_run";
+  smoke?: "passed" | "failed" | "not_run";
 }
 
 export interface FinalReleaseAuditInput {
@@ -118,8 +137,8 @@ export interface FinalReleaseAuditInput {
 }
 
 export interface FinalReleaseAuditSummary {
-  kind: 'khanect.final_release_audit';
-  schema_version: 'v1';
+  kind: "khanect.final_release_audit";
+  schema_version: "v1";
   generated_at: string;
   launch_decision: ReleaseLaunchDecision;
   summary: string;
@@ -139,35 +158,83 @@ export function describeWorkspace(): KhanectDescriptor {
 
 export function evaluateReadiness(input: ReadinessInput): ReadinessEvaluation {
   const generatedAt = input.generatedAt ?? new Date().toISOString();
-  const artifacts = input.artifacts.filter((artifact) => artifact.scan_id === input.scan.id && artifact.project_id === input.scan.project_id);
-  const events = (input.events ?? []).filter((event) => event.scan_id === input.scan.id && event.project_id === input.scan.project_id);
-  const hasFailedArtifact = artifacts.some((artifact) => artifact.status === 'failed' || artifact.validation_status === 'failed');
-  const hasErrorEvent = events.some((event) => event.level === 'error');
+  const artifacts = input.artifacts.filter(
+    (artifact) =>
+      artifact.scan_id === input.scan.id && artifact.project_id === input.scan.project_id,
+  );
+  const events = (input.events ?? []).filter(
+    (event) => event.scan_id === input.scan.id && event.project_id === input.scan.project_id,
+  );
+  const hasFailedArtifact = artifacts.some(
+    (artifact) => artifact.status === "failed" || artifact.validation_status === "failed",
+  );
+  const hasErrorEvent = events.some((event) => event.level === "error");
 
   const gates: ReadinessGate[] = [
-    gate('scan_completed', 'Scan completed', 20, input.scan.status === 'completed' && input.scan.stage === 'completed', `scan ${input.scan.status}/${input.scan.stage}`),
-    artifactGate('openapi_ready', 'OpenAPI artifact ready', 25, artifacts, 'openapi_spec'),
-    artifactGate('mcp_ready', 'MCP bundle ready', 25, artifacts, 'mcp_bundle'),
-    artifactGate('generative_ui_ready', 'Generative UI examples ready', 10, artifacts, 'generative_ui_examples'),
-    gate('verification_ready', 'Verification evidence ready', 20, artifacts.some((artifact) => artifact.type === 'verification_transcript' && artifact.validation_status === 'passed') || events.some((event) => event.event_type.includes('verification') && event.level !== 'error'), evidenceForVerification(artifacts, events)),
+    gate(
+      "scan_completed",
+      "Scan completed",
+      20,
+      input.scan.status === "completed" && input.scan.stage === "completed",
+      `scan ${input.scan.status}/${input.scan.stage}`,
+    ),
+    artifactGate("openapi_ready", "OpenAPI artifact ready", 25, artifacts, "openapi_spec"),
+    artifactGate("mcp_ready", "MCP bundle ready", 25, artifacts, "mcp_bundle"),
+    artifactGate(
+      "generative_ui_ready",
+      "Generative UI examples ready",
+      10,
+      artifacts,
+      "generative_ui_examples",
+    ),
+    gate(
+      "verification_ready",
+      "Verification evidence ready",
+      20,
+      artifacts.some(
+        (artifact) =>
+          artifact.type === "verification_transcript" && artifact.validation_status === "passed",
+      ) ||
+        events.some(
+          (event) => event.event_type.includes("verification") && event.level !== "error",
+        ),
+      evidenceForVerification(artifacts, events),
+    ),
   ];
 
-  const blockers = gates.filter((item) => item.status === 'failed' && (item.id === 'scan_completed' || item.id === 'openapi_ready' || item.id === 'mcp_ready')).map((item) => item.evidence);
-  if (input.scan.status === 'failed') blockers.push('Scan failed before report generation.');
-  if (hasFailedArtifact) blockers.push('One or more required artifacts failed validation.');
-  if (hasErrorEvent) blockers.push('Scan events include error-level evidence.');
+  const blockers = gates
+    .filter(
+      (item) =>
+        item.status === "failed" &&
+        (item.id === "scan_completed" || item.id === "openapi_ready" || item.id === "mcp_ready"),
+    )
+    .map((item) => item.evidence);
+  if (input.scan.status === "failed") blockers.push("Scan failed before report generation.");
+  if (hasFailedArtifact) blockers.push("One or more required artifacts failed validation.");
+  if (hasErrorEvent) blockers.push("Scan events include error-level evidence.");
 
-  const warnings = gates.filter((item) => item.status === 'failed' && item.id !== 'scan_completed' && item.id !== 'openapi_ready' && item.id !== 'mcp_ready').map((item) => item.evidence);
+  const warnings = gates
+    .filter(
+      (item) =>
+        item.status === "failed" &&
+        item.id !== "scan_completed" &&
+        item.id !== "openapi_ready" &&
+        item.id !== "mcp_ready",
+    )
+    .map((item) => item.evidence);
   const maxScore = gates.reduce((total, item) => total + item.points, 0);
   const rawScore = gates.reduce((total, item) => total + item.earned, 0);
   const score = blockers.length > 0 ? Math.min(rawScore, 69) : rawScore;
-  const status: ReadinessStatus = blockers.length > 0
-    ? (score > 0 ? 'partial' : 'blocked')
-    : score >= 90
-      ? 'ready_local'
-      : score >= 50
-        ? 'partial'
-        : 'needs_setup';
+  const status: ReadinessStatus =
+    blockers.length > 0
+      ? score > 0
+        ? "partial"
+        : "blocked"
+      : score >= 90
+        ? "ready_local"
+        : score >= 50
+          ? "partial"
+          : "needs_setup";
 
   return {
     scan_id: input.scan.id,
@@ -186,11 +253,16 @@ export function evaluateReadiness(input: ReadinessInput): ReadinessEvaluation {
 
 export function createReadinessReport(input: ReadinessInput): ReadinessReport {
   const evaluation = evaluateReadiness(input);
-  const artifacts = input.artifacts.filter((artifact) => artifact.scan_id === input.scan.id && artifact.project_id === input.scan.project_id);
-  const events = (input.events ?? []).filter((event) => event.scan_id === input.scan.id && event.project_id === input.scan.project_id);
+  const artifacts = input.artifacts.filter(
+    (artifact) =>
+      artifact.scan_id === input.scan.id && artifact.project_id === input.scan.project_id,
+  );
+  const events = (input.events ?? []).filter(
+    (event) => event.scan_id === input.scan.id && event.project_id === input.scan.project_id,
+  );
   return {
-    kind: 'khanect.readiness_report',
-    schema_version: 'v1',
+    kind: "khanect.readiness_report",
+    schema_version: "v1",
     ...evaluation,
     summary: `${evaluation.status} with ${evaluation.score}/${evaluation.max_score} readiness points`,
     confidence: confidenceForScore(evaluation.score, evaluation.blockers),
@@ -201,7 +273,13 @@ export function createReadinessReport(input: ReadinessInput): ReadinessReport {
       scan_status: input.scan.status,
       artifact_counts: countBy(artifacts, (artifact) => artifact.type),
       validation_counts: countBy(artifacts, (artifact) => artifact.validation_status),
-      latest_events: events.slice(-5).map((event) => ({ stage: event.stage, level: event.level, event_type: event.event_type, message: safeEventMessage(event.message), created_at: event.created_at })),
+      latest_events: events.slice(-5).map((event) => ({
+        stage: event.stage,
+        level: event.level,
+        event_type: event.event_type,
+        message: safeEventMessage(event.message),
+        created_at: event.created_at,
+      })),
     },
   };
 }
@@ -210,40 +288,62 @@ export function readinessReportToArtifactContent(report: ReadinessReport): JsonO
   return JSON.parse(JSON.stringify(report)) as JsonObject;
 }
 
-export function createFinalReleaseAudit(input: FinalReleaseAuditInput = {}): FinalReleaseAuditSummary {
+export function createFinalReleaseAudit(
+  input: FinalReleaseAuditInput = {},
+): FinalReleaseAuditSummary {
   const dependencyExceptions = [...(input.dependencyExceptions ?? [])];
   const validation = normalizeValidation(input.validation);
   const gates = defaultReleaseAuditGates().map((gateItem) => {
     const override = input.gateOverrides?.[gateItem.id];
-    const validationBlocked = gateItem.id === 'validation_gate' && Object.values(validation).some((value) => value !== 'passed');
-    const dependencyBlocked = gateItem.id === 'patch_apply_safety' && dependencyExceptions.some((item) => item.task_id === 'TP-016' && item.required_before_release);
-    const status: ReleaseAuditGateStatus = dependencyBlocked || validationBlocked ? 'blocked' : override ?? gateItem.status;
+    const validationBlocked =
+      gateItem.id === "validation_gate" &&
+      Object.values(validation).some((value) => value !== "passed");
+    const dependencyBlocked =
+      gateItem.id === "patch_apply_safety" &&
+      dependencyExceptions.some(
+        (item) => item.task_id === "TP-016" && item.required_before_release,
+      );
+    const status: ReleaseAuditGateStatus =
+      dependencyBlocked || validationBlocked ? "blocked" : (override ?? gateItem.status);
     return { ...gateItem, status };
   });
-  const blockers = gates.filter((gateItem) => gateItem.status === 'blocked').map((gateItem) => `${gateItem.label}: ${gateItem.evidence}`);
+  const blockers = gates
+    .filter((gateItem) => gateItem.status === "blocked")
+    .map((gateItem) => `${gateItem.label}: ${gateItem.evidence}`);
   const dependencyBlockers = dependencyExceptions
     .filter((item) => item.required_before_release)
     .map((item) => `${item.task_id} ${item.title}: ${item.impact}`);
-  const warnings = gates.filter((gateItem) => gateItem.status === 'warning').map((gateItem) => `${gateItem.label}: ${gateItem.evidence}`);
+  const warnings = gates
+    .filter((gateItem) => gateItem.status === "warning")
+    .map((gateItem) => `${gateItem.label}: ${gateItem.evidence}`);
   const unsupportedClaims = unsupportedClaimsFor(input.claimedCapabilities ?? [], gates);
-  const launchDecision: ReleaseLaunchDecision = blockers.length > 0 || dependencyBlockers.length > 0 || unsupportedClaims.length > 0
-    ? 'not_release_ready'
-    : warnings.length > 0
-      ? 'beta_foundation_ready_with_warnings'
-      : 'release_ready';
+  const launchDecision: ReleaseLaunchDecision =
+    blockers.length > 0 || dependencyBlockers.length > 0 || unsupportedClaims.length > 0
+      ? "not_release_ready"
+      : warnings.length > 0
+        ? "beta_foundation_ready_with_warnings"
+        : "release_ready";
   const remainingRisks = [...dependencyBlockers, ...blockers, ...warnings, ...unsupportedClaims];
-  const nextActions = [...gates.filter((gateItem) => gateItem.status !== 'passed').map((gateItem) => gateItem.next_action).filter((action): action is string => Boolean(action)), ...dependencyBlockers.map((blocker) => `Resolve dependency blocker: ${blocker}`), ...unsupportedClaims.map((claim) => `Remove or substantiate unsupported claim: ${claim}`)];
+  const nextActions = [
+    ...gates
+      .filter((gateItem) => gateItem.status !== "passed")
+      .map((gateItem) => gateItem.next_action)
+      .filter((action): action is string => Boolean(action)),
+    ...dependencyBlockers.map((blocker) => `Resolve dependency blocker: ${blocker}`),
+    ...unsupportedClaims.map((claim) => `Remove or substantiate unsupported claim: ${claim}`),
+  ];
 
   return {
-    kind: 'khanect.final_release_audit',
-    schema_version: 'v1',
+    kind: "khanect.final_release_audit",
+    schema_version: "v1",
     generated_at: input.generatedAt ?? new Date().toISOString(),
     launch_decision: launchDecision,
-    summary: launchDecision === 'release_ready'
-      ? 'All audited release gates passed.'
-      : launchDecision === 'beta_foundation_ready_with_warnings'
-        ? 'Mock-first beta foundation is ready with warnings; review remaining risks before external launch.'
-        : 'Not release-ready; blocking security, validation, or dependency risks remain.',
+    summary:
+      launchDecision === "release_ready"
+        ? "All audited release gates passed."
+        : launchDecision === "beta_foundation_ready_with_warnings"
+          ? "Mock-first beta foundation is ready with warnings; review remaining risks before external launch."
+          : "Not release-ready; blocking security, validation, or dependency risks remain.",
     gates,
     blockers: [...blockers, ...dependencyBlockers, ...unsupportedClaims],
     warnings,
@@ -255,10 +355,13 @@ export function createFinalReleaseAudit(input: FinalReleaseAuditInput = {}): Fin
   };
 }
 
-function confidenceForScore(score: number, blockers: readonly string[]): ReadinessReport['confidence'] {
-  if (blockers.length > 0 || score < 50) return 'low';
-  if (score < 90) return 'medium';
-  return 'high';
+function confidenceForScore(
+  score: number,
+  blockers: readonly string[],
+): ReadinessReport["confidence"] {
+  if (blockers.length > 0 || score < 50) return "low";
+  if (score < 90) return "medium";
+  return "high";
 }
 
 function toArtifactRef(artifact: Artifact): ReadinessArtifactRef {
@@ -275,36 +378,73 @@ function toArtifactRef(artifact: Artifact): ReadinessArtifactRef {
 
 function generatedCommands(scan: Scan, artifacts: readonly Artifact[]): string[] {
   const commands = [`khanect scan report ${scan.id}`];
-  if (artifacts.some((artifact) => artifact.type === 'mcp_bundle')) commands.push(`khanect mcp run --scan ${scan.id}`);
-  if (artifacts.some((artifact) => artifact.type === 'cli_patch')) commands.push(`khanect patch preview --scan ${scan.id}`);
+  if (artifacts.some((artifact) => artifact.type === "mcp_bundle"))
+    commands.push(`khanect mcp run --scan ${scan.id}`);
+  if (artifacts.some((artifact) => artifact.type === "cli_patch"))
+    commands.push(`khanect patch preview --scan ${scan.id}`);
   return commands;
 }
 
 function safeEventMessage(message: string): string {
   const redacted = redactJsonValue(message);
-  return typeof redacted === 'string' ? redacted : '[REDACTED]';
+  return typeof redacted === "string" ? redacted : "[REDACTED]";
 }
 
-function artifactGate(id: ReadinessGateId, label: string, points: number, artifacts: readonly Artifact[], type: Artifact['type']): ReadinessGate {
+function artifactGate(
+  id: ReadinessGateId,
+  label: string,
+  points: number,
+  artifacts: readonly Artifact[],
+  type: Artifact["type"],
+): ReadinessGate {
   const match = artifacts.find((artifact) => artifact.type === type);
-  return gate(id, label, points, Boolean(match && match.status === 'available' && match.validation_status === 'passed'), match ? `${type} validation ${match.validation_status}` : `${type} missing`);
+  return gate(
+    id,
+    label,
+    points,
+    Boolean(match && match.status === "available" && match.validation_status === "passed"),
+    match ? `${type} validation ${match.validation_status}` : `${type} missing`,
+  );
 }
 
-function gate(id: ReadinessGateId, label: string, points: number, passed: boolean, evidence: string): ReadinessGate {
-  return { id, label, status: passed ? 'passed' : 'failed', points, earned: passed ? points : 0, evidence };
+function gate(
+  id: ReadinessGateId,
+  label: string,
+  points: number,
+  passed: boolean,
+  evidence: string,
+): ReadinessGate {
+  return {
+    id,
+    label,
+    status: passed ? "passed" : "failed",
+    points,
+    earned: passed ? points : 0,
+    evidence,
+  };
 }
 
-function evidenceForVerification(artifacts: readonly Artifact[], events: readonly ScanEvent[]): string {
-  const artifact = artifacts.find((item) => item.type === 'verification_transcript');
+function evidenceForVerification(
+  artifacts: readonly Artifact[],
+  events: readonly ScanEvent[],
+): string {
+  const artifact = artifacts.find((item) => item.type === "verification_transcript");
   if (artifact) return `verification transcript validation ${artifact.validation_status}`;
-  const event = events.find((item) => item.event_type.includes('verification'));
-  return event ? `verification event ${event.level}` : 'verification evidence missing';
+  const event = events.find((item) => item.event_type.includes("verification"));
+  return event ? `verification event ${event.level}` : "verification evidence missing";
 }
 
-function nextActions(gates: readonly ReadinessGate[], blockers: readonly string[], warnings: readonly string[]): string[] {
-  if (blockers.length > 0) return gates.filter((item) => item.status === 'failed').map((item) => `Resolve: ${item.evidence}`);
+function nextActions(
+  gates: readonly ReadinessGate[],
+  blockers: readonly string[],
+  warnings: readonly string[],
+): string[] {
+  if (blockers.length > 0)
+    return gates
+      .filter((item) => item.status === "failed")
+      .map((item) => `Resolve: ${item.evidence}`);
   if (warnings.length > 0) return warnings.map((warning) => `Review: ${warning}`);
-  return ['Review report evidence and run local MCP before hosted publishing.'];
+  return ["Review report evidence and run local MCP before hosted publishing."];
 }
 
 function countBy<T>(items: readonly T[], keyFor: (item: T) => string): Record<string, number> {
@@ -315,22 +455,31 @@ function countBy<T>(items: readonly T[], keyFor: (item: T) => string): Record<st
   }, {});
 }
 
-function normalizeValidation(validation: ReleaseAuditValidationEvidence = {}): Required<ReleaseAuditValidationEvidence> {
+function normalizeValidation(
+  validation: ReleaseAuditValidationEvidence = {},
+): Required<ReleaseAuditValidationEvidence> {
   return {
-    lint: validation.lint ?? 'not_run',
-    test: validation.test ?? 'not_run',
-    build: validation.build ?? 'not_run',
-    smoke: validation.smoke ?? 'not_run',
+    lint: validation.lint ?? "not_run",
+    test: validation.test ?? "not_run",
+    build: validation.build ?? "not_run",
+    smoke: validation.smoke ?? "not_run",
   };
 }
 
-function unsupportedClaimsFor(claims: readonly string[], gates: readonly ReleaseAuditGate[]): string[] {
-  const gateStatus = (id: ReleaseAuditGateId) => gates.find((gateItem) => gateItem.id === id)?.status ?? 'blocked';
+function unsupportedClaimsFor(
+  claims: readonly string[],
+  gates: readonly ReleaseAuditGate[],
+): string[] {
+  const gateStatus = (id: ReleaseAuditGateId) =>
+    gates.find((gateItem) => gateItem.id === id)?.status ?? "blocked";
   return claims.flatMap((claim) => {
     const normalized = claim.toLowerCase();
-    if (/soc\s*2|hipaa|pci|iso\s*27001|certified/.test(normalized)) return [`${claim} (certification/compliance claim has no audit evidence)`];
-    if (/production|hosted/.test(normalized) && gateStatus('hosted_runtime_controls') !== 'passed') return [`${claim} (hosted runtime controls are not passed)`];
-    if (/patch|apply|rollback/.test(normalized) && gateStatus('patch_apply_safety') !== 'passed') return [`${claim} (patch apply safety is not passed)`];
+    if (/soc\s*2|hipaa|pci|iso\s*27001|certified/.test(normalized))
+      return [`${claim} (certification/compliance claim has no audit evidence)`];
+    if (/production|hosted/.test(normalized) && gateStatus("hosted_runtime_controls") !== "passed")
+      return [`${claim} (hosted runtime controls are not passed)`];
+    if (/patch|apply|rollback/.test(normalized) && gateStatus("patch_apply_safety") !== "passed")
+      return [`${claim} (patch apply safety is not passed)`];
     return [];
   });
 }
@@ -338,94 +487,108 @@ function unsupportedClaimsFor(claims: readonly string[], gates: readonly Release
 function defaultReleaseAuditGates(): ReleaseAuditGate[] {
   return [
     {
-      id: 'auth_tenant_audit',
-      label: 'Auth, tenant isolation, and audit baseline',
-      status: 'passed',
-      control_refs: ['AC', 'TI', 'LOG'],
-      evidence: 'Mock bearer auth, owner_user_id tenant checks, redacted audit sink, and API helpers are implemented and tested.',
-      owner: 'Security',
+      id: "auth_tenant_audit",
+      label: "Auth, tenant isolation, and audit baseline",
+      status: "passed",
+      control_refs: ["AC", "TI", "LOG"],
+      evidence:
+        "Mock bearer auth, owner_user_id tenant checks, redacted audit sink, and API helpers are implemented and tested.",
+      owner: "Security",
       next_action: null,
     },
     {
-      id: 'secret_redaction',
-      label: 'Secret handling and redaction',
-      status: 'passed',
-      control_refs: ['SC'],
-      evidence: 'Shared recursive redaction and readiness/event serialization tests prevent bearer/mock token leakage.',
-      owner: 'Security',
+      id: "secret_redaction",
+      label: "Secret handling and redaction",
+      status: "passed",
+      control_refs: ["SC"],
+      evidence:
+        "Shared recursive redaction and readiness/event serialization tests prevent bearer/mock token leakage.",
+      owner: "Security",
       next_action: null,
     },
     {
-      id: 'non_destructive_verification',
-      label: 'Non-destructive verification',
-      status: 'warning',
-      control_refs: ['VERIFY', 'CRAWL'],
-      evidence: 'Mock analyzers and readiness gates model safe verification, but no real browser/SSRF sandbox exists in this repo.',
-      owner: 'Engineering',
-      next_action: 'Add production browser sandbox/SSRF controls before hosted or external beta claims.',
+      id: "non_destructive_verification",
+      label: "Non-destructive verification",
+      status: "warning",
+      control_refs: ["VERIFY", "CRAWL"],
+      evidence:
+        "Mock analyzers and readiness gates model safe verification, but no real browser/SSRF sandbox exists in this repo.",
+      owner: "Engineering",
+      next_action:
+        "Add production browser sandbox/SSRF controls before hosted or external beta claims.",
     },
     {
-      id: 'artifact_generation',
-      label: 'Artifact generation and validation',
-      status: 'passed',
-      control_refs: ['ART'],
-      evidence: 'OpenAPI, MCP, generative UI, artifacts registry, and readiness report helpers exist with deterministic tests.',
-      owner: 'Engineering',
+      id: "artifact_generation",
+      label: "Artifact generation and validation",
+      status: "passed",
+      control_refs: ["ART"],
+      evidence:
+        "OpenAPI, MCP, generative UI, artifacts registry, and readiness report helpers exist with deterministic tests.",
+      owner: "Engineering",
       next_action: null,
     },
     {
-      id: 'local_mcp_runtime',
-      label: 'Local MCP runtime',
-      status: 'passed',
-      control_refs: ['MCP'],
-      evidence: 'Local mock runtime and CLI commands load/list/invoke generated MCP bundles without external services.',
-      owner: 'Engineering',
+      id: "local_mcp_runtime",
+      label: "Local MCP runtime",
+      status: "passed",
+      control_refs: ["MCP"],
+      evidence:
+        "Local mock runtime and CLI commands load/list/invoke generated MCP bundles without external services.",
+      owner: "Engineering",
       next_action: null,
     },
     {
-      id: 'patch_apply_safety',
-      label: 'Patch packaging and local apply safety',
-      status: 'blocked',
-      control_refs: ['ART', 'VERIFY', 'CMP'],
-      evidence: 'TP-016 was supervisor-skipped; `packages/patches` remains descriptor-only and safe apply/rollback behavior is not implemented.',
-      owner: 'Engineering',
-      next_action: 'Rerun/fix TP-016 and verify dirty-file, checksum, rollback, and no-bypass safety gates.',
+      id: "patch_apply_safety",
+      label: "Patch packaging and local apply safety",
+      status: "blocked",
+      control_refs: ["ART", "VERIFY", "CMP"],
+      evidence:
+        "TP-016 was supervisor-skipped; `packages/patches` remains descriptor-only and safe apply/rollback behavior is not implemented.",
+      owner: "Engineering",
+      next_action:
+        "Rerun/fix TP-016 and verify dirty-file, checksum, rollback, and no-bypass safety gates.",
     },
     {
-      id: 'hosted_runtime_controls',
-      label: 'Hosted runtime controls',
-      status: 'warning',
-      control_refs: ['HOST', 'MCP', 'ABUSE'],
-      evidence: 'Hosted control-plane mocks, billing usage, policy gates, and UI gating exist; real hosted runtime isolation/deploy remains deferred.',
-      owner: 'Ops',
-      next_action: 'Keep hosted runtime disabled outside mocks until runtime isolation, secrets, policy enforcement, and rollback are production-tested.',
+      id: "hosted_runtime_controls",
+      label: "Hosted runtime controls",
+      status: "warning",
+      control_refs: ["HOST", "MCP", "ABUSE"],
+      evidence:
+        "Hosted control-plane mocks, billing usage, policy gates, and UI gating exist; real hosted runtime isolation/deploy remains deferred.",
+      owner: "Ops",
+      next_action:
+        "Keep hosted runtime disabled outside mocks until runtime isolation, secrets, policy enforcement, and rollback are production-tested.",
     },
     {
-      id: 'usage_billing_audit',
-      label: 'Usage, billing, analytics, and audit',
-      status: 'passed',
-      control_refs: ['ABUSE', 'LOG', 'CMP'],
-      evidence: 'Mock plans, usage events, analytics, audit review view-models, request IDs, and beta checklist are implemented.',
-      owner: 'Product',
+      id: "usage_billing_audit",
+      label: "Usage, billing, analytics, and audit",
+      status: "passed",
+      control_refs: ["ABUSE", "LOG", "CMP"],
+      evidence:
+        "Mock plans, usage events, analytics, audit review view-models, request IDs, and beta checklist are implemented.",
+      owner: "Product",
       next_action: null,
     },
     {
-      id: 'docs_support',
-      label: 'Docs, support, and compliance posture',
-      status: 'warning',
-      control_refs: ['CMP', 'IR', 'PRV'],
-      evidence: 'Docs describe mock-first controls and launch gates; public support rota/security contact and certification evidence remain deferred.',
-      owner: 'Support',
-      next_action: 'Add public security contact, support rota, and formal launch checklist owner sign-off before external beta.',
+      id: "docs_support",
+      label: "Docs, support, and compliance posture",
+      status: "warning",
+      control_refs: ["CMP", "IR", "PRV"],
+      evidence:
+        "Docs describe mock-first controls and launch gates; public support rota/security contact and certification evidence remain deferred.",
+      owner: "Support",
+      next_action:
+        "Add public security contact, support rota, and formal launch checklist owner sign-off before external beta.",
     },
     {
-      id: 'validation_gate',
-      label: 'Lint, test, build, and smoke validation',
-      status: 'blocked',
-      control_refs: ['CMP'],
-      evidence: 'Validation evidence must be supplied by `pnpm lint && pnpm test && pnpm build` plus smoke checks.',
-      owner: 'Engineering',
-      next_action: 'Run full validation gate and attach evidence before release decision.',
+      id: "validation_gate",
+      label: "Lint, test, build, and smoke validation",
+      status: "blocked",
+      control_refs: ["CMP"],
+      evidence:
+        "Validation evidence must be supplied by `pnpm lint && pnpm test && pnpm build` plus smoke checks.",
+      owner: "Engineering",
+      next_action: "Run full validation gate and attach evidence before release decision.",
     },
   ];
 }
