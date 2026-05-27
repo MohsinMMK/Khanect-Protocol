@@ -2,16 +2,16 @@
   "name": "@khanect/cli",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "bin": {
     "khanect": "./dist/index.js"
   },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "lint": "pnpm --filter @khanect/cli-core build && tsc --noEmit -p tsconfig.json",
-    "test": "pnpm --filter @khanect/cli-core build && tsc -p tsconfig.json && tsx --test src/**/*.test.ts",
+    "test": "cd ../.. && vp test run apps/cli",
     "typecheck": "pnpm --filter @khanect/cli-core build && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

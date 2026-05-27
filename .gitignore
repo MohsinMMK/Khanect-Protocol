@@ -5,3 +5,12 @@ coverage/
 .env.*
 !.env.example
 .DS_Store
+progress.md
+migration-plan/
+research/
+context-build/
+context/
+implementation/
+review/
+validation/
+plans/

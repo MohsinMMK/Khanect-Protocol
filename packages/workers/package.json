@@ -5,14 +5,28 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "production": "./src/index.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "lint": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx --test src/**/*.test.ts",
+    "test": "cd ../.. && vp test run packages/workers",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "@khanect/analyzers": "workspace:*",
+    "@khanect/artifacts": "workspace:*",
+    "@khanect/generative-ui": "workspace:*",
+    "@khanect/generators": "workspace:*",
+    "@khanect/patches": "workspace:*",
+    "@khanect/readiness": "workspace:*",
     "@khanect/shared": "workspace:*",
     "@khanect/storage": "workspace:*"
   }

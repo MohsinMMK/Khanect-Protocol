@@ -3,24 +3,32 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.1.3",
+  "scripts": {
+    "dev": "vp dev apps/web",
+    "build": "vp build",
+    "check": "vp check",
+    "test": "vp test",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "preview": "vp preview apps/web",
+    "dev:web": "vp dev apps/web",
+    "dev:api": "vp run --filter ./apps/api dev"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/node": "^24.10.1",
+    "@vitejs/plugin-react": "^5.1.1",
+    "prettier": "^3.8.1",
+    "prettier-plugin-tailwindcss": "^0.7.2",
+    "tailwindcss": "^4.1.18",
+    "tsx": "^4.21.0",
+    "turbo": "^2.8.17",
+    "typescript": "^5.9.3",
+    "vite-plus": "^0.1.22"
+  },
   "engines": {
     "node": ">=24.0.0",
     "pnpm": ">=11.0.0"
   },
-  "scripts": {
-    "build": "node scripts/run-workspaces.mjs build",
-    "check:workspace": "node scripts/check-workspace.mjs",
-    "dev": "node scripts/dev.mjs",
-    "dev:api": "pnpm --dir apps/api dev",
-    "dev:web": "pnpm run build && pnpm --dir apps/web dev",
-    "lint": "node scripts/run-workspaces.mjs build && pnpm check:workspace && node scripts/run-workspaces.mjs lint",
-    "test": "node scripts/run-workspaces.mjs test",
-    "typecheck": "node scripts/run-workspaces.mjs typecheck"
-  },
-  "devDependencies": {
-    "@types/node": "^24.10.1",
-    "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
-  }
+  "packageManager": "pnpm@11.1.3"
 }

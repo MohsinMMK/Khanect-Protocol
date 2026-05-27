@@ -7,19 +7,21 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "production": "./src/index.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     }
   },
-  "dependencies": {
-    "@khanect/mcp-runtime": "workspace:*",
-    "@khanect/patches": "workspace:*"
-  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "lint": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json",
-    "test": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/patches build && tsx --test src/**/*.test.ts",
+    "test": "cd ../.. && vp test run packages/cli-core",
     "typecheck": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@khanect/mcp-runtime": "workspace:*",
+    "@khanect/patches": "workspace:*"
   }
 }
