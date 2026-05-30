@@ -466,7 +466,7 @@ Task candidates:
 Task candidates:
 
 1. **Implement local MCP runner**
-   - Outputs: `khanect mcp run`, artifact cache loading, local config/env validation.
+   - Outputs: `khanect mcp call`, artifact cache loading, local config/env validation.
    - Acceptance criteria: server starts from generated bundle; missing config shows clear next action.
    - Verification gates: CLI smoke tests and mock MCP client tests.
 2. **Implement local tool listing and logs**

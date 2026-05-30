@@ -53,6 +53,38 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 | 8     | Beta launch readiness                 | Product, Eng, Security, Support, GTM    | Prepare external beta with docs, onboarding, analytics, support, security review, and feedback loop.          | Launch gates pass and beta story repeats in staging/production-like conditions.                           |
 | 9     | Post-beta expansion                   | Product, Platform, Sales/CS             | Expand integrations, teams, enterprise controls, marketplace, and compliance evidence.                        | Expansion decisions are driven by beta metrics and support patterns.                                      |
 
+### 4.1 Official MCP And CLI Implementation Track
+
+This track refines the roadmap for standards-aligned MCP and CLI work. It is based on the current official MCP specification and SDK docs, OpenCLI specification, CLI Guidelines, npm package `bin` behavior, and Node process I/O guidance. The track does not replace the product roadmap phases above; it defines the implementation spine needed for Khanect to move from mock-first local behavior to official local and hosted MCP/CLI behavior.
+
+| Track phase | Name                                      | Why it exists                                                                                                                                | Exit gate                                                                                                                                        |
+| ----------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1           | Contract reconciliation                   | Current docs, CLI copy, generated MCP schemas, and runtime envelopes need one source of truth before protocol work.                          | CLI commands, readiness vocabulary, MCP envelope statuses, and local/hosted scope are consistent across code, docs, tests, and UI copy.          |
+| 2           | Machine-readable CLI contract             | OpenCLI describes command/options/arguments/exit codes for humans, scripts, and agents.                                                      | `khanect opencli` emits a valid root OpenCLI description for implemented commands, and docs distinguish implemented commands from future ones.   |
+| 3           | Production-grade CLI foundation           | The CLI must move beyond mock auth/linking before remote project, scan, and hosted operations are trustworthy.                               | CLI has real auth/session storage, remote project/website linking, improved `doctor`, stable JSON output, documented exit codes, and redaction.  |
+| 4           | MCP bundle contract hardening             | Generated bundles must map cleanly onto MCP tools/resources/prompts and avoid schema drift between generator/runtime/docs.                   | Bundle schema includes canonical tool output, side-effect annotations, resources, prompts where useful, scopes, readiness, lineage, and policy.  |
+| 5           | Official local MCP server                 | Local MCP should be a spec-compatible server, not only an internal bundle invoker.                                                           | `khanect mcp run` starts an SDK-backed stdio MCP server, supports tools/list and tools/call, and works with MCP Inspector.                       |
+| 6           | MCP resources, prompts, and validation    | Khanect artifacts and reports are valuable agent context and should be exposed as MCP resources/prompts, not only tools.                     | OpenAPI, MCP bundle metadata, readiness reports, evidence summaries, and workflow prompt templates are available through official MCP surfaces.  |
+| 7           | Hosted MCP runtime and authorization      | Hosted MCP requires HTTP transport, OAuth resource-server behavior, audience validation, tenant isolation, scopes, policy, usage, and audit. | Hosted runtime uses Streamable HTTP, validates audience-bound tokens, blocks token passthrough, enforces policies, and emits audit/usage events. |
+| 8           | Release hardening and compatibility gates | Official behavior needs repeatable validation before launch claims.                                                                          | MCP Inspector smoke, CLI contract tests, local-to-hosted E2E tests, security review, docs, runbooks, and launch gates pass.                      |
+
+**Official reference anchors**
+
+- MCP protocol/schema source of truth: `https://modelcontextprotocol.io/specification/2025-11-25/basic` and `https://modelcontextprotocol.io/specification/2025-11-25/schema`.
+- MCP authorization for hosted HTTP servers: `https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization`.
+- MCP debugging/Inspector: `https://modelcontextprotocol.io/docs/tools/debugging`.
+- MCP TypeScript SDK and transports: `https://ts.sdk.modelcontextprotocol.io/`.
+- OpenCLI command contract format: `https://opencli.org/`.
+- CLI behavior guidance: `https://clig.dev/`.
+- npm executable package wiring: `https://docs.npmjs.com/files/package.json/`.
+- Node CLI process I/O and exit behavior: `https://nodejs.org/api/process.html`.
+
+**Current implementation note**
+
+- Phase 2 has started locally: `@khanect/cli-core` exposes `khanect opencli` as a raw OpenCLI JSON description for implemented mock-first commands. This is a contract seed, not a claim that the broader CLI matrix is implemented.
+- Phase 5 has started locally: `@khanect/mcp-server` wraps the official TypeScript MCP SDK, exposes `tools/list` and `tools/call` over stdio, and `khanect mcp run --bundle <file>` starts that local server. MCP Inspector validation and broader client compatibility remain follow-up work.
+- Phase 7 has not started: hosted MCP remains a control-plane mock with placeholder endpoint behavior, not a production Streamable HTTP MCP runtime.
+
 ## 5. Phase Details
 
 ### Phase 0: Documentation And Foundation
@@ -284,7 +316,7 @@ Roadmap phases must use these readiness statuses consistently across dashboard, 
 **Deliverables**
 
 - `khanect patch preview/apply` with confirmation and conflict detection.
-- `khanect mcp run` and `khanect mcp tools` for generated bundle.
+- `khanect mcp call` and `khanect mcp tools` for generated bundle.
 - Local runtime logs, schemas, responses, and sample CRM workflow tool.
 - Agent-native CLI output for local clients.
 - Recovery guidance for patch conflicts and local MCP errors.

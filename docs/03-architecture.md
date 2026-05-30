@@ -270,7 +270,7 @@ Responsibilities:
 - validate tool inputs,
 - call local or configured target adapter,
 - print sanitized logs,
-- support `khanect mcp tools`.
+- support `khanect mcp tools --bundle <mcp-bundle.json>`.
 
 Local runtime is allowed to warn when hosted-only gates are missing. It should not require hosted billing.
 
@@ -1098,7 +1098,7 @@ User creates workflow
   → report says ready_local
   → user previews patch in CLI
   → user applies patch
-  → user runs khanect mcp run
+  → user runs khanect mcp call <tool_name> --bundle <mcp-bundle.json> --input '<json-object>'
   → local MCP lists workflow tool
 ```
 

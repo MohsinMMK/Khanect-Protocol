@@ -73,7 +73,9 @@ export interface ReadinessReport extends ReadinessEvaluation {
     artifact_counts: Record<string, number>;
     validation_counts: Partial<Record<ValidationStatus, number>>;
     latest_events: Array<
-      Pick<ScanEvent, "stage" | "level" | "event_type" | "created_at"> & { message: string }
+      Pick<ScanEvent, "stage" | "level" | "event_type" | "created_at"> & {
+        message: string;
+      }
     >;
   };
 }
@@ -379,7 +381,9 @@ function toArtifactRef(artifact: Artifact): ReadinessArtifactRef {
 function generatedCommands(scan: Scan, artifacts: readonly Artifact[]): string[] {
   const commands = [`khanect scan report ${scan.id}`];
   if (artifacts.some((artifact) => artifact.type === "mcp_bundle"))
-    commands.push(`khanect mcp run --scan ${scan.id}`);
+    commands.push(
+      "khanect mcp call <tool_name> --bundle .khanect/generated/mcp-bundle.json --input '{}'",
+    );
   if (artifacts.some((artifact) => artifact.type === "cli_patch"))
     commands.push(`khanect patch preview --scan ${scan.id}`);
   return commands;

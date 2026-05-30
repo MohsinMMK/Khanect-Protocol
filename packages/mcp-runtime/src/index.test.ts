@@ -24,7 +24,11 @@ const bundle = {
       side_effect: "read_only",
       confirmation_required: false,
       readiness: "ready_local",
-      x_khanect: { workflow_id: "wf_demo", scan_id: "scan_demo", mcp_artifact_id: "art_mcp_demo" },
+      x_khanect: {
+        workflow_id: "wf_demo",
+        scan_id: "scan_demo",
+        mcp_artifact_id: "art_mcp_demo",
+      },
     },
     {
       name: "crm_send_message",
@@ -37,7 +41,11 @@ const bundle = {
       side_effect: "send_message",
       confirmation_required: true,
       readiness: "ready_local",
-      x_khanect: { workflow_id: "wf_demo", scan_id: "scan_demo", mcp_artifact_id: "art_mcp_demo" },
+      x_khanect: {
+        workflow_id: "wf_demo",
+        scan_id: "scan_demo",
+        mcp_artifact_id: "art_mcp_demo",
+      },
     },
     {
       name: "crm_delete_contact",
@@ -50,7 +58,11 @@ const bundle = {
       side_effect: "delete_record",
       confirmation_required: true,
       readiness: "ready_local",
-      x_khanect: { workflow_id: "wf_demo", scan_id: "scan_demo", mcp_artifact_id: "art_mcp_demo" },
+      x_khanect: {
+        workflow_id: "wf_demo",
+        scan_id: "scan_demo",
+        mcp_artifact_id: "art_mcp_demo",
+      },
     },
   ],
   policy_config: { beta_destructive_actions_blocked: true },
@@ -115,7 +127,7 @@ test("runtime requires confirmation for risky side effects and blocks destructiv
   assert.equal(needsConfirmation.status, "needs_confirmation");
   assert.equal(needsConfirmation.error?.code, "CONFIRMATION_REQUIRED");
   assert.equal(confirmed.status, "success");
-  assert.equal(blocked.status, "blocked");
+  assert.equal(blocked.status, "error");
   assert.equal(blocked.error?.code, "POLICY_BLOCKED");
 });
 

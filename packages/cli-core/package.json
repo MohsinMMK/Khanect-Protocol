@@ -15,13 +15,14 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "lint": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json",
+    "build": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/mcp-server build && pnpm --filter @khanect/patches build && tsc -p tsconfig.json",
+    "lint": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/mcp-server build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json",
     "test": "cd ../.. && vp test run packages/cli-core",
-    "typecheck": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json"
+    "typecheck": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/mcp-server build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@khanect/mcp-runtime": "workspace:*",
+    "@khanect/mcp-server": "workspace:*",
     "@khanect/patches": "workspace:*"
   }
 }

@@ -1,9 +1,11 @@
 # Research: Khanect web UI alignment pass
 
 ## Summary
+
 Use official shadcn sidebar/dashboard/data-table patterns as implementation base, then apply Linear/Vercel product-UI discipline: one persistent app frame, predictable headers/actions, deliberate alignment, soft structure, muted chrome, dense-but-calm content. Add data controls only where data volume/use-case warrants them: search/filter, sort, column visibility, row selection, row actions, pagination, and URL-backed state.
 
 ## Findings
+
 1. **Canonical app frame should be one shared shell** — shadcn official dashboard block uses `SidebarProvider` + `AppSidebar` + `SidebarInset`, with fixed-height header, `SidebarTrigger`, separator, breadcrumb, and content area `flex flex-1 flex-col gap-4 p-4 pt-0`; use this exact frame across all pages/tabs so content starts at same x/y and actions stay predictable. [Source](https://ui.shadcn.com/blocks)
 2. **Sidebar should be official, composable, grouped, collapsible** — shadcn sidebar docs define `SidebarHeader`, scrollable `SidebarContent`, `SidebarGroup`, `SidebarMenu`, sticky `SidebarFooter`, `SidebarRail`, `SidebarInset`, active states, icon collapse, and `cmd+b`/`ctrl+b` shortcut. Use it, not custom nav. [Source](https://ui.shadcn.com/docs/components/base/sidebar)
 3. **Data tables should stay custom but built from official primitives** — shadcn says every data grid differs; build tables from `Table` + TanStack Table, then add only needed capabilities: row actions via `DropdownMenu`, pagination via `Button`/`Select`, sorting, filtering via `Input`, column visibility via `DropdownMenuCheckboxItem`, row selection via `Checkbox`. [Source](https://ui.shadcn.com/docs/components/base/data-table)
@@ -13,6 +15,7 @@ Use official shadcn sidebar/dashboard/data-table patterns as implementation base
 7. **Dashboard/data screens need purpose and audience fit** — Linear dashboard guidance: fewer dashboards/pages, clear owner/use-case, match design to purpose, tune density to audience/frequency, provide context beside numbers, use consistent minimal visuals. For Khanect, avoid random cards; each page should answer one operational question. [Source](https://linear.app/now/dashboards-best-practices)
 
 ## Principles
+
 - One shell: same sidebar, top header, breadcrumb/action row, content padding, max-width/full-width policy on every route.
 - Chrome recedes: sidebar/header muted; main content gets strongest contrast.
 - Structure felt: prefer spacing, soft borders, cards, and separators only where relationships need clarity.
@@ -22,6 +25,7 @@ Use official shadcn sidebar/dashboard/data-table patterns as implementation base
 - Official shadcn only: no third-party UI kits, no custom one-off primitives if shadcn primitive/block exists.
 
 ## Component recommendations
+
 - App shell: `SidebarProvider`, `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarGroup`, `SidebarMenu`, `SidebarFooter`, `SidebarRail`, `SidebarInset`, `SidebarTrigger`.
 - Header: `Breadcrumb`, `Separator`, `Button`, optional `DropdownMenu` for page actions.
 - Navigation: grouped `SidebarMenuButton asChild`, `isActive`, nested `SidebarMenuSub`, badges only for meaningful counts.
@@ -31,6 +35,7 @@ Use official shadcn sidebar/dashboard/data-table patterns as implementation base
 - Metrics/cards: `Card` grid with tabular numbers, muted labels, compact trend badges; avoid decorative chart noise.
 
 ## Concrete implementation checklist
+
 1. Inventory all pages/tabs; classify as list/table, detail, dashboard, form, settings, empty/onboarding.
 2. Create/standardize one app shell using shadcn dashboard/sidebar block structure.
 3. Lock shared dimensions: sidebar width, header height, content padding, card radius, border color, section gaps.
@@ -48,6 +53,7 @@ Use official shadcn sidebar/dashboard/data-table patterns as implementation base
 15. Visual QA: screenshot key routes side-by-side; verify same frame x/y, header action positions, table/card starts, and scroll behavior.
 
 ## Sources
+
 - Kept: Building Blocks for the Web - shadcn/ui (https://ui.shadcn.com/blocks) — official dashboard/sidebar frame example.
 - Kept: Sidebar - shadcn/ui (https://ui.shadcn.com/docs/components/base/sidebar) — official sidebar API/composition/theming.
 - Kept: Data Table - shadcn/ui (https://ui.shadcn.com/docs/components/base/data-table) — official table/control implementation guide.
@@ -61,6 +67,7 @@ Use official shadcn sidebar/dashboard/data-table patterns as implementation base
 - Dropped: Linear docs conceptual model — product-specific model, not UI alignment guidance.
 
 ## Gaps
+
 - No live Khanect screenshots or current route inventory reviewed; final spacing/header specs should be confirmed against existing code/screens.
 - “Exact framing/positions” requires design-token decisions in repo: sidebar width, header height, content padding, max-width policy, responsive breakpoints.
 - Next step: repo scout pass to map current pages/components, then implement shared shell/layout primitives before per-page polish.

@@ -20,7 +20,7 @@ export type McpSideEffect =
   | "delete_record"
   | "billing_action"
   | "unknown";
-export type RuntimeStatus = "success" | "error" | "needs_confirmation" | "blocked";
+export type RuntimeStatus = "success" | "error" | "needs_confirmation" | "partial";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 export type JsonObject = { [key: string]: JsonValue };
@@ -76,7 +76,12 @@ export interface RuntimeInvocationOptions {
 export interface RuntimeInvocationEnvelope {
   status: RuntimeStatus;
   data?: JsonObject;
-  error?: { code: string; message: string; recoverable: boolean; next_action?: string };
+  error?: {
+    code: string;
+    message: string;
+    recoverable: boolean;
+    next_action?: string;
+  };
   meta: {
     tool: string;
     request_id: string;
@@ -179,7 +184,7 @@ export async function invokeRuntimeTool(
 
   if (DESTRUCTIVE_BETA_BLOCKED.has(tool.side_effect)) {
     return {
-      status: "blocked",
+      status: "error",
       error: {
         code: "POLICY_BLOCKED",
         message: `${tool.side_effect} tools are blocked in beta local mock runtime.`,

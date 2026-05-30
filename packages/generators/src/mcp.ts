@@ -153,7 +153,7 @@ export function generateMcpBundle(input: McpBundleInput): McpBundle {
     },
     local_manifest: {
       enabled: true,
-      command: "khanect mcp run --artifact <mcp-bundle>",
+      command: "khanect mcp call <tool_name> --bundle <mcp-bundle.json> --input '{}'",
       tool_manifest_ref: "#/tools",
       mock_safe: true,
     },
@@ -223,7 +223,12 @@ function collectOperations(openApi: OpenApiDocument): OperationInfo[] {
 function toolFromOperation(
   operationInfo: OperationInfo,
   input: McpBundleInput,
-  lineage: { workflowId: string; scanId: string; readiness: ReadinessStatus; generatedAt: string },
+  lineage: {
+    workflowId: string;
+    scanId: string;
+    readiness: ReadinessStatus;
+    generatedAt: string;
+  },
   usedNames: Set<string>,
 ): McpToolDefinition {
   const op = operationInfo.operation;
@@ -268,7 +273,12 @@ function requestSchema(operation: JsonObject): JsonObject {
   const json = jsonObject(content["application/json"]);
   const schema = jsonObject(json.schema);
   if (schema.type) return schema;
-  return { type: "object", additionalProperties: false, properties: {}, required: [] };
+  return {
+    type: "object",
+    additionalProperties: false,
+    properties: {},
+    required: [],
+  };
 }
 
 function outputEnvelopeSchema(): JsonObject {
@@ -278,7 +288,10 @@ function outputEnvelopeSchema(): JsonObject {
     additionalProperties: false,
     required: ["status", "meta"],
     properties: {
-      status: { type: "string", enum: ["success", "error", "needs_confirmation", "partial"] },
+      status: {
+        type: "string",
+        enum: ["success", "error", "needs_confirmation", "partial"],
+      },
       data: {
         type: "object",
         description: "Machine-readable normalized result.",

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
-import { describeWorkspace, listLocalMcpTools, runLocalMcpTool } from "./index.js";
+import {
+  createLocalMcpServer,
+  describeWorkspace,
+  listLocalMcpTools,
+  runLocalMcpTool,
+} from "./index.js";
 
 const bundle = {
   kind: "khanect.mcp_bundle",
@@ -18,7 +23,11 @@ const bundle = {
       side_effect: "read_only",
       confirmation_required: false,
       readiness: "ready_local",
-      x_khanect: { workflow_id: "wf_demo", scan_id: "scan_demo", mcp_artifact_id: "art_mcp_demo" },
+      x_khanect: {
+        workflow_id: "wf_demo",
+        scan_id: "scan_demo",
+        mcp_artifact_id: "art_mcp_demo",
+      },
     },
   ],
   policy_config: { beta_destructive_actions_blocked: true },
@@ -37,7 +46,11 @@ test("local MCP facade lists and invokes bundle tools", async () => {
   const tools = await listLocalMcpTools({ bundle });
   const envelope = await runLocalMcpTool(
     { bundle },
-    { toolName: "crm_lookup_contact", input: { email: "a@example.com" }, requestId: "req_local" },
+    {
+      toolName: "crm_lookup_contact",
+      input: { email: "a@example.com" },
+      requestId: "req_local",
+    },
   );
 
   assert.deepEqual(
@@ -46,4 +59,14 @@ test("local MCP facade lists and invokes bundle tools", async () => {
   );
   assert.equal(envelope.status, "success");
   assert.equal(envelope.meta.mock, true);
+});
+
+test("local MCP facade creates the SDK-backed stdio server", async () => {
+  const localServer = await createLocalMcpServer({ bundle });
+
+  assert.equal(typeof localServer.server.connect, "function");
+  assert.deepEqual(
+    localServer.tools.map((tool) => tool.name),
+    ["crm_lookup_contact"],
+  );
 });

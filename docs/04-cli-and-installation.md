@@ -140,7 +140,7 @@ khanect project link --website web_123
 khanect scan create --workflow wf_123
 khanect artifacts preview art_123
 khanect patch apply art_123
-khanect mcp run
+khanect mcp call crm_lookup_contact --bundle .khanect/generated/mcp-bundle.json --input '{"email":"ava@example.com"}'
 ```
 
 ### 5.2 Global flags
@@ -169,37 +169,38 @@ khanect mcp run
 
 ## 6. Command Matrix
 
-| Command                                   | Purpose                                                       | Mutates local files | Mutates cloud state |
-| ----------------------------------------- | ------------------------------------------------------------- | ------------------: | ------------------: |
-| `khanect version`                         | Print CLI version.                                            |                  no |                  no |
-| `khanect update`                          | Update CLI when supported.                                    |                 yes |                  no |
-| `khanect doctor`                          | Check environment, auth, project link, runtime prerequisites. |                  no |                  no |
-| `khanect completion <shell>`              | Print shell completion script.                                |                  no |                  no |
-| `khanect config get <key>`                | Read local config.                                            |                  no |                  no |
-| `khanect config set <key> <value>`        | Write non-secret config.                                      |                 yes |                  no |
-| `khanect config list`                     | Print active config.                                          |                  no |                  no |
-| `khanect login`                           | Start browser/device login.                                   |                 yes |               maybe |
-| `khanect logout`                          | Delete/revoke local session.                                  |                 yes |               maybe |
-| `khanect whoami`                          | Print authenticated account.                                  |                  no |                  no |
-| `khanect project link`                    | Link local repo to project/website.                           |                 yes |                 yes |
-| `khanect website connect`                 | Create/update website.                                        |                  no |                 yes |
-| `khanect website status`                  | Show website state.                                           |                  no |                  no |
-| `khanect scan create`                     | Start workflow scan.                                          |                  no |                 yes |
-| `khanect scan status <scan_id>`           | Show scan stage and readiness.                                |                  no |                  no |
-| `khanect scan logs <scan_id>`             | Stream sanitized scan events.                                 |                  no |                  no |
-| `khanect scan report <scan_id>`           | Show readiness report summary.                                |                  no |                  no |
-| `khanect artifacts list`                  | List artifacts.                                               |                  no |                  no |
-| `khanect artifacts preview <artifact_id>` | Preview artifact metadata/content.                            |                  no |                  no |
-| `khanect artifacts openapi <artifact_id>` | Print/download OpenAPI.                                       |               maybe |                  no |
-| `khanect artifacts mcp <artifact_id>`     | Print/download MCP bundle metadata.                           |               maybe |                  no |
-| `khanect patch preview <artifact_id>`     | Show patch effects without writes.                            |                  no |                  no |
-| `khanect patch apply <artifact_id>`       | Apply generated files after confirmation.                     |                 yes |          audit only |
-| `khanect mcp run`                         | Run generated MCP locally.                                    |                  no |                  no |
-| `khanect mcp tools`                       | List generated tools.                                         |                  no |                  no |
-| `khanect mcp publish`                     | Publish hosted MCP.                                           |                  no |                 yes |
-| `khanect mcp status`                      | Show hosted runtime state.                                    |                  no |                  no |
-| `khanect mcp pause`                       | Pause hosted runtime.                                         |                  no |                 yes |
-| `khanect mcp rollback <version>`          | Roll back hosted runtime.                                     |                  no |                 yes |
+| Command                                   | Purpose                                                                      | Mutates local files | Mutates cloud state |
+| ----------------------------------------- | ---------------------------------------------------------------------------- | ------------------: | ------------------: |
+| `khanect version`                         | Print CLI version.                                                           |                  no |                  no |
+| `khanect update`                          | Update CLI when supported.                                                   |                 yes |                  no |
+| `khanect doctor`                          | Check environment, auth, project link, runtime prerequisites.                |                  no |                  no |
+| `khanect completion <shell>`              | Print shell completion script.                                               |                  no |                  no |
+| `khanect config get <key>`                | Read local config.                                                           |                  no |                  no |
+| `khanect config set <key> <value>`        | Write non-secret config.                                                     |                 yes |                  no |
+| `khanect config list`                     | Print active config.                                                         |                  no |                  no |
+| `khanect login`                           | Start browser/device login.                                                  |                 yes |               maybe |
+| `khanect logout`                          | Delete/revoke local session.                                                 |                 yes |               maybe |
+| `khanect whoami`                          | Print authenticated account.                                                 |                  no |                  no |
+| `khanect project link`                    | Link local repo to project/website.                                          |                 yes |                 yes |
+| `khanect website connect`                 | Create/update website.                                                       |                  no |                 yes |
+| `khanect website status`                  | Show website state.                                                          |                  no |                  no |
+| `khanect scan create`                     | Start workflow scan.                                                         |                  no |                 yes |
+| `khanect scan status <scan_id>`           | Show scan stage and readiness.                                               |                  no |                  no |
+| `khanect scan logs <scan_id>`             | Stream sanitized scan events.                                                |                  no |                  no |
+| `khanect scan report <scan_id>`           | Show readiness report summary.                                               |                  no |                  no |
+| `khanect artifacts list`                  | List artifacts.                                                              |                  no |                  no |
+| `khanect artifacts preview <artifact_id>` | Preview artifact metadata/content.                                           |                  no |                  no |
+| `khanect artifacts openapi <artifact_id>` | Print/download OpenAPI.                                                      |               maybe |                  no |
+| `khanect artifacts mcp <artifact_id>`     | Print/download MCP bundle metadata.                                          |               maybe |                  no |
+| `khanect patch preview <artifact_id>`     | Show patch effects without writes.                                           |                  no |                  no |
+| `khanect patch apply <artifact_id>`       | Apply generated files after confirmation.                                    |                 yes |          audit only |
+| `khanect mcp call <tool>`                 | Invoke one generated MCP bundle tool locally.                                |                  no |                  no |
+| `khanect mcp tools`                       | List generated tools.                                                        |                  no |                  no |
+| `khanect mcp run`                         | Start the official SDK-backed local MCP stdio server for a generated bundle. |                  no |                  no |
+| `khanect mcp publish`                     | Publish hosted MCP.                                                          |                  no |                 yes |
+| `khanect mcp status`                      | Show hosted runtime state.                                                   |                  no |                  no |
+| `khanect mcp pause`                       | Pause hosted runtime.                                                        |                  no |                 yes |
+| `khanect mcp rollback <version>`          | Roll back hosted runtime.                                                    |                  no |                 yes |
 
 ## 7. First-Run Happy Path
 
@@ -223,8 +224,8 @@ khanect scan report scan_123
 khanect artifacts list --scan scan_123
 khanect patch preview art_patch_123
 khanect patch apply art_patch_123
-khanect mcp run
-khanect mcp tools
+khanect mcp call crm_lookup_contact --bundle .khanect/generated/mcp-bundle.json --input '{"email":"ava@example.com"}'
+khanect mcp tools --bundle .khanect/generated/mcp-bundle.json
 ```
 
 ### 7.2 Expected first success
@@ -763,7 +764,7 @@ Artifacts:
   Patch: art_patch_123
 Next:
   khanect patch preview art_patch_123
-  khanect mcp run --artifact art_mcp_123
+  khanect mcp call crm_lookup_contact --bundle .khanect/generated/mcp-bundle.json --input '{"email":"ava@example.com"}'
 ```
 
 ## 13. Artifact Commands
@@ -957,14 +958,14 @@ Next: Run khanect patch preview art_patch_123 before applying.
 
 ## 15. Local MCP Commands
 
-### 15.1 `khanect mcp run`
+### 15.1 `khanect mcp call`
 
-Runs one generated MCP tool through the local mock runtime. Current beta implementation is in-process and mock-first; it does not start a long-lived stdio/HTTP MCP server yet.
+Invokes one generated MCP tool through the local mock runtime. This is the canonical one-shot path for scripts and smoke tests. `khanect mcp run <tool_name>` remains a backward-compatible alias for this one-shot path, but new docs and generated commands should use `mcp call`.
 
 ```bash
-khanect mcp run <tool_name> --bundle .khanect/generated/mcp-bundle.json --input '{"email":"ava@example.com"}'
-khanect mcp run crm_send_message --artifact .khanect/generated/mcp-bundle.json --input '{"body":"hello"}' --confirm
-khanect mcp run crm_send_message --bundle .khanect/generated/mcp-bundle.json --input '{"body":"hello"}' --json
+khanect mcp call <tool_name> --bundle .khanect/generated/mcp-bundle.json --input '{"email":"ava@example.com"}'
+khanect mcp call crm_send_message --artifact .khanect/generated/mcp-bundle.json --input '{"body":"hello"}' --confirm
+khanect mcp call crm_send_message --bundle .khanect/generated/mcp-bundle.json --input '{"body":"hello"}' --json
 ```
 
 Responsibilities:
@@ -1002,6 +1003,23 @@ khanect mcp tools --bundle .khanect/generated/mcp-bundle.json
 khanect mcp tools --artifact .khanect/generated/mcp-bundle.json
 khanect mcp tools --bundle .khanect/generated/mcp-bundle.json --json
 ```
+
+### 15.3 `khanect mcp run`
+
+Starts the official SDK-backed local MCP stdio server for a generated bundle.
+The server exposes `tools/list` and `tools/call` through `@modelcontextprotocol/sdk`
+and delegates tool execution to the same mock-safe runtime used by `mcp call`.
+
+```bash
+khanect mcp run --bundle .khanect/generated/mcp-bundle.json
+```
+
+Compatibility:
+
+- `khanect mcp run <tool_name> --bundle <file>` is still accepted as a legacy
+  alias for `khanect mcp call <tool_name> --bundle <file>`.
+- Do not write human logs to stdout while stdio transport is active; stdout is
+  reserved for MCP protocol messages.
 
 Shows:
 
@@ -1432,8 +1450,8 @@ Common causes:
 Check:
 
 ```bash
-khanect mcp tools
-khanect mcp run --verbose
+khanect mcp tools --bundle .khanect/generated/mcp-bundle.json
+khanect mcp call crm_lookup_contact --bundle .khanect/generated/mcp-bundle.json --input '{}' --json
 khanect doctor
 ```
 
@@ -1473,7 +1491,7 @@ CLI implementation is beta-ready when:
 7. `artifacts list/preview/openapi/mcp` supports generated artifacts.
 8. `patch preview` shows exact changes without writing.
 9. `patch apply` confirms, checks conflicts, writes safely, and reports next steps.
-10. `mcp run/tools` works with generated local bundle.
+10. `mcp call/tools` works with generated local bundle.
 11. Hosted `mcp publish/status/pause/rollback` enforce readiness and auth gates.
 12. `--json` output is valid and stable for core commands.
 13. Exit codes match this document.

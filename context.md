@@ -1,6 +1,7 @@
 # Code Context
 
 ## Files Retrieved
+
 1. `apps/web/src/App.tsx` (lines 1-240, 241-419) - router, shell layout, breadcrumbs, top-level vs placeholder route wiring.
 2. `apps/web/src/components/shell-foundation.tsx` (lines 1-199, 200-359) - shared app shell, sidebar nav, page/action/status/metric/empty primitives.
 3. `apps/web/src/routes/pages.tsx` (lines 1-320, 468-1227, 1236-1919) - all page bodies, local route wrapper, website form/table/cards, workflow/check/output/admin layouts.
@@ -18,7 +19,9 @@
 ## Key Code
 
 ### Router + page flow
+
 `apps/web/src/App.tsx`:
+
 ```tsx
 function ShellLayout() {
   const location = useLocation();
@@ -33,10 +36,13 @@ function ShellLayout() {
   );
 }
 ```
+
 Top-level routes call `TopLevelRoutePage routeId=...` then `RoutePage`. Nested routes mostly call `PlaceholderRoutePage`; `/workflows/new` calls `GuidedWorkflowSamplePage`. See `apps/web/src/App.tsx` lines 276-400.
 
 ### Current shared layout primitives
+
 `apps/web/src/components/shell-foundation.tsx`:
+
 ```tsx
 export function AppShell(...) {
   return (
@@ -50,16 +56,23 @@ export function AppShell(...) {
   );
 }
 ```
+
 `PageHeader` exists but returns `sr-only` header. Visible page header comes from local `SparseRoute` in `pages.tsx`, not shared.
 
 ### Current page wrapper needing consolidation
+
 `apps/web/src/routes/pages.tsx` lines 116-153:
+
 ```tsx
 function SparseRoute({ title, action, actionSlot, children }) {
   return (
     <>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        ... <h1 id="page-title" className="font-heading text-3xl ... md:text-4xl">{title}</h1> ...
+        ...{" "}
+        <h1 id="page-title" className="font-heading text-3xl ... md:text-4xl">
+          {title}
+        </h1>{" "}
+        ...
         {actionSlot ?? (action ? <ActionControl action={action} /> : null)}
       </header>
       <div className="mt-6 space-y-6 pb-10">{children}</div>
@@ -67,10 +80,13 @@ function SparseRoute({ title, action, actionSlot, children }) {
   );
 }
 ```
+
 This is best extraction point for one max-width, header+grid, shared x-axis alignment.
 
 ### Pages needing alignment
+
 `RoutePage` switch at `apps/web/src/routes/pages.tsx` lines 155-174 maps:
+
 - Dashboard: lines 177-284. Mixed story card, onboarding/glossary grid, collapsible metrics. Uses `CardHeader/CardContent` without enclosing `Card` in first section.
 - Websites: lines 468-1032. Heaviest page. Has form tabs, raw `select`, raw `textarea`, raw checkbox labels, mobile cards, desktop native table, include-archived filter.
 - Guided workflow sample: lines 1182-1235. Separate nested page, same `SparseRoute`, activation checklist, accordion.
@@ -82,24 +98,29 @@ This is best extraction point for one max-width, header+grid, shared x-axis alig
 - Settings: lines 1840-1919. Setup card grid + checklist/launch limits.
 
 ### Tables/forms/filter controls
+
 Current controls live mostly inside `WebsitesPage`:
+
 - State/query/mutations lines 468-522.
 - Include archived checkbox filter lines 629-649.
 - Form lines 655-854: Tabs, Input, raw `select`, raw checkbox, raw `textarea`, reset actions.
 - Desktop table lines 891-943 plus `WebsiteTableRow` lines 1151-1180.
 - Mobile card list `WebsiteCard` lines 1103-1149.
-No shared `Table`, `Select`, `Checkbox`, `Textarea`, `Label`, `DataTable`, or `Toolbar` component exists in `packages/ui/src/components` currently.
+  No shared `Table`, `Select`, `Checkbox`, `Textarea`, `Label`, `DataTable`, or `Toolbar` component exists in `packages/ui/src/components` currently.
 
 ### UI primitives available
+
 `packages/ui/src/components`: accordion, alert, badge, breadcrumb, button, card, collapsible, dropdown-menu, empty, hover-card, input, progress, separator, sheet, sidebar, skeleton, sonner, tabs, tooltip.
 Important: official shadcn only per user choice. Missing likely official shadcn adds: `table`, `select`, `checkbox`, `textarea`, `label` (maybe `scroll-area` if table overflow desired).
 
 ### Tabs current shape
+
 `packages/ui/src/components/tabs.tsx` lines 8-21, 24-41, 44-61:
+
 - `Tabs` flex column with gap.
 - `TabsList` `inline-flex w-fit ... rounded-full p-1`, `variant="line"` exists.
 - `TabsTrigger` supports line underline via `after` and active state.
-For “same x-axis tabs”, likely standardize one TabsList variant/class across Website form and Artifacts output tabs.
+  For “same x-axis tabs”, likely standardize one TabsList variant/class across Website form and Artifacts output tabs.
 
 ## Architecture
 

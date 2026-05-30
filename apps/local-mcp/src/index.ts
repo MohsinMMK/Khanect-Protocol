@@ -5,6 +5,12 @@ import {
   type LoadBundleOptions,
   type RuntimeInvocationOptions,
 } from "@khanect/mcp-runtime";
+export {
+  callLocalMcpServerTool,
+  createLocalMcpServer,
+  listLocalMcpServerTools,
+  runLocalMcpServer,
+} from "@khanect/mcp-server";
 
 export const LOCAL_MCP_DESCRIPTOR = {
   name: "@khanect/local-mcp",

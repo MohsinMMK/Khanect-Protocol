@@ -573,7 +573,15 @@ test("artifacts view model keeps local MCP before hosted gates with metadata-onl
     artifacts.artifactPreviews.some((artifact) => artifact.type === "generative_ui_examples"),
   );
   assert.equal(artifacts.localMcp.title, "Run local MCP first");
-  assert.match(artifacts.localMcp.commands[1]?.command ?? "", /--local-only/);
+  assert.match(artifacts.localMcp.commands[1]?.command ?? "", /khanect mcp call .*--bundle/);
+  assert.equal(
+    artifacts.localMcp.commands.some((command) => /mcp start/.test(command.command)),
+    false,
+  );
+  assert.equal(
+    artifacts.localMcp.commands.some((command) => /mcp tools --workflow/.test(command.command)),
+    false,
+  );
   assert.equal(artifacts.localMcp.nextAction.disabled, true);
   assert.deepEqual(
     artifacts.hostedMcp.gates.map((gate) => gate.id),

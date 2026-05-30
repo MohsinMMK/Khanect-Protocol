@@ -1,9 +1,11 @@
 # Implementation Plan
 
 ## Goal
+
 Align every web app page to one Linear/Vercel-style layout system: one max width, shared header + grid frame, consistent x-axis tabs, airy premium density, and official shadcn data controls.
 
 ## Tasks
+
 1. **Establish shared page frame contract**: Create single layout primitive used by all route pages.
    - File: `apps/web/src/components/page-frame.tsx`
    - Changes: add `PAGE_MAX_WIDTH_CLASS = "max-w-[90rem]"`, `PageFrame`, `PageHeaderBar`, `PageGrid`, `PageSection`, `PageToolbar`, `PageTabsNav` components. Use only existing `@khanect/ui` shadcn primitives (`Tabs`, `TabsList`, `TabsTrigger`, `Card`, `Badge`, `Button`, `Separator`) plus Tailwind semantic tokens. Header: title + short subtitle + primary action. Grid: `grid gap-6 lg:grid-cols-12`. Panels: no nested cards.
@@ -85,6 +87,7 @@ Align every web app page to one Linear/Vercel-style layout system: one max width
     - Acceptance: implementation stays layout-focused and no unapproved architecture/product changes land.
 
 ## Files to Modify
+
 - `apps/web/src/components/shell-foundation.tsx` - one max-width shell wrapper, header duplication cleanup, sidebar/content alignment.
 - `apps/web/src/App.tsx` - breadcrumbs/placeholder pages use shared frame pattern; duplicate placeholder CTA removed.
 - `apps/web/src/routes/pages.tsx` - all page bodies refactored to shared `PageFrame`, same route tabs, grid frame, official data controls, airy density.
@@ -97,10 +100,12 @@ Align every web app page to one Linear/Vercel-style layout system: one max width
 - `pnpm-lock.yaml` - only if shadcn add changes dependencies.
 
 ## New Files
+
 - `apps/web/src/components/page-frame.tsx` - shared page frame, header, tabs nav, grid, toolbar, section primitives.
 - `validation/layout-screenshots/` - optional ignored screenshot output folder for visual validation artifacts.
 
 ## Dependencies
+
 - Task 1 must happen before Tasks 5-10.
 - Tasks 2-3 should happen before route refactors so screenshots measure real shell alignment.
 - Task 4 must happen before Websites/Admin data-control conversion in Tasks 7 and 10.
@@ -109,6 +114,7 @@ Align every web app page to one Linear/Vercel-style layout system: one max width
 - Task 14 depends on Tasks 2-13 passing.
 
 ## Risks
+
 - `TabsTrigger` navigation API may not support direct TanStack `Link` render. Verify before implementation; fallback must remain accessible and use shadcn styling without custom tab primitive.
 - Adding `select`/`checkbox` via shadcn may introduce dependencies or generated style drift. Use official command only; validate `components.json` preset/baseColor contract.
 - Existing exact-string tests may fail when dense copy moves or duplicate CTAs disappear. Update tests to protect behavior, not old density.

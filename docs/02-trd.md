@@ -469,7 +469,7 @@ CLI must implement or prepare for commands in `docs/04-cli-and-installation.md`:
 - `khanect artifacts mcp <artifact_id>`
 - `khanect patch preview <artifact_id>`
 - `khanect patch apply <artifact_id>`
-- `khanect mcp run`
+- `khanect mcp call`
 - `khanect mcp tools`
 - `khanect mcp publish`
 - `khanect mcp status`

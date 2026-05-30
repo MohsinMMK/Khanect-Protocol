@@ -146,7 +146,15 @@ test("readiness report serializes deterministic artifact content with refs, comm
   assert.equal(report.kind, "khanect.readiness_report");
   assert.equal(report.confidence, "high");
   assert.equal(report.artifacts[0]?.href, "/artifacts/art_openapi_spec");
-  assert.ok(report.generated_commands.includes("khanect mcp run --scan scan_demo"));
+  assert.ok(
+    report.generated_commands.includes(
+      "khanect mcp call <tool_name> --bundle .khanect/generated/mcp-bundle.json --input '{}'",
+    ),
+  );
+  assert.equal(
+    report.generated_commands.some((command) => /mcp run --scan/.test(command)),
+    false,
+  );
   assert.equal(report.evidence.artifact_counts.openapi_spec, 1);
   assert.equal(report.evidence.latest_events[0]?.event_type, "browser.verification_passed");
   assert.equal(serialized.includes("mock_super_secret_token"), false);
@@ -167,7 +175,12 @@ test("final release audit blocks launch when TP-016 patch safety is skipped", ()
         required_before_release: true,
       },
     ],
-    validation: { lint: "passed", test: "passed", build: "passed", smoke: "passed" },
+    validation: {
+      lint: "passed",
+      test: "passed",
+      build: "passed",
+      smoke: "passed",
+    },
   });
 
   assert.equal(audit.kind, "khanect.final_release_audit");
@@ -181,7 +194,12 @@ test("final release audit blocks launch when TP-016 patch safety is skipped", ()
 test("final release audit can produce warning-only beta foundation decision", () => {
   const audit = createFinalReleaseAudit({
     gateOverrides: { patch_apply_safety: "passed", validation_gate: "passed" },
-    validation: { lint: "passed", test: "passed", build: "passed", smoke: "passed" },
+    validation: {
+      lint: "passed",
+      test: "passed",
+      build: "passed",
+      smoke: "passed",
+    },
   });
 
   assert.equal(audit.launch_decision, "beta_foundation_ready_with_warnings");
@@ -198,7 +216,12 @@ test("final release audit returns release_ready only when every gate and validat
       docs_support: "passed",
       validation_gate: "passed",
     },
-    validation: { lint: "passed", test: "passed", build: "passed", smoke: "passed" },
+    validation: {
+      lint: "passed",
+      test: "passed",
+      build: "passed",
+      smoke: "passed",
+    },
   });
 
   assert.equal(audit.launch_decision, "release_ready");
@@ -211,10 +234,17 @@ test("final release audit returns release_ready only when every gate and validat
 });
 
 test("final release audit blocks when validation fails or is omitted", () => {
-  const omitted = createFinalReleaseAudit({ gateOverrides: { patch_apply_safety: "passed" } });
+  const omitted = createFinalReleaseAudit({
+    gateOverrides: { patch_apply_safety: "passed" },
+  });
   const failed = createFinalReleaseAudit({
     gateOverrides: { patch_apply_safety: "passed" },
-    validation: { lint: "passed", test: "failed", build: "passed", smoke: "passed" },
+    validation: {
+      lint: "passed",
+      test: "failed",
+      build: "passed",
+      smoke: "passed",
+    },
   });
 
   assert.equal(omitted.launch_decision, "not_release_ready");
@@ -227,7 +257,12 @@ test("final release audit blocks when validation fails or is omitted", () => {
 test("final release audit blocks unsupported production and compliance claims without evidence", () => {
   const audit = createFinalReleaseAudit({
     gateOverrides: { patch_apply_safety: "passed", validation_gate: "passed" },
-    validation: { lint: "passed", test: "passed", build: "passed", smoke: "passed" },
+    validation: {
+      lint: "passed",
+      test: "passed",
+      build: "passed",
+      smoke: "passed",
+    },
     claimedCapabilities: ["SOC 2 certified", "production hosted runtime safe"],
   });
 

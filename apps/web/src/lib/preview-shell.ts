@@ -704,13 +704,14 @@ export const previewShell = {
           note: "Mock install hint only; no package install runs from the web preview.",
         },
         {
-          label: "Start local MCP",
-          command: "khanect mcp start --workflow lead-handoff --local-only",
+          label: "Run local MCP tool",
+          command:
+            'khanect mcp call crm_lookup_contact --bundle .khanect/generated/mcp-bundle.json --input \'{"email":"ava@example.com"}\'',
           note: "Local-first command copy. Hosted publish remains gated until every checklist item passes.",
         },
         {
           label: "Inspect tools",
-          command: "khanect mcp tools --workflow lead-handoff --redacted",
+          command: "khanect mcp tools --bundle .khanect/generated/mcp-bundle.json",
           note: "Shows redacted tool metadata, not secrets, credentials, or live customer data.",
         },
       ],

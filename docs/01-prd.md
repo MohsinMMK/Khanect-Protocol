@@ -304,7 +304,7 @@ When agents use the generated workflow, I want to see usage, success, failures, 
 5. User applies patch with `khanect patch apply <artifact_id>`.
 6. CLI writes generated runtime files and records local metadata.
 7. User runs project tests.
-8. User starts local MCP with `khanect mcp run`.
+8. User invokes a generated local MCP tool with `khanect mcp call`.
 9. User lists generated tools with `khanect mcp tools`.
 
 **Success condition:** User can run generated MCP locally and inspect agent tools.
@@ -493,7 +493,7 @@ Priority key:
 | CLI-3 | P0       | CLI supports website status and scan commands.                             |
 | CLI-4 | P0       | CLI supports artifact preview and OpenAPI/MCP export.                      |
 | CLI-5 | P0       | CLI supports `khanect patch preview` and `khanect patch apply`.            |
-| CLI-6 | P0       | CLI supports `khanect mcp run` and `khanect mcp tools`.                    |
+| CLI-6 | P0       | CLI supports `khanect mcp call` and `khanect mcp tools`.                   |
 | CLI-7 | P1       | CLI supports hosted publish, status, pause, and rollback.                  |
 | CLI-8 | P1       | CLI outputs JSON for automation and human-readable output by default.      |
 

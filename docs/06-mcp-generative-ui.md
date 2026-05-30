@@ -577,7 +577,10 @@ Map to design system tokens, not hardcoded colors.
         "required": ["label"],
         "properties": {
           "label": { "type": "string" },
-          "variant": { "type": "string", "enum": ["neutral", "success", "warning", "danger"] }
+          "variant": {
+            "type": "string",
+            "enum": ["neutral", "success", "warning", "danger"]
+          }
         }
       }
     },
@@ -609,7 +612,10 @@ Map to design system tokens, not hardcoded colors.
       "properties": {
         "id": { "type": "string" },
         "label": { "type": "string" },
-        "style": { "type": "string", "enum": ["primary", "secondary", "danger", "link"] },
+        "style": {
+          "type": "string",
+          "enum": ["primary", "secondary", "danger", "link"]
+        },
         "href": { "type": "string" }
       }
     }
@@ -701,7 +707,10 @@ Map to design system tokens, not hardcoded colors.
         "properties": {
           "id": { "type": "string" },
           "label": { "type": "string" },
-          "style": { "type": "string", "enum": ["primary", "secondary", "danger"] },
+          "style": {
+            "type": "string",
+            "enum": ["primary", "secondary", "danger"]
+          },
           "requires": { "type": "object" }
         }
       }
@@ -1124,7 +1133,7 @@ Local MCP bundle includes generated bundle JSON with:
     README.md
 ```
 
-Current beta implementation note (TP-017): `packages/mcp-runtime` loads `khanect.mcp_bundle` JSON from object or file path, validates tool shape and unique names, exposes safe tool summaries, and returns deterministic mock invocation envelopes. `apps/local-mcp` is a thin facade over this runtime. `apps/cli`/`packages/cli-core` expose `khanect mcp tools --bundle <file>` and `khanect mcp run <tool> --bundle <file> --input '{...}' [--confirm|-y]` with stable human/JSON output.
+Current beta implementation note (TP-017/Phase 5): `packages/mcp-runtime` loads `khanect.mcp_bundle` JSON from object or file path, validates tool shape and unique names, exposes safe tool summaries, and returns deterministic mock invocation envelopes. `packages/mcp-server` wraps the official `@modelcontextprotocol/sdk` server and exposes `tools/list` plus `tools/call` over stdio. `apps/local-mcp` re-exports the SDK-backed server facade. `apps/cli`/`packages/cli-core` expose `khanect mcp tools --bundle <file>`, `khanect mcp call <tool> --bundle <file> --input '{...}' [--confirm|-y]`, and `khanect mcp run --bundle <file>` with stable local behavior. `khanect mcp run <tool>` remains a legacy alias for one-shot calls.
 
 Local runtime must:
 
@@ -1132,10 +1141,11 @@ Local runtime must:
 - avoid committing or printing secrets,
 - reject secret-like input keys (`token`, `secret`, `password`, `cookie`, `authorization`, API keys),
 - expose clear tool listing and policy status output,
+- expose MCP `tools/list` and `tools/call` through the official TypeScript SDK,
 - include request IDs and artifact/workflow/scan lineage in envelopes,
 - enforce confirmation for risky side effects before mock invocation,
 - block destructive beta actions such as `delete_record` and `billing_action`,
-- defer long-lived stdio/HTTP MCP server transport until protocol integration is explicitly scoped.
+- keep hosted Streamable HTTP transport separate from local stdio server scope.
 
 ## 21. Hosted Runtime Contract
 

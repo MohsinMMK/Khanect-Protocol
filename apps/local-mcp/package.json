@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@khanect/mcp-runtime": "workspace:*"
+    "@khanect/mcp-runtime": "workspace:*",
+    "@khanect/mcp-server": "workspace:*"
   },
   "devDependencies": {
     "@khanect/shared": "workspace:*"

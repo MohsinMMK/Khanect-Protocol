@@ -79,7 +79,12 @@ test("whoami requires auth then reports mock user without raw token", async () =
 
 test("project link and unlink persist only safe repository metadata", async () => {
   const { cwd, env } = await tempWorkspace();
-  await runKhanectCli({ argv: ["login"], cwd, env, now: new Date("2026-05-26T00:00:00.000Z") });
+  await runKhanectCli({
+    argv: ["login"],
+    cwd,
+    env,
+    now: new Date("2026-05-26T00:00:00.000Z"),
+  });
 
   const link = await runKhanectCli({
     argv: [
@@ -114,7 +119,11 @@ test("project link and unlink persist only safe repository metadata", async () =
   assert.match(project.repo_fingerprint, /^[a-f0-9]{64}$/);
   assert.doesNotMatch(projectText, /token|secret|password|cookie/i);
 
-  const unlink = await runKhanectCli({ argv: ["project", "unlink", "--json"], cwd, env });
+  const unlink = await runKhanectCli({
+    argv: ["project", "unlink", "--json"],
+    cwd,
+    env,
+  });
   assert.equal(unlink.exitCode, 0);
   const doctor = await runKhanectCli({ argv: ["doctor", "--json"], cwd, env });
   assert.match(doctor.stdout, /"project_link": "missing"/);
@@ -134,7 +143,10 @@ test("project link honors global --cwd for metadata and project file path", asyn
 
   assert.equal(result.exitCode, 0);
   const projectText = await readFile(join(projectCwd, ".khanect", "project.json"), "utf8");
-  const project = JSON.parse(projectText) as { framework: string; repo_fingerprint: string };
+  const project = JSON.parse(projectText) as {
+    framework: string;
+    repo_fingerprint: string;
+  };
   assert.equal(project.framework, "vite-react");
   assert.equal(project.repo_fingerprint.length, 64);
 });
@@ -257,7 +269,11 @@ test("patch commands reject missing link, missing fixture, unsafe bundle, path-l
   assert.match(noProject.stderr, /PROJECT_REQUIRED/);
 
   await linkProject(cwd, env);
-  const pathId = await runKhanectCli({ argv: ["patch", "preview", "../evil", "--json"], cwd, env });
+  const pathId = await runKhanectCli({
+    argv: ["patch", "preview", "../evil", "--json"],
+    cwd,
+    env,
+  });
   assert.equal(pathId.exitCode, 2);
   assert.match(pathId.stderr, /INVALID_ARTIFACT_ID/);
 
@@ -269,7 +285,9 @@ test("patch commands reject missing link, missing fixture, unsafe bundle, path-l
   assert.equal(missing.exitCode, 4);
   assert.match(missing.stderr, /ARTIFACT_NOT_FOUND/);
 
-  await writeMockPatchBundle(cwd, "art_safe_name", { artifact_id: "art_other" });
+  await writeMockPatchBundle(cwd, "art_safe_name", {
+    artifact_id: "art_other",
+  });
   const mismatch = await runKhanectCli({
     argv: ["patch", "preview", "art_safe_name", "--json"],
     cwd,
@@ -279,7 +297,14 @@ test("patch commands reject missing link, missing fixture, unsafe bundle, path-l
   assert.match(mismatch.stderr, /ARTIFACT_ID_MISMATCH/);
 
   await writeMockPatchBundle(cwd, "art_unsafe", {
-    files: [{ path: "../evil.txt", operation: "create", content: "x", checksum: sha256("x") }],
+    files: [
+      {
+        path: "../evil.txt",
+        operation: "create",
+        content: "x",
+        checksum: sha256("x"),
+      },
+    ],
   });
   const unsafe = await runKhanectCli({
     argv: ["patch", "preview", "art_unsafe", "--json"],
@@ -295,8 +320,52 @@ test("help lists patch preview and apply commands", async () => {
   const result = await runKhanectCli({ argv: ["--help"], cwd, env });
 
   assert.equal(result.exitCode, 0);
+  assert.match(result.stdout, /opencli/);
   assert.match(result.stdout, /patch preview/);
   assert.match(result.stdout, /patch apply/);
+  assert.match(result.stdout, /mcp call/);
+});
+
+test("opencli emits a machine-readable CLI contract without JSON wrapper", async () => {
+  const { cwd, env } = await tempWorkspace();
+  const result = await runKhanectCli({ argv: ["opencli"], cwd, env });
+
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.stderr, "");
+  const body = JSON.parse(result.stdout) as {
+    opencli: string;
+    info: { title: string; version: string };
+    command: {
+      name: string;
+      options: Array<{ name: string; recursive?: boolean }>;
+      commands: Array<{
+        name: string;
+        commands?: Array<{ name: string }>;
+        exitCodes?: Array<{ code: number }>;
+      }>;
+    };
+  };
+  assert.equal(body.opencli, "1.1.0");
+  assert.equal(body.info.title, "Khanect CLI");
+  assert.equal(body.command.name, "khanect");
+  assert.equal(
+    body.command.options.some((option) => option.name === "json" && option.recursive),
+    true,
+  );
+  assert.equal(
+    body.command.commands.some((command) => command.name === "mcp"),
+    true,
+  );
+  const mcp = body.command.commands.find((command) => command.name === "mcp")!;
+  assert.deepEqual(
+    mcp.commands?.map((command) => command.name),
+    ["tools", "call", "run"],
+  );
+  assert.equal(
+    mcp.exitCodes?.some((exitCode) => exitCode.code === 4),
+    true,
+  );
+  assert.doesNotMatch(result.stdout, /"ok"/);
 });
 
 test("mcp tools lists mock bundle tools with stable JSON output", async () => {
@@ -311,7 +380,13 @@ test("mcp tools lists mock bundle tools with stable JSON output", async () => {
   assert.equal(result.exitCode, 0);
   const body = JSON.parse(result.stdout) as {
     ok: boolean;
-    data: { tools: Array<{ name: string; side_effect: string; confirmation_required: boolean }> };
+    data: {
+      tools: Array<{
+        name: string;
+        side_effect: string;
+        confirmation_required: boolean;
+      }>;
+    };
   };
   assert.equal(body.ok, true);
   assert.deepEqual(
@@ -321,13 +396,13 @@ test("mcp tools lists mock bundle tools with stable JSON output", async () => {
   assert.equal(body.data.tools[1]!.confirmation_required, true);
 });
 
-test("mcp run returns policy confirmation and confirmed mock envelopes", async () => {
+test("mcp call returns policy confirmation and confirmed mock envelopes", async () => {
   const { cwd, env } = await tempWorkspace();
   const bundlePath = await writeMockMcpBundle(cwd);
   const needsConfirmation = await runKhanectCli({
     argv: [
       "mcp",
-      "run",
+      "call",
       "crm_send_message",
       "--bundle",
       bundlePath,
@@ -341,7 +416,7 @@ test("mcp run returns policy confirmation and confirmed mock envelopes", async (
   const confirmed = await runKhanectCli({
     argv: [
       "mcp",
-      "run",
+      "call",
       "crm_send_message",
       "--bundle",
       bundlePath,
@@ -362,18 +437,59 @@ test("mcp run returns policy confirmation and confirmed mock envelopes", async (
   assert.doesNotMatch(confirmed.stdout, /token|secret|password|cookie/i);
 });
 
-test("mcp run maps runtime invocation failures to deterministic CLI errors", async () => {
+test("mcp run remains a backward-compatible alias for mcp call", async () => {
+  const { cwd, env } = await tempWorkspace();
+  const bundlePath = await writeMockMcpBundle(cwd);
+  const result = await runKhanectCli({
+    argv: [
+      "mcp",
+      "run",
+      "crm_lookup_contact",
+      "--bundle",
+      bundlePath,
+      "--input",
+      '{"email":"a@example.com"}',
+      "--json",
+    ],
+    cwd,
+    env,
+  });
+
+  assert.equal(result.exitCode, 0);
+  assert.match(result.stdout, /"status": "success"/);
+});
+
+test("mcp run without a tool starts the local MCP stdio server", async () => {
+  const { cwd, env } = await tempWorkspace();
+  const bundlePath = await writeMockMcpBundle(cwd);
+  const started: string[] = [];
+  const result = await runKhanectCli({
+    argv: ["mcp", "run", "--bundle", bundlePath, "--json"],
+    cwd,
+    env,
+    mcpServerRunner: async ({ bundlePath: startedBundlePath }) => {
+      started.push(startedBundlePath);
+    },
+  });
+
+  assert.equal(result.exitCode, 0);
+  assert.deepEqual(started, [bundlePath]);
+  assert.match(result.stdout, /stdio_server/);
+  assert.match(result.stdout, /Local MCP server exited/);
+});
+
+test("mcp call maps runtime invocation failures to deterministic CLI errors", async () => {
   const { cwd, env } = await tempWorkspace();
   const bundlePath = await writeMockMcpBundle(cwd);
   const missingTool = await runKhanectCli({
-    argv: ["mcp", "run", "missing_tool", "--bundle", bundlePath, "--json"],
+    argv: ["mcp", "call", "missing_tool", "--bundle", bundlePath, "--json"],
     cwd,
     env,
   });
   const unsafeInput = await runKhanectCli({
     argv: [
       "mcp",
-      "run",
+      "call",
       "crm_lookup_contact",
       "--bundle",
       bundlePath,
@@ -396,7 +512,11 @@ test("mcp run maps runtime invocation failures to deterministic CLI errors", asy
 
 test("unsupported commands produce deterministic error code", async () => {
   const { cwd, env } = await tempWorkspace();
-  const result = await runKhanectCli({ argv: ["scan", "create", "--json"], cwd, env });
+  const result = await runKhanectCli({
+    argv: ["scan", "create", "--json"],
+    cwd,
+    env,
+  });
 
   assert.equal(result.exitCode, 2);
   assert.equal(result.stdout, "");
@@ -405,7 +525,12 @@ test("unsupported commands produce deterministic error code", async () => {
 });
 
 async function linkProject(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
-  await runKhanectCli({ argv: ["login"], cwd, env, now: new Date("2026-05-26T00:00:00.000Z") });
+  await runKhanectCli({
+    argv: ["login"],
+    cwd,
+    env,
+    now: new Date("2026-05-26T00:00:00.000Z"),
+  });
   const link = await runKhanectCli({
     argv: ["project", "link", "--website", "web_123"],
     cwd,

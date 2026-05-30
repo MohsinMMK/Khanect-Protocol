@@ -10,6 +10,7 @@ import {
   McpRuntimeError,
   type JsonObject,
 } from "@khanect/mcp-runtime";
+import { runLocalMcpServer } from "@khanect/mcp-server";
 import { applyPatchBundle, PatchSafetyError, previewPatchBundle } from "@khanect/patches";
 
 export const CLI_CORE_DESCRIPTOR = {
@@ -31,6 +32,7 @@ export interface CliOptions {
   env?: NodeJS.ProcessEnv;
   cwd?: string;
   now?: Date;
+  mcpServerRunner?: (options: { bundlePath: string; cwd: string }) => Promise<void>;
 }
 
 export interface CliResult {
@@ -46,6 +48,7 @@ type CommandOutcome = {
   code?: string;
   message: string;
   data?: JsonValue;
+  rawJson?: JsonValue;
   lines?: string[];
 };
 
@@ -53,6 +56,13 @@ type ParsedArgs = {
   command: string[];
   flags: Map<string, string | boolean>;
 };
+
+interface CliContext {
+  env: NodeJS.ProcessEnv;
+  cwd: string;
+  now: Date;
+  mcpServerRunner?: (options: { bundlePath: string; cwd: string }) => Promise<void>;
+}
 
 interface SessionState {
   schema_version: "2026-05";
@@ -101,7 +111,12 @@ export async function runKhanectCli(options: CliOptions): Promise<CliResult> {
   const json = Boolean(parsed.flags.get("json"));
 
   try {
-    const outcome = await executeCommand(parsed, { env, cwd, now });
+    const outcome = await executeCommand(parsed, {
+      env,
+      cwd,
+      now,
+      ...optional("mcpServerRunner", options.mcpServerRunner),
+    });
     return formatSuccess(outcome, json);
   } catch (error) {
     return formatError(error, json);
@@ -147,14 +162,12 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
   return { command, flags };
 }
 
-async function executeCommand(
-  parsed: ParsedArgs,
-  context: { env: NodeJS.ProcessEnv; cwd: string; now: Date },
-): Promise<CommandOutcome> {
+async function executeCommand(parsed: ParsedArgs, context: CliContext): Promise<CommandOutcome> {
   const [primary, secondary] = parsed.command;
 
   if (primary === undefined || primary === "help" || parsed.flags.has("help")) return helpOutcome();
   if (primary === "version") return versionOutcome();
+  if (primary === "opencli") return openCliOutcome();
   if (primary === "doctor") return doctorOutcome(parsed, context);
   if (primary === "login") return loginOutcome(parsed, context);
   if (primary === "logout") return logoutOutcome(parsed, context);
@@ -162,7 +175,12 @@ async function executeCommand(
   if (primary === "project" && secondary === "link") return projectLinkOutcome(parsed, context);
   if (primary === "project" && secondary === "unlink") return projectUnlinkOutcome(parsed, context);
   if (primary === "mcp" && secondary === "tools") return mcpToolsOutcome(parsed, context);
-  if (primary === "mcp" && secondary === "run") return mcpRunOutcome(parsed, context);
+  if (primary === "mcp" && secondary === "call") return mcpCallOutcome(parsed, context);
+  if (primary === "mcp" && secondary === "run") {
+    if (parsed.command[2] !== undefined || parsed.flags.has("tool"))
+      return mcpCallOutcome(parsed, context);
+    return mcpRunServerOutcome(parsed, context);
+  }
   if (primary === "patch" && secondary === "preview") return patchPreviewOutcome(parsed, context);
   if (primary === "patch" && secondary === "apply") return patchApplyOutcome(parsed, context);
 
@@ -174,6 +192,7 @@ async function executeCommand(
 function helpOutcome(): CommandOutcome {
   const commands = [
     "version",
+    "opencli",
     "doctor",
     "login",
     "logout",
@@ -183,6 +202,7 @@ function helpOutcome(): CommandOutcome {
     "patch preview",
     "patch apply",
     "mcp tools",
+    "mcp call",
     "mcp run",
   ];
   return {
@@ -190,6 +210,242 @@ function helpOutcome(): CommandOutcome {
     data: { commands },
     lines: ["Khanect CLI mock-first foundation", `Commands: ${commands.join(", ")}`],
   };
+}
+
+function openCliOutcome(): CommandOutcome {
+  return {
+    message: "OpenCLI description",
+    rawJson: buildOpenCliDescription(),
+  };
+}
+
+function buildOpenCliDescription(): JsonObject {
+  const globalOptions = [
+    option("json", "Emit stable JSON output.", { recursive: true }),
+    option("api-url", "Override API base URL for commands that read or write Khanect state.", {
+      recursive: true,
+      argument: "url",
+    }),
+    option("profile", "Use a named local profile.", {
+      recursive: true,
+      argument: "name",
+    }),
+    option("cwd", "Use another project directory.", {
+      recursive: true,
+      argument: "path",
+    }),
+    option("yes", "Accept safe confirmations where allowed.", {
+      aliases: ["y"],
+      recursive: true,
+    }),
+    option("help", "Show help.", { recursive: true }),
+  ];
+
+  return {
+    opencli: "1.1.0",
+    info: {
+      title: "Khanect CLI",
+      summary: "Developer bridge for Khanect project linking, patch safety, and local MCP.",
+      version: CLI_VERSION,
+    },
+    conventions: {
+      groupOptions: true,
+      optionArgumentSeparator: " ",
+    },
+    command: {
+      name: "khanect",
+      description: "Mock-first Khanect developer CLI.",
+      options: globalOptions,
+      exitCodes: exitCodes(),
+      commands: [
+        command("version", "Print CLI version and API compatibility.", {
+          examples: ["khanect version", "khanect version --json"],
+        }),
+        command("opencli", "Print this OpenCLI machine-readable command contract.", {
+          examples: ["khanect opencli"],
+        }),
+        command("doctor", "Check local CLI environment, auth, and project link state.", {
+          examples: ["khanect doctor", "khanect doctor --json"],
+        }),
+        command("login", "Create a mock local session without storing raw tokens.", {
+          options: [
+            option("api-url", "Override API base URL.", { argument: "url" }),
+            option("profile", "Use a named local profile.", {
+              argument: "name",
+            }),
+          ],
+          examples: ["khanect login", "khanect login --api-url https://api.example.test"],
+        }),
+        command("logout", "Remove the local mock session.", {
+          examples: ["khanect logout"],
+        }),
+        command("whoami", "Show the authenticated mock user and linked project summary.", {
+          examples: ["khanect whoami --json"],
+        }),
+        command("project", "Manage local project linkage.", {
+          commands: [
+            command("link", "Link the current repository to a Khanect website/project.", {
+              options: [
+                option("website", "Website ID or URL to link.", {
+                  argument: "web_id_or_url",
+                }),
+                option("project", "Override derived project ID.", {
+                  argument: "project_id",
+                }),
+                option("framework", "Override detected framework.", {
+                  argument: "name",
+                }),
+              ],
+              examples: ["khanect project link --website web_123"],
+            }),
+            command("unlink", "Remove the local project link file.", {
+              examples: ["khanect project unlink"],
+            }),
+          ],
+        }),
+        command("patch", "Preview and apply generated patch bundles.", {
+          commands: [
+            command("preview", "Preview generated patch effects without writes.", {
+              arguments: [argument("artifact_id", "Patch artifact ID.", true)],
+              examples: ["khanect patch preview art_patch_123 --json"],
+            }),
+            command("apply", "Apply generated patch after confirmation or dry-run safely.", {
+              arguments: [argument("artifact_id", "Patch artifact ID.", true)],
+              options: [
+                option("dry-run", "Validate apply path without writing files."),
+                option("yes", "Confirm patch apply.", { aliases: ["y"] }),
+                option("confirm", "Confirm patch apply."),
+              ],
+              examples: [
+                "khanect patch apply art_patch_123 --dry-run",
+                "khanect patch apply art_patch_123 --yes",
+              ],
+            }),
+          ],
+        }),
+        command("mcp", "Inspect and invoke generated local MCP bundle tools.", {
+          exitCodes: exitCodes(),
+          commands: [
+            command("tools", "List tools from an MCP bundle.", {
+              options: [
+                option("bundle", "Path to MCP bundle JSON.", {
+                  argument: "path",
+                }),
+              ],
+              examples: ["khanect mcp tools --bundle .khanect/generated/mcp/art_mcp.json"],
+            }),
+            command("call", "Invoke one mock MCP bundle tool through local policy gates.", {
+              arguments: [argument("tool", "Tool name.", true)],
+              options: [
+                option("bundle", "Path to MCP bundle JSON.", {
+                  argument: "path",
+                }),
+                option("artifact", "Alias for bundle path.", {
+                  argument: "path",
+                }),
+                option("input", "JSON object string passed to the tool.", {
+                  argument: "json",
+                }),
+                option("confirm", "Confirm risky side effects."),
+                option("yes", "Confirm risky side effects.", {
+                  aliases: ["y"],
+                }),
+              ],
+              examples: [
+                'khanect mcp call crm_lookup_contact --bundle ./mock-mcp-bundle.json --input \'{"email":"a@example.com"}\'',
+              ],
+            }),
+            command("run", "Start the official SDK-backed local MCP stdio server.", {
+              arguments: [
+                argument(
+                  "tool",
+                  "Optional legacy one-shot tool name; prefer mcp call for tool invocation.",
+                  false,
+                ),
+              ],
+              options: [
+                option("bundle", "Path to MCP bundle JSON.", {
+                  argument: "path",
+                }),
+                option("artifact", "Alias for bundle path.", {
+                  argument: "path",
+                }),
+                option("input", "JSON object string passed to the tool.", {
+                  argument: "json",
+                }),
+                option("confirm", "Confirm risky side effects."),
+                option("yes", "Confirm risky side effects.", {
+                  aliases: ["y"],
+                }),
+              ],
+              examples: [
+                "khanect mcp run --bundle ./mock-mcp-bundle.json",
+                'khanect mcp run crm_lookup_contact --bundle ./mock-mcp-bundle.json --input \'{"email":"a@example.com"}\'',
+              ],
+            }),
+          ],
+        }),
+      ],
+    },
+  };
+}
+
+function command(
+  name: string,
+  description: string,
+  overrides: Record<string, JsonValue> = {},
+): JsonObject {
+  return {
+    name,
+    description,
+    interactive: false,
+    exitCodes: exitCodes(),
+    ...overrides,
+  };
+}
+
+function option(
+  name: string,
+  description: string,
+  config: { aliases?: string[]; recursive?: boolean; argument?: string } = {},
+): JsonObject {
+  return {
+    name,
+    description,
+    ...(config.aliases === undefined ? {} : { aliases: config.aliases }),
+    ...(config.recursive === undefined ? {} : { recursive: config.recursive }),
+    ...(config.argument === undefined
+      ? {}
+      : { arguments: [argument(config.argument, `${name} value.`, true)] }),
+  };
+}
+
+function argument(name: string, description: string, required: boolean): JsonObject {
+  return {
+    name,
+    description,
+    required,
+    arity: { minimum: 1, maximum: 1 },
+  };
+}
+
+function exitCodes(): JsonObject[] {
+  return [
+    {
+      code: 0,
+      description: "Command completed or returned a policy envelope successfully.",
+    },
+    { code: 1, description: "Internal error." },
+    {
+      code: 2,
+      description: "Invalid arguments, unsafe input, or confirmation required.",
+    },
+    { code: 3, description: "Authentication or local project link required." },
+    {
+      code: 4,
+      description: "Artifact, runtime, policy, or safety check failed.",
+    },
+  ];
 }
 
 function versionOutcome(): CommandOutcome {
@@ -574,7 +830,7 @@ async function mcpToolsOutcome(
   };
 }
 
-async function mcpRunOutcome(
+async function mcpCallOutcome(
   parsed: ParsedArgs,
   context: { env: NodeJS.ProcessEnv; cwd: string },
 ): Promise<CommandOutcome> {
@@ -583,7 +839,7 @@ async function mcpRunOutcome(
   if (toolName === undefined)
     throw new CliError(
       "INVALID_ARGS",
-      "Missing MCP tool name. Use khanect mcp run <tool> --bundle <file>.",
+      "Missing MCP tool name. Use khanect mcp call <tool> --bundle <file>.",
       2,
     );
   const bundle = await loadCliBundle(parsed, paths.commandCwd);
@@ -614,15 +870,48 @@ async function mcpRunOutcome(
   return outcome;
 }
 
+async function mcpRunServerOutcome(
+  parsed: ParsedArgs,
+  context: CliContext,
+): Promise<CommandOutcome> {
+  const paths = resolvePaths(parsed, context);
+  const bundlePath = readCliBundlePath(parsed);
+  const bundle = await loadCliBundle(parsed, paths.commandCwd);
+  const runner =
+    context.mcpServerRunner ??
+    (async (options: { bundlePath: string; cwd: string }) => {
+      await runLocalMcpServer(options);
+    });
+
+  await runner({ bundlePath, cwd: paths.commandCwd });
+
+  return {
+    message: "Local MCP server exited",
+    data: {
+      mode: "stdio_server",
+      bundle: bundle.manifest,
+      bundle_path: bundlePath,
+      tools: bundle.tools.length,
+      status: "exited",
+    },
+    lines: ["Local MCP server exited", `Bundle: ${bundlePath}`, `Tools: ${bundle.tools.length}`],
+  };
+}
+
 async function loadCliBundle(parsed: ParsedArgs, commandCwd: string) {
-  const bundlePath = readStringFlag(parsed, "bundle") ?? readStringFlag(parsed, "artifact");
-  if (bundlePath === undefined)
-    throw new CliError("INVALID_ARGS", "Missing --bundle <mcp-bundle.json> flag.", 2);
+  const bundlePath = readCliBundlePath(parsed);
   try {
     return await loadMcpRuntimeBundle({ bundlePath, cwd: commandCwd });
   } catch (error) {
     throw mapRuntimeError(error);
   }
+}
+
+function readCliBundlePath(parsed: ParsedArgs): string {
+  const bundlePath = readStringFlag(parsed, "bundle") ?? readStringFlag(parsed, "artifact");
+  if (bundlePath === undefined)
+    throw new CliError("INVALID_ARGS", "Missing --bundle <mcp-bundle.json> flag.", 2);
+  return bundlePath;
 }
 
 async function invokeCliRuntimeTool(
@@ -657,7 +946,12 @@ function parseInputJson(parsed: ParsedArgs): JsonObject {
 function resolvePaths(
   parsed: ParsedArgs,
   context: { env: NodeJS.ProcessEnv; cwd: string },
-): { configHome: string; commandCwd: string; sessionPath: string; projectPath: string } {
+): {
+  configHome: string;
+  commandCwd: string;
+  sessionPath: string;
+  projectPath: string;
+} {
   const configHome = resolve(context.env.KHANECT_CONFIG_HOME ?? join(homedir(), ".khanect"));
   const commandCwd = resolve(context.cwd, readStringFlag(parsed, "cwd") ?? ".");
   return {
@@ -697,6 +991,14 @@ async function writeJson(path: string, value: unknown, secretFile: boolean): Pro
 }
 
 function formatSuccess(outcome: CommandOutcome, json: boolean): CliResult {
+  if (outcome.rawJson !== undefined) {
+    return {
+      exitCode: 0,
+      stdout: `${JSON.stringify(redactJson(outcome.rawJson), null, 2)}\n`,
+      stderr: "",
+      json: true,
+    };
+  }
   if (json) {
     return {
       exitCode: 0,
@@ -720,7 +1022,11 @@ function formatError(error: unknown, json: boolean): CliResult {
       : new CliError("INTERNAL_ERROR", error instanceof Error ? error.message : "Unknown error", 1);
   const body = {
     ok: false,
-    error: { code: cliError.code, message: cliError.message, ...cliError.details },
+    error: {
+      code: cliError.code,
+      message: cliError.message,
+      ...cliError.details,
+    },
   };
   if (json) {
     return {
@@ -796,11 +1102,17 @@ function detectFramework(repoRoot: string): string {
 }
 
 function authRequiredError(message: string): CliError {
-  return new CliError("AUTH_REQUIRED", message, 3, { next_action: "Run khanect login." });
+  return new CliError("AUTH_REQUIRED", message, 3, {
+    next_action: "Run khanect login.",
+  });
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function optional<K extends string, V>(key: K, value: V | undefined): { [P in K]?: V } {
+  return value === undefined ? {} : ({ [key]: value } as { [P in K]: V });
 }
 
 class CliError extends Error {

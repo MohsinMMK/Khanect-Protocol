@@ -63,17 +63,39 @@ test("runCli previews and dry-runs local patch bundle fixtures safely", async ()
 
 test("runCli exposes mcp tools from mock bundle fixture", async () => {
   const cwd = CLI_ROOT;
-  const env = { ...process.env, KHANECT_CONFIG_HOME: join(cwd, ".tmp-test-config") };
-  const result = await runCli(
+  const env = {
+    ...process.env,
+    KHANECT_CONFIG_HOME: join(cwd, ".tmp-test-config"),
+  };
+  const tools = await runCli(
     ["mcp", "tools", "--bundle", "src/fixtures/mock-mcp-bundle.json", "--json"],
     env,
     cwd,
   );
+  const call = await runCli(
+    [
+      "mcp",
+      "call",
+      "crm_lookup_contact",
+      "--bundle",
+      "src/fixtures/mock-mcp-bundle.json",
+      "--input",
+      '{"email":"a@example.com"}',
+      "--json",
+    ],
+    env,
+    cwd,
+  );
 
-  assert.equal(result.exitCode, 0);
-  assert.match(result.stdout, /crm_lookup_contact/);
-  assert.match(result.stdout, /crm_send_message/);
-  assert.doesNotMatch(result.stdout, /access_token|refresh_token|Bearer|secret|password|cookie/i);
+  assert.equal(tools.exitCode, 0);
+  assert.match(tools.stdout, /crm_lookup_contact/);
+  assert.match(tools.stdout, /crm_send_message/);
+  assert.equal(call.exitCode, 0);
+  assert.match(call.stdout, /"status": "success"/);
+  assert.doesNotMatch(
+    `${tools.stdout}\n${call.stdout}`,
+    /access_token|refresh_token|Bearer|secret|password|cookie/i,
+  );
 });
 
 test("runCli returns structured errors without throwing", async () => {
@@ -123,17 +145,32 @@ function sha256(content: string): `sha256:${string}` {
 test("built CLI entrypoint runs when repo path contains spaces", async () => {
   await Promise.all([
     rm(join(CLI_ROOT, "dist"), { recursive: true, force: true }),
-    rm(join(REPO_ROOT, "packages", "cli-core", "dist"), { recursive: true, force: true }),
-    rm(join(REPO_ROOT, "packages", "mcp-runtime", "dist"), { recursive: true, force: true }),
-    rm(join(REPO_ROOT, "packages", "patches", "dist"), { recursive: true, force: true }),
+    rm(join(REPO_ROOT, "packages", "cli-core", "dist"), {
+      recursive: true,
+      force: true,
+    }),
+    rm(join(REPO_ROOT, "packages", "mcp-runtime", "dist"), {
+      recursive: true,
+      force: true,
+    }),
+    rm(join(REPO_ROOT, "packages", "mcp-server", "dist"), {
+      recursive: true,
+      force: true,
+    }),
+    rm(join(REPO_ROOT, "packages", "patches", "dist"), {
+      recursive: true,
+      force: true,
+    }),
   ]);
-  await execFileAsync("pnpm", ["--filter", "@khanect/mcp-runtime", "build"], { cwd: REPO_ROOT });
-  await execFileAsync("pnpm", ["--filter", "@khanect/patches", "build"], { cwd: REPO_ROOT });
-  await execFileAsync("pnpm", ["--filter", "@khanect/cli-core", "build"], { cwd: REPO_ROOT });
-  await execFileAsync("pnpm", ["--dir", CLI_ROOT, "build"], { cwd: REPO_ROOT });
+  await execFileAsync("pnpm", ["--filter", "@khanect/cli-core", "build"], {
+    cwd: REPO_ROOT,
+  });
+  await execFileAsync("pnpm", ["--dir", CLI_ROOT, "build"], {
+    cwd: REPO_ROOT,
+  });
   const { stdout } = await execFileAsync(process.execPath, ["dist/index.js", "version"], {
     cwd: CLI_ROOT,
   });
 
   assert.match(stdout, /Khanect CLI 0.1.0-beta/);
-});
+}, 15_000);

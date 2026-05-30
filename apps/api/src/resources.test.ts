@@ -97,8 +97,13 @@ test("resource API archives websites, normalizes bare domains, and persists dev 
   const websiteStoragePath = join(dir, "apps-api", "websites.json");
 
   try {
-    const api = createKhanectResourceApi({ now: () => now, websiteStoragePath });
-    const project = await request(api, "POST", "/projects", { name: "Dev Data" });
+    const api = createKhanectResourceApi({
+      now: () => now,
+      websiteStoragePath,
+    });
+    const project = await request(api, "POST", "/projects", {
+      name: "Dev Data",
+    });
     const website = await request(api, "POST", "/websites", {
       project_id: data<{ id: string }>(project).id,
       name: "Bare Domain",
@@ -147,7 +152,10 @@ test("resource API archives websites, normalizes bare domains, and persists dev 
     );
     assert.equal(archivedGet.status, 200);
 
-    const reloadedApi = createKhanectResourceApi({ now: () => now, websiteStoragePath });
+    const reloadedApi = createKhanectResourceApi({
+      now: () => now,
+      websiteStoragePath,
+    });
     const reloaded = await request(reloadedApi, "GET", "/websites", undefined, auth, {
       include_archived: "true",
     });
@@ -176,7 +184,10 @@ test("resource API archives websites, normalizes bare domains, and persists dev 
     );
     assert.equal(bobWebsite.status, 201);
 
-    const preservedApi = createKhanectResourceApi({ now: () => now, websiteStoragePath });
+    const preservedApi = createKhanectResourceApi({
+      now: () => now,
+      websiteStoragePath,
+    });
     const aliceStillThere = await request(preservedApi, "GET", "/websites", undefined, auth, {
       include_archived: "true",
     });
@@ -252,7 +263,9 @@ test("resource API enforces tenant isolation and parent-child authorization", as
     "VALIDATION_FAILED",
   );
 
-  const otherProject = await request(api, "POST", "/projects", { name: "Other" });
+  const otherProject = await request(api, "POST", "/projects", {
+    name: "Other",
+  });
   const defaultWebsiteMismatch = await request(
     api,
     "PATCH",
@@ -272,7 +285,9 @@ test("resource API paginates lists with cursor", async () => {
   await request(api, "POST", "/projects", { name: "Two" });
   await request(api, "POST", "/projects", { name: "Three" });
 
-  const first = await request(api, "GET", "/projects", undefined, auth, { limit: "2" });
+  const first = await request(api, "GET", "/projects", undefined, auth, {
+    limit: "2",
+  });
   assert.equal(first.status, 200);
   assert.equal((first.body as { data: unknown[] }).data.length, 2);
   assert.equal(
@@ -341,7 +356,9 @@ test("resource API fingerprints repositories and archives workflows", async () =
 
 test("resource API creates scans, exposes status, events, and reruns", async () => {
   const api = createKhanectResourceApi({ now: () => now });
-  const project = await request(api, "POST", "/projects", { name: "Scan Demo" });
+  const project = await request(api, "POST", "/projects", {
+    name: "Scan Demo",
+  });
   const website = await request(api, "POST", "/websites", {
     project_id: data<{ id: string }>(project).id,
     name: "Site",
@@ -398,7 +415,9 @@ test("resource API creates scans, exposes status, events, and reruns", async () 
 
 test("scan lifecycle endpoints preserve tenant boundaries and validation", async () => {
   const api = createKhanectResourceApi({ now: () => now });
-  const project = await request(api, "POST", "/projects", { name: "Tenant Scan" });
+  const project = await request(api, "POST", "/projects", {
+    name: "Tenant Scan",
+  });
   const website = await request(api, "POST", "/websites", {
     project_id: data<{ id: string }>(project).id,
     name: "Site",
@@ -438,8 +457,13 @@ test("scan lifecycle endpoints preserve tenant boundaries and validation", async
 
 test("artifact endpoints list, preview, download, export OpenAPI, and enforce tenant boundaries", async () => {
   const registry = createArtifactRegistry();
-  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
-  const project = await request(api, "POST", "/projects", { name: "Artifact Demo" });
+  const api = createKhanectResourceApi({
+    now: () => now,
+    artifactRegistry: registry,
+  });
+  const project = await request(api, "POST", "/projects", {
+    name: "Artifact Demo",
+  });
   const website = await request(api, "POST", "/websites", {
     project_id: data<{ id: string }>(project).id,
     name: "Site",
@@ -468,7 +492,13 @@ test("artifact endpoints list, preview, download, export OpenAPI, and enforce te
     startUrl: "https://artifact.test/contact",
     generatedAt: now.toISOString(),
     repoAnalysis: {
-      apiHandlers: [{ path: "src/routes/contact.ts", route: "/api/contact", method: "POST" }],
+      apiHandlers: [
+        {
+          path: "src/routes/contact.ts",
+          route: "/api/contact",
+          method: "POST",
+        },
+      ],
     },
   });
   const artifact = registry.createArtifact({
@@ -509,7 +539,10 @@ test("artifact endpoints list, preview, download, export OpenAPI, and enforce te
 
 test("local-only mock worker dev endpoint generates scan artifacts and report evidence", async () => {
   const disabledApi = createKhanectResourceApi({ now: () => now });
-  const api = createKhanectResourceApi({ now: () => now, enableLocalMockWorkerEndpoint: true });
+  const api = createKhanectResourceApi({
+    now: () => now,
+    enableLocalMockWorkerEndpoint: true,
+  });
   const localHeaders = { ...auth, host: "127.0.0.1:5173" };
   const project = await request(api, "POST", "/projects", { name: "Acme CRM" });
   const website = await request(api, "POST", "/websites", {
@@ -618,8 +651,13 @@ test("local-only mock worker dev endpoint generates scan artifacts and report ev
 
 test("scan readiness and report endpoints score same-tenant artifact evidence only", async () => {
   const registry = createArtifactRegistry();
-  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
-  const project = await request(api, "POST", "/projects", { name: "Report Demo" });
+  const api = createKhanectResourceApi({
+    now: () => now,
+    artifactRegistry: registry,
+  });
+  const project = await request(api, "POST", "/projects", {
+    name: "Report Demo",
+  });
   const website = await request(api, "POST", "/websites", {
     project_id: data<{ id: string }>(project).id,
     name: "Site",
@@ -670,7 +708,10 @@ test("scan readiness and report endpoints score same-tenant artifact evidence on
   const report = await request(api, "GET", `/scans/${ids.scanId}/report`);
   assert.equal(report.status, 200);
   assert.equal(
-    data<{ kind: string; evidence: { artifact_counts: { openapi_spec: number } } }>(report).kind,
+    data<{
+      kind: string;
+      evidence: { artifact_counts: { openapi_spec: number } };
+    }>(report).kind,
     "khanect.readiness_report",
   );
   assert.equal(data<{ confidence: string }>(report).confidence, "low");
@@ -680,7 +721,7 @@ test("scan readiness and report endpoints score same-tenant artifact evidence on
   );
   assert.ok(
     data<{ generated_commands: string[] }>(report).generated_commands.some((command) =>
-      command.includes("khanect mcp run"),
+      command.includes("khanect mcp call"),
     ),
   );
   assert.equal(
@@ -695,7 +736,10 @@ test("scan readiness and report endpoints score same-tenant artifact evidence on
 
 test("hosted MCP mock endpoints publish, pause, usage, and billing with deterministic gates", async () => {
   const registry = createArtifactRegistry();
-  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
+  const api = createKhanectResourceApi({
+    now: () => now,
+    artifactRegistry: registry,
+  });
   const project = await request(api, "POST", "/projects", {
     name: "Hosted Demo",
     metadata: { billing_plan: "pro" },
@@ -824,8 +868,10 @@ test("hosted MCP mock endpoints publish, pause, usage, and billing with determin
     project_id: data<{ id: string }>(project).id,
   });
   assert.equal(
-    data<{ hosted_publish_entitled: boolean; latest_invoice: { status: string } }>(billing)
-      .hosted_publish_entitled,
+    data<{
+      hosted_publish_entitled: boolean;
+      latest_invoice: { status: string };
+    }>(billing).hosted_publish_entitled,
     true,
   );
   assert.equal(
@@ -845,7 +891,10 @@ test("hosted MCP mock endpoints publish, pause, usage, and billing with determin
 
 test("hosted MCP mocks block unready publish and enforce tenant isolation", async () => {
   const registry = createArtifactRegistry();
-  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
+  const api = createKhanectResourceApi({
+    now: () => now,
+    artifactRegistry: registry,
+  });
   const project = await request(api, "POST", "/projects", {
     name: "Blocked Hosted",
     metadata: { billing_plan: "free_developer" },
@@ -909,7 +958,10 @@ test("hosted MCP mocks block unready publish and enforce tenant isolation", asyn
 test("analytics and audit endpoints aggregate activation signals and preserve tenant-safe redaction", async () => {
   apiAuditSink.clear();
   const registry = createArtifactRegistry();
-  const api = createKhanectResourceApi({ now: () => now, artifactRegistry: registry });
+  const api = createKhanectResourceApi({
+    now: () => now,
+    artifactRegistry: registry,
+  });
   const project = await request(api, "POST", "/projects", {
     name: "Analytics Demo",
     metadata: { billing_plan: "pro" },
@@ -933,7 +985,9 @@ test("analytics and audit endpoints aggregate activation signals and preserve te
   const workflowId = data<{ id: string }>(workflow).id;
   const scan = await request(api, "POST", `/workflows/${workflowId}/scans`, {});
   const scanId = data<{ id: string }>(scan).id;
-  await request(api, "PATCH", `/workflows/${workflowId}`, { readiness: "ready_local" });
+  await request(api, "PATCH", `/workflows/${workflowId}`, {
+    readiness: "ready_local",
+  });
   const artifact = registry.createArtifact({
     projectId: projectId as never,
     websiteId: websiteId as never,
@@ -996,7 +1050,11 @@ test("analytics and audit endpoints aggregate activation signals and preserve te
   assert.equal(audit.status, 200);
   const event = (
     audit.body as {
-      data: Array<{ action: string; metadata: Record<string, unknown>; request_id: string }>;
+      data: Array<{
+        action: string;
+        metadata: Record<string, unknown>;
+        request_id: string;
+      }>;
     }
   ).data[0];
   assert.equal(event?.action, "support.trace_viewed");

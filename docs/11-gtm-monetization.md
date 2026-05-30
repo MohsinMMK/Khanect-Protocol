@@ -58,7 +58,7 @@ Best beta categories:
 2. **Describe workflow:** provide goal, safe inputs, forbidden actions, auth hints, entities, and success signals.
 3. **Generate artifacts:** produce workflow-level OpenAPI, MCP bundle, Generative UI metadata, patch package, and report.
 4. **Verify readiness:** see evidence, confidence, blockers, validation status, and next action.
-5. **Run locally:** preview/apply patch and run `khanect mcp run` before paying for hosted runtime.
+5. **Run locally:** preview/apply patch and invoke a local tool with `khanect mcp call` before paying for hosted runtime.
 6. **Publish hosted MCP:** expose qualified workflow through scoped hosted endpoint with metering, audit, rollback, and billing.
 7. **Measure adoption:** track agent calls, success/failure, outcomes, readiness distribution, and expansion opportunities.
 

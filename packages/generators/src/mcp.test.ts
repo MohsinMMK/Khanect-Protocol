@@ -19,7 +19,11 @@ const openApi: OpenApiDocument = {
                 type: "object",
                 required: ["email"],
                 properties: {
-                  email: { type: "string", format: "email", description: "Contact email." },
+                  email: {
+                    type: "string",
+                    format: "email",
+                    description: "Contact email.",
+                  },
                 },
               },
             },
@@ -45,13 +49,19 @@ const openApi: OpenApiDocument = {
             "application/json": {
               schema: {
                 type: "object",
-                properties: { body: { type: "string", description: "Message body." } },
+                properties: {
+                  body: { type: "string", description: "Message body." },
+                },
                 required: ["body"],
               },
             },
           },
         },
-        "x-khanect": { workflow_id: "wf_demo", scan_id: "scan_demo", readiness: "ready_hosted" },
+        "x-khanect": {
+          workflow_id: "wf_demo",
+          scan_id: "scan_demo",
+          readiness: "ready_hosted",
+        },
       },
     },
     "/contacts/{id}": {
@@ -60,11 +70,19 @@ const openApi: OpenApiDocument = {
         summary: "Delete contact",
         description: "Deletes a contact.",
         security: [{ targetAuth: ["contacts.delete"] }],
-        "x-khanect": { workflow_id: "wf_demo", scan_id: "scan_demo", readiness: "ready_local" },
+        "x-khanect": {
+          workflow_id: "wf_demo",
+          scan_id: "scan_demo",
+          readiness: "ready_local",
+        },
       },
     },
   },
-  "x-khanect": { workflow_id: "wf_demo", scan_id: "scan_demo", readiness: "ready_hosted" },
+  "x-khanect": {
+    workflow_id: "wf_demo",
+    scan_id: "scan_demo",
+    readiness: "ready_hosted",
+  },
 };
 
 test("MCP generator emits valid bundle with stable snake_case tool names and lineage", () => {
@@ -78,6 +96,10 @@ test("MCP generator emits valid bundle with stable snake_case tool names and lin
 
   assert.deepEqual(names, ["crm_create_contact", "crm_send_message", "crm_delete_contact"]);
   assert.equal(bundle.manifest.tool_count, 3);
+  assert.equal(
+    bundle.local_manifest.command,
+    "khanect mcp call <tool_name> --bundle <mcp-bundle.json> --input '{}'",
+  );
   assert.equal(bundle.x_khanect.openapi_artifact_id, "art_openapi_demo");
   assert.equal(bundle.x_khanect.mcp_artifact_id, "art_mcp_demo");
   assert.equal(bundle.hosted_manifest.requires_artifact_pin, true);
