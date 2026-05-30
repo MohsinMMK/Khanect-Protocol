@@ -208,7 +208,7 @@ export interface ScansViewModel {
 }
 
 export interface OnboardingStep {
-  id: "connect_website" | "link_repo" | "create_workflow" | "review_report";
+  id: "connect_website" | "describe_workflow" | "generate_outputs" | "review_evidence";
   title: string;
   description: string;
   status: "complete" | "current" | "upcoming" | "blocked";
@@ -442,7 +442,7 @@ export const mockWebsites: readonly WebsiteSummary[] = [
     latestScanStatus: "completed",
     repoLinked: true,
     authConfigured: true,
-    nextAction: "Create workflow scan for lead handoff",
+    nextAction: "Try sample lead handoff workflow",
   },
   {
     id: "site_billing_demo",
@@ -485,12 +485,13 @@ export function createShellRoutes(activeRoute: ShellRouteId): readonly ShellRout
       label: "Dashboard",
       href: "/",
       icon: "layout-dashboard",
-      description: "Overview and next action",
-      responsibility: "Orient the workspace, show blockers, and point to the next safe action.",
+      description: "What Khanect does and what to do next",
+      responsibility: "Show the simple path from website to safe automation output.",
       emptyState: {
-        title: "No workflow scans yet",
-        description: "Connect a website, link source context, then create one safe workflow scan.",
-        primaryActionLabel: "Create workflow scan",
+        title: "Start by connecting a website",
+        description:
+          "Khanect needs one target app before it can check workflows or generate outputs.",
+        primaryActionLabel: "Connect website",
       },
     },
     {
@@ -498,11 +499,11 @@ export function createShellRoutes(activeRoute: ShellRouteId): readonly ShellRout
       label: "Websites",
       href: "/websites",
       icon: "globe",
-      description: "Connected SaaS targets",
-      responsibility: "Manage target SaaS websites, repository context, and setup readiness.",
+      description: "Target apps you want to automate",
+      responsibility: "Add website or app URL Khanect should learn about before workflow checks.",
       emptyState: {
-        title: "No websites connected",
-        description: "Add a mock-safe SaaS target before workflow intake or scans appear.",
+        title: "Add website you want to automate",
+        description: "Start here. A website is the app or page where the user task happens.",
         primaryActionLabel: "Connect website",
       },
     },
@@ -511,39 +512,41 @@ export function createShellRoutes(activeRoute: ShellRouteId): readonly ShellRout
       label: "Workflows",
       href: "/workflows",
       icon: "workflow",
-      description: "Workflow intake and definitions",
-      responsibility: "Define one business workflow with safe inputs and forbidden actions.",
+      description: "User tasks you want Khanect to understand",
+      responsibility: "Describe repeatable browser work in plain language with safety limits.",
       emptyState: {
-        title: "No workflow definitions",
-        description: "Use the guided intake to describe one high-value workflow before scanning.",
-        primaryActionLabel: "Start guided intake",
+        title: "Describe one user task",
+        description:
+          "A workflow is a task someone wants automated, like creating a lead or checking an invoice.",
+        primaryActionLabel: "Describe workflow",
       },
     },
     {
       id: "scans",
-      label: "Scans",
+      label: "Checks",
       href: "/scans",
       icon: "activity",
-      description: "Scan progress, history, and reports",
-      responsibility: "Track scan execution, progress, recovery, and readiness report entry.",
+      description: "Safety and readiness checks",
+      responsibility: "Review whether a workflow is safe and complete enough to generate outputs.",
       emptyState: {
-        title: "No scan runs yet",
-        description: `Create a workflow scan to unlock the nested ${READINESS_REPORT_ROUTE_PATTERN} report path.`,
-        primaryActionLabel: "Create workflow scan",
+        title: "No checks run yet",
+        description:
+          "Checks look for missing setup, unsafe actions, and evidence before outputs are generated.",
+        primaryActionLabel: "Run checks",
       },
     },
     {
       id: "artifacts",
-      label: "Artifacts",
+      label: "Outputs",
       href: "/artifacts",
       icon: "package",
-      description: "OpenAPI, MCP, patches, reports",
-      responsibility: "Inspect generated metadata, local MCP guidance, and gated artifact actions.",
+      description: "Generated reports and MCP-ready files",
+      responsibility: "Review reports, OpenAPI, MCP guidance, and files created after checks pass.",
       emptyState: {
-        title: "No artifacts generated",
+        title: "No outputs generated",
         description:
-          "Artifacts appear after a workflow scan finishes; downloads and patch actions stay gated.",
-        primaryActionLabel: "Review scans",
+          "Outputs appear after checks pass. They can include reports, MCP guidance, OpenAPI, or patch metadata.",
+        primaryActionLabel: "Review checks",
       },
     },
     {
@@ -551,13 +554,13 @@ export function createShellRoutes(activeRoute: ShellRouteId): readonly ShellRout
       label: "Analytics",
       href: "/analytics",
       icon: "chart-line",
-      description: "Activation, readiness, hosted usage, and support signals",
-      responsibility: "Explain beta activation and usage signals only after data exists.",
+      description: "Product usage signals",
+      responsibility: "Show activation and usage trends after real activity exists.",
       emptyState: {
         title: "No analytics yet",
         description:
-          "Readiness and usage signals appear after scans, reports, or hosted mock events.",
-        primaryActionLabel: "Review readiness path",
+          "Readiness and usage signals appear after checks, reports, or hosted mock events.",
+        primaryActionLabel: "Review checks",
       },
     },
     {
@@ -565,14 +568,13 @@ export function createShellRoutes(activeRoute: ShellRouteId): readonly ShellRout
       label: "Audit",
       href: "/audit",
       icon: "shield-check",
-      description: "Redacted request ID and control-plane audit trail",
-      responsibility:
-        "Show redacted traceability for scans, artifacts, settings, and gated actions.",
+      description: "Redacted activity history",
+      responsibility: "Show safe traceability for checks, outputs, settings, and gated actions.",
       emptyState: {
         title: "No audit events yet",
         description:
-          "Redacted events appear after scans or gated workspace actions run in preview.",
-        primaryActionLabel: "Open scans",
+          "Redacted events appear after checks or gated workspace actions run in preview.",
+        primaryActionLabel: "Open checks",
       },
     },
     {
@@ -580,9 +582,8 @@ export function createShellRoutes(activeRoute: ShellRouteId): readonly ShellRout
       label: "Settings",
       href: "/settings",
       icon: "settings",
-      description: "Workspace, local setup, and gated MCP settings",
-      responsibility:
-        "Manage workspace setup, local CLI guidance, billing signals, and hosted MCP gates.",
+      description: "Workspace setup and limits",
+      responsibility: "Manage local setup, billing placeholders, and hosted MCP gates.",
       emptyState: {
         title: "Workspace settings ready",
         description:
@@ -628,8 +629,9 @@ export function createDashboardViewModel(
   const blockerCount = blockedItems + setupBlockedWebsites;
 
   return {
-    title: "Agent-readiness dashboard",
-    subtitle: "Connect one workflow, generate safe artifacts, and move toward local MCP readiness.",
+    title: "Turn website workflows into safe MCP-ready automation",
+    subtitle:
+      "Connect a website, describe a task, then generate checked outputs your tools can use.",
     metrics: [
       {
         label: "Connected websites",
@@ -673,9 +675,9 @@ export function createDashboardViewModel(
         actions: [
           createAction("View website", "outline", `/websites/${website.id}`),
           createAction(
-            "Start guided intake",
+            "Describe workflow",
             "primary",
-            "/workflows",
+            "/workflows/new",
             website.status !== "scan_ready",
           ),
         ],
@@ -721,12 +723,12 @@ export function createWebsiteVisibleStates(
       dataNeeded,
       nextAction: createAction(
         isScanReady
-          ? "Start guided intake"
+          ? "Describe workflow"
           : website.repoLinked
             ? "Add auth/setup"
             : "Link repository",
         isScanReady ? "primary" : "outline",
-        isScanReady ? "/workflows" : "/settings/setup",
+        isScanReady ? "/workflows/new" : "/settings/setup",
         false,
       ),
     };
@@ -735,10 +737,10 @@ export function createWebsiteVisibleStates(
 
 export function createWebsitesEmptyState(): EmptyStateViewModel {
   return createEmptyState({
-    title: "No websites connected",
+    title: "Add website you want to automate",
     description:
-      "Add one mock-safe SaaS target, then provide repo context and auth/setup metadata before workflow scans appear.",
-    primaryAction: createAction("Connect website", "primary", "/websites/new"),
+      "Start here. Add the app or page where the task happens; checks and outputs come later.",
+    primaryAction: createAction("Connect website", "primary", "/websites"),
     secondaryAction: createAction("Review setup guide", "link", "/settings/setup"),
     iconLabel: "Website setup empty state",
   });
@@ -769,10 +771,10 @@ function createDashboardNextBestAction(
 
   if (workflows.length === 0) {
     return createEmptyState({
-      title: "Create first workflow scan",
+      title: "Describe first workflow",
       description:
-        "A website is scan-ready. Define one high-value SaaS workflow with safe inputs and forbidden actions.",
-      primaryAction: createAction("Create workflow scan", "primary", "/workflows/new"),
+        "A website is ready. Describe one user task with safe inputs and forbidden actions.",
+      primaryAction: createAction("Describe workflow", "primary", "/workflows/new"),
       secondaryAction: createAction("Review websites", "link", "/websites"),
       iconLabel: "Workflow onboarding",
     });
@@ -873,7 +875,7 @@ export function createWorkflowIntakeWizard(
       validationMessage,
     };
   };
-  const missingRequiredFields: readonly WorkflowIntakeField[] = ["forbidden_actions"];
+  const missingRequiredFields: readonly WorkflowIntakeField[] = [];
   const draftValues: Readonly<Partial<Record<WorkflowIntakeField, string>>> = {
     name: "Lead handoff to CRM",
     goal: "Create a safe CRM handoff draft for a qualified lead without contacting the customer.",
@@ -884,15 +886,16 @@ export function createWorkflowIntakeWizard(
     entities: "Lead, account, owner, handoff note.",
     success_signals:
       "Draft handoff confirmation appears with a mock request ID and no message sent.",
-    forbidden_actions: "",
+    forbidden_actions:
+      "Do not send real messages, charge cards, delete records, or change production customer data.",
   };
 
   return {
-    title: "Guided workflow intake",
+    title: "Describe workflow",
     description:
-      "Define one business workflow with safe synthetic inputs before any mock scan can be prepared.",
+      "Tell Khanect the browser task a user wants done, plus the actions that must stay off-limits.",
     mockSafeNotice:
-      "This preview saves a draft only. It does not start a real scan, call external services, or collect raw credentials.",
+      "This preview saves a draft only. It does not call external services or collect raw credentials.",
     draftValues,
     steps: [
       step(
@@ -940,8 +943,8 @@ export function createWorkflowIntakeWizard(
         "Review",
         "Confirm required fields, safety constraints, and mock-scan readiness before leaving intake.",
         [],
-        "The review step summarizes the draft and blocks scan preparation while required safety fields are missing.",
-        "Prepare mock scan stays disabled until all required fields are present.",
+        "The review step summarizes the sample workflow before moving to checks.",
+        "Sample workflow is ready for checks with required safety fields present.",
       ),
     ],
     requiredFields: hints.filter((hint) => hint.required).map((hint) => hint.field),
@@ -955,10 +958,10 @@ export function createWorkflowIntakeWizard(
       ],
       missingRequiredFields,
       blockerCopy:
-        "Forbidden actions are missing, so Khanect cannot prepare even a mock scan draft yet.",
+        "Sample workflow includes required safety limits, so you can continue to local preview checks.",
       mockSafeNotice:
-        "No real scan starts from this preview. Prepare mock scan remains disabled until required safety fields are complete.",
-      nextAction: createAction("Prepare mock scan", "primary", "/workflows", true),
+        "Run checks stays in local preview data. No real browser scan, backend job, or external service starts from this demo.",
+      nextAction: createAction("Run checks", "primary", "/scans"),
     },
   };
 }
@@ -1053,11 +1056,7 @@ export function createScansViewModel(): ScansViewModel {
       percent: 100,
       retryCount: 0,
       reportHref: "/scans/scan_lead_handoff/report",
-      nextAction: createAction(
-        "Open readiness report",
-        "primary",
-        "/scans/scan_lead_handoff/report",
-      ),
+      nextAction: createAction("View outputs", "primary", "/artifacts"),
       recoveryCopy: "Completed mock scan is ready for blocker-first report review.",
       timeline: createScanStageTimeline("completed"),
       events: [
@@ -1139,7 +1138,7 @@ export function createScansViewModel(): ScansViewModel {
   ];
 
   return {
-    title: "Scans and readiness path",
+    title: "Checks and readiness path",
     description:
       "Track safe scan history, stage progress, redacted events, and report entry without starting real scans.",
     supportedStatuses: [
@@ -1155,11 +1154,11 @@ export function createScansViewModel(): ScansViewModel {
     ],
     scanStates: scans,
     emptyState: createEmptyState({
-      title: "No scan runs yet",
+      title: "No checks run yet",
       description:
-        "Complete workflow intake with safe inputs and forbidden actions before preparing a mock scan.",
-      primaryAction: createAction("Start guided intake", "primary", "/workflows"),
-      iconLabel: "No scan runs",
+        "Describe one workflow first. Checks review setup, safety, and evidence before outputs appear.",
+      primaryAction: createAction("Describe workflow", "primary", "/workflows/new"),
+      iconLabel: "No checks run",
     }),
   };
 }
@@ -1169,30 +1168,30 @@ export function createOnboardingSteps(): readonly OnboardingStep[] {
     {
       id: "connect_website",
       title: "Connect website",
-      description: "Add target URL and ownership context using mock-safe local data.",
+      description: "Add the app or page where work happens.",
       status: "complete",
       action: createAction("Review websites", "outline", "/websites"),
     },
     {
-      id: "link_repo",
-      title: "Link repository",
-      description: "Use CLI metadata or manual repo fingerprint before scan work starts.",
+      id: "describe_workflow",
+      title: "Describe workflow",
+      description: "Tell Khanect what user task should happen and what is off-limits.",
       status: "current",
-      action: createAction("View link instructions", "primary", "/settings/setup"),
+      action: createAction("Describe workflow", "primary", "/workflows/new"),
     },
     {
-      id: "create_workflow",
-      title: "Create workflow scan",
-      description: "Describe one product workflow and run safe analysis stages.",
+      id: "generate_outputs",
+      title: "Generate outputs",
+      description: "Run checks, then review reports and MCP-ready files.",
       status: "upcoming",
-      action: createAction("Create workflow scan", "secondary", "/workflows/new", true),
+      action: createAction("View outputs", "secondary", "/artifacts"),
     },
     {
-      id: "review_report",
-      title: "Review readiness report",
-      description: "Inspect blockers, next actions, evidence, and then generated artifacts.",
+      id: "review_evidence",
+      title: "Review safety evidence",
+      description: "Inspect blockers, next actions, and evidence before anything is published.",
       status: "upcoming",
-      action: createAction("Open readiness report", "secondary", "/scans/scan_demo/report", true),
+      action: createAction("Open readiness report", "secondary", "/scans/scan_lead_handoff/report"),
     },
   ];
 }
@@ -1250,7 +1249,10 @@ export function createArtifactPreviewViewModel(input: {
         value !== "" &&
         value !== undefined,
     )
-    .map(([key, value]) => ({ label: key.replaceAll("_", " "), value: String(value) }));
+    .map(([key, value]) => ({
+      label: key.replaceAll("_", " "),
+      value: String(value),
+    }));
   const viewModel: ArtifactPreviewViewModel = {
     artifactId: input.artifact_id,
     type: input.type,
@@ -1416,7 +1418,7 @@ export function createHostedMcpGatesViewModel(): HostedMcpGatesViewModel {
 
 export function createArtifactsViewModel(): ArtifactsViewModel {
   return {
-    title: "Artifacts, local MCP, and hosted gates",
+    title: "Outputs, local MCP, and hosted gates",
     description:
       "Inspect metadata-only artifact previews, copy local MCP guidance, and review hosted gates before any publish path exists.",
     metadataOnlyNotice:
@@ -1442,7 +1444,11 @@ export function createArtifactsViewModel(): ArtifactsViewModel {
         type: "generative_ui_examples",
         version: "v1",
         readiness: "partial",
-        summary: { component_count: 3, kind: "generative_ui_examples", blocker_count: 1 },
+        summary: {
+          component_count: 3,
+          kind: "generative_ui_examples",
+          blocker_count: 1,
+        },
       }),
     ],
     localMcp: createLocalMcpGuidanceViewModel(),
@@ -1491,7 +1497,12 @@ export function createHostedMcpServerViewModel(input: {
 export function createBillingUsageDashboardViewModel(input: {
   subscription: BillingSubscriptionMock;
   servers?: readonly Parameters<typeof createHostedMcpServerViewModel>[0][];
-  usage_events?: readonly { id: string; tool_name: string; outcome: string; billable: boolean }[];
+  usage_events?: readonly {
+    id: string;
+    tool_name: string;
+    outcome: string;
+    billable: boolean;
+  }[];
 }): BillingUsageDashboardViewModel {
   const usage: UsageSummary = input.subscription.usage;
   const usageLabel = "Hosted usage placeholder · no billable amount calculated";
@@ -1858,7 +1869,7 @@ export function createSettingsDashboardViewModel(): SettingsDashboardViewModel {
         label: "Route contract",
         value: "8 approved top-level routes",
         description:
-          "Dashboard, Websites, Workflows, Scans, Artifacts, Analytics, Audit, Settings remain the only top-level routes.",
+          "Dashboard, Websites, Workflows, Checks, Outputs, Analytics, Audit, Settings remain the only top-level routes.",
         badge: createBadge("stable", "ready_local", "Route contract stable"),
       },
     ],
@@ -2060,7 +2071,7 @@ export function createWebShell(activeRoute: ShellRouteId = "dashboard"): WebShel
     header: {
       workspaceName: "Khanect Demo Workspace",
       environmentLabel: "Mock local preview",
-      primaryAction: dashboard.nextBestAction.primaryAction,
+      primaryAction: createAction("Try sample workflow", "primary", "/workflows/new"),
     },
     dashboard,
     workflowIntake: createWorkflowIntakeWizard(),
@@ -2069,7 +2080,7 @@ export function createWebShell(activeRoute: ShellRouteId = "dashboard"): WebShel
     artifacts: createArtifactsViewModel(),
     admin: createAdminSurfacesViewModel(),
     onboarding: {
-      title: "Onboarding path to first local MCP workflow",
+      title: "How Khanect works",
       steps: createOnboardingSteps(),
       demoContracts: createDemoApiContracts(),
     },

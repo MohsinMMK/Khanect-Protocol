@@ -871,14 +871,17 @@ Create project request:
 
 ### 12.2 Websites
 
-| Method  | Path                              | Purpose                                                                                     |
-| ------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
-| `GET`   | `/websites`                       | List websites.                                                                              |
-| `POST`  | `/websites`                       | Connect website.                                                                            |
-| `GET`   | `/websites/{website_id}`          | Website detail.                                                                             |
-| `PATCH` | `/websites/{website_id}`          | Update website.                                                                             |
-| `GET`   | `/websites/{website_id}/status`   | Website readiness/status summary.                                                           |
-| `POST`  | `/websites/{website_id}/validate` | Reachability validation (deferred in TP-008 mock; no real network reachability checks yet). |
+| Method   | Path                              | Purpose                                                                                     |
+| -------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
+| `GET`    | `/websites`                       | List websites; archived rows are hidden unless `include_archived=true`.                     |
+| `POST`   | `/websites`                       | Connect website. Bare domains normalize to `https://`.                                      |
+| `GET`    | `/websites/{website_id}`          | Website detail; archived rows are hidden unless `include_archived=true`.                    |
+| `PATCH`  | `/websites/{website_id}`          | Update website. Bare domains normalize to `https://`.                                       |
+| `DELETE` | `/websites/{website_id}`          | Soft archive website by setting `deleted_at`; JSON dev storage keeps the archived record.   |
+| `GET`    | `/websites/{website_id}/status`   | Website readiness/status summary.                                                           |
+| `POST`   | `/websites/{website_id}/validate` | Reachability validation (deferred in TP-008 mock; no real network reachability checks yet). |
+
+Websites are implemented as the first real Control API resource slice in `apps/api`. Dev persistence uses JSON file storage under `apps/api/dev-data/websites.json` when configured for local development/tests. Browser code must not import this Node-backed API/storage module directly; the web app uses a browser-safe memory adapter with the same CRUD/archive semantics until HTTP serving is approved.
 
 #### `POST /websites`
 
@@ -887,8 +890,13 @@ Request:
 ```json
 {
   "project_id": "proj_123",
-  "url": "https://app.example-crm.com",
-  "name": "Example CRM"
+  "url": "app.example-crm.com",
+  "name": "Example CRM",
+  "status": "connected",
+  "auth_required": true,
+  "repo_linked": false,
+  "readiness": "partial",
+  "metadata": { "source": "dev" }
 }
 ```
 
@@ -899,10 +907,14 @@ Response:
   "data": {
     "id": "web_123",
     "project_id": "proj_123",
-    "url": "https://app.example-crm.com",
+    "url": "https://app.example-crm.com/",
+    "normalized_host": "app.example-crm.com",
     "name": "Example CRM",
-    "status": "needs_setup",
-    "repo_linked": false
+    "status": "connected",
+    "auth_required": true,
+    "repo_linked": false,
+    "readiness": "partial",
+    "deleted_at": null
   },
   "next_action": "khanect project link --website web_123",
   "request_id": "req_123"
@@ -1688,3 +1700,19 @@ API/auth/OpenAPI implementation is beta-ready when:
 10. What rate limits apply to Free/Pro/Growth plans?
 11. Which audit events are visible to users in beta dashboard?
 12. Should Control API expose command-schema metadata for agent-native CLI use?
+
+## Mock-To-Actual Control API Skeleton
+
+The contract-first skeleton for the dashboard-to-backend migration now lives at:
+
+- `docs/openapi/khanect-control-api.yaml`
+
+This OpenAPI file defines the first-pass Khanect Control API resources for auth session, workspace shell context, websites, workflows, scans, readiness reports, artifacts, analytics, audit events, and settings. The current Vite web app does not call these endpoints yet. It uses TanStack Query fetch-wrapper adapters backed by typed fixtures, so the UI can migrate endpoint-by-endpoint without external network calls.
+
+Implementation guardrails for this phase:
+
+- keep generated customer OpenAPI separate from the Khanect Control API;
+- keep mock auth auto logged in until real auth/session endpoints exist;
+- add route guards only after backend session semantics are approved;
+- preserve redaction, no-secret, and mock-safe claims in fixtures and tests;
+- treat `docs/openapi/khanect-control-api.yaml` as the source reference for future REST client generation.

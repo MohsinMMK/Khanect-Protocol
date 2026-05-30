@@ -690,3 +690,15 @@ Before converting an epic into Taskplane packets, confirm:
 - Tests or manual verification gates are named.
 - Task does not claim implementation already exists.
 - Deferred decisions are captured as blockers/open questions rather than hidden assumptions.
+
+### E01A — Mock-To-Actual Frontend Foundation
+
+**Status:** Planned foundation in code; backend remains unimplemented.
+
+**Source docs:** `docs/05-api-auth-openapi.md`, `docs/openapi/khanect-control-api.yaml`, `docs/08-data-model.md`.
+
+**Outputs:** TanStack Router code route tree, TanStack Query provider, auto logged-in mock auth provider, typed fixtures wrapping `createPreviewShell`, and fetch-wrapper adapters that do not call network.
+
+**Acceptance criteria:** Top-level dashboard tabs keep main-content breadcrumbs and page headers; detail/create/edit placeholder routes resolve through the router; sidebar navigation uses TanStack links while preserving shadcn `SidebarMenuButton` icon + span structure; `/health` and `/dev-shell.json` remain Vite-served.
+
+**Next actualization step:** Replace one fetch-wrapper adapter with a real Control API client once auth/session and workspace endpoints are available.

@@ -1,0 +1,737 @@
+openapi: 3.1.0
+info:
+  title: Khanect Control API
+  version: 0.1.0
+  summary: Mock-to-actual REST contract for Khanect Protocol control-plane UI.
+  description: >
+    Contract-first skeleton for replacing typed fixtures with backend endpoints.
+    Current web app adapters do not call these endpoints; fixtures remain local and mock-safe.
+servers:
+  - url: https://api.khanect.example.test
+    description: Future production API placeholder.
+  - url: http://localhost:8787
+    description: Future local development API placeholder.
+tags:
+  - name: Auth
+  - name: Workspaces
+  - name: Websites
+  - name: Workflows
+  - name: Scans
+  - name: Reports
+  - name: Artifacts
+  - name: Analytics
+  - name: Audit
+  - name: Settings
+security:
+  - bearerAuth: []
+paths:
+  /v1/auth/session:
+    get:
+      tags: [Auth]
+      summary: Read current authenticated control-plane session.
+      operationId: getSession
+      responses:
+        "200":
+          description: Active session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+  /v1/workspaces/{workspaceId}:
+    get:
+      tags: [Workspaces]
+      summary: Read workspace shell context.
+      operationId: getWorkspace
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      responses:
+        "200":
+          description: Workspace context.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceResponse"
+  /v1/workspaces/{workspaceId}/websites:
+    get:
+      tags: [Websites]
+      summary: List connected SaaS websites.
+      operationId: listWebsites
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/IncludeArchived"
+      responses:
+        "200":
+          description: Website list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebsiteListResponse"
+    post:
+      tags: [Websites]
+      summary: Create website connection metadata.
+      operationId: createWebsite
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebsiteCreateRequest"
+      responses:
+        "201":
+          description: Website created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebsiteResponse"
+  /v1/workspaces/{workspaceId}/websites/{websiteId}:
+    get:
+      tags: [Websites]
+      summary: Read website detail.
+      operationId: getWebsite
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/WebsiteId"
+        - $ref: "#/components/parameters/IncludeArchived"
+      responses:
+        "200":
+          description: Website detail.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebsiteResponse"
+    patch:
+      tags: [Websites]
+      summary: Update website metadata.
+      operationId: updateWebsite
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/WebsiteId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebsiteUpdateRequest"
+      responses:
+        "200":
+          description: Website updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebsiteResponse"
+    delete:
+      tags: [Websites]
+      summary: Soft archive website by setting deleted_at.
+      operationId: archiveWebsite
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/WebsiteId"
+      responses:
+        "200":
+          description: Website archived.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebsiteResponse"
+  /v1/workspaces/{workspaceId}/workflows:
+    get:
+      tags: [Workflows]
+      summary: List workflow definitions.
+      operationId: listWorkflows
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      responses:
+        "200":
+          description: Workflow list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowListResponse"
+    post:
+      tags: [Workflows]
+      summary: Create workflow definition.
+      operationId: createWorkflow
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkflowCreateRequest"
+      responses:
+        "201":
+          description: Workflow created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowResponse"
+  /v1/workspaces/{workspaceId}/workflows/{workflowId}:
+    get:
+      tags: [Workflows]
+      summary: Read workflow detail.
+      operationId: getWorkflow
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/WorkflowId"
+      responses:
+        "200":
+          description: Workflow detail.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowResponse"
+    patch:
+      tags: [Workflows]
+      summary: Update workflow definition.
+      operationId: updateWorkflow
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/WorkflowId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkflowUpdateRequest"
+      responses:
+        "200":
+          description: Workflow updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowResponse"
+  /v1/workspaces/{workspaceId}/scans:
+    get:
+      tags: [Scans]
+      summary: List scan runs.
+      operationId: listScans
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      responses:
+        "200":
+          description: Scan list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanListResponse"
+    post:
+      tags: [Scans]
+      summary: Create scan run from workflow.
+      operationId: createScan
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanCreateRequest"
+      responses:
+        "202":
+          description: Scan accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResponse"
+  /v1/workspaces/{workspaceId}/scans/{scanId}:
+    get:
+      tags: [Scans]
+      summary: Read scan run detail.
+      operationId: getScan
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/ScanId"
+      responses:
+        "200":
+          description: Scan detail.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResponse"
+  /v1/workspaces/{workspaceId}/scans/{scanId}/report:
+    get:
+      tags: [Reports]
+      summary: Read readiness report.
+      operationId: getReadinessReport
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/ScanId"
+      responses:
+        "200":
+          description: Readiness report.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessReportResponse"
+  /v1/workspaces/{workspaceId}/artifacts:
+    get:
+      tags: [Artifacts]
+      summary: List generated artifacts.
+      operationId: listArtifacts
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      responses:
+        "200":
+          description: Artifact list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactListResponse"
+  /v1/workspaces/{workspaceId}/artifacts/{artifactId}:
+    get:
+      tags: [Artifacts]
+      summary: Read artifact metadata.
+      operationId: getArtifact
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/ArtifactId"
+      responses:
+        "200":
+          description: Artifact detail.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactResponse"
+  /v1/workspaces/{workspaceId}/analytics/summary:
+    get:
+      tags: [Analytics]
+      summary: Read activation, readiness, and hosted usage summary.
+      operationId: getAnalyticsSummary
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      responses:
+        "200":
+          description: Analytics summary.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummaryResponse"
+  /v1/workspaces/{workspaceId}/audit-events:
+    get:
+      tags: [Audit]
+      summary: List redacted audit events.
+      operationId: listAuditEvents
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      responses:
+        "200":
+          description: Audit events.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditEventListResponse"
+  /v1/workspaces/{workspaceId}/settings:
+    get:
+      tags: [Settings]
+      summary: Read workspace setup and hosted MCP settings.
+      operationId: getSettings
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      responses:
+        "200":
+          description: Workspace settings.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SettingsResponse"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    WorkspaceId:
+      name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^workspace_[a-z0-9_]+$"
+    WebsiteId:
+      name: websiteId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^web_[a-z0-9_]+$"
+    WorkflowId:
+      name: workflowId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^workflow_[a-z0-9_]+$"
+    ScanId:
+      name: scanId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^scan_[a-z0-9_]+$"
+    ArtifactId:
+      name: artifactId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^artifact_[a-z0-9_]+$"
+    IncludeArchived:
+      name: include_archived
+      in: query
+      required: false
+      schema:
+        type: boolean
+        default: false
+      description: Include records with deleted_at set. Default list/get hides archived records.
+  schemas:
+    SessionResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Session"
+    Session:
+      type: object
+      required: [user, workspace]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        workspace:
+          $ref: "#/components/schemas/Workspace"
+    User:
+      type: object
+      required: [id, name, email]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+    WorkspaceResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Workspace"
+    Workspace:
+      type: object
+      required: [id, name, readiness, setupBlockers]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        readiness:
+          type: string
+          enum: [needs_setup, ready_local, ready_hosted]
+        setupBlockers:
+          type: array
+          items:
+            $ref: "#/components/schemas/SetupBlocker"
+    SetupBlocker:
+      type: object
+      required: [code, label, severity]
+      properties:
+        code: { type: string }
+        label: { type: string }
+        severity:
+          type: string
+          enum: [info, warning, danger]
+    WebsiteListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Website"
+    WebsiteResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Website"
+    Website:
+      type: object
+      required:
+        - id
+        - project_id
+        - owner_user_id
+        - name
+        - url
+        - normalized_host
+        - status
+        - auth_required
+        - repo_linked
+        - readiness
+        - readiness_summary
+        - metadata
+        - created_at
+        - updated_at
+      properties:
+        id: { type: string, pattern: "^web_" }
+        project_id: { type: string, pattern: "^proj_" }
+        owner_user_id: { type: string, pattern: "^usr_" }
+        name: { type: string, minLength: 1 }
+        url:
+          type: string
+          description: Normalized absolute URL. Bare domains are accepted on write and normalized to https.
+          format: uri
+        normalized_host: { type: string }
+        status:
+          type: string
+          enum: [needs_setup, connected, scan_ready, blocked, disabled]
+        auth_required: { type: boolean }
+        repo_linked: { type: boolean }
+        latest_scan_id:
+          type: [string, "null"]
+          pattern: "^scan_"
+        readiness:
+          type: string
+          enum: [needs_setup, blocked, partial, ready_local, ready_hosted]
+        readiness_summary:
+          type: object
+          additionalProperties: { type: number }
+        metadata:
+          type: object
+          additionalProperties: true
+        deleted_at:
+          type: [string, "null"]
+          format: date-time
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    WebsiteCreateRequest:
+      type: object
+      required: [project_id, name, url]
+      properties:
+        project_id: { type: string, pattern: "^proj_" }
+        name: { type: string, minLength: 1 }
+        url:
+          type: string
+          description: Absolute URL or bare domain. Bare domains normalize to https.
+        status:
+          type: string
+          enum: [needs_setup, connected, scan_ready, blocked, disabled]
+        auth_required: { type: boolean, default: false }
+        repo_linked: { type: boolean, default: false }
+        readiness:
+          type: string
+          enum: [needs_setup, blocked, partial, ready_local, ready_hosted]
+        readiness_summary:
+          type: object
+          additionalProperties: { type: number }
+        metadata:
+          type: object
+          additionalProperties: true
+    WebsiteUpdateRequest:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        url:
+          type: string
+          description: Absolute URL or bare domain. Bare domains normalize to https.
+        status:
+          type: string
+          enum: [needs_setup, connected, scan_ready, blocked, disabled]
+        auth_required: { type: boolean }
+        repo_linked: { type: boolean }
+        readiness:
+          type: string
+          enum: [needs_setup, blocked, partial, ready_local, ready_hosted]
+        readiness_summary:
+          type: object
+          additionalProperties: { type: number }
+        metadata:
+          type: object
+          additionalProperties: true
+    WorkflowListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Workflow"
+    WorkflowResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Workflow"
+    Workflow:
+      type: object
+      required: [id, websiteId, name, goal, status, requiredFields]
+      properties:
+        id: { type: string }
+        websiteId: { type: string }
+        name: { type: string }
+        goal: { type: string }
+        status:
+          type: string
+          enum: [draft, ready_local, blocked, archived]
+        requiredFields:
+          type: array
+          items: { type: string }
+    WorkflowCreateRequest:
+      type: object
+      required: [websiteId, name, goal, startUrl, safeInputs, forbiddenActions]
+      properties:
+        websiteId: { type: string }
+        name: { type: string }
+        goal: { type: string }
+        startUrl: { type: string, format: uri }
+        safeInputs: { type: string }
+        forbiddenActions: { type: string }
+        authHints: { type: string }
+    WorkflowUpdateRequest:
+      allOf:
+        - $ref: "#/components/schemas/WorkflowCreateRequest"
+    ScanListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Scan"
+    ScanResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Scan"
+    Scan:
+      type: object
+      required: [id, workflowId, status, stage, nextAction]
+      properties:
+        id: { type: string }
+        workflowId: { type: string }
+        status:
+          type: string
+          enum: [queued, running, blocked, completed, failed]
+        stage: { type: string }
+        nextAction:
+          $ref: "#/components/schemas/Action"
+    ScanCreateRequest:
+      type: object
+      required: [workflowId]
+      properties:
+        workflowId: { type: string }
+    ReadinessReportResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/ReadinessReport"
+    ReadinessReport:
+      type: object
+      required: [scanId, summary, blockers, evidenceRefs]
+      properties:
+        scanId: { type: string }
+        summary: { type: string }
+        blockers:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportBlocker"
+        evidenceRefs:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceRef"
+    ReportBlocker:
+      type: object
+      required: [title, description, nextAction]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        nextAction:
+          $ref: "#/components/schemas/Action"
+    EvidenceRef:
+      type: object
+      required: [id, label, redacted]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        redacted: { type: boolean }
+    ArtifactListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Artifact"
+    ArtifactResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Artifact"
+    Artifact:
+      type: object
+      required: [id, type, title, gated, nextAction]
+      properties:
+        id: { type: string }
+        type:
+          type: string
+          enum: [openapi, mcp_server, patch, report]
+        title: { type: string }
+        gated: { type: boolean }
+        nextAction:
+          $ref: "#/components/schemas/Action"
+    AnalyticsSummaryResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [activation, readiness, hostedUsage]
+          properties:
+            activation: { type: string }
+            readiness: { type: string }
+            hostedUsage: { type: string }
+    AuditEventListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEvent"
+    AuditEvent:
+      type: object
+      required: [id, requestIdLabel, actor, action, createdAt]
+      properties:
+        id: { type: string }
+        requestIdLabel: { type: string }
+        actor: { type: string }
+        action: { type: string }
+        createdAt: { type: string, format: date-time }
+    SettingsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [workspace, localSetup, hostedMcp]
+          properties:
+            workspace:
+              $ref: "#/components/schemas/Workspace"
+            localSetup:
+              type: array
+              items:
+                $ref: "#/components/schemas/SetupBlocker"
+            hostedMcp:
+              type: object
+              required: [enabled, gates]
+              properties:
+                enabled: { type: boolean }
+                gates:
+                  type: array
+                  items: { type: string }
+    Action:
+      type: object
+      required: [label]
+      properties:
+        label: { type: string }
+        href: { type: string }
+        disabled: { type: boolean }

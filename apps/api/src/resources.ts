@@ -1,3 +1,7 @@
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import {
   createMockId,
   redactJsonValue,
@@ -90,7 +94,12 @@ export interface KhanectResourceApiOptions {
   artifactRegistry?: ArtifactRegistry;
   now?: () => Date;
   enableLocalMockWorkerEndpoint?: boolean;
+  websiteStoragePath?: string;
 }
+
+export const DEFAULT_WEBSITE_DEV_STORAGE_PATH = fileURLToPath(
+  new URL("../dev-data/websites.json", import.meta.url),
+);
 
 export interface AnalyticsMetric {
   label: string;
@@ -131,6 +140,11 @@ export interface ActivationFunnelSummary {
   project_id: KhanectId<"project"> | "all";
   generated_at: string;
   stages: FunnelStageSummary[];
+}
+
+interface WebsiteDevStorageSnapshot {
+  projects: Project[];
+  websites: Website[];
 }
 
 export interface AuditEventSummary {
@@ -200,6 +214,7 @@ export class KhanectResourceApi {
   readonly artifactRegistry: ArtifactRegistry;
   readonly #now: () => Date;
   readonly #enableLocalMockWorkerEndpoint: boolean;
+  readonly #websiteStoragePath?: string;
   readonly #idempotency = new Map<string, IdempotencyEntry>();
   readonly #mcpServers = new Map<string, HostedMcpServerMock>();
   #sequence = 0;
@@ -209,6 +224,45 @@ export class KhanectResourceApi {
     this.artifactRegistry = options.artifactRegistry ?? createArtifactRegistry();
     this.#now = options.now ?? (() => new Date());
     this.#enableLocalMockWorkerEndpoint = options.enableLocalMockWorkerEndpoint === true;
+    this.#websiteStoragePath = options.websiteStoragePath;
+    this.loadWebsitesFromDevStorage();
+  }
+
+  private loadWebsitesFromDevStorage(): void {
+    if (!this.#websiteStoragePath || !existsSync(this.#websiteStoragePath)) return;
+    const snapshot = readWebsiteDevStorageSnapshot(this.#websiteStoragePath);
+    for (const project of snapshot.projects) {
+      this.store.create({ ownerUserId: project.owner_user_id }, "projects", project);
+      this.reserveSequenceFromId(project.id);
+    }
+    for (const website of snapshot.websites) {
+      this.store.create({ ownerUserId: website.owner_user_id }, "websites", website);
+      this.reserveSequenceFromId(website.id);
+    }
+  }
+
+  private persistWebsitesToDevStorage(context: TenantContext): void {
+    if (!this.#websiteStoragePath) return;
+    mkdirSync(dirname(this.#websiteStoragePath), { recursive: true });
+    const existing = readWebsiteDevStorageSnapshot(this.#websiteStoragePath);
+    const currentOwner = context.ownerUserId;
+    const currentProjects = this.store.list(storeContext(context), "projects");
+    const currentWebsites = this.store.list(storeContext(context), "websites", {
+      filter: undefined,
+    });
+    const snapshot: WebsiteDevStorageSnapshot = {
+      projects: [
+        ...existing.projects.filter((project) => project.owner_user_id !== currentOwner),
+        ...currentProjects,
+      ],
+      websites: [
+        ...existing.websites.filter((website) => website.owner_user_id !== currentOwner),
+        ...currentWebsites,
+      ],
+    };
+    const tempPath = `${this.#websiteStoragePath}.tmp`;
+    writeFileSync(tempPath, `${JSON.stringify(snapshot, null, 2)}\n`);
+    renameSync(tempPath, this.#websiteStoragePath);
   }
 
   async handle(request: ApiRequest): Promise<ApiResponse> {
@@ -260,6 +314,8 @@ export class KhanectResourceApi {
         return this.getWebsite(context, id as KhanectId<"website">, request);
       if (request.method === "PATCH")
         return this.patchWebsite(context, id as KhanectId<"website">, request);
+      if (request.method === "DELETE")
+        return this.deleteWebsite(context, id as KhanectId<"website">, request);
     }
     if (root === "websites" && id && child === "status" && !childId && request.method === "GET")
       return this.getWebsiteStatus(context, id as KhanectId<"website">, request);
@@ -446,11 +502,13 @@ export class KhanectResourceApi {
   ): ApiResponse<ListEnvelope<Website>> {
     const projectId = request.query?.project_id as KhanectId<"project"> | undefined;
     if (projectId) this.requireProject(context, projectId);
-    const records = this.store.list(
-      storeContext(context),
-      "websites",
-      projectId ? { filter: { project_id: projectId } } : {},
-    );
+    const records = this.store
+      .list(
+        storeContext(context),
+        "websites",
+        projectId ? { filter: { project_id: projectId } } : {},
+      )
+      .filter((website) => includeArchived(request) || !isArchived(website));
     return listResponse(this.paginate(records, request), context.requestId);
   }
 
@@ -464,7 +522,7 @@ export class KhanectResourceApi {
       requiredId(body, "project_id", "proj_") as KhanectId<"project">,
     );
     const now = this.isoNow();
-    const url = requiredString(body, "url");
+    const url = normalizeWebsiteUrl(requiredString(body, "url"));
     const website: Website = {
       id: this.nextId("website"),
       project_id: project.id,
@@ -474,26 +532,29 @@ export class KhanectResourceApi {
       normalized_host: normalizeHost(url),
       status: optionalWebsiteStatus(body.status) ?? "needs_setup",
       auth_required: optionalBoolean(body.auth_required) ?? false,
-      repo_linked: false,
+      repo_linked: optionalBoolean(body.repo_linked) ?? false,
       latest_scan_id: null,
-      readiness: "needs_setup",
-      readiness_summary: {},
+      readiness: optionalReadinessStatus(body.readiness) ?? "needs_setup",
+      readiness_summary: safeObject(body.readiness_summary),
       metadata: safeObject(body.metadata),
+      deleted_at: null,
       created_at: now,
       updated_at: now,
     };
-    return created(
-      this.store.create(storeContext(context), "websites", website),
-      context.requestId,
-    );
+    const saved = this.store.create(storeContext(context), "websites", website);
+    this.persistWebsitesToDevStorage(context);
+    return created(saved, context.requestId);
   }
 
   private getWebsite(
     context: TenantContext,
     id: KhanectId<"website">,
-    _request: ApiRequest,
+    request: ApiRequest,
   ): ApiResponse<ResourceEnvelope<Website>> {
-    return ok(this.requireWebsite(context, id), context.requestId);
+    return ok(
+      this.requireWebsite(context, id, { includeArchived: includeArchived(request) }),
+      context.requestId,
+    );
   }
 
   private patchWebsite(
@@ -501,7 +562,7 @@ export class KhanectResourceApi {
     id: KhanectId<"website">,
     request: ApiRequest,
   ): ApiResponse<ResourceEnvelope<Website>> {
-    this.requireWebsite(context, id);
+    this.requireWebsite(context, id, { includeArchived: includeArchived(request) });
     const patch = mutablePatch(expectObject(request.body), [
       "name",
       "url",
@@ -512,10 +573,40 @@ export class KhanectResourceApi {
       "readiness_summary",
       "metadata",
     ]);
-    if (patch.url) patch.normalized_host = normalizeHost(String(patch.url));
+    if (patch.url !== undefined) {
+      if (typeof patch.url !== "string") {
+        throw new ApiRouteError("VALIDATION_FAILED", "url must be a string.", 422, {
+          field: "url",
+        });
+      }
+      patch.url = normalizeWebsiteUrl(patch.url);
+      patch.normalized_host = normalizeHost(patch.url);
+    }
+    if (patch.status !== undefined) patch.status = optionalWebsiteStatus(patch.status);
+    if (patch.auth_required !== undefined)
+      patch.auth_required = optionalBoolean(patch.auth_required);
+    if (patch.repo_linked !== undefined) patch.repo_linked = optionalBoolean(patch.repo_linked);
+    if (patch.readiness !== undefined) patch.readiness = optionalReadinessStatus(patch.readiness);
+    if (patch.readiness_summary) patch.readiness_summary = safeObject(patch.readiness_summary);
     if (patch.metadata) patch.metadata = safeObject(patch.metadata);
     patch.updated_at = this.isoNow();
-    return ok(this.store.update(storeContext(context), "websites", id, patch), context.requestId);
+    const saved = this.store.update(storeContext(context), "websites", id, patch);
+    this.persistWebsitesToDevStorage(context);
+    return ok(saved, context.requestId);
+  }
+
+  private deleteWebsite(
+    context: TenantContext,
+    id: KhanectId<"website">,
+    _request: ApiRequest,
+  ): ApiResponse<ResourceEnvelope<Website>> {
+    this.requireWebsite(context, id);
+    const saved = this.store.update(storeContext(context), "websites", id, {
+      deleted_at: this.isoNow(),
+      updated_at: this.isoNow(),
+    });
+    this.persistWebsitesToDevStorage(context);
+    return ok(saved, context.requestId);
   }
 
   private getWebsiteStatus(
@@ -1562,9 +1653,15 @@ export class KhanectResourceApi {
     return project;
   }
 
-  private requireWebsite(context: TenantContext, id: KhanectId<"website">): Website {
+  private requireWebsite(
+    context: TenantContext,
+    id: KhanectId<"website">,
+    options: { includeArchived?: boolean } = {},
+  ): Website {
     const website = this.store.get(storeContext(context), "websites", id);
-    if (!website) throw new ApiRouteError("NOT_FOUND", "Website not found.", 404);
+    if (!website || (!options.includeArchived && isArchived(website))) {
+      throw new ApiRouteError("NOT_FOUND", "Website not found.", 404);
+    }
     this.requireProject(context, website.project_id);
     return website;
   }
@@ -1728,6 +1825,11 @@ export class KhanectResourceApi {
       return errorResponse(requestId, 422, "VALIDATION_FAILED", error.message, {});
     const message = error instanceof Error ? error.message : "Unexpected API failure.";
     return errorResponse(requestId, 500, "INTERNAL_ERROR", message, {});
+  }
+
+  private reserveSequenceFromId(id: string): void {
+    const suffix = /_mock_(\d+)$/.exec(id)?.[1];
+    if (suffix) this.#sequence = Math.max(this.#sequence, Number(suffix));
   }
 
   private nextId<
@@ -1961,12 +2063,45 @@ function slugify(value: string): string {
   );
 }
 
+function readWebsiteDevStorageSnapshot(path: string): WebsiteDevStorageSnapshot {
+  if (!existsSync(path)) return { projects: [], websites: [] };
+  const raw = readFileSync(path, "utf8");
+  if (!raw.trim()) return { projects: [], websites: [] };
+  const parsed = JSON.parse(raw) as Website[] | Partial<WebsiteDevStorageSnapshot>;
+  if (Array.isArray(parsed)) return { projects: [], websites: parsed };
+  return {
+    projects: parsed.projects ?? [],
+    websites: parsed.websites ?? [],
+  };
+}
+
+function normalizeWebsiteUrl(value: string): string {
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("Invalid protocol");
+    return url.toString();
+  } catch {
+    throw new ApiRouteError("VALIDATION_FAILED", "url must be valid URL or bare domain.", 422, {
+      field: "url",
+    });
+  }
+}
+
 function normalizeHost(url: string): string {
   try {
     return new URL(url).host.toLowerCase();
   } catch {
     throw new ApiRouteError("VALIDATION_FAILED", "url must be valid URL.", 422, { field: "url" });
   }
+}
+
+function includeArchived(request: ApiRequest): boolean {
+  return request.query?.include_archived === "true";
+}
+
+function isArchived(record: { deleted_at?: string | null }): boolean {
+  return Boolean(record.deleted_at);
 }
 
 function firstHeader(headers: ApiRequest["headers"], key: string): string | undefined {
@@ -2005,6 +2140,19 @@ function optionalWebsiteStatus(value: unknown): Website["status"] | undefined {
   )
     return value;
   throw new ApiRouteError("VALIDATION_FAILED", "Invalid website status.", 422);
+}
+
+function optionalReadinessStatus(value: unknown): ReadinessStatus | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (
+    value === "needs_setup" ||
+    value === "blocked" ||
+    value === "partial" ||
+    value === "ready_local" ||
+    value === "ready_hosted"
+  )
+    return value;
+  throw new ApiRouteError("VALIDATION_FAILED", "Invalid readiness status.", 422);
 }
 
 function optionalProvider(value: unknown): Repository["provider"] | undefined {

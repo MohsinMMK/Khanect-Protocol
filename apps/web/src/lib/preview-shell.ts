@@ -11,23 +11,24 @@ export const previewShell = {
       id: "dashboard",
       label: "Dashboard",
       href: "/",
-      description: "Overview and next action",
-      responsibility: "Orient the workspace, show blockers, and point to the next safe action.",
+      description: "What Khanect does and what to do next",
+      responsibility: "Show the simple path from website to safe automation output.",
       emptyState: {
-        title: "No workflow scans yet",
-        description: "Connect a website, link source context, then create one safe workflow scan.",
-        primaryActionLabel: "Create workflow scan",
+        title: "Start by connecting a website",
+        description:
+          "Khanect needs one target app before it can check workflows or generate outputs.",
+        primaryActionLabel: "Connect website",
       },
     },
     {
       id: "websites",
       label: "Websites",
       href: "/websites",
-      description: "Connected SaaS targets",
-      responsibility: "Manage target SaaS websites, repository context, and setup readiness.",
+      description: "Target apps you want to automate",
+      responsibility: "Add website or app URL Khanect should learn about before workflow checks.",
       emptyState: {
-        title: "No websites connected",
-        description: "Add a mock-safe SaaS target before workflow intake or scans appear.",
+        title: "Add website you want to automate",
+        description: "Start here. A website is the app or page where the user task happens.",
         primaryActionLabel: "Connect website",
       },
     },
@@ -35,74 +36,73 @@ export const previewShell = {
       id: "workflows",
       label: "Workflows",
       href: "/workflows",
-      description: "Workflow intake and definitions",
-      responsibility: "Define one business workflow with safe inputs and forbidden actions.",
+      description: "User tasks you want Khanect to understand",
+      responsibility: "Describe repeatable browser work in plain language with safety limits.",
       emptyState: {
-        title: "No workflow definitions",
-        description: "Use the guided intake to describe one high-value workflow before scanning.",
-        primaryActionLabel: "Start guided intake",
+        title: "Describe one user task",
+        description:
+          "A workflow is a task someone wants automated, like creating a lead or checking an invoice.",
+        primaryActionLabel: "Describe workflow",
       },
     },
     {
       id: "scans",
-      label: "Scans",
+      label: "Checks",
       href: "/scans",
-      description: "Scan progress, history, and reports",
-      responsibility: "Track scan execution, progress, recovery, and readiness report entry.",
+      description: "Safety and readiness checks",
+      responsibility: "Review whether a workflow is safe and complete enough to generate outputs.",
       emptyState: {
-        title: "No scan runs yet",
+        title: "No checks run yet",
         description:
-          "Create a workflow scan to unlock the nested /scans/:scanId/report report path.",
-        primaryActionLabel: "Create workflow scan",
+          "Checks look for missing setup, unsafe actions, and evidence before outputs are generated.",
+        primaryActionLabel: "Run checks",
       },
     },
     {
       id: "artifacts",
-      label: "Artifacts",
+      label: "Outputs",
       href: "/artifacts",
-      description: "OpenAPI, MCP, patches, reports",
-      responsibility: "Inspect generated metadata, local MCP guidance, and gated artifact actions.",
+      description: "Generated reports and MCP-ready files",
+      responsibility: "Review reports, OpenAPI, MCP guidance, and files created after checks pass.",
       emptyState: {
-        title: "No artifacts generated",
+        title: "No outputs generated",
         description:
-          "Artifacts appear after a workflow scan finishes; downloads and patch actions stay gated.",
-        primaryActionLabel: "Review scans",
+          "Outputs appear after checks pass. They can include reports, MCP guidance, OpenAPI, or patch metadata.",
+        primaryActionLabel: "Review checks",
       },
     },
     {
       id: "analytics",
       label: "Analytics",
       href: "/analytics",
-      description: "Activation, readiness, hosted usage, and support signals",
-      responsibility: "Explain beta activation and usage signals only after data exists.",
+      description: "Product usage signals",
+      responsibility: "Show activation and usage trends after real activity exists.",
       emptyState: {
         title: "No analytics yet",
         description:
-          "Readiness and usage signals appear after scans, reports, or hosted mock events.",
-        primaryActionLabel: "Review readiness path",
+          "Readiness and usage signals appear after checks, reports, or hosted mock events.",
+        primaryActionLabel: "Review checks",
       },
     },
     {
       id: "audit",
       label: "Audit",
       href: "/audit",
-      description: "Redacted request ID and control-plane audit trail",
-      responsibility:
-        "Show redacted traceability for scans, artifacts, settings, and gated actions.",
+      description: "Redacted activity history",
+      responsibility: "Show safe traceability for checks, outputs, settings, and gated actions.",
       emptyState: {
         title: "No audit events yet",
         description:
-          "Redacted events appear after scans or gated workspace actions run in preview.",
-        primaryActionLabel: "Open scans",
+          "Redacted events appear after checks or gated workspace actions run in preview.",
+        primaryActionLabel: "Open checks",
       },
     },
     {
       id: "settings",
       label: "Settings",
       href: "/settings",
-      description: "Workspace, local setup, and gated MCP settings",
-      responsibility:
-        "Manage workspace setup, local CLI guidance, billing signals, and hosted MCP gates.",
+      description: "Workspace setup and limits",
+      responsibility: "Manage local setup, billing placeholders, and hosted MCP gates.",
       emptyState: {
         title: "Workspace settings ready",
         description:
@@ -115,20 +115,22 @@ export const previewShell = {
   header: {
     workspaceName: "Khanect Demo Workspace",
     environmentLabel: "Vite local preview",
-    primaryAction: { label: "Link repository", href: "/settings/setup" },
+    primaryAction: { label: "Try sample workflow", href: "/workflows/new" },
   },
   dashboard: {
-    title: "Agent-readiness dashboard",
-    subtitle: "Connect one workflow, generate safe artifacts, and move toward local MCP readiness.",
+    title: "Turn website workflows into safe MCP-ready automation",
+    subtitle:
+      "Connect a website, describe a task, then generate checked outputs your tools can use.",
     metrics: [
       { label: "Connected websites", value: "1", badge: "1 ready" },
       { label: "Ready workflows", value: "1", badge: "1 local-ready" },
       { label: "Setup blockers", value: "1", badge: "1 to resolve" },
     ],
     nextBestAction: {
-      title: "Link repository context",
-      description: "Billing Portal Demo cannot safely scan yet. Needed data: repository context.",
-      action: { label: "Link repository", href: "/settings/setup" },
+      title: "Try sample workflow",
+      description:
+        "Use the Acme CRM preview to see how Khanect moves from website to workflow, checks, and outputs.",
+      action: { label: "Try sample workflow", href: "/workflows/new" },
     },
     readinessSummary: {
       title: "Link repository context",
@@ -144,7 +146,7 @@ export const previewShell = {
         status: "scan_ready",
         reason: "Connected target has repo context and setup metadata for safe workflow intake.",
         dataNeeded: "safe workflow definition",
-        action: { label: "Start guided intake", href: "/workflows" },
+        action: { label: "Describe workflow", href: "/workflows/new" },
       },
       {
         id: "site_billing_demo",
@@ -158,17 +160,20 @@ export const previewShell = {
       },
     ],
     websitesEmptyState: {
-      title: "No websites connected",
+      title: "Add website you want to automate",
       description:
-        "Add one mock-safe SaaS target, then provide repo context and auth/setup metadata before workflow scans appear.",
-      action: { label: "Connect website", href: "/websites/new" },
+        "Start here. Add the app or page where the task happens; checks and outputs come later.",
+      action: { label: "Connect website", href: "/websites" },
     },
     cards: [
       {
         title: "Acme CRM",
-        description: "https://app.example.test · Create workflow scan for lead handoff",
+        description: "https://app.example.test · Try sample lead handoff workflow",
       },
-      { title: "Lead handoff to CRM", description: "ready_local · latest stage completed" },
+      {
+        title: "Lead handoff to CRM",
+        description: "ready_local · latest stage completed",
+      },
       {
         title: "Readiness report",
         description:
@@ -177,11 +182,11 @@ export const previewShell = {
     ],
   },
   workflowIntake: {
-    title: "Guided workflow intake",
+    title: "Describe workflow",
     description:
-      "Define one business workflow with safe synthetic inputs before any mock scan can be prepared.",
+      "Tell Khanect the browser task a user wants done, plus the actions that must stay off-limits.",
     mockSafeNotice:
-      "This preview saves a draft only. It does not start a real scan, call external services, or collect raw credentials.",
+      "This preview saves a draft only. It does not call external services or collect raw credentials.",
     requiredFields: ["name", "goal", "start_url", "safe_inputs", "forbidden_actions"],
     draftValues: {
       name: "Lead handoff to CRM",
@@ -193,7 +198,8 @@ export const previewShell = {
       entities: "Lead, account, owner, handoff note.",
       success_signals:
         "Draft handoff confirmation appears with a mock request ID and no message sent.",
-      forbidden_actions: "",
+      forbidden_actions:
+        "Do not send real messages, charge cards, delete records, or change production customer data.",
     },
     steps: [
       {
@@ -308,10 +314,9 @@ export const previewShell = {
           "Confirm required fields, safety constraints, and mock-scan readiness before leaving intake.",
         fields: [],
         requiredFields: [],
-        helperText:
-          "The review step summarizes the draft and blocks scan preparation while required safety fields are missing.",
+        helperText: "The review step summarizes the sample workflow before moving to checks.",
         validationMessage:
-          "Prepare mock scan stays disabled until all required fields are present.",
+          "Sample workflow is ready for checks with required safety fields present.",
       },
     ],
     reviewSummary: {
@@ -322,16 +327,20 @@ export const previewShell = {
         "Safe inputs use synthetic lead data only.",
         "Auth context describes role/session shape without raw credentials.",
       ],
-      missingRequiredFields: ["forbidden_actions"],
+      missingRequiredFields: [],
       blockerCopy:
-        "Forbidden actions are missing, so Khanect cannot prepare even a mock scan draft yet.",
+        "Sample workflow includes required safety limits, so you can continue to local preview checks.",
       mockSafeNotice:
-        "No real scan starts from this preview. Prepare mock scan remains disabled until required safety fields are complete.",
-      nextAction: { label: "Prepare mock scan", href: "/workflows", disabled: true },
+        "Run checks stays in local preview data. No real browser scan, backend job, or external service starts from this demo.",
+      nextAction: {
+        label: "Run checks",
+        href: "/scans",
+        disabled: false,
+      },
     },
   },
   scans: {
-    title: "Scans and readiness path",
+    title: "Checks and readiness path",
     description:
       "Track safe scan history, stage progress, redacted events, and report entry without starting real scans.",
     supportedStatuses: [
@@ -355,8 +364,8 @@ export const previewShell = {
         retryCount: 0,
         reportHref: "/scans/scan_lead_handoff/report",
         nextAction: {
-          label: "Open readiness report",
-          href: "/scans/scan_lead_handoff/report",
+          label: "View outputs",
+          href: "/artifacts",
           variant: "primary",
         },
         recoveryCopy: "Completed mock scan is ready for blocker-first report review.",
@@ -462,7 +471,11 @@ export const previewShell = {
         percent: 100,
         retryCount: 2,
         reportHref: "/scans/scan_billing_blocked/report",
-        nextAction: { label: "Fix setup blocker", href: "/settings/setup", variant: "primary" },
+        nextAction: {
+          label: "Fix setup blocker",
+          href: "/settings/setup",
+          variant: "primary",
+        },
         secondaryAction: {
           label: "Retry safe scan",
           href: "/scans/scan_billing_blocked/retry",
@@ -492,10 +505,10 @@ export const previewShell = {
       },
     ],
     emptyState: {
-      title: "No scan runs yet",
+      title: "No checks run yet",
       description:
-        "Complete workflow intake with safe inputs and forbidden actions before preparing a mock scan.",
-      action: { label: "Start guided intake", href: "/workflows" },
+        "Describe one workflow first. Checks review setup, safety, and evidence before outputs appear.",
+      action: { label: "Describe workflow", href: "/workflows/new" },
     },
   },
   readinessReport: {
@@ -583,7 +596,7 @@ export const previewShell = {
     ],
   },
   artifacts: {
-    title: "Artifacts, local MCP, and hosted gates",
+    title: "Outputs, local MCP, and hosted gates",
     description:
       "Inspect metadata-only artifact previews, copy local MCP guidance, and review hosted gates before any publish path exists.",
     metadataOnlyNotice:
@@ -597,7 +610,10 @@ export const previewShell = {
         metadataOnly: true,
         safetyNote:
           "Readiness report preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.",
-        action: { label: "Open metadata", href: "/artifacts/art_readiness_scan_lead_handoff" },
+        action: {
+          label: "Open metadata",
+          href: "/artifacts/art_readiness_scan_lead_handoff",
+        },
         summaryItems: [
           { label: "kind", value: "readiness_report" },
           { label: "score", value: "68" },
@@ -612,7 +628,10 @@ export const previewShell = {
         metadataOnly: true,
         safetyNote:
           "OpenAPI preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.",
-        action: { label: "Open metadata", href: "/artifacts/art_openapi_scan_lead_handoff" },
+        action: {
+          label: "Open metadata",
+          href: "/artifacts/art_openapi_scan_lead_handoff",
+        },
         summaryItems: [
           { label: "path_count", value: "3" },
           { label: "operation_count", value: "4" },
@@ -627,7 +646,10 @@ export const previewShell = {
         metadataOnly: true,
         safetyNote:
           "MCP bundle preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.",
-        action: { label: "Open metadata", href: "/artifacts/art_mcp_bundle_scan_lead_handoff" },
+        action: {
+          label: "Open metadata",
+          href: "/artifacts/art_mcp_bundle_scan_lead_handoff",
+        },
         summaryItems: [
           { label: "tool_count", value: "4" },
           { label: "kind", value: "mcp_bundle" },
@@ -642,7 +664,10 @@ export const previewShell = {
         metadataOnly: true,
         safetyNote:
           "Artifact preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.",
-        action: { label: "Open metadata", href: "/artifacts/art_patch_scan_lead_handoff" },
+        action: {
+          label: "Open metadata",
+          href: "/artifacts/art_patch_scan_lead_handoff",
+        },
         summaryItems: [
           { label: "kind", value: "cli_patch" },
           { label: "blocker_count", value: "1" },
@@ -890,7 +915,7 @@ export const previewShell = {
           label: "Route contract",
           value: "8 approved top-level routes",
           description:
-            "Dashboard, Websites, Workflows, Scans, Artifacts, Analytics, Audit, Settings remain the only top-level routes.",
+            "Dashboard, Websites, Workflows, Checks, Outputs, Analytics, Audit, Settings remain the only top-level routes.",
           badge: { label: "stable", tone: "success" },
         },
       ],
@@ -996,35 +1021,47 @@ export const previewShell = {
     },
   },
   onboarding: {
-    title: "Onboarding path to first local MCP workflow",
+    title: "How Khanect works",
     steps: [
       {
         id: "connect_website",
         title: "Connect website",
-        description: "Add a mock-safe SaaS target URL.",
+        description: "Add the app or page where work happens.",
         status: "complete",
-        action: { label: "Review website", href: "/websites/site_acme_crm", disabled: false },
+        action: {
+          label: "Review website",
+          href: "/websites/site_acme_crm",
+          disabled: false,
+        },
       },
       {
-        id: "link_repo",
-        title: "Link repository",
-        description: "Attach source context for workflow analysis.",
+        id: "describe_workflow",
+        title: "Describe workflow",
+        description: "Tell Khanect what user task should happen and what is off-limits.",
         status: "current",
-        action: { label: "Link repository", href: "/settings/repository", disabled: false },
+        action: {
+          label: "Describe workflow",
+          href: "/workflows/new",
+          disabled: false,
+        },
       },
       {
-        id: "create_workflow",
-        title: "Create workflow scan",
-        description: "Describe one authenticated task agents should perform with safe inputs.",
+        id: "generate_outputs",
+        title: "Generate outputs",
+        description: "Run checks, then review reports and MCP-ready files.",
         status: "upcoming",
-        action: { label: "Create workflow scan", href: "/workflows/new", disabled: true },
+        action: { label: "View outputs", href: "/artifacts", disabled: false },
       },
       {
-        id: "review_report",
-        title: "Review readiness report",
-        description: "Inspect blockers, next actions, evidence, OpenAPI, MCP, and patch metadata.",
+        id: "review_evidence",
+        title: "Review safety evidence",
+        description: "Inspect blockers, next actions, and evidence before anything is published.",
         status: "upcoming",
-        action: { label: "Open readiness report", href: "/scans/scan_demo/report", disabled: true },
+        action: {
+          label: "Open readiness report",
+          href: "/scans/scan_lead_handoff/report",
+          disabled: false,
+        },
       },
     ],
   },

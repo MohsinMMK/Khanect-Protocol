@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { test } from "vite-plus/test";
 import { createArtifactRegistry } from "@khanect/artifacts";
 import {
@@ -81,12 +84,117 @@ test("resource API creates and reads projects, websites, repositories, and workf
   assert.equal(workflow.status, 201);
   assert.equal(
     data<{ start_url: string; website_id: string }>(workflow).start_url,
-    "https://Example.com/app",
+    "https://example.com/app",
   );
 
   const status = await request(api, "GET", `/websites/${data<{ id: string }>(website).id}/status`);
   assert.equal(status.status, 200);
   assert.equal(data<{ readiness: string }>(status).readiness, "needs_setup");
+});
+
+test("resource API archives websites, normalizes bare domains, and persists dev JSON", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "khanect-websites-"));
+  const websiteStoragePath = join(dir, "apps-api", "websites.json");
+
+  try {
+    const api = createKhanectResourceApi({ now: () => now, websiteStoragePath });
+    const project = await request(api, "POST", "/projects", { name: "Dev Data" });
+    const website = await request(api, "POST", "/websites", {
+      project_id: data<{ id: string }>(project).id,
+      name: "Bare Domain",
+      url: "Example.com/app",
+      status: "connected",
+      auth_required: true,
+      repo_linked: true,
+      readiness: "partial",
+      metadata: { tier: "dev" },
+    });
+
+    assert.equal(website.status, 201);
+    assert.equal(data<{ url: string }>(website).url, "https://example.com/app");
+    assert.equal(data<{ normalized_host: string }>(website).normalized_host, "example.com");
+
+    const patched = await request(api, "PATCH", `/websites/${data<{ id: string }>(website).id}`, {
+      url: "docs.example.com",
+      readiness: "ready_local",
+      metadata: { owner: "docs" },
+    });
+    assert.equal(data<{ url: string }>(patched).url, "https://docs.example.com/");
+    assert.equal(data<{ readiness: string }>(patched).readiness, "ready_local");
+
+    const deleted = await request(api, "DELETE", `/websites/${data<{ id: string }>(website).id}`);
+    assert.equal(deleted.status, 200);
+    assert.equal(data<{ deleted_at: string }>(deleted).deleted_at, now.toISOString());
+
+    const hiddenList = await request(api, "GET", "/websites");
+    assert.equal((hiddenList.body as { data: unknown[] }).data.length, 0);
+
+    const hiddenGet = await request(api, "GET", `/websites/${data<{ id: string }>(website).id}`);
+    assert.equal(hiddenGet.status, 404);
+
+    const archivedList = await request(api, "GET", "/websites", undefined, auth, {
+      include_archived: "true",
+    });
+    assert.equal((archivedList.body as { data: unknown[] }).data.length, 1);
+
+    const archivedGet = await request(
+      api,
+      "GET",
+      `/websites/${data<{ id: string }>(website).id}`,
+      undefined,
+      auth,
+      { include_archived: "true" },
+    );
+    assert.equal(archivedGet.status, 200);
+
+    const reloadedApi = createKhanectResourceApi({ now: () => now, websiteStoragePath });
+    const reloaded = await request(reloadedApi, "GET", "/websites", undefined, auth, {
+      include_archived: "true",
+    });
+    assert.equal((reloaded.body as { data: unknown[] }).data.length, 1);
+    const reloadedDetail = await request(
+      reloadedApi,
+      "GET",
+      `/websites/${data<{ id: string }>(website).id}`,
+      undefined,
+      auth,
+      { include_archived: "true" },
+    );
+    assert.equal(reloadedDetail.status, 200);
+
+    const bobProject = await request(reloadedApi, "POST", "/projects", { name: "Bob" }, bob);
+    const bobWebsite = await request(
+      reloadedApi,
+      "POST",
+      "/websites",
+      {
+        project_id: data<{ id: string }>(bobProject).id,
+        name: "Bob Site",
+        url: "bob.example.com",
+      },
+      bob,
+    );
+    assert.equal(bobWebsite.status, 201);
+
+    const preservedApi = createKhanectResourceApi({ now: () => now, websiteStoragePath });
+    const aliceStillThere = await request(preservedApi, "GET", "/websites", undefined, auth, {
+      include_archived: "true",
+    });
+    assert.equal((aliceStillThere.body as { data: unknown[] }).data.length, 1);
+    const bobStillThere = await request(preservedApi, "GET", "/websites", undefined, bob);
+    assert.equal((bobStillThere.body as { data: unknown[] }).data.length, 1);
+
+    const invalidPatch = await request(
+      preservedApi,
+      "PATCH",
+      `/websites/${data<{ id: string }>(bobWebsite).id}`,
+      { url: true },
+      bob,
+    );
+    assert.equal(invalidPatch.status, 422);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("resource API validates request bodies and returns redacted error envelopes", async () => {
