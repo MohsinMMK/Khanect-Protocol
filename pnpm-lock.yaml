@@ -208,6 +208,9 @@ importers:
       '@khanect/patches':
         specifier: workspace:*
         version: link:../patches
+      '@khanect/readiness':
+        specifier: workspace:*
+        version: link:../readiness
 
   packages/generative-ui:
     dependencies:

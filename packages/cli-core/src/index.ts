@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { chmodSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -12,6 +13,11 @@ import {
 } from "@khanect/mcp-runtime";
 import { runLocalMcpServer } from "@khanect/mcp-server";
 import { applyPatchBundle, PatchSafetyError, previewPatchBundle } from "@khanect/patches";
+import {
+  createFinalReleaseAudit,
+  type FinalReleaseAuditSummary,
+  type ReleaseAuditValidationEvidence,
+} from "@khanect/readiness";
 
 export const CLI_CORE_DESCRIPTOR = {
   name: "@khanect/cli-core",
@@ -115,7 +121,9 @@ export async function runKhanectCli(options: CliOptions): Promise<CliResult> {
       env,
       cwd,
       now,
-      ...optional("mcpServerRunner", options.mcpServerRunner),
+      ...(options.mcpServerRunner === undefined
+        ? {}
+        : { mcpServerRunner: options.mcpServerRunner }),
     });
     return formatSuccess(outcome, json);
   } catch (error) {
@@ -162,27 +170,38 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
   return { command, flags };
 }
 
+type CommandHandler = (
+  parsed: ParsedArgs,
+  context: CliContext,
+) => CommandOutcome | Promise<CommandOutcome>;
+
+const COMMANDS: Record<string, CommandHandler> = {
+  version: versionOutcome,
+  opencli: openCliOutcome,
+  doctor: doctorOutcome,
+  login: loginOutcome,
+  logout: logoutOutcome,
+  whoami: whoamiOutcome,
+  "project link": projectLinkOutcome,
+  "project unlink": projectUnlinkOutcome,
+  "mcp tools": mcpToolsOutcome,
+  "mcp call": mcpCallOutcome,
+  "mcp run": (parsed, context) =>
+    parsed.command[2] !== undefined || parsed.flags.has("tool")
+      ? mcpCallOutcome(parsed, context)
+      : mcpRunServerOutcome(parsed, context),
+  "patch preview": patchPreviewOutcome,
+  "patch apply": patchApplyOutcome,
+  "audit run": auditRunOutcome,
+};
+
 async function executeCommand(parsed: ParsedArgs, context: CliContext): Promise<CommandOutcome> {
   const [primary, secondary] = parsed.command;
 
   if (primary === undefined || primary === "help" || parsed.flags.has("help")) return helpOutcome();
-  if (primary === "version") return versionOutcome();
-  if (primary === "opencli") return openCliOutcome();
-  if (primary === "doctor") return doctorOutcome(parsed, context);
-  if (primary === "login") return loginOutcome(parsed, context);
-  if (primary === "logout") return logoutOutcome(parsed, context);
-  if (primary === "whoami") return whoamiOutcome(parsed, context);
-  if (primary === "project" && secondary === "link") return projectLinkOutcome(parsed, context);
-  if (primary === "project" && secondary === "unlink") return projectUnlinkOutcome(parsed, context);
-  if (primary === "mcp" && secondary === "tools") return mcpToolsOutcome(parsed, context);
-  if (primary === "mcp" && secondary === "call") return mcpCallOutcome(parsed, context);
-  if (primary === "mcp" && secondary === "run") {
-    if (parsed.command[2] !== undefined || parsed.flags.has("tool"))
-      return mcpCallOutcome(parsed, context);
-    return mcpRunServerOutcome(parsed, context);
-  }
-  if (primary === "patch" && secondary === "preview") return patchPreviewOutcome(parsed, context);
-  if (primary === "patch" && secondary === "apply") return patchApplyOutcome(parsed, context);
+  const key = [primary, secondary].filter(Boolean).join(" ");
+  const handler = COMMANDS[key];
+  if (handler) return await Promise.resolve(handler(parsed, context));
 
   throw new CliError("UNKNOWN_COMMAND", `Unsupported command: ${parsed.command.join(" ")}`, 2, {
     next_action: "Run khanect --help for supported mock commands.",
@@ -204,6 +223,7 @@ function helpOutcome(): CommandOutcome {
     "mcp tools",
     "mcp call",
     "mcp run",
+    "audit run",
   ];
   return {
     message: "Khanect CLI mock-first foundation",
@@ -383,6 +403,17 @@ function buildOpenCliDescription(): JsonObject {
                 'khanect mcp run crm_lookup_contact --bundle ./mock-mcp-bundle.json --input \'{"email":"a@example.com"}\'',
               ],
             }),
+          ],
+        }),
+        command("audit", "Run the release-readiness audit against the workspace.", {
+          commands: [
+            command(
+              "run",
+              "Run lint/test/build, feed results into the release-readiness audit, and emit the launch decision.",
+              {
+                examples: ["khanect audit run", "khanect audit run --json"],
+              },
+            ),
           ],
         }),
       ],
@@ -761,6 +792,113 @@ function readPatchArtifactId(parsed: ParsedArgs): string {
   return artifactId;
 }
 
+async function auditRunOutcome(
+  parsed: ParsedArgs,
+  context: { env: NodeJS.ProcessEnv; cwd: string },
+): Promise<CommandOutcome> {
+  // Validation suite runs against the project root (process.cwd()), not the
+  // per-command cwd which holds local state. Callers can override via KHANECT_AUDIT_CWD.
+  // Callers can skip individual checks via KHANECT_AUDIT_SKIP=lint,test,build,smoke.
+  const projectRoot = context.env.KHANECT_AUDIT_CWD ?? process.cwd();
+  const skipEnv = context.env.KHANECT_AUDIT_SKIP ?? "";
+  const skip = new Set(
+    skipEnv
+      .split(",")
+      .map((name) => name.trim())
+      .filter(
+        (name): name is keyof ReleaseAuditValidationEvidence =>
+          name === "lint" || name === "test" || name === "build" || name === "smoke",
+      ),
+  );
+  const validation = await runValidationSuite(projectRoot, skip, context.env);
+  const audit = createFinalReleaseAudit({ validation });
+  return formatAuditOutcome(audit, validation, context);
+}
+
+async function runValidationSuite(
+  cwd: string,
+  skip: ReadonlySet<keyof ReleaseAuditValidationEvidence> = new Set(),
+  env?: NodeJS.ProcessEnv,
+): Promise<ReleaseAuditValidationEvidence> {
+  const checks: Array<[keyof ReleaseAuditValidationEvidence, boolean]> = (
+    await Promise.all([
+      skip.has("lint")
+        ? Promise.resolve<[keyof ReleaseAuditValidationEvidence, boolean]>(["lint", false])
+        : runCheck("lint", ["exec", "vp", "lint"], cwd, env).then((ok) => ["lint", ok] as const),
+      skip.has("test")
+        ? Promise.resolve<[keyof ReleaseAuditValidationEvidence, boolean]>(["test", false])
+        : runCheck("test", ["exec", "vp", "test"], cwd, env).then((ok) => ["test", ok] as const),
+      skip.has("build")
+        ? Promise.resolve<[keyof ReleaseAuditValidationEvidence, boolean]>(["build", false])
+        : runCheck("build", ["exec", "vp", "build"], cwd, env).then((ok) => ["build", ok] as const),
+    ])
+  ).map((entry) => [entry[0], entry[1]] as [keyof ReleaseAuditValidationEvidence, boolean]);
+  const result: Record<keyof ReleaseAuditValidationEvidence, "passed" | "failed" | "not_run"> = {
+    lint: skip.has("lint")
+      ? "not_run"
+      : checks.find((c) => c[0] === "lint")![1]
+        ? "passed"
+        : "failed",
+    test: skip.has("test")
+      ? "not_run"
+      : checks.find((c) => c[0] === "test")![1]
+        ? "passed"
+        : "failed",
+    build: skip.has("build")
+      ? "not_run"
+      : checks.find((c) => c[0] === "build")![1]
+        ? "passed"
+        : "failed",
+    smoke: "not_run",
+  };
+  if (
+    skip.has("smoke") ||
+    result.lint === "not_run" ||
+    result.test === "not_run" ||
+    result.build === "not_run"
+  ) {
+    result.smoke = "not_run";
+  } else if (result.lint === "passed" && result.test === "passed" && result.build === "passed") {
+    result.smoke = "passed";
+  } else {
+    result.smoke = "failed";
+  }
+  return result;
+}
+
+function runCheck(
+  _label: string,
+  args: string[],
+  cwd: string,
+  env?: NodeJS.ProcessEnv,
+): Promise<boolean> {
+  return new Promise((resolvePromise) => {
+    const child = spawn("pnpm", args, { cwd, stdio: "pipe", env: env ?? process.env });
+    child.on("close", (code) => resolvePromise(code === 0));
+    child.on("error", () => resolvePromise(false));
+  });
+}
+
+function formatAuditOutcome(
+  audit: FinalReleaseAuditSummary,
+  validation: ReleaseAuditValidationEvidence,
+  context: { env: NodeJS.ProcessEnv; cwd: string },
+): CommandOutcome {
+  const lines = [
+    `Release audit ${audit.launch_decision}`,
+    `Validation: lint=${validation.lint} test=${validation.test} build=${validation.build} smoke=${validation.smoke}`,
+    `Gates: ${audit.gates.filter((gate) => gate.status === "passed").length} passed, ${audit.gates.filter((gate) => gate.status === "warning").length} warning, ${audit.gates.filter((gate) => gate.status === "blocked").length} blocked`,
+    `Blockers: ${audit.blockers.length}`,
+    `Warnings: ${audit.warnings.length}`,
+    `Next: khanect audit run --json | jq .launch_decision`,
+  ];
+  return {
+    message: `Release audit ${audit.launch_decision}`,
+    data: { audit, validation, workspace: context.cwd } as unknown as JsonValue,
+    lines,
+  };
+}
+
 function formatPatchPreviewLines(preview: ReturnType<typeof previewPatchBundle>): string[] {
   const creates = preview.files.filter((file) => file.operation === "create");
   const modifies = preview.files.filter((file) => file.operation === "modify");
@@ -992,17 +1130,14 @@ async function writeJson(path: string, value: unknown, secretFile: boolean): Pro
 
 function formatSuccess(outcome: CommandOutcome, json: boolean): CliResult {
   if (outcome.rawJson !== undefined) {
-    return {
-      exitCode: 0,
-      stdout: `${JSON.stringify(redactJson(outcome.rawJson), null, 2)}\n`,
-      stderr: "",
-      json: true,
-    };
+    return { exitCode: 0, stdout: jsonOutput(redactJson(outcome.rawJson)), stderr: "", json: true };
   }
   if (json) {
     return {
       exitCode: 0,
-      stdout: `${JSON.stringify(redactJson({ ok: true, message: outcome.message, data: outcome.data ?? null }), null, 2)}\n`,
+      stdout: jsonOutput(
+        redactJson({ ok: true, message: outcome.message, data: outcome.data ?? null }),
+      ),
       stderr: "",
       json: true,
     };
@@ -1032,7 +1167,7 @@ function formatError(error: unknown, json: boolean): CliResult {
     return {
       exitCode: cliError.exitCode,
       stdout: "",
-      stderr: `${JSON.stringify(redactJson(body), null, 2)}\n`,
+      stderr: jsonOutput(redactJson(body)),
       json: true,
     };
   }
@@ -1042,6 +1177,10 @@ function formatError(error: unknown, json: boolean): CliResult {
     stderr: `${cliError.code}: ${redactText(cliError.message)}\n`,
     json: false,
   };
+}
+
+function jsonOutput(payload: unknown): string {
+  return `${JSON.stringify(payload, null, 2)}\n`;
 }
 
 function redactJson<T extends JsonValue | Record<string, unknown>>(value: T): T {
@@ -1109,10 +1248,6 @@ function authRequiredError(message: string): CliError {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function optional<K extends string, V>(key: K, value: V | undefined): { [P in K]?: V } {
-  return value === undefined ? {} : ({ [key]: value } as { [P in K]: V });
 }
 
 class CliError extends Error {

@@ -254,6 +254,36 @@ test("final release audit blocks when validation fails or is omitted", () => {
   assert.equal(failed.gates.find((gate) => gate.id === "validation_gate")?.status, "blocked");
 });
 
+test("validation gate auto-passes when all four validation fields are passed (no override needed)", () => {
+  const audit = createFinalReleaseAudit({
+    validation: {
+      lint: "passed",
+      test: "passed",
+      build: "passed",
+      smoke: "passed",
+    },
+  });
+
+  assert.equal(audit.gates.find((gate) => gate.id === "validation_gate")?.status, "passed");
+  assert.equal(audit.validation.lint, "passed");
+  assert.equal(audit.validation.test, "passed");
+  assert.equal(audit.validation.build, "passed");
+  assert.equal(audit.validation.smoke, "passed");
+});
+
+test("validation gate stays blocked when any single validation field is not_run", () => {
+  const audit = createFinalReleaseAudit({
+    validation: {
+      lint: "passed",
+      test: "passed",
+      build: "passed",
+      smoke: "not_run",
+    },
+  });
+
+  assert.equal(audit.gates.find((gate) => gate.id === "validation_gate")?.status, "blocked");
+});
+
 test("final release audit blocks unsupported production and compliance claims without evidence", () => {
   const audit = createFinalReleaseAudit({
     gateOverrides: { patch_apply_safety: "passed", validation_gate: "passed" },

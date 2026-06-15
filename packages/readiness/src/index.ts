@@ -288,16 +288,19 @@ export function createFinalReleaseAudit(
   const validation = normalizeValidation(input.validation);
   const gates = defaultReleaseAuditGates().map((gateItem) => {
     const override = input.gateOverrides?.[gateItem.id];
-    const validationBlocked =
-      gateItem.id === "validation_gate" &&
-      Object.values(validation).some((value) => value !== "passed");
+    const validationAllPassed = Object.values(validation).every((value) => value === "passed");
+    const validationBlocked = gateItem.id === "validation_gate" && !validationAllPassed;
     const dependencyBlocked =
       gateItem.id === "patch_apply_safety" &&
       dependencyExceptions.some(
         (item) => item.task_id === "TP-016" && item.required_before_release,
       );
+    const autoPassed =
+      gateItem.id === "validation_gate" && validationAllPassed && !dependencyBlocked;
     const status: ReleaseAuditGateStatus =
-      dependencyBlocked || validationBlocked ? "blocked" : (override ?? gateItem.status);
+      dependencyBlocked || validationBlocked
+        ? "blocked"
+        : (override ?? (autoPassed ? "passed" : gateItem.status));
     return { ...gateItem, status };
   });
   const blockers = gates
