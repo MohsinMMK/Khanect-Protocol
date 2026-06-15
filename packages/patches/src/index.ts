@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
 
+// ─── Public descriptor ────────────────────────────────────────────────
+
 export const PATCHES_DESCRIPTOR = {
   name: "@khanect/patches",
   summary: "patch manifest helpers",
@@ -15,6 +17,8 @@ export type KhanectDescriptor = typeof PATCHES_DESCRIPTOR;
 export function describeWorkspace(): KhanectDescriptor {
   return PATCHES_DESCRIPTOR;
 }
+
+// ─── Public types ──────────────────────────────────────────────────────
 
 export type PatchOperation = "create" | "modify";
 export type PatchChecksum = `sha256:${string}`;
@@ -56,11 +60,7 @@ export interface NormalizedPatchBundle {
 export interface PatchPreview {
   artifact_id: string;
   summary: string;
-  totals: {
-    create: number;
-    modify: number;
-    bytes: number;
-  };
+  totals: { create: number; modify: number; bytes: number };
   files: Array<{
     path: string;
     operation: PatchOperation;
@@ -102,12 +102,6 @@ export interface ApplyPatchResult {
   rollback_guidance: string[];
 }
 
-const MAX_TEXT_PAYLOAD_BYTES = 256 * 1024;
-const CHECKSUM_PATTERN = /^sha256:[a-f0-9]{64}$/;
-const PROTECTED_FILE_NAMES = new Set([".npmrc", ".netrc", "id_rsa", "id_ed25519"]);
-const PROTECTED_DIRECTORY_NAMES = new Set([".git", "node_modules", ".ssh"]);
-const PROTECTED_PATHS = [".khanect/config", ".khanect/session"];
-
 export type PatchSafetyErrorCode =
   | "INVALID_BUNDLE"
   | "UNSAFE_PATH"
@@ -123,6 +117,18 @@ export type PatchSafetyErrorCode =
   | "CONFIRMATION_REQUIRED"
   | "APPLY_FAILED";
 
+// ─── Safety constants ─────────────────────────────────────────────────
+
+const MAX_TEXT_PAYLOAD_BYTES = 256 * 1024;
+const CHECKSUM_PATTERN = /^sha256:[a-f0-9]{64}$/;
+const SUPPORTED_OPERATIONS = new Set<PatchOperation>(["create", "modify"]);
+const PROTECTED_FILE_NAMES = new Set([".npmrc", ".netrc", "id_rsa", "id_ed25519"]);
+const PROTECTED_DIRECTORY_NAMES = new Set([".git", "node_modules", ".ssh"]);
+const PROTECTED_PATH_PREFIXES = [".khanect/config", ".khanect/session"];
+const SCHEMA_VERSION = "2026-05";
+
+// ─── Safety error class ───────────────────────────────────────────────
+
 export class PatchSafetyError extends Error {
   constructor(
     readonly code: PatchSafetyErrorCode,
@@ -134,132 +140,21 @@ export class PatchSafetyError extends Error {
   }
 }
 
+// ─── Public hash helper ───────────────────────────────────────────────
+
 export function hashPatchContent(content: string): PatchChecksum {
   return `sha256:${createHash("sha256").update(content, "utf8").digest("hex")}`;
 }
 
+// ─── Public: validate ─────────────────────────────────────────────────
+
 export function validatePatchBundle(input: unknown): NormalizedPatchBundle {
-  if (!isRecord(input))
-    throw new PatchSafetyError("INVALID_BUNDLE", "Patch bundle must be a JSON object.");
-  if (input.schema_version !== "2026-05")
-    throw new PatchSafetyError("INVALID_BUNDLE", "Patch bundle schema_version must be 2026-05.");
-  if (typeof input.artifact_id !== "string" || input.artifact_id.length === 0)
-    throw new PatchSafetyError("INVALID_BUNDLE", "Patch bundle artifact_id is required.");
-  if (!Array.isArray(input.files) || input.files.length === 0)
-    throw new PatchSafetyError("INVALID_BUNDLE", "Patch bundle files must be a non-empty array.");
-
-  const seen = new Set<string>();
-  const seenCaseFolded = new Set<string>();
-  const files = input.files.map((rawFile, index): NormalizedPatchFile => {
-    if (!isRecord(rawFile))
-      throw new PatchSafetyError("INVALID_BUNDLE", `Patch file entry ${index} must be an object.`, {
-        index,
-      });
-    const operation = rawFile.operation;
-    if (operation !== "create" && operation !== "modify") {
-      throw new PatchSafetyError(
-        "UNSUPPORTED_OPERATION",
-        "Only create and modify patch operations are supported locally.",
-        { index, operation },
-      );
-    }
-    if (typeof rawFile.path !== "string" || rawFile.path.length === 0)
-      throw new PatchSafetyError("INVALID_BUNDLE", `Patch file entry ${index} requires a path.`, {
-        index,
-      });
-    const normalizedPath = normalizePatchPath(rawFile.path);
-    const caseFoldedPath = normalizedPath.toLowerCase();
-    if (seen.has(normalizedPath) || seenCaseFolded.has(caseFoldedPath))
-      throw new PatchSafetyError(
-        "DUPLICATE_PATH",
-        `Duplicate patch target path: ${normalizedPath}`,
-        { path: normalizedPath },
-      );
-    seen.add(normalizedPath);
-    seenCaseFolded.add(caseFoldedPath);
-    assertNotProtectedPath(normalizedPath);
-
-    if (typeof rawFile.content !== "string")
-      throw new PatchSafetyError(
-        "UNSAFE_PAYLOAD",
-        `Patch file ${normalizedPath} content must be UTF-8 text.`,
-        { path: normalizedPath },
-      );
-    if (rawFile.encoding !== undefined && rawFile.encoding !== "utf8")
-      throw new PatchSafetyError(
-        "UNSAFE_PAYLOAD",
-        `Patch file ${normalizedPath} encoding must be utf8.`,
-        { path: normalizedPath },
-      );
-    if (rawFile.content.includes("\u0000"))
-      throw new PatchSafetyError(
-        "UNSAFE_PAYLOAD",
-        `Patch file ${normalizedPath} contains binary NUL bytes.`,
-        { path: normalizedPath },
-      );
-    const byteLength = Buffer.byteLength(rawFile.content, "utf8");
-    if (byteLength > MAX_TEXT_PAYLOAD_BYTES)
-      throw new PatchSafetyError(
-        "UNSAFE_PAYLOAD",
-        `Patch file ${normalizedPath} exceeds ${MAX_TEXT_PAYLOAD_BYTES} bytes.`,
-        { path: normalizedPath, byteLength },
-      );
-
-    const checksum = requireChecksum(
-      rawFile.checksum,
-      `Patch file ${normalizedPath} checksum is invalid.`,
-      normalizedPath,
-    );
-    const actualChecksum = hashPatchContent(rawFile.content);
-    if (checksum !== actualChecksum) {
-      throw new PatchSafetyError(
-        "CHECKSUM_MISMATCH",
-        `Patch file ${normalizedPath} checksum does not match payload.`,
-        { path: normalizedPath, expected: checksum, actual: actualChecksum },
-      );
-    }
-
-    const expectedExistingChecksum =
-      rawFile.expected_existing_checksum === undefined
-        ? undefined
-        : requireChecksum(
-            rawFile.expected_existing_checksum,
-            `Patch file ${normalizedPath} expected_existing_checksum is invalid.`,
-            normalizedPath,
-          );
-    if (operation === "modify" && expectedExistingChecksum === undefined) {
-      throw new PatchSafetyError(
-        "INVALID_BUNDLE",
-        `Modify entry ${normalizedPath} requires expected_existing_checksum.`,
-        { path: normalizedPath },
-      );
-    }
-    if (operation === "create" && expectedExistingChecksum !== undefined) {
-      throw new PatchSafetyError(
-        "INVALID_BUNDLE",
-        `Create entry ${normalizedPath} must not include expected_existing_checksum.`,
-        { path: normalizedPath },
-      );
-    }
-
-    return {
-      path: rawFile.path,
-      operation,
-      content: rawFile.content,
-      checksum,
-      ...(expectedExistingChecksum === undefined
-        ? {}
-        : { expected_existing_checksum: expectedExistingChecksum }),
-      encoding: "utf8",
-      normalized_path: normalizedPath,
-      byte_length: byteLength,
-    };
-  });
-
-  assertNoPathPrefixCollisions(files);
+  assertBundleEnvelope(input);
+  const files = validateBundleFiles(input.files);
+  assertNoAncestorDescendantCollisions(files);
 
   return {
-    schema_version: "2026-05",
+    schema_version: SCHEMA_VERSION,
     artifact_id: input.artifact_id,
     ...(typeof input.created_at === "string" ? { created_at: input.created_at } : {}),
     ...(typeof input.summary === "string" ? { summary: input.summary } : {}),
@@ -269,69 +164,58 @@ export function validatePatchBundle(input: unknown): NormalizedPatchBundle {
   };
 }
 
+// ─── Public: preview ──────────────────────────────────────────────────
+
 export function previewPatchBundle(input: unknown): PatchPreview {
   const bundle = validatePatchBundle(input);
-  const totals = bundle.files.reduce(
-    (accumulator, file) => ({
-      create: accumulator.create + (file.operation === "create" ? 1 : 0),
-      modify: accumulator.modify + (file.operation === "modify" ? 1 : 0),
-      bytes: accumulator.bytes + file.byte_length,
-    }),
-    { create: 0, modify: 0, bytes: 0 },
-  );
-
+  const totals = computeTotals(bundle.files);
   const rollbackGuidance =
-    bundle.rollback.length > 0 ? bundle.rollback : buildRollbackGuidance(bundle.files);
+    bundle.rollback.length > 0 ? bundle.rollback : buildDefaultRollbackGuidance(bundle.files);
+
   return {
     artifact_id: bundle.artifact_id,
     summary: bundle.summary ?? `Patch ${bundle.artifact_id}: ${bundle.files.length} file change(s)`,
     totals,
-    files: bundle.files.map((file) => ({
-      path: file.normalized_path,
-      operation: file.operation,
-      bytes: file.byte_length,
-      checksum: file.checksum,
-      ...(file.expected_existing_checksum === undefined
-        ? {}
-        : { expected_existing_checksum: file.expected_existing_checksum }),
-    })),
+    files: bundle.files.map(projectPreviewFile),
     commands_after_apply: bundle.commands_after_apply,
     rollback_guidance: rollbackGuidance,
   };
 }
 
+// ─── Public: plan ─────────────────────────────────────────────────────
+
 export async function planPatchWrites(input: unknown, targetRoot: string): Promise<PatchWritePlan> {
   const bundle = validatePatchBundle(input);
-  const root = resolve(targetRoot);
-  const rootRealPath = await realpath(root);
-  const entries: PatchWritePlanEntry[] = [];
+  const resolvedRoot = resolve(targetRoot);
+  const rootRealPath = await realpath(resolvedRoot);
 
+  const entries: PatchWritePlanEntry[] = [];
   for (const file of bundle.files) {
-    const targetPath = resolve(root, file.normalized_path.split("/").join(sep));
-    assertInsideRoot(root, targetPath, file.normalized_path);
+    const targetPath = resolve(resolvedRoot, file.normalized_path.split("/").join(sep));
+    assertInsideRoot(resolvedRoot, targetPath, file.normalized_path);
     await assertNoSymlinkEscape(rootRealPath, targetPath, file.normalized_path);
     await assertTargetPreflight(file, targetPath);
-    entries.push({
-      relativePath: file.normalized_path,
-      targetPath,
-      operation: file.operation,
-      content: file.content,
-      byteLength: file.byte_length,
-      checksum: file.checksum,
-      ...(file.expected_existing_checksum === undefined
-        ? {}
-        : { expectedExistingChecksum: file.expected_existing_checksum }),
-    });
+    entries.push(toWritePlanEntry(file, targetPath));
   }
 
-  return { targetRoot: root, entries, preview: previewPatchBundle(bundle) };
+  return {
+    targetRoot: resolvedRoot,
+    entries,
+    preview: previewPatchBundle(bundle),
+  };
 }
+
+// ─── Public: apply ────────────────────────────────────────────────────
 
 export async function applyPatchBundle(
   input: unknown,
   options: ApplyPatchOptions,
 ): Promise<ApplyPatchResult> {
   const dryRun = options.dryRun === true;
+
+  // Safety gates run inside planPatchWrites BEFORE this check fires.
+  // The confirmation check exists only to require explicit user intent
+  // for destructive (non-dry-run) operations; it must never bypass safety.
   if (!dryRun && options.confirmed !== true) {
     throw new PatchSafetyError(
       "CONFIRMATION_REQUIRED",
@@ -340,7 +224,7 @@ export async function applyPatchBundle(
   }
 
   const plan = await planPatchWrites(input, options.targetRoot);
-  if (dryRun)
+  if (dryRun) {
     return {
       artifact_id: plan.preview.artifact_id,
       dry_run: true,
@@ -348,25 +232,9 @@ export async function applyPatchBundle(
       preview: plan.preview,
       rollback_guidance: plan.preview.rollback_guidance,
     };
-
-  const completed: Array<PatchWritePlanEntry & { previousContent: string | null }> = [];
-  try {
-    for (const entry of plan.entries) {
-      const previousContent =
-        entry.operation === "modify" ? await readFile(entry.targetPath, "utf8") : null;
-      await mkdir(dirname(entry.targetPath), { recursive: true });
-      await writeFile(entry.targetPath, entry.content, "utf8");
-      completed.push({ ...entry, previousContent });
-    }
-  } catch (error) {
-    await rollbackCompletedWrites(completed);
-    throw new PatchSafetyError(
-      "APPLY_FAILED",
-      error instanceof Error ? error.message : "Patch apply failed.",
-      { wrote: completed.map((entry) => entry.relativePath) },
-    );
   }
 
+  const completed = await executeWrites(plan.entries);
   return {
     artifact_id: plan.preview.artifact_id,
     dry_run: false,
@@ -376,36 +244,228 @@ export async function applyPatchBundle(
   };
 }
 
+// ─── Public path utility (re-exported for callers) ────────────────────
+
 export function normalizePatchPath(path: string): string {
-  const withForwardSlashes = path.replaceAll("\\", "/");
-  if (isAbsolute(withForwardSlashes) || /^[A-Za-z]:\//.test(withForwardSlashes))
-    throw new PatchSafetyError("UNSAFE_PATH", `Patch path must be relative: ${path}`, { path });
-  const normalized = posix.normalize(withForwardSlashes);
-  if (
-    normalized === "." ||
-    normalized.length === 0 ||
-    normalized.startsWith("../") ||
-    normalized === ".."
-  )
-    throw new PatchSafetyError("UNSAFE_PATH", `Patch path escapes target root: ${path}`, { path });
-  if (normalized.endsWith("/"))
+  return normalizeRelativePath(path);
+}
+
+// ─── Validation: bundle envelope ──────────────────────────────────────
+
+function assertBundleEnvelope(input: unknown): asserts input is PatchBundle {
+  if (!isRecord(input))
+    throw new PatchSafetyError("INVALID_BUNDLE", "Patch bundle must be a JSON object.");
+  if (input.schema_version !== SCHEMA_VERSION)
     throw new PatchSafetyError(
-      "UNSAFE_PATH",
-      `Patch path must target a file, not a directory: ${path}`,
-      { path },
+      "INVALID_BUNDLE",
+      `Patch bundle schema_version must be ${SCHEMA_VERSION}.`,
     );
+  if (typeof input.artifact_id !== "string" || input.artifact_id.length === 0)
+    throw new PatchSafetyError("INVALID_BUNDLE", "Patch bundle artifact_id is required.");
+  if (!Array.isArray(input.files) || input.files.length === 0)
+    throw new PatchSafetyError("INVALID_BUNDLE", "Patch bundle files must be a non-empty array.");
+}
+
+// ─── Validation: file entries ─────────────────────────────────────────
+
+function validateBundleFiles(rawFiles: PatchBundleFile[]): NormalizedPatchFile[] {
+  const seenPaths = new Set<string>();
+  const seenCaseFolded = new Set<string>();
+  const out: NormalizedPatchFile[] = [];
+
+  rawFiles.forEach((rawFile, index) => {
+    const normalized = validateBundleFile(
+      rawFile as unknown as Record<string, unknown>,
+      index,
+      seenPaths,
+      seenCaseFolded,
+    );
+    out.push(normalized);
+  });
+
+  return out;
+}
+
+function validateBundleFile(
+  rawFile: Record<string, unknown>,
+  index: number,
+  seenPaths: Set<string>,
+  seenCaseFolded: Set<string>,
+): NormalizedPatchFile {
+  const operation = readSupportedOperation(rawFile.operation, index);
+  const normalizedPath = assertUniquePath(rawFile.path, index, seenPaths, seenCaseFolded);
+  assertNotProtectedPath(normalizedPath);
+
+  const content = assertSafeUtf8Payload(rawFile.content, rawFile.encoding, normalizedPath);
+  const byteLength = Buffer.byteLength(content, "utf8");
+  const checksum = assertPayloadChecksum(rawFile.checksum, content, normalizedPath);
+  const expectedExistingChecksum = readOptionalChecksum(
+    rawFile.expected_existing_checksum,
+    normalizedPath,
+  );
+
+  assertModifyBaseline(operation, expectedExistingChecksum, normalizedPath);
+
+  return {
+    path: rawFile.path as string,
+    operation,
+    content,
+    checksum,
+    ...(expectedExistingChecksum === undefined
+      ? {}
+      : { expected_existing_checksum: expectedExistingChecksum }),
+    encoding: "utf8",
+    normalized_path: normalizedPath,
+    byte_length: byteLength,
+  };
+}
+
+function readSupportedOperation(value: unknown, index: number): PatchOperation {
+  if (typeof value !== "string" || !SUPPORTED_OPERATIONS.has(value as PatchOperation)) {
+    throw new PatchSafetyError(
+      "UNSUPPORTED_OPERATION",
+      "Only create and modify patch operations are supported locally.",
+      { index, operation: value },
+    );
+  }
+  return value as PatchOperation;
+}
+
+function assertUniquePath(
+  rawPath: unknown,
+  index: number,
+  seenPaths: Set<string>,
+  seenCaseFolded: Set<string>,
+): string {
+  if (typeof rawPath !== "string" || rawPath.length === 0)
+    throw new PatchSafetyError("INVALID_BUNDLE", `Patch file entry ${index} requires a path.`, {
+      index,
+    });
+  const normalized = normalizeRelativePath(rawPath);
+  const caseFolded = normalized.toLowerCase();
+  if (seenPaths.has(normalized) || seenCaseFolded.has(caseFolded)) {
+    throw new PatchSafetyError("DUPLICATE_PATH", `Duplicate patch target path: ${normalized}`, {
+      path: normalized,
+    });
+  }
+  seenPaths.add(normalized);
+  seenCaseFolded.add(caseFolded);
   return normalized;
 }
+
+function assertNotProtectedPath(normalizedPath: string): void {
+  const lower = normalizedPath.toLowerCase();
+  const segments = lower.split("/");
+  const base = segments.at(-1) ?? lower;
+
+  const matchesProtectedPrefix = PROTECTED_PATH_PREFIXES.some(
+    (prefix) => lower === prefix || lower.startsWith(`${prefix}/`),
+  );
+  const hasProtectedSegment = segments.some(
+    (segment) =>
+      PROTECTED_DIRECTORY_NAMES.has(segment) || segment === ".env" || segment.startsWith(".env."),
+  );
+
+  if (PROTECTED_FILE_NAMES.has(base) || hasProtectedSegment || matchesProtectedPrefix) {
+    throw new PatchSafetyError("PROTECTED_PATH", `Patch target is protected: ${normalizedPath}`, {
+      path: normalizedPath,
+    });
+  }
+}
+
+function assertSafeUtf8Payload(rawContent: unknown, rawEncoding: unknown, path: string): string {
+  if (typeof rawContent !== "string")
+    throw new PatchSafetyError("UNSAFE_PAYLOAD", `Patch file ${path} content must be UTF-8 text.`, {
+      path,
+    });
+  if (rawEncoding !== undefined && rawEncoding !== "utf8")
+    throw new PatchSafetyError("UNSAFE_PAYLOAD", `Patch file ${path} encoding must be utf8.`, {
+      path,
+    });
+  if (rawContent.includes("\u0000"))
+    throw new PatchSafetyError("UNSAFE_PAYLOAD", `Patch file ${path} contains binary NUL bytes.`, {
+      path,
+    });
+  const bytes = Buffer.byteLength(rawContent, "utf8");
+  if (bytes > MAX_TEXT_PAYLOAD_BYTES)
+    throw new PatchSafetyError(
+      "UNSAFE_PAYLOAD",
+      `Patch file ${path} exceeds ${MAX_TEXT_PAYLOAD_BYTES} bytes.`,
+      { path, byteLength: bytes },
+    );
+  return rawContent;
+}
+
+function assertPayloadChecksum(rawChecksum: unknown, content: string, path: string): PatchChecksum {
+  const expected = requireChecksum(rawChecksum, `Patch file ${path} checksum is invalid.`, path);
+  const actual = hashPatchContent(content);
+  if (expected !== actual) {
+    throw new PatchSafetyError(
+      "CHECKSUM_MISMATCH",
+      `Patch file ${path} checksum does not match payload.`,
+      { path, expected, actual },
+    );
+  }
+  return expected;
+}
+
+function readOptionalChecksum(value: unknown, path: string): PatchChecksum | undefined {
+  if (value === undefined) return undefined;
+  return requireChecksum(value, `Patch file ${path} expected_existing_checksum is invalid.`, path);
+}
+
+function assertModifyBaseline(
+  operation: PatchOperation,
+  expectedExistingChecksum: PatchChecksum | undefined,
+  path: string,
+): void {
+  if (operation === "modify" && expectedExistingChecksum === undefined) {
+    throw new PatchSafetyError(
+      "INVALID_BUNDLE",
+      `Modify entry ${path} requires expected_existing_checksum.`,
+      { path },
+    );
+  }
+  if (operation === "create" && expectedExistingChecksum !== undefined) {
+    throw new PatchSafetyError(
+      "INVALID_BUNDLE",
+      `Create entry ${path} must not include expected_existing_checksum.`,
+      { path },
+    );
+  }
+}
+
+function assertNoAncestorDescendantCollisions(files: NormalizedPatchFile[]): void {
+  const sorted = [...files].sort((left, right) =>
+    left.normalized_path.toLowerCase().localeCompare(right.normalized_path.toLowerCase()),
+  );
+  for (let index = 0; index < sorted.length - 1; index += 1) {
+    const current = sorted[index];
+    const next = sorted[index + 1];
+    if (!current || !next) continue;
+    const currentLower = current.normalized_path.toLowerCase();
+    const nextLower = next.normalized_path.toLowerCase();
+    if (nextLower.startsWith(`${currentLower}/`)) {
+      throw new PatchSafetyError(
+        "DUPLICATE_PATH",
+        `Patch target path conflicts with descendant target: ${current.normalized_path}`,
+        { path: current.normalized_path, descendant: next.normalized_path },
+      );
+    }
+  }
+}
+
+// ─── Filesystem safety assertions ─────────────────────────────────────
 
 async function assertNoSymlinkEscape(
   rootRealPath: string,
   targetPath: string,
   patchPath: string,
 ): Promise<void> {
-  const parts = patchPath.split("/");
+  const segments = patchPath.split("/");
   let current = rootRealPath;
 
-  for (const part of parts.slice(0, -1)) {
+  for (const part of segments.slice(0, -1)) {
     current = resolve(current, part);
     const info = await lstatIfExists(current);
     if (info === null) return;
@@ -474,6 +534,136 @@ async function assertTargetPreflight(file: NormalizedPatchFile, targetPath: stri
   }
 }
 
+function assertInsideRoot(root: string, targetPath: string, patchPath: string): void {
+  const rootRelative = relative(root, targetPath);
+  if (rootRelative.startsWith("..") || isAbsolute(rootRelative))
+    throw new PatchSafetyError("OUT_OF_ROOT", `Patch target escapes root: ${patchPath}`, {
+      path: patchPath,
+    });
+}
+
+// ─── Filesystem writes + rollback ─────────────────────────────────────
+
+async function executeWrites(
+  entries: PatchWritePlanEntry[],
+): Promise<Array<PatchWritePlanEntry & { previousContent: string | null }>> {
+  const completed: Array<PatchWritePlanEntry & { previousContent: string | null }> = [];
+  try {
+    for (const entry of entries) {
+      const previousContent =
+        entry.operation === "modify" ? await readFile(entry.targetPath, "utf8") : null;
+      await mkdir(dirname(entry.targetPath), { recursive: true });
+      await writeFile(entry.targetPath, entry.content, "utf8");
+      completed.push({ ...entry, previousContent });
+    }
+  } catch (error) {
+    await rollbackCompletedWrites(completed);
+    throw new PatchSafetyError(
+      "APPLY_FAILED",
+      error instanceof Error ? error.message : "Patch apply failed.",
+      { wrote: completed.map((entry) => entry.relativePath) },
+    );
+  }
+  return completed;
+}
+
+async function rollbackCompletedWrites(
+  entries: Array<PatchWritePlanEntry & { previousContent: string | null }>,
+): Promise<void> {
+  for (const entry of [...entries].reverse()) {
+    try {
+      if (entry.operation === "create") {
+        await rm(entry.targetPath, { force: true });
+      } else if (entry.previousContent !== null) {
+        await writeFile(entry.targetPath, entry.previousContent, "utf8");
+      }
+    } catch {
+      // Best-effort rollback. Caller receives APPLY_FAILED with completed write list.
+    }
+  }
+}
+
+// ─── View-model projections ───────────────────────────────────────────
+
+function projectPreviewFile(file: NormalizedPatchFile): PatchPreview["files"][number] {
+  return {
+    path: file.normalized_path,
+    operation: file.operation,
+    bytes: file.byte_length,
+    checksum: file.checksum,
+    ...(file.expected_existing_checksum === undefined
+      ? {}
+      : { expected_existing_checksum: file.expected_existing_checksum }),
+  };
+}
+
+function toWritePlanEntry(file: NormalizedPatchFile, targetPath: string): PatchWritePlanEntry {
+  return {
+    relativePath: file.normalized_path,
+    targetPath,
+    operation: file.operation,
+    content: file.content,
+    byteLength: file.byte_length,
+    checksum: file.checksum,
+    ...(file.expected_existing_checksum === undefined
+      ? {}
+      : { expectedExistingChecksum: file.expected_existing_checksum }),
+  };
+}
+
+function computeTotals(files: NormalizedPatchFile[]): PatchPreview["totals"] {
+  return files.reduce(
+    (acc, file) => ({
+      create: acc.create + (file.operation === "create" ? 1 : 0),
+      modify: acc.modify + (file.operation === "modify" ? 1 : 0),
+      bytes: acc.bytes + file.byte_length,
+    }),
+    { create: 0, modify: 0, bytes: 0 },
+  );
+}
+
+function buildDefaultRollbackGuidance(files: NormalizedPatchFile[]): string[] {
+  return files.map((file) =>
+    file.operation === "create"
+      ? `Remove generated file ${file.normalized_path}.`
+      : `Restore ${file.normalized_path} from version control or backup matching ${file.expected_existing_checksum}.`,
+  );
+}
+
+// ─── Small utility helpers ────────────────────────────────────────────
+
+function normalizeRelativePath(path: string): string {
+  const withForwardSlashes = path.replaceAll("\\", "/");
+  if (isAbsolute(withForwardSlashes) || /^[A-Za-z]:\//.test(withForwardSlashes))
+    throw new PatchSafetyError("UNSAFE_PATH", `Patch path must be relative: ${path}`, { path });
+  const normalized = posix.normalize(withForwardSlashes);
+  if (
+    normalized === "." ||
+    normalized.length === 0 ||
+    normalized.startsWith("../") ||
+    normalized === ".."
+  )
+    throw new PatchSafetyError("UNSAFE_PATH", `Patch path escapes target root: ${path}`, { path });
+  if (normalized.endsWith("/"))
+    throw new PatchSafetyError(
+      "UNSAFE_PATH",
+      `Patch path must target a file, not a directory: ${path}`,
+      { path },
+    );
+  return normalized;
+}
+
+function requireChecksum(value: unknown, message: string, path: string): PatchChecksum {
+  if (typeof value !== "string" || !CHECKSUM_PATTERN.test(value))
+    throw new PatchSafetyError("INVALID_BUNDLE", message, { path });
+  return value as PatchChecksum;
+}
+
+function readStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+}
+
 async function lstatIfExists(path: string): Promise<Awaited<ReturnType<typeof lstat>> | null> {
   try {
     return await lstat(path);
@@ -495,86 +685,6 @@ async function readTextIfExists(path: string): Promise<string | null> {
     if (error instanceof PatchSafetyError) throw error;
     if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
     throw error;
-  }
-}
-
-function assertNoPathPrefixCollisions(files: NormalizedPatchFile[]): void {
-  const sorted = [...files].sort((left, right) =>
-    left.normalized_path.toLowerCase().localeCompare(right.normalized_path.toLowerCase()),
-  );
-  for (let index = 0; index < sorted.length - 1; index += 1) {
-    const current = sorted[index];
-    const next = sorted[index + 1];
-    if (current === undefined || next === undefined) continue;
-    const currentCaseFolded = current.normalized_path.toLowerCase();
-    const nextCaseFolded = next.normalized_path.toLowerCase();
-    if (nextCaseFolded.startsWith(`${currentCaseFolded}/`)) {
-      throw new PatchSafetyError(
-        "DUPLICATE_PATH",
-        `Patch target path conflicts with descendant target: ${current.normalized_path}`,
-        {
-          path: current.normalized_path,
-          descendant: next.normalized_path,
-        },
-      );
-    }
-  }
-}
-
-function assertNotProtectedPath(path: string): void {
-  const lower = path.toLowerCase();
-  const segments = lower.split("/");
-  const base = segments.at(-1) ?? lower;
-  const targetsProtectedPath = PROTECTED_PATHS.some(
-    (protectedPath) => lower === protectedPath || lower.startsWith(`${protectedPath}/`),
-  );
-  const hasProtectedSegment = segments.some(
-    (segment) =>
-      PROTECTED_DIRECTORY_NAMES.has(segment) || segment === ".env" || segment.startsWith(".env."),
-  );
-  if (PROTECTED_FILE_NAMES.has(base) || hasProtectedSegment || targetsProtectedPath) {
-    throw new PatchSafetyError("PROTECTED_PATH", `Patch target is protected: ${path}`, { path });
-  }
-}
-
-function assertInsideRoot(root: string, targetPath: string, patchPath: string): void {
-  const rootRelative = relative(root, targetPath);
-  if (rootRelative.startsWith("..") || isAbsolute(rootRelative))
-    throw new PatchSafetyError("OUT_OF_ROOT", `Patch target escapes root: ${patchPath}`, {
-      path: patchPath,
-    });
-}
-
-function requireChecksum(value: unknown, message: string, path: string): PatchChecksum {
-  if (typeof value !== "string" || !CHECKSUM_PATTERN.test(value))
-    throw new PatchSafetyError("INVALID_BUNDLE", message, { path });
-  return value as PatchChecksum;
-}
-
-function readStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string");
-}
-
-function buildRollbackGuidance(files: NormalizedPatchFile[]): string[] {
-  return files.map((file) =>
-    file.operation === "create"
-      ? `Remove generated file ${file.normalized_path}.`
-      : `Restore ${file.normalized_path} from version control or backup matching ${file.expected_existing_checksum}.`,
-  );
-}
-
-async function rollbackCompletedWrites(
-  entries: Array<PatchWritePlanEntry & { previousContent: string | null }>,
-): Promise<void> {
-  for (const entry of entries.reverse()) {
-    try {
-      if (entry.operation === "create") await rm(entry.targetPath, { force: true });
-      else if (entry.previousContent !== null)
-        await writeFile(entry.targetPath, entry.previousContent, "utf8");
-    } catch {
-      // Best-effort rollback. Caller receives APPLY_FAILED with completed write list.
-    }
   }
 }
 

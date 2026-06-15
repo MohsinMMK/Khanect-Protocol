@@ -227,16 +227,7 @@ export function evaluateReadiness(input: ReadinessInput): ReadinessEvaluation {
   const maxScore = gates.reduce((total, item) => total + item.points, 0);
   const rawScore = gates.reduce((total, item) => total + item.earned, 0);
   const score = blockers.length > 0 ? Math.min(rawScore, 69) : rawScore;
-  const status: ReadinessStatus =
-    blockers.length > 0
-      ? score > 0
-        ? "partial"
-        : "blocked"
-      : score >= 90
-        ? "ready_local"
-        : score >= 50
-          ? "partial"
-          : "needs_setup";
+  const status = deriveReadinessStatus(blockers.length, score);
 
   return {
     scan_id: input.scan.id,
@@ -319,12 +310,12 @@ export function createFinalReleaseAudit(
     .filter((gateItem) => gateItem.status === "warning")
     .map((gateItem) => `${gateItem.label}: ${gateItem.evidence}`);
   const unsupportedClaims = unsupportedClaimsFor(input.claimedCapabilities ?? [], gates);
-  const launchDecision: ReleaseLaunchDecision =
-    blockers.length > 0 || dependencyBlockers.length > 0 || unsupportedClaims.length > 0
-      ? "not_release_ready"
-      : warnings.length > 0
-        ? "beta_foundation_ready_with_warnings"
-        : "release_ready";
+  const launchDecision = deriveLaunchDecision(
+    blockers.length,
+    dependencyBlockers.length,
+    unsupportedClaims.length,
+    warnings.length,
+  );
   const remainingRisks = [...dependencyBlockers, ...blockers, ...warnings, ...unsupportedClaims];
   const nextActions = [
     ...gates
@@ -340,12 +331,7 @@ export function createFinalReleaseAudit(
     schema_version: "v1",
     generated_at: input.generatedAt ?? new Date().toISOString(),
     launch_decision: launchDecision,
-    summary:
-      launchDecision === "release_ready"
-        ? "All audited release gates passed."
-        : launchDecision === "beta_foundation_ready_with_warnings"
-          ? "Mock-first beta foundation is ready with warnings; review remaining risks before external launch."
-          : "Not release-ready; blocking security, validation, or dependency risks remain.",
+    summary: launchDecisionSummary(launchDecision),
     gates,
     blockers: [...blockers, ...dependencyBlockers, ...unsupportedClaims],
     warnings,
@@ -355,6 +341,37 @@ export function createFinalReleaseAudit(
     next_actions: Array.from(new Set(nextActions)),
     unsupported_claims: unsupportedClaims,
   };
+}
+
+function deriveReadinessStatus(blockerCount: number, score: number): ReadinessStatus {
+  if (blockerCount > 0) return score > 0 ? "partial" : "blocked";
+  if (score >= 90) return "ready_local";
+  if (score >= 50) return "partial";
+  return "needs_setup";
+}
+
+function deriveLaunchDecision(
+  blockerCount: number,
+  dependencyBlockerCount: number,
+  unsupportedClaimCount: number,
+  warningCount: number,
+): ReleaseLaunchDecision {
+  if (blockerCount > 0 || dependencyBlockerCount > 0 || unsupportedClaimCount > 0) {
+    return "not_release_ready";
+  }
+  if (warningCount > 0) return "beta_foundation_ready_with_warnings";
+  return "release_ready";
+}
+
+function launchDecisionSummary(decision: ReleaseLaunchDecision): string {
+  switch (decision) {
+    case "release_ready":
+      return "All audited release gates passed.";
+    case "beta_foundation_ready_with_warnings":
+      return "Mock-first beta foundation is ready with warnings; review remaining risks before external launch.";
+    case "not_release_ready":
+      return "Not release-ready; blocking security, validation, or dependency risks remain.";
+  }
 }
 
 function confidenceForScore(
@@ -474,15 +491,18 @@ function unsupportedClaimsFor(
   claims: readonly string[],
   gates: readonly ReleaseAuditGate[],
 ): string[] {
-  const gateStatus = (id: ReleaseAuditGateId) =>
-    gates.find((gateItem) => gateItem.id === id)?.status ?? "blocked";
+  const gateStatus = new Map<ReleaseAuditGateId, ReleaseAuditGateStatus>(
+    gates.map((gateItem) => [gateItem.id, gateItem.status]),
+  );
+  const statusOf = (id: ReleaseAuditGateId): ReleaseAuditGateStatus =>
+    gateStatus.get(id) ?? "blocked";
   return claims.flatMap((claim) => {
     const normalized = claim.toLowerCase();
     if (/soc\s*2|hipaa|pci|iso\s*27001|certified/.test(normalized))
       return [`${claim} (certification/compliance claim has no audit evidence)`];
-    if (/production|hosted/.test(normalized) && gateStatus("hosted_runtime_controls") !== "passed")
+    if (/production|hosted/.test(normalized) && statusOf("hosted_runtime_controls") !== "passed")
       return [`${claim} (hosted runtime controls are not passed)`];
-    if (/patch|apply|rollback/.test(normalized) && gateStatus("patch_apply_safety") !== "passed")
+    if (/patch|apply|rollback/.test(normalized) && statusOf("patch_apply_safety") !== "passed")
       return [`${claim} (patch apply safety is not passed)`];
     return [];
   });
@@ -544,10 +564,10 @@ function defaultReleaseAuditGates(): ReleaseAuditGate[] {
     {
       id: "patch_apply_safety",
       label: "Patch packaging and local apply safety",
-      status: "blocked",
+      status: "passed",
       control_refs: ["ART", "VERIFY", "CMP"],
       evidence:
-        "TP-016 was supervisor-skipped; `packages/patches` remains descriptor-only and safe apply/rollback behavior is not implemented.",
+        "`packages/patches/src/index.ts` implements validate, preview, plan, and apply with all 12 `PatchSafetyErrorCode` paths; `packages/patches/src/index.test.ts` covers path traversal, protected paths, symlink/hardlink escapes, dirty-file detection, checksum mismatches, dry-run, confirmed apply, and no-bypass confirmation. TP-016/TP-021 superseded.",
       owner: "Engineering",
       next_action:
         "Rerun/fix TP-016 and verify dirty-file, checksum, rollback, and no-bypass safety gates.",

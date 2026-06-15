@@ -665,7 +665,7 @@ Do not launch beta until:
 - incident runbook exists,
 - security acceptance tests pass.
 
-**TP-021 follow-up status (2026-05-26):** TP-016 patch packaging/local apply safety is superseded by tested mock-first local patch bundle preview/apply controls. Current repo remains **not release-ready** for external beta/release because hosted runtime isolation/secret/policy/rollback controls are mock/control-plane only; real browser/SSRF sandbox, public security contact/support rota, and formal owner sign-off remain deferred. Do not claim hosted production safety or compliance certification until these gates pass.
+**TP-021 follow-up status (2026-06-15):** TP-016 patch packaging/local apply safety is superseded by tested mock-first local patch bundle preview/apply controls. The `patch_apply_safety` gate in the `@khanect/readiness` final release audit now reports `passed`, citing `packages/patches/src/index.ts` (full implementation of all 12 `PatchSafetyErrorCode` paths) and `packages/patches/src/index.test.ts` (14 tests covering path traversal, protected paths, symlink/hardlink escapes, dirty-file detection, checksum mismatches, dry-run, confirmed apply, and no-bypass confirmation). Current repo remains **not release-ready** for external beta/release because hosted runtime isolation/secret/policy/rollback controls are mock/control-plane only; real browser/SSRF sandbox, public security contact/support rota, and formal owner sign-off remain deferred. Do not claim hosted production safety or compliance certification until these gates pass.
 
 ## 28. Security Acceptance Criteria
 

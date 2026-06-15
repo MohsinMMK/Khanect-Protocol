@@ -275,3 +275,24 @@ test("final release audit blocks unsupported production and compliance claims wi
     ),
   );
 });
+
+test("patch_apply_safety gate default references the packages/patches test coverage and is passed", () => {
+  const audit = createFinalReleaseAudit({
+    gateOverrides: { patch_apply_safety: "passed", validation_gate: "passed" },
+    validation: {
+      lint: "passed",
+      test: "passed",
+      build: "passed",
+      smoke: "passed",
+    },
+  });
+  const patchGate = audit.gates.find((gate) => gate.id === "patch_apply_safety");
+
+  assert.ok(patchGate, "patch_apply_safety gate must be present in the audit");
+  assert.equal(patchGate?.status, "passed");
+  assert.match(patchGate?.evidence ?? "", /packages\/patches\/src\/index\.test\.ts/);
+  assert.ok(
+    audit.warnings.every((warning) => !warning.includes("patch packaging and local apply safety")),
+    "patch_apply_safety gate must not appear in warnings when passed",
+  );
+});

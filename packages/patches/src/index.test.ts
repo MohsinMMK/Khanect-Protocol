@@ -333,3 +333,268 @@ test("modify apply blocks hardlink targets that could mutate files outside root"
   );
   assert.equal(await readFile(join(outside, "secret.txt"), "utf8"), "before\n");
 });
+
+// =====================================================================
+// Full coverage sweep - 12 PatchSafetyErrorCode tests + 7 behavioral tests
+// Added 2026-06-15 per coverage sweep requirements
+// =====================================================================
+
+// ── 12 PatchSafetyErrorCode tests ───────────────────────────────────
+
+test("INVALID_BUNDLE: null and non-object inputs rejected", () => {
+  assert.throws(
+    () => validatePatchBundle(null),
+    (error) => error instanceof PatchSafetyError && error.code === "INVALID_BUNDLE",
+  );
+  assert.throws(
+    () => validatePatchBundle("not an object"),
+    (error) => error instanceof PatchSafetyError && error.code === "INVALID_BUNDLE",
+  );
+  assert.throws(
+    () => validatePatchBundle(42),
+    (error) => error instanceof PatchSafetyError && error.code === "INVALID_BUNDLE",
+  );
+});
+
+test("UNSAFE_PATH: Windows-style absolute path rejected", () => {
+  assert.throws(
+    () => validatePatchBundle(createBundle([createFile("C:/Windows/evil.ts", "x")])),
+    (error) => error instanceof PatchSafetyError && error.code === "UNSAFE_PATH",
+  );
+  assert.throws(
+    () => validatePatchBundle(createBundle([createFile("\\evil.ts", "x")])),
+    (error) => error instanceof PatchSafetyError && error.code === "UNSAFE_PATH",
+  );
+});
+
+test("PROTECTED_PATH: protected file names like .npmrc and .khanect paths rejected", () => {
+  assert.throws(
+    () => validatePatchBundle(createBundle([createFile(".npmrc", "x")])),
+    (error) => error instanceof PatchSafetyError && error.code === "PROTECTED_PATH",
+  );
+  assert.throws(
+    () => validatePatchBundle(createBundle([createFile(".netrc", "x")])),
+    (error) => error instanceof PatchSafetyError && error.code === "PROTECTED_PATH",
+  );
+  assert.throws(
+    () => validatePatchBundle(createBundle([createFile(".khanect/session", "x")])),
+    (error) => error instanceof PatchSafetyError && error.code === "PROTECTED_PATH",
+  );
+});
+
+test("UNSUPPORTED_OPERATION: unknown operation name rejected", () => {
+  assert.throws(
+    () =>
+      validatePatchBundle(
+        createBundle([{ path: "src/a.ts", operation: "rename", checksum: hashPatchContent("") }]),
+      ),
+    (error) => error instanceof PatchSafetyError && error.code === "UNSUPPORTED_OPERATION",
+  );
+});
+
+test("UNSAFE_PAYLOAD: non-string content rejected", () => {
+  assert.throws(
+    () =>
+      validatePatchBundle(
+        createBundle([
+          { path: "src/a.ts", operation: "create", content: 42, checksum: "sha256:abc" },
+        ]),
+      ),
+    (error) => error instanceof PatchSafetyError && error.code === "UNSAFE_PAYLOAD",
+  );
+});
+
+test("CHECKSUM_MISMATCH: create with mismatched checksum rejected", () => {
+  assert.throws(
+    () =>
+      validatePatchBundle(
+        createBundle([
+          {
+            path: "src/a.ts",
+            operation: "create",
+            content: "safe",
+            checksum: hashPatchContent("different"),
+          },
+        ]),
+      ),
+    (error) => error instanceof PatchSafetyError && error.code === "CHECKSUM_MISMATCH",
+  );
+});
+
+test("DUPLICATE_PATH: case-folded duplicate paths rejected", () => {
+  assert.throws(
+    () =>
+      validatePatchBundle(
+        createBundle([createFile("Src/file.ts", "x"), createFile("src/file.ts", "y")]),
+      ),
+    (error) => error instanceof PatchSafetyError && error.code === "DUPLICATE_PATH",
+  );
+});
+
+test("OUT_OF_ROOT: symlink ancestor escape rejected by planPatchWrites", async () => {
+  const root = await tempRoot();
+  const outside = await tempRoot();
+  await symlink(outside, join(root, "link"), "dir");
+  const bundle = createBundle([createFile("link/escaped.txt", "escape\n")]);
+
+  await assert.rejects(
+    planPatchWrites(bundle, root),
+    (error) => error instanceof PatchSafetyError && error.code === "OUT_OF_ROOT",
+  );
+  // No files written to the escaped outside
+  await assert.rejects(stat(join(outside, "escaped.txt")));
+});
+
+test("TARGET_EXISTS: create on existing path rejected and original preserved", async () => {
+  const root = await tempRoot();
+  await writeFile(join(root, "already.txt"), "existing\n", "utf8");
+  const bundle = createBundle([createFile("already.txt", "new\n")]);
+
+  await assert.rejects(
+    applyPatchBundle(bundle, { targetRoot: root, confirmed: true }),
+    (error) => error instanceof PatchSafetyError && error.code === "TARGET_EXISTS",
+  );
+  assert.equal(await readFile(join(root, "already.txt"), "utf8"), "existing\n");
+});
+
+test("TARGET_MISSING: modify on missing path rejected", async () => {
+  const root = await tempRoot();
+  const bundle = createBundle([modifyFile("missing.txt", "before\n", "after\n")]);
+
+  await assert.rejects(
+    applyPatchBundle(bundle, { targetRoot: root, confirmed: true }),
+    (error) => error instanceof PatchSafetyError && error.code === "TARGET_MISSING",
+  );
+});
+
+test("TARGET_CHECKSUM_MISMATCH: modify on dirty file rejected with original preserved", async () => {
+  const root = await tempRoot();
+  await writeFile(join(root, "existing.txt"), "dirty\n", "utf8");
+  const bundle = createBundle([modifyFile("existing.txt", "safe\n", "after\n")]);
+
+  await assert.rejects(
+    applyPatchBundle(bundle, { targetRoot: root, confirmed: true }),
+    (error) => error instanceof PatchSafetyError && error.code === "TARGET_CHECKSUM_MISMATCH",
+  );
+  // Dirty file must remain unchanged
+  assert.equal(await readFile(join(root, "existing.txt"), "utf8"), "dirty\n");
+});
+
+test("CONFIRMATION_REQUIRED: apply without confirmed throws before preflight", async () => {
+  const root = await tempRoot();
+  const bundle = createBundle([createFile("new.txt", "new\n")]);
+
+  await assert.rejects(
+    applyPatchBundle(bundle, { targetRoot: root }),
+    (error) => error instanceof PatchSafetyError && error.code === "CONFIRMATION_REQUIRED",
+  );
+  // No writes performed
+  await assert.rejects(stat(join(root, "new.txt")));
+});
+
+// ── 7 Behavioral tests ─────────────────────────────────────────────
+
+test("planPatchWrites returns same entries as apply with no filesystem side effects", async () => {
+  const root = await tempRoot();
+  const before = "before\n";
+  await writeFile(join(root, "existing.txt"), before, "utf8");
+  const bundle = createBundle([
+    createFile("nested/new.txt", "new\n"),
+    modifyFile("existing.txt", before, "after\n"),
+  ]);
+
+  const plan = await planPatchWrites(bundle, root);
+  assert.equal(plan.targetRoot, root);
+  assert.equal(plan.entries.length, 2);
+  assert.equal(plan.entries[0]!.relativePath, "nested/new.txt");
+  assert.equal(plan.entries[0]!.targetPath, join(root, "nested", "new.txt"));
+  assert.equal(plan.entries[0]!.operation, "create");
+  assert.equal(plan.entries[1]!.relativePath, "existing.txt");
+  assert.equal(plan.entries[1]!.operation, "modify");
+  // No filesystem side effects
+  await assert.rejects(stat(join(root, "nested", "new.txt")));
+  assert.equal(await readFile(join(root, "existing.txt"), "utf8"), before);
+});
+
+test("dry-run apply performs full preflight but writes nothing", async () => {
+  const root = await tempRoot();
+  const before = "before\n";
+  await writeFile(join(root, "existing.txt"), before, "utf8");
+  const bundle = createBundle([
+    createFile("new.txt", "new\n"),
+    modifyFile("existing.txt", before, "after\n"),
+  ]);
+
+  const result = await applyPatchBundle(bundle, { targetRoot: root, dryRun: true });
+  assert.equal(result.dry_run, true);
+  assert.deepEqual(result.wrote, []);
+  // Existing file content unchanged
+  assert.equal(await readFile(join(root, "existing.txt"), "utf8"), before);
+  // New file never created
+  await assert.rejects(stat(join(root, "new.txt")));
+});
+
+test("confirmed apply still runs preflight first - dirty file rejected with confirmed:true", async () => {
+  const root = await tempRoot();
+  await writeFile(join(root, "existing.txt"), "dirty\n", "utf8");
+  const bundle = createBundle([modifyFile("existing.txt", "safe\n", "after\n")]);
+
+  await assert.rejects(
+    applyPatchBundle(bundle, { targetRoot: root, confirmed: true }),
+    (error) => error instanceof PatchSafetyError && error.code === "TARGET_CHECKSUM_MISMATCH",
+  );
+  // Dirty file must remain unchanged
+  assert.equal(await readFile(join(root, "existing.txt"), "utf8"), "dirty\n");
+});
+
+test("apply with confirmed:true plus symlink escape still throws OUT_OF_ROOT (no-bypass)", async () => {
+  const root = await tempRoot();
+  const outside = await tempRoot();
+  await symlink(outside, join(root, "link"), "dir");
+  const bundle = createBundle([createFile("link/escaped.txt", "escape\n")]);
+
+  await assert.rejects(
+    applyPatchBundle(bundle, { targetRoot: root, confirmed: true }),
+    (error) => error instanceof PatchSafetyError && error.code === "OUT_OF_ROOT",
+  );
+  // No writes to outside
+  await assert.rejects(stat(join(outside, "escaped.txt")));
+});
+
+test("rollback guidance contains per-file restore instructions for every entry", () => {
+  const before = "export const value = 1;\n";
+  const bundle = createBundle([
+    createFile("src/generated/api.ts", "export const generated = true;\n"),
+    createFile("src/generated/util.ts", "export const util = true;\n"),
+    modifyFile("src/existing.ts", before, "export const value = 2;\n"),
+  ]);
+  const preview = previewPatchBundle(bundle);
+  const joined = preview.rollback_guidance.join("\n");
+  // One guidance line per file
+  assert.equal(preview.rollback_guidance.length, 3);
+  // Create entries get "Remove generated file" guidance
+  assert.match(joined, /Remove generated file src\/generated\/api\.ts/);
+  assert.match(joined, /Remove generated file src\/generated\/util\.ts/);
+  // Modify entries get "Restore ... matching <checksum>" guidance
+  assert.match(joined, /Restore src\/existing\.ts from version control or backup/);
+  assert.match(joined, /sha256:[a-f0-9]{64}/);
+});
+
+test("hashPatchContent returns sha256:<64-hex> with known hash for known input", () => {
+  const hash = hashPatchContent("hello world");
+  assert.match(hash, /^sha256:[a-f0-9]{64}$/);
+  // Known SHA-256 of "hello world"
+  assert.equal(hash, "sha256:b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9");
+  // Different input -> different hash
+  assert.notEqual(hash, hashPatchContent("hello world!"));
+});
+
+test("describeWorkspace returns the full PATCHES_DESCRIPTOR object", () => {
+  const descriptor = describeWorkspace();
+  assert.equal(descriptor.name, "@khanect/patches");
+  assert.equal(descriptor.mockSafe, true);
+  assert.equal(descriptor.readiness, "ready_local");
+  assert.equal(descriptor.layer, "local package");
+  assert.equal(typeof descriptor.summary, "string");
+  assert.ok(descriptor.summary.length > 0);
+});

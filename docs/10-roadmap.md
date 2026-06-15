@@ -399,7 +399,7 @@ This track refines the roadmap for standards-aligned MCP and CLI work. It is bas
 **Current implementation note**
 
 - Mock-first control API exposes same-tenant activation analytics, funnel summaries, and redacted audit event listing from scan events, hosted usage mocks, and audit sink records. Dashboard view-model contracts render activation metrics, readiness distribution, request-ID support traces, audit filters, and a beta launch checklist without raw sensitive payloads.
-- TP-020 adds a typed final release audit model in `@khanect/readiness`; TP-021 supersedes skipped TP-016 with tested mock-first patch packaging/local apply safety. Current launch decision remains `not_release_ready` because hosted production controls, browser/SSRF sandboxing, support/contact readiness, and owner sign-off remain incomplete.
+- TP-020 adds a typed final release audit model in `@khanect/readiness`; TP-021 supersedes skipped TP-016 with tested mock-first patch packaging/local apply safety. The `patch_apply_safety` gate in the final release audit now reports `passed` (see `packages/readiness/src/index.ts` `defaultReleaseAuditGates()`). Current launch decision remains `not_release_ready` because hosted production controls, browser/SSRF sandboxing, support/contact readiness, and owner sign-off remain incomplete.
 - Production analytics warehouse, real support contact/rota, immutable audit storage, public beta demo app selection, hosted runtime production isolation, and browser/SSRF sandboxing remain deferred launch-readiness decisions.
 
 **Dependencies**
