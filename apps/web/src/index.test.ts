@@ -1064,16 +1064,16 @@ test("rendered route source exposes all eight route pages without route creep", 
     assert.match(routeSource, new RegExp(`<${renderedComponent}`));
   }
 
-  assert.match(routeSource, /Product glossary/);
+  assert.match(routeSource, /Four steps to first output/);
   assert.match(routeSource, /Sample workflow ready/);
   assert.match(routeSource, /Activation checklist/);
-  assert.match(routeSource, /continue-onboarding-heading/);
-  assert.match(routeSource, /Reset demo progress/);
+  assert.match(routeSource, /Next best action/);
+  assert.match(routeSource, /Reset demo/);
   assert.match(routeSource, /useOnboardingProgress\("visitedSampleWorkflow"\)/);
   assert.match(routeSource, /useOnboardingProgress\("ranChecks"\)/);
   assert.match(routeSource, /useOnboardingProgress\("viewedOutputs"\)/);
   assert.match(routeSource, /Outputs ready/);
-  assert.match(routeSource, /Website to workflow to safe output/);
+  assert.match(routeSource, /Build trusted outputs from website workflows/);
   assert.doesNotMatch(`${appSource}\n${routeSource}`, /\/billing|\/mcp-servers/);
 });
 

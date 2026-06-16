@@ -12,13 +12,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@khanect/ui/components/alert";
 import { Badge } from "@khanect/ui/components/badge";
 import { Button, buttonVariants } from "@khanect/ui/components/button";
-import {
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@khanect/ui/components/card";
+import { CardDescription, CardTitle } from "@khanect/ui/components/card";
 import {
   Collapsible,
   CollapsibleContent,
@@ -64,7 +58,7 @@ import {
 import { Textarea } from "@khanect/ui/components/textarea";
 
 import { PageBody, PageIntro } from "../components/page-frame";
-import { ActionControl, EmptyState, MetricCard, StatusBadge } from "../components/shell-foundation";
+import { ActionControl, EmptyState, StatusBadge } from "../components/shell-foundation";
 import {
   deriveDashboardContinue,
   deriveOnboardingChecklist,
@@ -183,101 +177,48 @@ export function RoutePage({ routeId }: { routeId: RouteId }) {
 function DashboardPage() {
   const { progress, resetProgress } = useOnboardingProgress();
   const continueState = deriveDashboardContinue(progress);
+  const completedCount = getCompletedStepCount(progress);
+  const progressValue = getProgressValue(progress);
   const connectedMetric = shell.dashboard.metrics.find(
     (metric) => metric.label === "Connected websites",
   );
   const readinessMetric = shell.dashboard.metrics.find(
     (metric) => metric.label === "Ready workflows",
   );
+  const heroMetrics = [
+    connectedMetric,
+    readinessMetric,
+    {
+      label: "Readiness",
+      value: shell.dashboard.readinessSummary.blockerLabel,
+      badge: shell.dashboard.readinessSummary.status,
+    },
+  ].filter((metric): metric is { label: string; value: string; badge: string } => Boolean(metric));
+
   return (
     <SparseRoute
       title="Website → output"
-      description={shell.dashboard.subtitle}
+      description="Clean control room for turning website work into reviewed, safe outputs."
       action={continueState.action}
     >
-      <section aria-labelledby="product-story-heading">
-        <CardHeader>
-          <div>
-            <p className="text-muted-foreground text-sm">What Khanect does</p>
-            <CardTitle id="product-story-heading" className="text-2xl">
-              Website to workflow to safe output
+      <section
+        aria-labelledby="product-story-heading"
+        className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm"
+      >
+        <div className="grid gap-0 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="relative p-6 md:p-8">
+            <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.16),transparent_34rem)]" />
+            <Badge variant="secondary" className="mb-5 w-fit">
+              Local preview
+            </Badge>
+            <CardTitle id="product-story-heading" className="max-w-2xl text-3xl md:text-4xl">
+              Build trusted outputs from website workflows.
             </CardTitle>
-            <CardDescription>Turn repeatable website work into reviewed outputs.</CardDescription>
-          </div>
-          <CardAction>
-            <Button type="button" variant="outline" onClick={resetProgress}>
-              Reset demo progress
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
-            <div className="grid gap-3 md:grid-cols-3">
-              {shell.onboarding.steps.slice(0, 3).map((step, index) => (
-                <article
-                  key={step.id}
-                  className="border-border bg-background rounded-xl border p-4"
-                >
-                  <p className="text-muted-foreground text-xs">Step {index + 1}</p>
-                  <h3 className="mt-1 font-medium">{step.title}</h3>
-                </article>
-              ))}
-            </div>
-            <div className="border-border bg-muted/40 rounded-xl border border-dashed p-4">
-              <p className="text-muted-foreground text-sm">Local demo progress</p>
-              <h2 id="continue-onboarding-heading" className="font-heading text-xl font-semibold">
-                {continueState.title}
-              </h2>
-              <p className="text-muted-foreground mt-2 text-sm">{continueState.description}</p>
-            </div>
-          </div>
-        </CardContent>
-      </section>
-
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_0.8fr]">
-        <OnboardingSection progress={progress} />
-        <GlossarySection />
-      </div>
-
-      <Collapsible>
-        <section className="mt-6" aria-labelledby="workspace-heading">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 id="workspace-heading" className="font-heading text-xl font-semibold">
-                Current progress
-              </h2>
-              <p className="text-muted-foreground text-sm">
-                {connectedMetric?.value ?? "0"} websites · {readinessMetric?.value ?? "0"} ready ·{" "}
-                {shell.dashboard.readinessSummary.blockerLabel}
-              </p>
-            </div>
-            <CollapsibleTrigger className="text-primary text-sm font-medium underline-offset-4 hover:underline">
-              Show progress details
-            </CollapsibleTrigger>
-          </div>
-          <CollapsibleContent>
-            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {shell.dashboard.metrics.map((metric) => (
-                <MetricCard
-                  key={metric.label}
-                  label={metric.label}
-                  value={metric.value}
-                  badge={metric.badge}
-                />
-              ))}
-            </div>
-            <div className="mt-5 grid gap-4 md:grid-cols-2">
-              {shell.dashboard.cards.map((card) => (
-                <article
-                  key={card.title}
-                  className="border-border bg-background rounded-xl border p-4"
-                >
-                  <h3 className="font-medium">{card.title}</h3>
-                  <p className="text-muted-foreground mt-2 text-sm">{card.description}</p>
-                </article>
-              ))}
-            </div>
-            <div className="mt-5">
+            <CardDescription className="mt-3 max-w-2xl text-base">
+              Connect website, define workflow, run checks, then export output with review trail.
+            </CardDescription>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ActionControl action={continueState.action} />
               <ActionControl
                 action={{
                   label: shell.dashboard.readinessSummary.action.label,
@@ -285,10 +226,90 @@ function DashboardPage() {
                   variant: "outline",
                 }}
               />
+              <Button type="button" variant="ghost" onClick={resetProgress}>
+                Reset demo
+              </Button>
             </div>
-          </CollapsibleContent>
-        </section>
-      </Collapsible>
+          </div>
+
+          <div className="border-border/60 bg-muted/30 p-6 md:p-8 lg:border-l">
+            <p className="text-muted-foreground text-sm">Next best action</p>
+            <h2 className="font-heading mt-2 text-2xl font-semibold">{continueState.title}</h2>
+            <p className="text-muted-foreground mt-2 text-sm">{continueState.description}</p>
+            <Progress value={progressValue} className="mt-6" aria-label="Activation progress">
+              <ProgressLabel>{completedCount} of 4 complete</ProgressLabel>
+              <ProgressValue>{progressValue}%</ProgressValue>
+            </Progress>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="dashboard-metrics-heading" className="grid gap-4 md:grid-cols-3">
+        <h2 id="dashboard-metrics-heading" className="sr-only">
+          Dashboard snapshot
+        </h2>
+        {heroMetrics.map((metric) => (
+          <article
+            key={metric.label}
+            className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-muted-foreground text-sm">{metric.label}</p>
+              <StatusBadge label={metric.badge} value={metric.badge} />
+            </div>
+            <p className="font-heading mt-3 text-3xl font-semibold">{metric.value}</p>
+          </article>
+        ))}
+      </section>
+
+      <section
+        className="rounded-3xl border border-border/60 bg-card p-5 shadow-sm md:p-6"
+        aria-labelledby="activation-heading"
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-muted-foreground text-sm">Activation path</p>
+            <h2 id="activation-heading" className="font-heading text-2xl font-semibold">
+              Four steps to first output
+            </h2>
+          </div>
+          <Badge variant="outline">{progressValue}% complete</Badge>
+        </div>
+        <ol className="mt-5 grid gap-3 md:grid-cols-4">
+          {shell.onboarding.steps.map((step, index) => {
+            const status = getChecklistStatus(progress, step.id, step.status);
+
+            return (
+              <li key={step.id} className="rounded-2xl border border-border/60 bg-muted/20 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground text-xs">0{index + 1}</span>
+                  <CompactStatusBadge status={status} />
+                </div>
+                <p className="mt-3 font-medium">{step.title}</p>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section aria-labelledby="focus-heading" className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border border-border/60 bg-muted/20 p-5">
+          <p className="text-muted-foreground text-sm">Focus</p>
+          <h2 id="focus-heading" className="font-heading mt-1 text-xl font-semibold">
+            Keep path clear
+          </h2>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Main dashboard now shows only next action, activation progress, and workspace health.
+          </p>
+        </div>
+        {shell.dashboard.cards.slice(0, 1).map((card) => (
+          <article key={card.title} className="rounded-2xl border border-border/60 bg-card p-5">
+            <p className="text-muted-foreground text-sm">Latest signal</p>
+            <h3 className="font-heading mt-1 text-xl font-semibold">{card.title}</h3>
+            <p className="text-muted-foreground mt-2 text-sm">{card.description}</p>
+          </article>
+        ))}
+      </section>
     </SparseRoute>
   );
 }
@@ -321,72 +342,6 @@ function ActivationChecklist({ progress }: { progress: OnboardingProgress }) {
         })}
       </ol>
     </section>
-  );
-}
-
-function OnboardingSection({ progress }: { progress: OnboardingProgress }) {
-  const completedCount = getCompletedStepCount(progress);
-
-  return (
-    <section className="rounded-2xl bg-muted/30 p-5" aria-labelledby="onboarding-heading">
-      <h2 id="onboarding-heading" className="font-heading text-xl font-semibold">
-        {shell.onboarding.title}
-      </h2>
-      <Progress value={getProgressValue(progress)} className="mt-4" aria-label="Sample progress">
-        <ProgressLabel>{completedCount} of 4 complete</ProgressLabel>
-        <ProgressValue>{getProgressValue(progress)}%</ProgressValue>
-      </Progress>
-      <ol className="mt-5 grid gap-3">
-        {shell.onboarding.steps.map((step) => {
-          const status = getChecklistStatus(progress, step.id, step.status);
-
-          return (
-            <li key={step.id} className="flex items-center justify-between gap-3">
-              <p className="font-medium">{step.title}</p>
-              <CompactStatusBadge status={status} />
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-
-function GlossarySection() {
-  const terms = [
-    ["Website", "Target app or page where work happens."],
-    ["Workflow", "User task you want Khanect to understand."],
-    ["Check", "Safety and readiness review before output."],
-    ["Output", "Generated report, MCP guidance, OpenAPI, or patch metadata."],
-    ["MCP", "Way AI tools call approved capabilities safely."],
-  ] as const;
-
-  return (
-    <Collapsible>
-      <section
-        className="border-border bg-card rounded-2xl border p-6 shadow-sm"
-        aria-labelledby="glossary-heading"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="glossary-heading" className="font-heading text-xl font-semibold">
-            Product glossary
-          </h2>
-          <CollapsibleTrigger className="text-primary text-sm font-medium underline-offset-4 hover:underline">
-            Show terms
-          </CollapsibleTrigger>
-        </div>
-        <CollapsibleContent>
-          <dl className="mt-5 grid gap-3">
-            {terms.map(([term, definition]) => (
-              <div key={term} className="border-border bg-background rounded-xl border p-4">
-                <dt className="font-medium">{term}</dt>
-                <dd className="text-muted-foreground mt-1 text-sm">{definition}</dd>
-              </div>
-            ))}
-          </dl>
-        </CollapsibleContent>
-      </section>
-    </Collapsible>
   );
 }
 
