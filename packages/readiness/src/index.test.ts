@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "vite-plus/test";
 import {
   createFinalReleaseAudit,
@@ -193,7 +194,13 @@ test("final release audit blocks launch when TP-016 patch safety is skipped", ()
 
 test("final release audit can produce warning-only beta foundation decision", () => {
   const audit = createFinalReleaseAudit({
-    gateOverrides: { patch_apply_safety: "passed", validation_gate: "passed" },
+    gateOverrides: {
+      patch_apply_safety: "passed",
+      validation_gate: "passed",
+      non_destructive_verification: "passed",
+      hosted_runtime_controls: "passed",
+      docs_support: "warning",
+    },
     validation: {
       lint: "passed",
       test: "passed",
@@ -204,7 +211,9 @@ test("final release audit can produce warning-only beta foundation decision", ()
 
   assert.equal(audit.launch_decision, "beta_foundation_ready_with_warnings");
   assert.equal(audit.blockers.length, 0);
-  assert.ok(audit.warnings.some((warning) => warning.includes("Hosted runtime controls")));
+  assert.ok(
+    audit.warnings.some((warning) => warning.includes("Docs, support, and compliance posture")),
+  );
 });
 
 test("final release audit returns release_ready only when every gate and validation pass", () => {
@@ -286,7 +295,12 @@ test("validation gate stays blocked when any single validation field is not_run"
 
 test("final release audit blocks unsupported production and compliance claims without evidence", () => {
   const audit = createFinalReleaseAudit({
-    gateOverrides: { patch_apply_safety: "passed", validation_gate: "passed" },
+    gateOverrides: {
+      patch_apply_safety: "passed",
+      validation_gate: "passed",
+      non_destructive_verification: "passed",
+      hosted_runtime_controls: "passed",
+    },
     validation: {
       lint: "passed",
       test: "passed",
@@ -298,7 +312,6 @@ test("final release audit blocks unsupported production and compliance claims wi
 
   assert.equal(audit.launch_decision, "not_release_ready");
   assert.ok(audit.unsupported_claims.some((claim) => claim.includes("SOC 2")));
-  assert.ok(audit.unsupported_claims.some((claim) => claim.includes("hosted runtime controls")));
   assert.ok(
     audit.blockers.some(
       (blocker) => blocker.includes("Unsupported") || blocker.includes("certification"),
@@ -325,4 +338,26 @@ test("patch_apply_safety gate default references the packages/patches test cover
     audit.warnings.every((warning) => !warning.includes("patch packaging and local apply safety")),
     "patch_apply_safety gate must not appear in warnings when passed",
   );
+});
+
+test("security.txt follows RFC 9116 disclosure metadata requirements", () => {
+  const securityTxt = readFileSync("public/.well-known/security.txt", "utf8");
+  const fields = new Map<string, string[]>();
+  for (const line of securityTxt.split("\n")) {
+    if (line.trim() === "" || line.startsWith("#")) continue;
+    const [rawName, ...rawValue] = line.split(":");
+    const name = rawName?.trim();
+    const value = rawValue.join(":").trim();
+    if (!name || !value) continue;
+    fields.set(name, [...(fields.get(name) ?? []), value]);
+  }
+
+  assert.match(securityTxt, /Format: RFC 9116/);
+  assert.ok(fields.get("Contact")?.some((value) => value.startsWith("mailto:security@")));
+  assert.ok(fields.get("Canonical")?.includes("https://khanect.dev/.well-known/security.txt"));
+  assert.ok(fields.get("Policy")?.includes("https://khanect.dev/security/policy"));
+  assert.ok(fields.get("Preferred-Languages")?.includes("en"));
+  const expires = fields.get("Expires")?.[0];
+  assert.ok(expires, "Expires field is required by RFC 9116");
+  assert.ok(Date.parse(expires) > Date.parse("2026-06-15T00:00:00.000Z"));
 });

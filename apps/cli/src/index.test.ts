@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { test } from "vite-plus/test";
 import { describeWorkspace, runCli } from "./index.js";
+import { writeMockPatchBundle } from "@khanect/cli-core/test";
 
 const execFileAsync = promisify(execFile);
 const CLI_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -110,36 +110,7 @@ test("runCli returns structured errors without throwing", async () => {
 });
 
 async function writeCliPatchBundle(cwd: string, artifactId: string): Promise<void> {
-  const patchDir = join(cwd, ".khanect", "generated", "patches");
-  await mkdir(patchDir, { recursive: true });
-  const bundle = {
-    schema_version: "2026-05",
-    artifact_id: artifactId,
-    files: [
-      {
-        path: "generated.txt",
-        operation: "create",
-        content: "created\n",
-        checksum: sha256("created\n"),
-      },
-      {
-        path: "existing.txt",
-        operation: "modify",
-        content: "after\n",
-        checksum: sha256("after\n"),
-        expected_existing_checksum: sha256("before\n"),
-      },
-    ],
-  };
-  await writeFile(
-    join(patchDir, `${artifactId}.json`),
-    `${JSON.stringify(bundle, null, 2)}\n`,
-    "utf8",
-  );
-}
-
-function sha256(content: string): `sha256:${string}` {
-  return `sha256:${createHash("sha256").update(content, "utf8").digest("hex")}`;
+  await writeMockPatchBundle(cwd, artifactId);
 }
 
 test("built CLI entrypoint runs when repo path contains spaces", async () => {

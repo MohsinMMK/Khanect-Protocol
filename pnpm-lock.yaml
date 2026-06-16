@@ -80,6 +80,10 @@ importers:
         version: link:../../packages/shared
 
   apps/hosted-runtime:
+    dependencies:
+      '@khanect/security':
+        specifier: workspace:*
+        version: link:../../packages/security
     devDependencies:
       '@khanect/shared':
         specifier: workspace:*
@@ -246,6 +250,12 @@ importers:
         version: link:../shared
 
   packages/redaction: {}
+
+  packages/security:
+    dependencies:
+      '@khanect/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/shared: {}
 

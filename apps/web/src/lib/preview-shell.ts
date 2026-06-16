@@ -1,3 +1,80 @@
+const ARTIFACT_PREVIEWS = [
+  previewArtifact({
+    artifactId: "art_readiness_scan_lead_handoff",
+    type: "readiness_report",
+    title: "Readiness report v1",
+    safetyLabel: "Readiness report",
+    summaryItems: [
+      { label: "kind", value: "readiness_report" },
+      { label: "score", value: "68" },
+      { label: "blocker_count", value: "1" },
+    ],
+  }),
+  previewArtifact({
+    artifactId: "art_openapi_scan_lead_handoff",
+    type: "openapi_spec",
+    title: "OpenAPI v1",
+    safetyLabel: "OpenAPI",
+    summaryItems: [
+      { label: "path_count", value: "3" },
+      { label: "operation_count", value: "4" },
+      { label: "secrets_redacted", value: "true" },
+    ],
+  }),
+  previewArtifact({
+    artifactId: "art_mcp_bundle_scan_lead_handoff",
+    type: "mcp_bundle",
+    title: "MCP bundle v1",
+    safetyLabel: "MCP bundle",
+    summaryItems: [
+      { label: "tool_count", value: "4" },
+      { label: "kind", value: "mcp_bundle" },
+      { label: "blocker_count", value: "1" },
+    ],
+  }),
+  previewArtifact({
+    artifactId: "art_patch_scan_lead_handoff",
+    type: "cli_patch",
+    title: "Patch package v1",
+    safetyLabel: "Artifact",
+    summaryItems: [
+      { label: "kind", value: "cli_patch" },
+      { label: "blocker_count", value: "1" },
+      { label: "warning_count", value: "2" },
+    ],
+  }),
+  previewArtifact({
+    artifactId: "art_generative_ui_scan_lead_handoff",
+    type: "generative_ui_examples",
+    title: "Generative UI v1",
+    safetyLabel: "Generative UI",
+    summaryItems: [
+      { label: "component_count", value: "3" },
+      { label: "kind", value: "generative_ui_examples" },
+      { label: "blocker_count", value: "1" },
+    ],
+  }),
+] as const;
+
+function previewArtifact(input: {
+  artifactId: string;
+  type: "openapi_spec" | "mcp_bundle" | "generative_ui_examples" | "readiness_report" | "cli_patch";
+  title: string;
+  safetyLabel: string;
+  summaryItems: readonly { label: string; value: string }[];
+}) {
+  return {
+    artifactId: input.artifactId,
+    type: input.type,
+    title: input.title,
+    status: "partial",
+    metadataOnly: true,
+    safetyNote: `${input.safetyLabel} preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.`,
+    action: { label: "Open metadata", href: `/artifacts/${input.artifactId}` },
+    summaryItems: input.summaryItems,
+  };
+}
+
 export const previewShell = {
   descriptor: {
     name: "@khanect/web",
@@ -601,98 +678,7 @@ export const previewShell = {
       "Inspect metadata-only artifact previews, copy local MCP guidance, and review hosted gates before any publish path exists.",
     metadataOnlyNotice:
       "Artifact cards show metadata only. No downloads, patch application, hosted publish, CLI execution, secrets, or production calls happen in this preview.",
-    artifactPreviews: [
-      {
-        artifactId: "art_readiness_scan_lead_handoff",
-        type: "readiness_report",
-        title: "Readiness report v1",
-        status: "partial",
-        metadataOnly: true,
-        safetyNote:
-          "Readiness report preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.",
-        action: {
-          label: "Open metadata",
-          href: "/artifacts/art_readiness_scan_lead_handoff",
-        },
-        summaryItems: [
-          { label: "kind", value: "readiness_report" },
-          { label: "score", value: "68" },
-          { label: "blocker_count", value: "1" },
-        ],
-      },
-      {
-        artifactId: "art_openapi_scan_lead_handoff",
-        type: "openapi_spec",
-        title: "OpenAPI v1",
-        status: "partial",
-        metadataOnly: true,
-        safetyNote:
-          "OpenAPI preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.",
-        action: {
-          label: "Open metadata",
-          href: "/artifacts/art_openapi_scan_lead_handoff",
-        },
-        summaryItems: [
-          { label: "path_count", value: "3" },
-          { label: "operation_count", value: "4" },
-          { label: "secrets_redacted", value: "true" },
-        ],
-      },
-      {
-        artifactId: "art_mcp_bundle_scan_lead_handoff",
-        type: "mcp_bundle",
-        title: "MCP bundle v1",
-        status: "partial",
-        metadataOnly: true,
-        safetyNote:
-          "MCP bundle preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.",
-        action: {
-          label: "Open metadata",
-          href: "/artifacts/art_mcp_bundle_scan_lead_handoff",
-        },
-        summaryItems: [
-          { label: "tool_count", value: "4" },
-          { label: "kind", value: "mcp_bundle" },
-          { label: "blocker_count", value: "1" },
-        ],
-      },
-      {
-        artifactId: "art_patch_scan_lead_handoff",
-        type: "cli_patch",
-        title: "Patch package v1",
-        status: "partial",
-        metadataOnly: true,
-        safetyNote:
-          "Artifact preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.",
-        action: {
-          label: "Open metadata",
-          href: "/artifacts/art_patch_scan_lead_handoff",
-        },
-        summaryItems: [
-          { label: "kind", value: "cli_patch" },
-          { label: "blocker_count", value: "1" },
-          { label: "warning_count", value: "2" },
-        ],
-      },
-      {
-        artifactId: "art_generative_ui_scan_lead_handoff",
-        type: "generative_ui_examples",
-        title: "Generative UI v1",
-        status: "partial",
-        metadataOnly: true,
-        safetyNote:
-          "Generative UI preview shows metadata only. Downloads, patch actions, and hosted publish stay gated in this mock-safe preview.",
-        action: {
-          label: "Open metadata",
-          href: "/artifacts/art_generative_ui_scan_lead_handoff",
-        },
-        summaryItems: [
-          { label: "component_count", value: "3" },
-          { label: "kind", value: "generative_ui_examples" },
-          { label: "blocker_count", value: "1" },
-        ],
-      },
-    ],
+    artifactPreviews: ARTIFACT_PREVIEWS,
     localMcp: {
       title: "Run local MCP first",
       description:

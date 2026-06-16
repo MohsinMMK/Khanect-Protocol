@@ -11,6 +11,9 @@
     "test": "cd ../.. && vp test run apps/hosted-runtime",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
+  "dependencies": {
+    "@khanect/security": "workspace:*"
+  },
   "devDependencies": {
     "@khanect/shared": "workspace:*"
   }

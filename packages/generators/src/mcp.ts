@@ -70,6 +70,18 @@ const METHOD_SIDE_EFFECT: Record<string, McpSideEffect> = {
   delete: "delete_record",
 };
 
+const RISKY_SIDE_EFFECTS = new Set<McpSideEffect>([
+  "send_message",
+  "trigger_workflow",
+  "delete_record",
+  "billing_action",
+  "unknown",
+]);
+
+function requiresConfirmation(sideEffect: McpSideEffect): boolean {
+  return RISKY_SIDE_EFFECTS.has(sideEffect);
+}
+
 export function generateMcpBundle(input: McpBundleInput): McpBundle {
   const generatedAt = input.generatedAt ?? new Date().toISOString();
   const rootMeta = jsonObject(input.openApi["x-khanect"]);
@@ -99,13 +111,7 @@ export function generateMcpBundle(input: McpBundleInput): McpBundle {
   ) as JsonObject;
   const policyConfig = {
     beta_destructive_actions_blocked: true,
-    require_confirmation_for: [
-      "send_message",
-      "trigger_workflow",
-      "delete_record",
-      "billing_action",
-      "unknown",
-    ],
+    require_confirmation_for: Array.from(RISKY_SIDE_EFFECTS),
     tools: Object.fromEntries(
       tools.map((tool) => [
         tool.name,
@@ -187,12 +193,7 @@ export function validateMcpBundle(bundle: McpBundle): McpValidationResult {
       !tool.x_khanect.mcp_artifact_id
     )
       issues.push(`${tool.name} x_khanect lineage incomplete`);
-    if (
-      ["send_message", "trigger_workflow", "delete_record", "billing_action", "unknown"].includes(
-        tool.side_effect,
-      ) &&
-      !tool.confirmation_required
-    )
+    if (requiresConfirmation(tool.side_effect) && !tool.confirmation_required)
       issues.push(`${tool.name} risky side effect requires confirmation`);
   }
   if (!jsonObject(bundle.policy_config).tools) issues.push("policy_config.tools required");
@@ -248,7 +249,7 @@ function toolFromOperation(
     output_schema: outputEnvelopeSchema(),
     required_scopes: requiredScopes,
     side_effect: sideEffect,
-    confirmation_required: confirmationRequired(sideEffect),
+    confirmation_required: requiresConfirmation(sideEffect),
     readiness: readinessFrom(xk.readiness ?? lineage.readiness),
     x_khanect: {
       workflow_id: String(xk.workflow_id ?? lineage.workflowId),
@@ -373,16 +374,6 @@ function inferSideEffect(method: string, operation: JsonObject): McpSideEffect {
   if (/send|invite|email|sms|message/.test(text)) return "send_message";
   if (/trigger|run|execute|start/.test(text) && method !== "get") return "trigger_workflow";
   return METHOD_SIDE_EFFECT[method] ?? "unknown";
-}
-
-function confirmationRequired(sideEffect: McpSideEffect): boolean {
-  return [
-    "send_message",
-    "trigger_workflow",
-    "delete_record",
-    "billing_action",
-    "unknown",
-  ].includes(sideEffect);
 }
 
 function readinessFrom(value: unknown): ReadinessStatus {

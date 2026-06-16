@@ -59,13 +59,14 @@ export async function createLocalMcpServer(options: LoadBundleOptions): Promise<
   );
 
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }));
-  server.setRequestHandler(CallToolRequestSchema, async (request) =>
-    callLocalMcpServerTool(bundle, {
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    const requestId = requestIdFromMeta(request);
+    return callLocalMcpServerTool(bundle, {
       name: request.params.name,
       arguments: jsonObject(request.params.arguments),
-      ...optional("requestId", stringField(request.params._meta?.progressToken)),
-    }),
-  );
+      ...(requestId === undefined ? {} : { requestId }),
+    });
+  });
 
   return { server, bundle, tools };
 }
@@ -102,9 +103,9 @@ export async function callLocalMcpServerTool(
   const runtimeCall = {
     toolName: call.name,
     input: call.arguments ?? {},
-    ...optional("confirmed", call.confirmed),
-    ...optional("requestId", call.requestId),
-    ...optional("now", call.now),
+    ...(call.confirmed === undefined ? {} : { confirmed: call.confirmed }),
+    ...(call.requestId === undefined ? {} : { requestId: call.requestId }),
+    ...(call.now === undefined ? {} : { now: call.now }),
   };
   const envelope = await invokeRuntimeTool(bundle, runtimeCall);
 
@@ -124,14 +125,22 @@ function runtimeEnvelopeToMcpResult(envelope: RuntimeInvocationEnvelope): CallTo
   };
 }
 
+const DESTRUCTIVE_SIDE_EFFECTS: ReadonlySet<RuntimeToolDefinition["side_effect"]> = new Set([
+  "delete_record",
+  "billing_action",
+]);
+const IDEMPOTENT_SIDE_EFFECTS: ReadonlySet<RuntimeToolDefinition["side_effect"]> = new Set([
+  "read_only",
+  "update_record",
+  "trigger_workflow",
+]);
+
 function toolAnnotations(tool: RuntimeToolDefinition): Tool["annotations"] {
-  const readOnly = tool.side_effect === "read_only";
   return {
     title: tool.title,
-    readOnlyHint: readOnly,
-    destructiveHint: tool.side_effect === "delete_record" || tool.side_effect === "billing_action",
-    idempotentHint:
-      readOnly || tool.side_effect === "update_record" || tool.side_effect === "trigger_workflow",
+    readOnlyHint: tool.side_effect === "read_only",
+    destructiveHint: DESTRUCTIVE_SIDE_EFFECTS.has(tool.side_effect),
+    idempotentHint: IDEMPOTENT_SIDE_EFFECTS.has(tool.side_effect),
     openWorldHint: false,
   };
 }
@@ -153,6 +162,8 @@ function stringField(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-function optional<K extends string, V>(key: K, value: V | undefined): { [P in K]?: V } {
-  return value === undefined ? {} : ({ [key]: value } as { [P in K]: V });
+function requestIdFromMeta(request: {
+  params: { _meta?: { progressToken?: unknown } | undefined };
+}): string | undefined {
+  return stringField(request.params._meta?.progressToken as unknown);
 }

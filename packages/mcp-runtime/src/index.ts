@@ -309,19 +309,21 @@ function stringArray(value: unknown): string[] {
     : [];
 }
 
+const VALID_SIDE_EFFECTS = new Set<McpSideEffect>([
+  "read_only",
+  "create_record",
+  "update_record",
+  "send_message",
+  "trigger_workflow",
+  "delete_record",
+  "billing_action",
+  "unknown",
+]);
+
 function sideEffectField(value: unknown): McpSideEffect {
   const sideEffect = stringField(value);
-  if (
-    sideEffect === "read_only" ||
-    sideEffect === "create_record" ||
-    sideEffect === "update_record" ||
-    sideEffect === "send_message" ||
-    sideEffect === "trigger_workflow" ||
-    sideEffect === "delete_record" ||
-    sideEffect === "billing_action" ||
-    sideEffect === "unknown"
-  )
-    return sideEffect;
+  if (sideEffect !== undefined && VALID_SIDE_EFFECTS.has(sideEffect as McpSideEffect))
+    return sideEffect as McpSideEffect;
   return "unknown";
 }
 

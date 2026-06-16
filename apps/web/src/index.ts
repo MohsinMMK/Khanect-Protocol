@@ -746,6 +746,21 @@ export function createWebsitesEmptyState(): EmptyStateViewModel {
   });
 }
 
+function createWebsiteSetupBlockerEmptyState(website: WebsiteSummary): EmptyStateViewModel {
+  const hasRepo = website.repoLinked;
+  return createEmptyState({
+    title: hasRepo ? "Add auth/setup metadata" : "Link repository context",
+    description: `${website.name} cannot safely scan yet. Needed data: ${hasRepo ? "auth/setup metadata" : "repository context"}.`,
+    primaryAction: createAction(
+      hasRepo ? "Add auth/setup" : "Link repository",
+      "primary",
+      "/settings/setup",
+    ),
+    secondaryAction: createAction("Review websites", "link", "/websites"),
+    iconLabel: "Website setup blocker",
+  });
+}
+
 function createDashboardNextBestAction(
   websites: readonly WebsiteSummary[],
   workflows: readonly WorkflowSummary[],
@@ -756,17 +771,7 @@ function createDashboardNextBestAction(
   }
 
   if (nextWebsite) {
-    return createEmptyState({
-      title: nextWebsite.repoLinked ? "Add auth/setup metadata" : "Link repository context",
-      description: `${nextWebsite.name} cannot safely scan yet. Needed data: ${nextWebsite.repoLinked ? "auth/setup metadata" : "repository context"}.`,
-      primaryAction: createAction(
-        nextWebsite.repoLinked ? "Add auth/setup" : "Link repository",
-        "primary",
-        "/settings/setup",
-      ),
-      secondaryAction: createAction("Review websites", "link", "/websites"),
-      iconLabel: "Website setup blocker",
-    });
+    return createWebsiteSetupBlockerEmptyState(nextWebsite);
   }
 
   if (workflows.length === 0) {
@@ -1020,27 +1025,13 @@ export function createScanStageTimeline(currentStage: ScanStage): readonly ScanS
   const currentIndex = stages.indexOf(currentStage);
 
   return stages.map((stage, index) => {
-    const state: ScanStageTimelineItem["state"] =
-      currentStage === "failed" && index === Math.max(currentIndex, 0)
-        ? "failed"
-        : currentStage === "completed" || (currentIndex >= 0 && index < currentIndex)
-          ? "complete"
-          : index === currentIndex
-            ? "current"
-            : "upcoming";
+    const state = deriveTimelineState(currentStage, currentIndex, index);
 
     return {
       stage,
       label: stage.replaceAll("_", " "),
       state,
-      description:
-        state === "complete"
-          ? "Evidence captured without secrets."
-          : state === "current"
-            ? "Current mock-safe scan stage."
-            : state === "failed"
-              ? "Needs safe recovery before report can change."
-              : "Waiting for previous mock-safe stages.",
+      description: timelineStateDescription(state),
     };
   });
 }
@@ -1975,18 +1966,9 @@ export function createReadinessReportViewModel(input: {
         ? "Resolve blockers before treating generated artifacts as agent-ready."
         : "No blockers found in this mock-safe report; review evidence before local MCP use.",
     blockers: input.blockers,
-    blockerCards: input.blockers.map((blocker, index) => ({
-      title: blocker,
-      reason:
-        index === 0
-          ? "Browser verification stopped before any production mutation; evidence needs a safe success signal."
-          : "Khanect keeps hosted and patch actions gated until this item is resolved.",
-      nextAction: createAction(
-        index === 0 ? "Resolve verification blocker" : "Review blocker detail",
-        index === 0 ? "primary" : "outline",
-        `/scans/${input.scan_id}/report/blockers/${index}`,
-      ),
-    })),
+    blockerCards: input.blockers.map((blocker, index) =>
+      buildBlockerCard(blocker, index, input.scan_id),
+    ),
     warnings: input.warnings,
     evidenceRefs: input.evidence_refs ?? [
       {
@@ -2093,12 +2075,52 @@ export function createWebShell(activeRoute: ShellRouteId = "dashboard"): WebShel
   };
 }
 
+function buildBlockerCard(title: string, index: number, scanId: string): ReadinessReportBlocker {
+  const isFirst = index === 0;
+  return {
+    title,
+    reason: isFirst
+      ? "Browser verification stopped before any production mutation; evidence needs a safe success signal."
+      : "Khanect keeps hosted and patch actions gated until this item is resolved.",
+    nextAction: createAction(
+      isFirst ? "Resolve verification blocker" : "Review blocker detail",
+      isFirst ? "primary" : "outline",
+      `/scans/${scanId}/report/blockers/${index}`,
+    ),
+  };
+}
+
 function artifactLabel(type: ArtifactType): string {
   if (type === "openapi_spec") return "OpenAPI";
   if (type === "mcp_bundle") return "MCP bundle";
   if (type === "generative_ui_examples") return "Generative UI";
   if (type === "readiness_report") return "Readiness report";
   return "Artifact";
+}
+
+function deriveTimelineState(
+  currentStage: ScanStage,
+  currentIndex: number,
+  index: number,
+): ScanStageTimelineItem["state"] {
+  if (currentStage === "failed" && index === Math.max(currentIndex, 0)) return "failed";
+  if (currentStage === "completed" || (currentIndex >= 0 && index < currentIndex))
+    return "complete";
+  if (index === currentIndex) return "current";
+  return "upcoming";
+}
+
+function timelineStateDescription(state: ScanStageTimelineItem["state"]): string {
+  switch (state) {
+    case "complete":
+      return "Evidence captured without secrets.";
+    case "current":
+      return "Current mock-safe scan stage.";
+    case "failed":
+      return "Needs safe recovery before report can change.";
+    case "upcoming":
+      return "Waiting for previous mock-safe stages.";
+  }
 }
 
 function stagePercent(stage: ScanStage): number {
