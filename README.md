@@ -89,6 +89,25 @@ vp preview apps/web
 
 `vp install`, `vp check`, `vp test`, and `vp build` are the canonical local validation gates. Backend mock surfaces remain package-specific until their owning implementation tasks migrate them.
 
+### Optional local website resource bridge
+
+For an explicit two-process, mock-only website CRUD preview, run these in separate terminals:
+
+```bash
+pnpm dev:api
+vp dev apps/web
+```
+
+The API binds only to `127.0.0.1:4310`; Vite must run at `http://localhost:5173` because local CORS permits that origin only. Create a mock project, then configure browser local storage and reload the web app:
+
+```bash
+curl -X POST http://127.0.0.1:4310/api/resources/projects \
+  -H 'content-type: application/json' \
+  -d '{"name":"Local preview"}'
+```
+
+Set `khanect:api-resource-base-url` to `http://127.0.0.1:4310/api/resources` and `khanect:project-id` to returned project ID. After reload, Websites page can create, archive, view archived, restore, and open website detail through local bridge. API uses the Alice/default development fixture unless a caller supplies another mock fixture identity; records remain process-memory only and restart loss is expected. It is not production authentication, durable storage, external verification, or agent readiness. Workflow, scan, artifact, hosted-MCP, and admin adapters remain typed contract previews, not live browser integrations.
+
 ## Glossary
 
 - **Website:** A connected SaaS application owned by a Khanect user.

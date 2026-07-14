@@ -253,6 +253,28 @@ export interface ArtifactPreviewViewModel {
   safetyNote: string;
 }
 
+export interface ArtifactMetadataRouteViewModel {
+  artifact?: ArtifactPreviewViewModel;
+  contextSummary: string;
+  safetyCopy: string;
+  backAction: ActionViewModel;
+  emptyState?: EmptyStateViewModel;
+}
+
+export interface BackendReplacementStepViewModel {
+  id:
+    | "persist_intake"
+    | "repo_analysis"
+    | "browser_verification"
+    | "artifact_generation"
+    | "cli_local_mcp"
+    | "hosted_runtime_gates";
+  title: string;
+  replacesMockSurface: readonly string[];
+  successSignal: string;
+  guardrail: string;
+}
+
 export interface ConfirmationRequiredActionViewModel {
   action: ActionViewModel;
   consequence: string;
@@ -1446,6 +1468,93 @@ export function createArtifactsViewModel(): ArtifactsViewModel {
     localMcp: createLocalMcpGuidanceViewModel(),
     hostedMcp: createHostedMcpGatesViewModel(),
   };
+}
+
+export function createArtifactMetadataRouteViewModel(
+  artifactId: string,
+  artifacts: ArtifactsViewModel = createArtifactsViewModel(),
+): ArtifactMetadataRouteViewModel {
+  const artifact = artifacts.artifactPreviews.find((preview) => preview.artifactId === artifactId);
+  const base = {
+    contextSummary:
+      "Lead handoff to CRM sample output for Acme CRM. This route completes the website to workflow to checks to outputs preview loop.",
+    safetyCopy:
+      "This view renders metadata only. It does not download artifacts, apply patches, start CLI commands, publish hosted MCP, or contact external services.",
+    backAction: createAction("Back to outputs", "outline", "/artifacts"),
+  };
+
+  if (!artifact) {
+    return {
+      ...base,
+      emptyState: createEmptyState({
+        title: "Artifact metadata unavailable",
+        description:
+          "The selected preview artifact is not part of the current mock-safe output bundle.",
+        primaryAction: createAction("Review outputs", "primary", "/artifacts"),
+        iconLabel: "Missing artifact metadata",
+      }),
+    };
+  }
+
+  return { ...base, artifact };
+}
+
+export function createBackendReplacementSequence(): readonly BackendReplacementStepViewModel[] {
+  return [
+    {
+      id: "persist_intake",
+      title: "Persist workflow intake",
+      replacesMockSurface: ["/workflows/new draft values", "local onboarding marker"],
+      successSignal:
+        "A user-created workflow draft survives reload, appears in workflow lists, and can be resumed.",
+      guardrail: "Persist metadata and safe inputs only; reject raw credentials and secrets.",
+    },
+    {
+      id: "repo_analysis",
+      title: "Analyze linked repository",
+      replacesMockSurface: ["repository reference evidence", "setup blocker copy"],
+      successSignal:
+        "A linked repo produces redacted route, handler, schema, and auth evidence for one workflow.",
+      guardrail:
+        "Store redacted evidence references, not source secrets or private credential values.",
+    },
+    {
+      id: "browser_verification",
+      title: "Run safe browser verification",
+      replacesMockSurface: ["scan timeline", "browser verification event"],
+      successSignal:
+        "A non-destructive browser check records a safe success signal or a specific blocker.",
+      guardrail:
+        "Stop before forbidden actions and require explicit sandbox approval for mutation.",
+    },
+    {
+      id: "artifact_generation",
+      title: "Generate OpenAPI, MCP, UI, and patch artifacts",
+      replacesMockSurface: ["metadata-only output cards", "readiness artifact previews"],
+      successSignal:
+        "Generated artifacts validate against schema checks and link back to their evidence refs.",
+      guardrail:
+        "Keep downloads and patch actions gated until artifact validation and review pass.",
+    },
+    {
+      id: "cli_local_mcp",
+      title: "Run local MCP through CLI",
+      replacesMockSurface: ["copy-only local MCP commands"],
+      successSignal:
+        "The CLI can run a generated MCP bundle locally and execute a mock-safe tool call.",
+      guardrail:
+        "Local MCP stays first; hosted publish remains disabled until local evidence passes.",
+    },
+    {
+      id: "hosted_runtime_gates",
+      title: "Enable hosted runtime gates",
+      replacesMockSurface: ["hosted MCP gate checklist", "billing and usage placeholders"],
+      successSignal:
+        "Hosted publish can be enabled only when readiness, scopes, auth, audit, usage, billing, and confirmation gates pass.",
+      guardrail:
+        "Publish, rollback, patch application, and sharing stay disabled until explicit gate evidence exists.",
+    },
+  ];
 }
 
 export function createHostedMcpServerViewModel(input: {

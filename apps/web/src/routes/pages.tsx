@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { Link } from "@tanstack/react-router";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { validateSafeMetadata } from "@khanect/shared";
@@ -59,6 +60,12 @@ import { Textarea } from "@khanect/ui/components/textarea";
 
 import { PageBody, PageIntro } from "../components/page-frame";
 import { ActionControl, EmptyState, StatusBadge } from "../components/shell-foundation";
+import { createArtifactMetadataRouteViewModel, createBackendReplacementSequence } from "../index";
+import { adminResourceDashboardFromResponses } from "../lib/admin-adapter";
+import { artifactPreviewCardsFromResources } from "../lib/artifacts-adapter";
+import { createHostedMcpResourceSummary } from "../lib/mcp-servers-adapter";
+import { createScanRunPayload } from "../lib/scans-adapter";
+import { workflowInputFromIntakeDraft } from "../lib/workflows-adapter";
 import {
   deriveDashboardContinue,
   deriveOnboardingChecklist,
@@ -78,6 +85,69 @@ import {
 } from "../lib/websites-adapter";
 
 const shell = createPreviewShell();
+const adminResourceDashboard = adminResourceDashboardFromResponses({
+  analytics: {
+    project_id: "proj_demo",
+    generated_at: "2026-05-26T00:00:00.000Z",
+    metrics: [
+      {
+        label: "Connected websites",
+        value: 1,
+        status: "ready_local",
+        description: "Resource-backed activation endpoint for connected website counts.",
+      },
+      {
+        label: "Completed scans",
+        value: 1,
+        status: "ready_local",
+        description: "Resource-backed scan lifecycle metric.",
+      },
+    ],
+    readiness_distribution: { ready_local: 1, partial: 2 },
+    hosted_usage: { billable_calls: 0 },
+    support_signals: {
+      failed_scans: 0,
+      policy_blocked_calls: 0,
+      request_ids: ["req_resource_preview"],
+    },
+  },
+  funnel: {
+    project_id: "proj_demo",
+    generated_at: "2026-05-26T00:00:00.000Z",
+    stages: [
+      {
+        id: "artifact_review",
+        label: "Artifacts reviewed",
+        count: 5,
+        dropoff_risk: "medium",
+        next_action: "Review OpenAPI/MCP/report artifacts",
+      },
+    ],
+  },
+  auditEvents: [
+    {
+      id: "audit_resource_preview",
+      action: "mcp_server.publish_blocked",
+      resource_type: "mcp_server",
+      severity: "info",
+      request_id: "req_resource_preview",
+      metadata: { redacted: true, source: "resource-bridge-preview" },
+      created_at: "2026-05-26T00:00:00.000Z",
+    },
+  ],
+  usageSummary: {
+    billable_calls: 0,
+    blocked_calls: 0,
+    limit_status: "healthy",
+  },
+  usageEvents: [],
+  billing: {
+    plan: { name: "Free Developer" },
+    usage: { limit_status: "healthy" },
+    hosted_publish_entitled: false,
+    latest_invoice: { status: "placeholder" },
+  },
+});
 
 type PreviewShell = ReturnType<typeof createPreviewShell>;
 type PreviewRoute = PreviewShell["routes"][number];
@@ -430,6 +500,108 @@ function validateWebsiteForm(form: WebsiteInput, metadataJson: string) {
   };
 }
 
+const websiteMetadataSummaryKeys = ["owner", "source", "notes"] as const;
+
+function websiteMetadataSummary(metadata: Record<string, unknown>) {
+  return websiteMetadataSummaryKeys.flatMap((key) => {
+    const value = metadata[key];
+    return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+      ? [[key, String(value)] as const]
+      : [];
+  });
+}
+
+export function WebsiteDetailRoutePage({ websiteId }: { websiteId: string }) {
+  const websiteQuery = useQuery({
+    queryKey: [...websiteQueryKeys.all, "detail", websiteId],
+    queryFn: () => websitesAdapter.getWebsite(websiteId),
+  });
+
+  if (websiteQuery.isLoading) {
+    return <p className="text-muted-foreground text-sm">Loading website detail…</p>;
+  }
+
+  if (websiteQuery.isError || !websiteQuery.data) {
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>Website unavailable</EmptyTitle>
+          <EmptyDescription>
+            This local preview could not find an active website with that identifier.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Link to="/websites" className={buttonVariants({ variant: "outline" })}>
+            Back to websites
+          </Link>
+        </EmptyContent>
+      </Empty>
+    );
+  }
+
+  const website = websiteQuery.data;
+  const metadataSummary = websiteMetadataSummary(website.metadata);
+
+  return (
+    <SparseRoute
+      title={website.name}
+      description="Local mock-safe website resource detail. Edit remains a preview route."
+      actionSlot={
+        <Link
+          to={`/websites/${website.id}/edit`}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          Edit preview
+        </Link>
+      }
+    >
+      <section className="rounded-2xl bg-muted/30 p-5" aria-labelledby="website-detail-heading">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-muted-foreground text-sm">{website.normalized_host}</p>
+            <h2 id="website-detail-heading" className="font-heading text-xl font-semibold">
+              {website.url}
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <StatusBadge label={website.status} value={website.status} />
+            <StatusBadge label={website.readiness} value={website.readiness} />
+            {website.deleted_at ? <StatusBadge label="archived" value="archived" /> : null}
+          </div>
+        </div>
+        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <dt className="text-muted-foreground">Authentication</dt>
+            <dd>{website.auth_required ? "required" : "not required"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Repository</dt>
+            <dd>{website.repo_linked ? "linked" : "not linked"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Created</dt>
+            <dd>{website.created_at}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Updated</dt>
+            <dd>{website.updated_at}</dd>
+          </div>
+        </dl>
+        {metadataSummary.length > 0 ? (
+          <dl className="mt-5 grid gap-2 border-t border-border/60 pt-4 text-sm sm:grid-cols-3">
+            {metadataSummary.map(([key, value]) => (
+              <div key={key}>
+                <dt className="text-muted-foreground">{key}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </section>
+    </SparseRoute>
+  );
+}
+
 function WebsitesPage() {
   const queryClient = useQueryClient();
   const formRef = useRef<HTMLFormElement>(null);
@@ -446,6 +618,7 @@ function WebsitesPage() {
 
   const validation = useMemo(() => validateWebsiteForm(form, metadataJson), [form, metadataJson]);
   const isMutating = useMutationState({ filters: { mutationKey: ["websites"] } }).length > 0;
+  const adapterStatus = websitesAdapter.configurationMessage;
 
   const websitesQuery = useQuery({
     queryKey: websiteQueryKeys.list(includeArchived),
@@ -642,6 +815,12 @@ function WebsitesPage() {
             <p className="text-muted-foreground max-w-3xl text-sm">
               Add the app or page where a user task happens. Khanect uses this target before it can
               describe workflows, run checks, or generate outputs.
+            </p>
+            <p
+              className="text-muted-foreground text-xs"
+              data-websites-adapter-mode={websitesAdapter.mode}
+            >
+              {adapterStatus}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -1069,7 +1248,16 @@ function WebsiteCard(props: WebsiteRecordActionsProps) {
     <article className="border-border bg-background rounded-xl border p-4 transition-all hover:-translate-y-0.5 hover:shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-medium">{website.name}</h3>
+          {website.deleted_at ? (
+            <h3 className="font-medium">{website.name}</h3>
+          ) : (
+            <Link
+              to={`/websites/${website.id}`}
+              className="font-medium underline-offset-4 hover:underline"
+            >
+              View details: {website.name}
+            </Link>
+          )}
           <p className="text-muted-foreground break-all text-sm">{website.url}</p>
           <p className="text-muted-foreground text-xs">Host: {website.normalized_host}</p>
         </div>
@@ -1097,9 +1285,18 @@ function WebsiteCard(props: WebsiteRecordActionsProps) {
             Metadata
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <pre className="bg-muted mt-2 overflow-x-auto rounded-md p-3 text-xs">
-              {JSON.stringify(website.metadata, null, 2)}
-            </pre>
+            {websiteMetadataSummary(website.metadata).length > 0 ? (
+              <dl className="bg-muted mt-2 grid gap-2 rounded-md p-3 text-xs">
+                {websiteMetadataSummary(website.metadata).map(([key, value]) => (
+                  <div key={key} className="flex justify-between gap-3">
+                    <dt className="text-muted-foreground">{key}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="text-muted-foreground mt-2 text-xs">No allowlisted metadata.</p>
+            )}
           </CollapsibleContent>
         </div>
       </Collapsible>
@@ -1116,7 +1313,13 @@ function WebsiteTableRow(props: WebsiteRecordActionsProps) {
   return (
     <TableRow className="align-top">
       <TableCell className="font-medium whitespace-normal">
-        <span>{website.name}</span>
+        {website.deleted_at ? (
+          <span>{website.name}</span>
+        ) : (
+          <Link to={`/websites/${website.id}`} className="underline-offset-4 hover:underline">
+            View details: {website.name}
+          </Link>
+        )}
         <span className="text-muted-foreground block break-all text-xs">{website.url}</span>
         <span className="text-muted-foreground block text-xs">Host: {website.normalized_host}</span>
       </TableCell>
@@ -1197,6 +1400,7 @@ export function GuidedWorkflowSamplePage() {
 }
 
 function WorkflowsPage({ embedded = false }: { embedded?: boolean } = {}) {
+  const resourcePayload = workflowInputFromIntakeDraft(shell.workflowIntake.draftValues);
   const content = (
     <section className="rounded-2xl bg-muted/30 p-5" aria-labelledby="workflow-intake-heading">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -1297,6 +1501,38 @@ function WorkflowsPage({ embedded = false }: { embedded?: boolean } = {}) {
           </CollapsibleContent>
         </div>
       </Collapsible>
+
+      <section
+        className="border-border bg-background mt-5 rounded-xl border p-4"
+        aria-labelledby="workflow-resource-bridge-heading"
+      >
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground text-sm">Resource bridge payload</p>
+          <h3 id="workflow-resource-bridge-heading" className="font-heading text-lg font-semibold">
+            Typed contract preview — fixture data only
+          </h3>
+          <p className="text-muted-foreground max-w-3xl text-sm">
+            This synthetic intake demonstrates typed workflow payload mapping. It performs no
+            runtime fetch, persistence, or workflow mutation.
+          </p>
+        </div>
+        <dl className="mt-4 grid gap-3 md:grid-cols-3">
+          <div className="border-border rounded-lg border p-3">
+            <dt className="text-muted-foreground text-xs">Entities</dt>
+            <dd className="mt-1 text-sm font-medium">{resourcePayload.entities.length}</dd>
+          </div>
+          <div className="border-border rounded-lg border p-3">
+            <dt className="text-muted-foreground text-xs">Forbidden actions</dt>
+            <dd className="mt-1 text-sm font-medium">{resourcePayload.forbidden_actions.length}</dd>
+          </div>
+          <div className="border-border rounded-lg border p-3">
+            <dt className="text-muted-foreground text-xs">Safe input shape</dt>
+            <dd className="mt-1 text-sm font-medium">
+              {Object.keys(resourcePayload.safe_inputs).join(", ")}
+            </dd>
+          </div>
+        </dl>
+      </section>
     </section>
   );
 
@@ -1320,6 +1556,7 @@ function WorkflowsPage({ embedded = false }: { embedded?: boolean } = {}) {
 
 function ScansPage() {
   const { progress } = useOnboardingProgress("ranChecks");
+  const scanRunPayload = createScanRunPayload("checks-page", "high");
 
   return (
     <SparseRoute
@@ -1336,6 +1573,35 @@ function ScansPage() {
           </div>
         </div>
       </Alert>
+      <section
+        className="rounded-2xl bg-muted/30 p-5"
+        aria-labelledby="scan-resource-contract-heading"
+      >
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground text-sm">Typed contract preview</p>
+          <h2 id="scan-resource-contract-heading" className="font-heading text-xl font-semibold">
+            Synthetic check payload
+          </h2>
+          <p className="text-muted-foreground max-w-3xl text-sm">
+            This fixture payload demonstrates the typed scan request shape only. It performs no
+            runtime fetch, persistence, worker run, or mutation.
+          </p>
+        </div>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          <article className="border-border bg-background rounded-xl border p-4">
+            <p className="text-muted-foreground text-xs">Mode</p>
+            <p className="mt-1 font-medium">{scanRunPayload.mode}</p>
+          </article>
+          <article className="border-border bg-background rounded-xl border p-4">
+            <p className="text-muted-foreground text-xs">Priority</p>
+            <p className="mt-1 font-medium">{scanRunPayload.priority}</p>
+          </article>
+          <article className="border-border bg-background rounded-xl border p-4">
+            <p className="text-muted-foreground text-xs">Source</p>
+            <p className="mt-1 font-medium">{scanRunPayload.metadata.source}</p>
+          </article>
+        </div>
+      </section>
       <section className="rounded-2xl bg-muted/30 p-5" aria-labelledby="scans-heading">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-2">
@@ -1525,8 +1791,171 @@ function ReadinessReportSection() {
   );
 }
 
+export function ReadinessReportRoutePage() {
+  const { progress } = useOnboardingProgress("ranChecks");
+
+  return (
+    <SparseRoute
+      title="Readiness report"
+      description="Review blockers, redacted evidence, and generated output previews for the sample workflow."
+      action={{ label: "Review outputs", href: "/artifacts", variant: "primary" }}
+    >
+      <ActivationChecklist progress={progress} />
+      <ReadinessReportSection />
+    </SparseRoute>
+  );
+}
+
+export function ArtifactMetadataRoutePage({ artifactId }: { artifactId: string }) {
+  const model = createArtifactMetadataRouteViewModel(artifactId);
+
+  if (model.emptyState) {
+    return (
+      <SparseRoute
+        title="Artifact metadata"
+        description={model.contextSummary}
+        action={{
+          label: model.backAction.label,
+          href: model.backAction.href,
+          variant: model.backAction.variant,
+        }}
+      >
+        <Empty className="min-h-[calc(100svh-14rem)] justify-center rounded-2xl border border-border/60 bg-muted/20">
+          <EmptyHeader>
+            <EmptyTitle>{model.emptyState.title}</EmptyTitle>
+            <EmptyDescription>{model.emptyState.description}</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <ActionControl
+              action={{
+                label: model.emptyState.primaryAction.label,
+                href: model.emptyState.primaryAction.href,
+                variant: model.emptyState.primaryAction.variant,
+              }}
+            />
+          </EmptyContent>
+        </Empty>
+      </SparseRoute>
+    );
+  }
+
+  const artifact = model.artifact;
+
+  return (
+    <SparseRoute
+      title={artifact?.title ?? "Artifact metadata"}
+      description={model.contextSummary}
+      action={{
+        label: model.backAction.label,
+        href: model.backAction.href,
+        variant: model.backAction.variant,
+      }}
+    >
+      {artifact ? (
+        <section className="rounded-2xl bg-muted/30 p-5" aria-labelledby="artifact-detail-heading">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-2">
+              <p className="text-muted-foreground text-sm">Output metadata</p>
+              <h2 id="artifact-detail-heading" className="font-heading text-xl font-semibold">
+                {artifact.title}
+              </h2>
+              <p className="text-muted-foreground max-w-3xl text-sm">{artifact.safetyNote}</p>
+            </div>
+            <CompactStatusBadge status={artifact.status} />
+          </div>
+
+          <dl className="mt-5 grid gap-3 md:grid-cols-2">
+            <div className="border-border bg-background rounded-xl border p-4">
+              <dt className="text-muted-foreground text-sm">Artifact ID</dt>
+              <dd className="mt-1 break-all font-medium">{artifact.artifactId}</dd>
+            </div>
+            <div className="border-border bg-background rounded-xl border p-4">
+              <dt className="text-muted-foreground text-sm">Type</dt>
+              <dd className="mt-1 font-medium">{artifact.type}</dd>
+            </div>
+            {artifact.summaryItems.map((item) => (
+              <div key={item.label} className="border-border bg-background rounded-xl border p-4">
+                <dt className="text-muted-foreground text-sm">{item.label}</dt>
+                <dd className="mt-1 break-words font-medium">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <Alert className="mt-5">
+            <AlertTitle>Mock-safe detail route</AlertTitle>
+            <AlertDescription>{model.safetyCopy}</AlertDescription>
+          </Alert>
+        </section>
+      ) : null}
+    </SparseRoute>
+  );
+}
+
 function ArtifactsPage() {
   const { progress } = useOnboardingProgress("viewedOutputs");
+  const backendSequence = createBackendReplacementSequence();
+  const persistedArtifactCards = artifactPreviewCardsFromResources([
+    {
+      artifact: {
+        id: "art_openapi_scan_lead_handoff",
+        project_id: "proj_demo",
+        website_id: "web_acme_crm",
+        workflow_id: "wf_lead_handoff",
+        scan_id: "scan_lead_handoff",
+        owner_user_id: "usr_demo",
+        type: "openapi_spec",
+        version: "v1",
+        status: "available",
+        validation_status: "passed",
+        readiness: "ready_local",
+        storage_key: "artifacts/scan_lead_handoff/openapi.json",
+        checksum: "sha256:demo",
+        size_bytes: 2400,
+        content_type: "application/json",
+        schema_version: "2026-05-26",
+        source_artifact_id: null,
+        metadata: { source: "resource-bridge-preview" },
+        created_at: "2026-05-26T00:00:00.000Z",
+        deleted_at: null,
+        expires_at: null,
+      },
+      preview: {
+        artifact_id: "art_openapi_scan_lead_handoff",
+        type: "openapi_spec",
+        version: "v1",
+        content_type: "application/json",
+        size_bytes: 2400,
+        checksum: "sha256:demo",
+        summary: { path_count: 3, operation_count: 5, title: "Lead handoff API" },
+      },
+    },
+  ]);
+  const hostedMcpResourceSummary = createHostedMcpResourceSummary(
+    {
+      id: "mcp_lead_handoff_preview",
+      project_id: "proj_demo",
+      website_id: "web_acme_crm",
+      workflow_id: "wf_lead_handoff",
+      artifact_id: "art_mcp_bundle_scan_lead_handoff",
+      active_version: "v1",
+      endpoint_url: null,
+      status: "draft",
+      scopes: ["crm:read"],
+      readiness: "partial",
+      label: "Lead handoff hosted MCP",
+      published_at: null,
+      paused_at: null,
+      created_at: "2026-05-26T00:00:00.000Z",
+      updated_at: "2026-05-26T00:00:00.000Z",
+    },
+    {
+      project_id: "proj_demo",
+      plan_id: "free",
+      calls_used: 0,
+      calls_limit: 0,
+      events: [],
+    },
+  );
 
   return (
     <SparseRoute
@@ -1553,6 +1982,58 @@ function ArtifactsPage() {
             Metadata-only outputs stay in local preview.
           </p>
         </div>
+
+        <section
+          className="border-border bg-background mt-5 rounded-xl border p-4"
+          aria-labelledby="artifact-resource-bridge-heading"
+        >
+          <div className="flex flex-col gap-2">
+            <p className="text-muted-foreground text-sm">Artifact resources</p>
+            <h3
+              id="artifact-resource-bridge-heading"
+              className="font-heading text-lg font-semibold"
+            >
+              Typed contract preview — synthetic artifacts
+            </h3>
+            <p className="text-muted-foreground max-w-3xl text-sm">
+              These fixture cards demonstrate typed artifact mapping only. This page performs no
+              runtime fetch, persistence, download, or OpenAPI read.
+            </p>
+          </div>
+          <div className="mt-4 grid gap-3 lg:grid-cols-[1.2fr_0.8fr]">
+            <div className="grid gap-2">
+              {[
+                "/scans/scan_lead_handoff/artifacts",
+                "/artifacts/art_openapi_scan_lead_handoff/preview",
+                "/artifacts/art_openapi_scan_lead_handoff/download",
+                "/artifacts/art_openapi_scan_lead_handoff/openapi",
+              ].map((endpoint) => (
+                <code
+                  key={endpoint}
+                  className="border-border bg-muted/60 block overflow-x-auto rounded-lg border px-3 py-2 text-xs"
+                >
+                  {endpoint}
+                </code>
+              ))}
+            </div>
+            {persistedArtifactCards.map((artifact) => (
+              <article key={artifact.artifactId} className="border-border rounded-xl border p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <h4 className="font-medium">{artifact.title}</h4>
+                  <CompactStatusBadge status={artifact.status} />
+                </div>
+                <dl className="mt-3 grid gap-2">
+                  {artifact.summaryItems.map((item) => (
+                    <div key={item.label} className="flex items-center justify-between gap-3">
+                      <dt className="text-muted-foreground text-xs">{item.label}</dt>
+                      <dd className="text-sm font-medium">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <Tabs defaultValue={shell.artifacts.artifactPreviews[0]?.artifactId} className="mt-5">
           <TabsList aria-label="Output types" className="flex-wrap">
@@ -1704,6 +2185,88 @@ function ArtifactsPage() {
             </article>
           </Collapsible>
         </div>
+
+        <section
+          className="border-border bg-background mt-5 rounded-xl border p-4"
+          aria-labelledby="hosted-runtime-bridge-heading"
+        >
+          <div className="flex flex-col gap-2">
+            <p className="text-muted-foreground text-sm">Hosted MCP resources</p>
+            <h3 id="hosted-runtime-bridge-heading" className="font-heading text-lg font-semibold">
+              Typed contract preview — hosted MCP
+            </h3>
+            <p className="text-muted-foreground max-w-3xl text-sm">
+              This synthetic hosted-MCP summary demonstrates typed contract mapping only. It
+              performs no runtime fetch, provisioning, publishing, pause, or usage mutation.
+            </p>
+          </div>
+          <div className="mt-4 grid gap-3 md:grid-cols-4">
+            <article className="border-border rounded-xl border p-3">
+              <p className="text-muted-foreground text-xs">Status</p>
+              <p className="mt-1 text-sm font-medium">{hostedMcpResourceSummary.statusLabel}</p>
+            </article>
+            <article className="border-border rounded-xl border p-3">
+              <p className="text-muted-foreground text-xs">Endpoint</p>
+              <p className="mt-1 text-sm font-medium">
+                {hostedMcpResourceSummary.endpointReady ? "ready" : "not provisioned"}
+              </p>
+            </article>
+            <article className="border-border rounded-xl border p-3">
+              <p className="text-muted-foreground text-xs">Scopes</p>
+              <p className="mt-1 text-sm font-medium">{hostedMcpResourceSummary.scopeLabel}</p>
+            </article>
+            <article className="border-border rounded-xl border p-3">
+              <p className="text-muted-foreground text-xs">Usage</p>
+              <p className="mt-1 text-sm font-medium">{hostedMcpResourceSummary.usageLabel}</p>
+            </article>
+          </div>
+          <div className="mt-4 grid gap-2 md:grid-cols-2">
+            {[
+              "/mcp-servers?project_id=proj_demo",
+              "/mcp-servers/mcp_lead_handoff_preview/publish",
+              "/mcp-servers/mcp_lead_handoff_preview/pause",
+              "/mcp-servers/mcp_lead_handoff_preview/usage",
+            ].map((endpoint) => (
+              <code
+                key={endpoint}
+                className="border-border bg-muted/60 block overflow-x-auto rounded-lg border px-3 py-2 text-xs"
+              >
+                {endpoint}
+              </code>
+            ))}
+          </div>
+        </section>
+
+        <section
+          className="border-border bg-background mt-5 rounded-xl border p-4"
+          aria-labelledby="backend-sequence-heading"
+        >
+          <div className="flex flex-col gap-2">
+            <p className="text-muted-foreground text-sm">Next real backend pieces</p>
+            <h3 id="backend-sequence-heading" className="font-heading text-lg font-semibold">
+              Replace mock surfaces in order
+            </h3>
+            <p className="text-muted-foreground max-w-3xl text-sm">
+              Keep the sample loop stable while replacing preview data with durable services one
+              backend slice at a time.
+            </p>
+          </div>
+          <ol className="mt-4 grid gap-3 lg:grid-cols-2">
+            {backendSequence.map((step, index) => (
+              <li key={step.id} className="border-border rounded-xl border p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-muted-foreground text-xs">0{index + 1}</p>
+                    <h4 className="font-medium">{step.title}</h4>
+                  </div>
+                  <CompactStatusBadge status="upcoming" />
+                </div>
+                <p className="text-muted-foreground mt-2 text-sm">{step.successSignal}</p>
+                <p className="text-muted-foreground mt-2 text-xs">{step.guardrail}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
       </section>
     </SparseRoute>
   );
@@ -1757,6 +2320,41 @@ function AnalyticsPage() {
             />
           </div>
         ) : null}
+        <section
+          className="border-border bg-background mt-5 rounded-xl border p-4"
+          aria-labelledby="admin-resource-bridge-heading"
+        >
+          <div className="flex flex-col gap-2">
+            <p className="text-muted-foreground text-sm">Resource bridge</p>
+            <h3 id="admin-resource-bridge-heading" className="font-heading text-lg font-semibold">
+              Typed contract preview — analytics
+            </h3>
+            <p className="text-muted-foreground max-w-3xl text-sm">
+              These synthetic analytics cards demonstrate typed contract mapping only. They perform
+              no runtime fetch, persistence, or live query.
+            </p>
+          </div>
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            <article className="border-border rounded-xl border p-3">
+              <p className="text-muted-foreground text-xs">Activation endpoint</p>
+              <code className="mt-1 block overflow-x-auto text-xs">
+                /analytics/activation?project_id=proj_demo
+              </code>
+            </article>
+            <article className="border-border rounded-xl border p-3">
+              <p className="text-muted-foreground text-xs">Funnel endpoint</p>
+              <code className="mt-1 block overflow-x-auto text-xs">
+                /analytics/funnel?project_id=proj_demo
+              </code>
+            </article>
+            <article className="border-border rounded-xl border p-3">
+              <p className="text-muted-foreground text-xs">Resource metric</p>
+              <p className="mt-1 text-sm font-medium">
+                {adminResourceDashboard.analytics.metricCards[0]?.title}
+              </p>
+            </article>
+          </div>
+        </section>
       </section>
     </SparseRoute>
   );
@@ -1817,6 +2415,32 @@ function AuditPage() {
             />
           </div>
         ) : null}
+        <section
+          className="border-border bg-background mt-5 rounded-xl border p-4"
+          aria-labelledby="audit-resource-bridge-heading"
+        >
+          <div className="flex flex-col gap-2">
+            <p className="text-muted-foreground text-sm">Resource bridge</p>
+            <h3 id="audit-resource-bridge-heading" className="font-heading text-lg font-semibold">
+              Typed contract preview — redacted audit
+            </h3>
+            <p className="text-muted-foreground max-w-3xl text-sm">
+              This synthetic audit view demonstrates a redacted typed contract only. It performs no
+              runtime fetch, persistence, or audit hydration.
+            </p>
+          </div>
+          <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr]">
+            <code className="border-border bg-muted/60 block overflow-x-auto rounded-lg border px-3 py-2 text-xs">
+              /audit/events?project_id=proj_demo
+            </code>
+            <article className="border-border rounded-xl border p-3">
+              <p className="text-muted-foreground text-xs">Resource event</p>
+              <p className="mt-1 text-sm font-medium">
+                {adminResourceDashboard.audit.eventCards[0]?.title}
+              </p>
+            </article>
+          </div>
+        </section>
       </section>
     </SparseRoute>
   );
@@ -1918,6 +2542,39 @@ function SettingsPage() {
                 ),
               )}
             </div>
+            <section
+              className="border-border bg-background mt-5 rounded-xl border p-4"
+              aria-labelledby="billing-resource-bridge-heading"
+            >
+              <div className="flex flex-col gap-2">
+                <p className="text-muted-foreground text-sm">Resource bridge</p>
+                <h3
+                  id="billing-resource-bridge-heading"
+                  className="font-heading text-lg font-semibold"
+                >
+                  Typed contract preview — billing
+                </h3>
+                <p className="text-muted-foreground max-w-3xl text-sm">
+                  These synthetic usage and billing cards demonstrate typed contract mapping only.
+                  They perform no runtime fetch, persistence, invoice, or entitlement change.
+                </p>
+              </div>
+              <div className="mt-4 grid gap-3 md:grid-cols-3">
+                <code className="border-border bg-muted/60 block overflow-x-auto rounded-lg border px-3 py-2 text-xs">
+                  /usage/summary?project_id=proj_demo
+                </code>
+                <code className="border-border bg-muted/60 block overflow-x-auto rounded-lg border px-3 py-2 text-xs">
+                  /billing/subscription?project_id=proj_demo
+                </code>
+                <article className="border-border rounded-xl border p-3">
+                  <p className="text-muted-foreground text-xs">Resource billing</p>
+                  <p className="mt-1 text-sm font-medium">
+                    {adminResourceDashboard.billingPlanLabel} ·{" "}
+                    {adminResourceDashboard.billingUsageLabel}
+                  </p>
+                </article>
+              </div>
+            </section>
           </TabsContent>
           <TabsContent value="launch" className="pt-5">
             <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">

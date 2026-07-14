@@ -7,7 +7,7 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "dev": "tsx src/dev-server.ts",
+    "dev": "node --conditions=development --import tsx src/dev-server.ts",
     "lint": "tsc --noEmit -p tsconfig.json",
     "test": "cd ../.. && vp test run apps/api",
     "typecheck": "tsc --noEmit -p tsconfig.json"

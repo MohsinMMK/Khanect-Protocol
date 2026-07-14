@@ -878,10 +878,11 @@ Create project request:
 | `GET`    | `/websites/{website_id}`          | Website detail; archived rows are hidden unless `include_archived=true`.                    |
 | `PATCH`  | `/websites/{website_id}`          | Update website. Bare domains normalize to `https://`.                                       |
 | `DELETE` | `/websites/{website_id}`          | Soft archive website by setting `deleted_at`; JSON dev storage keeps the archived record.   |
+| `POST`   | `/websites/{website_id}/restore`  | Clear `deleted_at`; returns owned active or archived record without exposing other tenants. |
 | `GET`    | `/websites/{website_id}/status`   | Website readiness/status summary.                                                           |
 | `POST`   | `/websites/{website_id}/validate` | Reachability validation (deferred in TP-008 mock; no real network reachability checks yet). |
 
-Websites are implemented as the first real Control API resource slice in `apps/api`. Dev persistence uses JSON file storage under `apps/api/dev-data/websites.json` when configured for local development/tests. Browser code must not import this Node-backed API/storage module directly; the web app uses a browser-safe memory adapter with the same CRUD/archive semantics until HTTP serving is approved.
+Websites are implemented as the first real Control API resource slice in `apps/api`. Dev persistence uses JSON file storage under `apps/api/dev-data/websites.json` only when explicitly configured for local development/tests. `apps/api` also exposes a localhost-only, process-memory `/api/resources` bridge for local preview; it permits `GET`, `POST`, `PATCH`, and `DELETE`, returns `405` with `Allow` for unsupported methods, and accepts `OPTIONS` preflight from `http://localhost:5173`. It is mock-only and loses records on restart. Browser code must not import this Node-backed API/storage module directly; it uses a browser-safe memory adapter by default and switches to the local bridge only when both browser configuration keys are present.
 
 #### `POST /websites`
 

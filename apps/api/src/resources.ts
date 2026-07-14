@@ -317,6 +317,8 @@ export class KhanectResourceApi {
       if (request.method === "DELETE")
         return this.deleteWebsite(context, id as KhanectId<"website">, request);
     }
+    if (root === "websites" && id && child === "restore" && !childId && request.method === "POST")
+      return this.restoreWebsite(context, id as KhanectId<"website">);
     if (root === "websites" && id && child === "status" && !childId && request.method === "GET")
       return this.getWebsiteStatus(context, id as KhanectId<"website">, request);
     if (root === "websites" && id && child === "repositories" && !childId) {
@@ -603,6 +605,19 @@ export class KhanectResourceApi {
     this.requireWebsite(context, id);
     const saved = this.store.update(storeContext(context), "websites", id, {
       deleted_at: this.isoNow(),
+      updated_at: this.isoNow(),
+    });
+    this.persistWebsitesToDevStorage(context);
+    return ok(saved, context.requestId);
+  }
+
+  private restoreWebsite(
+    context: TenantContext,
+    id: KhanectId<"website">,
+  ): ApiResponse<ResourceEnvelope<Website>> {
+    this.requireWebsite(context, id, { includeArchived: true });
+    const saved = this.store.update(storeContext(context), "websites", id, {
+      deleted_at: null,
       updated_at: this.isoNow(),
     });
     this.persistWebsitesToDevStorage(context);

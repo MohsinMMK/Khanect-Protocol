@@ -228,21 +228,20 @@ Not claimed:
 Current preview guarantees:
 
 - No real scan execution.
-- No real backend integration.
+- No production backend integration. A localhost-only, mock/process-memory website resource bridge is available only after explicit local browser configuration.
 - No real hosted MCP publish/pause/rollback.
 - No real artifact download/share/apply behavior.
 - No CLI command execution from the web preview.
-- No external website/API calls from preview code.
+- No external website/API calls from preview code. Optional website bridge calls remain limited to configured localhost API origin.
 - No raw credentials, bearer tokens, API keys, customer data, or secret values rendered.
 - Billing remains placeholder-only with no invoice, charge, entitlement, or billable amount evidence.
 - No SOC 2, compliance, uptime, production-safety, or readiness guarantee claims.
 
 ## Remaining Limitations
 
-- App is still a single rendered mock-safe preview shell.
-- Approved top-level links exist, but real route pages are not implemented yet.
-- No router/page-switching behavior exists yet.
-- No backend persistence, scan execution, artifact generation, hosted runtime, analytics collection, audit storage, billing, or settings mutation exists yet.
+- Website list, archive/restore, and detail can use optional local mock resource bridge; all other resource adapters remain contract-only preview clients and are not constructed by runtime pages.
+- Dev bridge uses mock Alice identity and process memory; it loses records on restart and is not production authentication or persistence.
+- No scan execution, artifact generation, hosted runtime, analytics collection, audit storage, billing, or production settings mutation exists yet.
 - Confirmation models exist, but real dialogs are not implemented yet.
 - Browser responsive inspection was performed and two issues were fixed, but a broader manual design/assistive-technology pass can still improve confidence.
 - Repository remains broadly dirty; cleanup/commit planning is still needed.
