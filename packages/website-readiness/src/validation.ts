@@ -374,7 +374,7 @@ export function validateWebsiteReadinessReportPayload(
       lineage_digest:
         field(input, "lineage_digest", "$") === null
           ? null
-          : fail("invalid_value", "$.lineage_digest"),
+          : digest(field(input, "lineage_digest", "$"), "$.lineage_digest"),
     };
   });
 }
