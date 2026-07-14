@@ -1,0 +1,43 @@
+{
+  "name": "website-readiness-phase-fix-validate",
+  "description": "Apply parent-accepted fixes, perform read-only cleanup review, and run behavioral validation. Parent remains final gate and commit authority.",
+  "chain": [
+    {
+      "agent": "worker",
+      "phase": "Fixes",
+      "label": "Single writer accepted fixes",
+      "as": "fixHandoff",
+      "output": "phase-fix-validate/fix-worker-handoff.md",
+      "acceptance": "checked",
+      "task": "Apply only parent-synthesized, in-scope review fixes for milestone: {task}. You are sole project/source writer. Preserve unrelated dirty work. Escalate any product, architecture, public API, schema, license, security, or scope decision. Run focused validation. Do not stage, commit, push, merge, deploy, or auto-launch later work. Return changed files, commands with exit codes, validation evidence, and residual risks."
+    },
+    {
+      "agent": "reviewer",
+      "phase": "Cleanup review",
+      "label": "Read-only complexity cleanup",
+      "as": "cleanupReview",
+      "model": "openai-codex/gpt-5.6-terra:high",
+      "output": "phase-fix-validate/cleanup-review.md",
+      "outputMode": "file-only",
+      "progress": false,
+      "acceptance": {
+        "level": "none",
+        "reason": "Read-only cleanup artifact; parent decides whether any finding warrants another fix pass."
+      },
+      "task": "Review post-fix diff for AI slop, unnecessary complexity, duplicated logic, misleading names, stale comments, and needless tests. Keep scope bounded to milestone: {task}. Do not modify project/source files, stage, or commit. Report evidence-backed findings only; optional polish must be labeled optional."
+    },
+    {
+      "agent": "reviewer",
+      "phase": "Behavioral validation",
+      "label": "Terra behavioral validator",
+      "as": "validation",
+      "model": "openai-codex/gpt-5.6-terra:xhigh",
+      "output": "phase-fix-validate/behavioral-validation.md",
+      "acceptance": {
+        "level": "none",
+        "reason": "Read-only behavioral validation artifact; parent verifies commands, evidence, and final gates."
+      },
+      "task": "Act as read-only behavioral validator for milestone: {task}. Run validation contract commands and real user-flow checks supplied by parent; inspect actual diff and outputs. Do not modify project/source files, stage, commit, push, merge, deploy, or auto-launch another phase. Report commands with exit codes, observed behavior, missing evidence, blocking failures, and residual risks. Parent remains final gate."
+    }
+  ]
+}
