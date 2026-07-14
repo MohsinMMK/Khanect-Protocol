@@ -3,10 +3,7 @@
     "defaultModel": "openai-codex/gpt-5.6-terra",
     "modelScope": {
       "enforce": true,
-      "allow": [
-        "openai-codex/gpt-5.6-terra",
-        "openai-codex/gpt-5.6-sol"
-      ]
+      "allow": ["openai-codex/gpt-5.6-terra", "openai-codex/gpt-5.6-sol"]
     },
     "agentOverrides": {
       "scout": {
