@@ -721,4 +721,4 @@ Out of this milestone: crawler, database/provider selection, OAuth/provider inte
 
 ## Milestone 2 fixture kernel status
 
-`packages/website-readiness` contains implemented deterministic `fixture-audit-v1` fixture-kernel code and tests only; it is pending parent review/checkpoint, non-product, and `not_supported`. `public-web-v1-local`, vault adapters, tenant isolation, and filesystem storage remain later work. Existing SaaS Action Readiness backlog/status remains unchanged.
+`packages/website-readiness` contains implemented deterministic `fixture-audit-v1` fixture-kernel code/tests plus internal in-memory metadata-vault contract tests; both are pending parent review/checkpoint, non-product, and `not_supported`. This is not a public capability, durability, tenancy, authentication, authorization, anonymity, storage, or security claim. `public-web-v1-local` and filesystem vault work remain later work. Existing SaaS Action Readiness backlog/status remains unchanged.

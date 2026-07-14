@@ -83,7 +83,7 @@ export interface WebsiteReadinessReportPayload extends AssessmentInput {
   findings: WebsiteReadinessReportFinding[];
   limitations: string[];
   next_actions: WebsiteReadinessReportAction[];
-  lineage_digest: null;
+  lineage_digest: string | null;
 }
 export interface WebsiteReadinessReportEnvelope {
   report: WebsiteReadinessReportPayload;
