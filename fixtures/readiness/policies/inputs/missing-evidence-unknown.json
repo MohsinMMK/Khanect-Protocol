@@ -1,0 +1,96 @@
+{
+  "assessment_id": "golden-missing",
+  "evaluated_at": "2026-07-14T12:00:00.000Z",
+  "evidence": [
+    {
+      "check_id": "fixture.scope_completeness.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-01",
+      "evidence_digest": "sha256:13fad75fd0c92cd376c8b9d9356eebd2c695e08b5a651e45a4688d23593bf955",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.privacy_egress_safety.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-02",
+      "evidence_digest": "sha256:d19ad2687eca2bea367f6177c3d1389c9e43088026ffe3232566dc3ef5e7cbab",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.security_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-03",
+      "evidence_digest": "sha256:f34291e00575d5c9374584c549f437d68f9e72f39a0835359faf1ff81e039321",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.accessibility_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-04",
+      "evidence_digest": "sha256:383510c02fc6508efa0758570fed19fcf5fd03fe77fe8e1ab8ff0801b7beebd7",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.performance_budget.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-05",
+      "evidence_digest": "sha256:a1d3398210915709ad8a53809f8cf1aed443ca05859315e83e996d9c36332805",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.search_readiness_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-06",
+      "evidence_digest": "sha256:b776c006d9d863e121b70a887cdd0e3824846aa7dd6addf566bc16cd4b640f4d",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.agent_readability_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-07",
+      "evidence_digest": "sha256:ce6eeb792346460e09ccde4723a30d02de839a82f1f1c76fdbe5a0d2e5fb4c73",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.remediation_safety.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-08",
+      "evidence_digest": "sha256:3162c161a7aeb649bec06368e8a1df40e00058df481ce8ddfc71b6578b9faf50",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.performance_budget.optional_diagnostic",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-09",
+      "evidence_digest": "sha256:12bebe1332a2190706f08aa5ede476fbf3fcc2a1835291d1424f619e3af60ec3",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.remediation_safety.applicability",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-missing-evidence-unknown-10",
+      "evidence_digest": "sha256:d8de0d9ecaa713f22b0d8dc4e3e4ec83dcba4e33d59ee0f038cefd649523893c",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    }
+  ]
+}

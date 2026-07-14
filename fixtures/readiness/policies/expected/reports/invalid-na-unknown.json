@@ -1,0 +1,179 @@
+{
+  "report": {
+    "module_id": "website_readiness",
+    "schema_version": 1,
+    "assessment_id": "golden-invalid-na",
+    "profile_id": "fixture-audit-v1",
+    "profile_version": 1,
+    "evaluated_at": "2026-07-14T12:00:00.000Z",
+    "state": "completed",
+    "kernel_version": 1,
+    "profile_digest": "sha256:819a9a625346e2380b7337e0197052562bd7264229a39ebafb5974314e623f90",
+    "policy_version": 1,
+    "score_algorithm_id": "fixture-weighted-percent-v1",
+    "eligibility": "non-passing",
+    "diagnostic_score": {
+      "value": 99,
+      "reason": null
+    },
+    "checks": [
+      {
+        "check_id": "fixture.evidence_integrity.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-na-unknown-01",
+        "evidence_digest": "sha256:5af0c883a8f4bce648b43200dc467efa53c771f36529e145ba19d9de1268cd05"
+      },
+      {
+        "check_id": "fixture.scope_completeness.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-na-unknown-02",
+        "evidence_digest": "sha256:b6af62b50933235bd1c923a5e354610fa5d35eb4e9fc4c717bd4a3fb2ce97777"
+      },
+      {
+        "check_id": "fixture.privacy_egress_safety.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-na-unknown-03",
+        "evidence_digest": "sha256:752aa49b6ba3fb220e9b58cd99114b7159b2b70958210743ee970bdace0d5bc7"
+      },
+      {
+        "check_id": "fixture.security_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-na-unknown-04",
+        "evidence_digest": "sha256:24e79de564f615ba7de59c01b5bc1e43a2ad1ad207cf9d5175d3d7f3aad9bed3"
+      },
+      {
+        "check_id": "fixture.accessibility_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-na-unknown-05",
+        "evidence_digest": "sha256:7fc321317986c8a4a6cc2967583ef88dcd93f18a787e6fcf6de6e6edf00f2ba0"
+      },
+      {
+        "check_id": "fixture.performance_budget.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-na-unknown-06",
+        "evidence_digest": "sha256:595ce2e92a12e1e8a66778130c156677c0a3bab8a94771d7e26228b957e9ab25"
+      },
+      {
+        "check_id": "fixture.search_readiness_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-na-unknown-07",
+        "evidence_digest": "sha256:8b1a0296684198a6d54c56218e545a29790b8842567d7956a8e28ec522deeef6"
+      },
+      {
+        "check_id": "fixture.agent_readability_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-na-unknown-08",
+        "evidence_digest": "sha256:883e476b76638f00f2efd33f901561cb2fcad9362f9a54c1fec8a4f1cb3f452f"
+      },
+      {
+        "check_id": "fixture.remediation_safety.required",
+        "outcome": "not_applicable",
+        "freshness": "fresh",
+        "reason_code": "check_not_applicable",
+        "evidence_id": "fixture-invalid-na-unknown-09",
+        "evidence_digest": "sha256:75e10a330a4864dccebc87d1a13aa4f9f2e24069645d633074f30d8bb71a46e6"
+      },
+      {
+        "check_id": "fixture.performance_budget.optional_diagnostic",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-na-unknown-10",
+        "evidence_digest": "sha256:61b1a0c066f6fcf764d71aa3f1f2b8cf7ad9924cfded1da8edbfa1d98a259a13"
+      },
+      {
+        "check_id": "fixture.remediation_safety.applicability",
+        "outcome": "fail",
+        "freshness": "fresh",
+        "reason_code": "check_fail",
+        "evidence_id": "fixture-invalid-na-unknown-11",
+        "evidence_digest": "sha256:7690f3449525ca76afa3751dae9daa984ee9f33350a0d4d0cf508bda1e3b3d30"
+      }
+    ],
+    "gates": [
+      {
+        "gate_id": "evidence_integrity",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "scope_completeness",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "privacy_egress_safety",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "security_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "accessibility_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "performance_budget",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "search_readiness_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "agent_readability_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "remediation_safety",
+        "verdict": "unknown",
+        "reason_code": "gate_unknown"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "major",
+        "reason_code": "gate_unknown",
+        "gate_id": "remediation_safety",
+        "check_id": null
+      }
+    ],
+    "limitations": [
+      "fixture_only",
+      "not_product_support",
+      "eligibility_non-passing",
+      "gate_remediation_safety_gate_unknown"
+    ],
+    "next_actions": [
+      {
+        "priority": 1,
+        "action_code": "review_remediation_safety"
+      }
+    ],
+    "lineage_digest": null
+  },
+  "report_digest": "sha256:a6a27ce42f9d31b4ecf0038c1e54b89647385a12cc5a671d50da89c594171603"
+}

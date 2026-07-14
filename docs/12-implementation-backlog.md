@@ -707,14 +707,18 @@ Before converting an epic into Taskplane packets, confirm:
 
 These bounded follow-ups start after contract/ADR review; they do not claim implementation exists.
 
-| Follow-up                    | Required output                                                                                                      | Boundary                                                             |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Executable policy fixtures   | `packages/readiness` tests for per-gate verdicts and binary eligibility                                              | Score cannot override gates; design fixtures alone are insufficient. |
-| API/enum/ID decision         | Approved ADR-005 migration packet and compatibility inventory                                                        | No YAML/source/API change until owner approval.                      |
-| Browser evidence             | Named pinned fixture evidence for Playwright engines and Chromium-only Lighthouse                                    | No browser support or Lighthouse-100 claim before evidence.          |
-| Metadata upload/redaction    | Visible consent, strict allowlist enforcement, local rejection evidence, redaction tests                             | No raw-source fallback or operational privacy claim.                 |
-| License activation           | Ownership/legal review plus `LICENSE`, `NOTICE`, trademark, contributor, third-party, proprietary-boundary artifacts | No Apache repository claim before activation.                        |
-| Local assessment/module work | Namespaced profile/assessment/evidence model and local analysis implementation                                       | Preserve existing website/workflow states.                           |
-| Remediation work             | Local branch/worktree + reviewable patch verification                                                                | Remote PR requires separate approval/security review.                |
+| Follow-up                    | Required output                                                                                                      | Boundary                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| A2 fixture kernel            | `packages/website-readiness` static fixture tests for per-gate verdicts and binary eligibility                       | Implemented fixture kernel is pending parent review/checkpoint; it is not product support. |
+| API/enum/ID decision         | Approved ADR-005 migration packet and compatibility inventory                                                        | No YAML/source/API change until owner approval.                                            |
+| Browser evidence             | Named pinned fixture evidence for Playwright engines and Chromium-only Lighthouse                                    | No browser support or Lighthouse-100 claim before evidence.                                |
+| Metadata upload/redaction    | Visible consent, strict allowlist enforcement, local rejection evidence, redaction tests                             | No raw-source fallback or operational privacy claim.                                       |
+| License activation           | Ownership/legal review plus `LICENSE`, `NOTICE`, trademark, contributor, third-party, proprietary-boundary artifacts | No Apache repository claim before activation.                                              |
+| Local assessment/module work | Namespaced profile/assessment/evidence model and local analysis implementation                                       | Preserve existing website/workflow states.                                                 |
+| Remediation work             | Local branch/worktree + reviewable patch verification                                                                | Remote PR requires separate approval/security review.                                      |
 
 Out of this milestone: crawler, database/provider selection, OAuth/provider integration, source migration, remote PR implementation, hosted action runtime, merge, deploy, and production mutation. See [Website Readiness contracts](website-readiness/glossary.md) and [ADR register](adr/ADR-005-api-version-and-id-grammar-reconciliation.md).
+
+## Milestone 2 fixture kernel status
+
+`packages/website-readiness` contains implemented deterministic `fixture-audit-v1` fixture-kernel code and tests only; it is pending parent review/checkpoint, non-product, and `not_supported`. `public-web-v1-local`, vault adapters, tenant isolation, and filesystem storage remain later work. Existing SaaS Action Readiness backlog/status remains unchanged.

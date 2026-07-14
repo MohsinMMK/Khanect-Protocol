@@ -7,12 +7,26 @@
       "schema_version": 1,
       "assessment_id": "assessment-1",
       "profile_id": "profile-1",
-      "profile_version": 1.0,
+      "profile_version": 1,
       "evaluated_at": "2026-07-14T12:34:56.789Z",
       "state": "completed",
-      "limitations": ["alpha"]
+      "limitations": ["alpha"],
+      "kernel_version": 1,
+      "profile_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_version": 1,
+      "score_algorithm_id": "fixture-weighted-percent-v1",
+      "eligibility": "pass",
+      "diagnostic_score": {
+        "value": 100,
+        "reason": null
+      },
+      "checks": [],
+      "gates": [],
+      "findings": [],
+      "next_actions": [],
+      "lineage_digest": null
     },
-    "expected": "{\"assessment_id\":\"assessment-1\",\"evaluated_at\":\"2026-07-14T12:34:56.789Z\",\"limitations\":[\"alpha\"],\"module_id\":\"website_readiness\",\"profile_id\":\"profile-1\",\"profile_version\":1,\"schema_version\":1,\"state\":\"completed\"}"
+    "expected": "{\"assessment_id\":\"assessment-1\",\"checks\":[],\"diagnostic_score\":{\"reason\":null,\"value\":100},\"eligibility\":\"pass\",\"evaluated_at\":\"2026-07-14T12:34:56.789Z\",\"findings\":[],\"gates\":[],\"kernel_version\":1,\"limitations\":[\"alpha\"],\"lineage_digest\":null,\"module_id\":\"website_readiness\",\"next_actions\":[],\"policy_version\":1,\"profile_digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"profile_id\":\"profile-1\",\"profile_version\":1,\"schema_version\":1,\"score_algorithm_id\":\"fixture-weighted-percent-v1\",\"state\":\"completed\"}"
   },
   {
     "source": "RFC 8785 Sections 3.2.2.2 and 3.2.3",
@@ -25,8 +39,22 @@
       "profile_version": 1,
       "evaluated_at": "2026-07-14T12:34:56.789Z",
       "state": "completed",
-      "limitations": ["\u000f\n", "€", "𐐷"]
+      "limitations": ["\u000f\n", "€", "𐐷"],
+      "kernel_version": 1,
+      "profile_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_version": 1,
+      "score_algorithm_id": "fixture-weighted-percent-v1",
+      "eligibility": "pass",
+      "diagnostic_score": {
+        "value": 100,
+        "reason": null
+      },
+      "checks": [],
+      "gates": [],
+      "findings": [],
+      "next_actions": [],
+      "lineage_digest": null
     },
-    "expected": "{\"assessment_id\":\"assessment-1\",\"evaluated_at\":\"2026-07-14T12:34:56.789Z\",\"limitations\":[\"\\u000f\\n\",\"€\",\"𐐷\"],\"module_id\":\"website_readiness\",\"profile_id\":\"profile-1\",\"profile_version\":1,\"schema_version\":1,\"state\":\"completed\"}"
+    "expected": "{\"assessment_id\":\"assessment-1\",\"checks\":[],\"diagnostic_score\":{\"reason\":null,\"value\":100},\"eligibility\":\"pass\",\"evaluated_at\":\"2026-07-14T12:34:56.789Z\",\"findings\":[],\"gates\":[],\"kernel_version\":1,\"limitations\":[\"\\u000f\\n\",\"€\",\"𐐷\"],\"lineage_digest\":null,\"module_id\":\"website_readiness\",\"next_actions\":[],\"policy_version\":1,\"profile_digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"profile_id\":\"profile-1\",\"profile_version\":1,\"schema_version\":1,\"score_algorithm_id\":\"fixture-weighted-percent-v1\",\"state\":\"completed\"}"
   }
 ]

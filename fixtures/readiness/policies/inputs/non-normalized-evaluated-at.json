@@ -1,0 +1,9 @@
+{
+  "module_id": "website_readiness",
+  "schema_version": 1,
+  "assessment_id": "golden-error",
+  "profile_id": "fixture-audit-v1",
+  "profile_version": 1,
+  "evaluated_at": "2026-07-14T12:00:00Z",
+  "state": "completed"
+}
