@@ -222,7 +222,7 @@ function array(v: unknown, path: string, max: number): unknown[] {
     if (!d[String(i)] || !("value" in d[String(i)]!)) fail("invalid_type", path);
   return v;
 }
-function tenant(context: unknown): string {
+export function deriveTenantDigest(context: unknown): string {
   const path = "$.tenant_context";
   if (safe(path, () => types.isProxy(context))) fail("invalid_value", path);
   const bytes = safe(path, () => {
@@ -299,7 +299,7 @@ export class MemoryMetadataVault {
   readonly #records = new Map<string, VaultRecordEnvelope>();
   readonly #rejections = new Map<string, VaultRejectionRecord[]>();
   append(context: unknown, input: unknown): VaultRecordEnvelope {
-    const tenantDigest = tenant(context),
+    const tenantDigest = deriveTenantDigest(context),
       v = object(input, "$");
     closed(
       v,
@@ -345,7 +345,7 @@ export class MemoryMetadataVault {
     return clone(envelope);
   }
   appendRejection(context: unknown, input: unknown): VaultRejectionRecord {
-    const td = tenant(context),
+    const td = deriveTenantDigest(context),
       v = object(input, "$");
     closed(v, ["code", "path", "count", "recorded_at"], [], "$");
     const record = freeze({
@@ -363,7 +363,7 @@ export class MemoryMetadataVault {
     return clone(record);
   }
   get(context: unknown, requestedEvidenceId: unknown): VaultRecordEnvelope | undefined {
-    const td = tenant(context),
+    const td = deriveTenantDigest(context),
       id = evidenceId(requestedEvidenceId, "$.evidence_id"),
       record = this.#records.get(`${td}\u0000${id}`);
     if (record && recordDigest(record.record) !== record.record_digest)
@@ -371,7 +371,7 @@ export class MemoryMetadataVault {
     return record ? clone(record) : undefined;
   }
   list(context: unknown, filter: unknown = {}): VaultRecordEnvelope[] {
-    const td = tenant(context),
+    const td = deriveTenantDigest(context),
       v = object(filter, "$.filter");
     closed(v, [], ["assessment_id", "profile_id"], "$.filter");
     const assessment =
