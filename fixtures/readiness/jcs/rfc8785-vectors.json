@@ -1,0 +1,32 @@
+[
+  {
+    "source": "RFC 8785 Sections 3.2.2.2 and 3.2.3",
+    "name": "schema key order and numeric normalization",
+    "payload": {
+      "module_id": "website_readiness",
+      "schema_version": 1,
+      "assessment_id": "assessment-1",
+      "profile_id": "profile-1",
+      "profile_version": 1.0,
+      "evaluated_at": "2026-07-14T12:34:56.789Z",
+      "state": "completed",
+      "limitations": ["alpha"]
+    },
+    "expected": "{\"assessment_id\":\"assessment-1\",\"evaluated_at\":\"2026-07-14T12:34:56.789Z\",\"limitations\":[\"alpha\"],\"module_id\":\"website_readiness\",\"profile_id\":\"profile-1\",\"profile_version\":1,\"schema_version\":1,\"state\":\"completed\"}"
+  },
+  {
+    "source": "RFC 8785 Sections 3.2.2.2 and 3.2.3",
+    "name": "escapes and unicode values",
+    "payload": {
+      "module_id": "website_readiness",
+      "schema_version": 1,
+      "assessment_id": "assessment-1",
+      "profile_id": "profile-1",
+      "profile_version": 1,
+      "evaluated_at": "2026-07-14T12:34:56.789Z",
+      "state": "completed",
+      "limitations": ["\u000f\n", "€", "𐐷"]
+    },
+    "expected": "{\"assessment_id\":\"assessment-1\",\"evaluated_at\":\"2026-07-14T12:34:56.789Z\",\"limitations\":[\"\\u000f\\n\",\"€\",\"𐐷\"],\"module_id\":\"website_readiness\",\"profile_id\":\"profile-1\",\"profile_version\":1,\"schema_version\":1,\"state\":\"completed\"}"
+  }
+]
