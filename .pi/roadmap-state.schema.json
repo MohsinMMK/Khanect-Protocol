@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://khanect.dev/schemas/roadmap-state.schema.json",
+  "title": "Khanect Website Readiness Roadmap Progression State",
+  "description": "Local, restart-safe orchestration state. This file records phase gates; it does not authorize pushes, merges, deployments, external side effects, or decisions outside approved scope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "phaseId",
+    "sliceId",
+    "approvedPlanHash",
+    "baseCommit",
+    "resultCommit",
+    "runIds",
+    "validationResults",
+    "gateVerdicts",
+    "unresolvedDecisions",
+    "nextSliceId",
+    "status",
+    "updatedAt"
+  ],
+  "$defs": {
+    "commitId": {
+      "type": "string",
+      "pattern": "^(?:[A-Fa-f0-9]{40}|[A-Fa-f0-9]{64})$"
+    },
+    "nullableRunId": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
+    "gateVerdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "evidenceRef"],
+      "properties": {
+        "verdict": {
+          "enum": ["pass", "fail", "blocked", "unknown", "not_applicable"]
+        },
+        "evidenceRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "phaseId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Approved roadmap milestone identifier."
+    },
+    "sliceId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Bounded 1-2 week execution slice identifier."
+    },
+    "approvedPlanHash": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$",
+      "description": "SHA-256 of approved phase plan and validation contract."
+    },
+    "baseCommit": {
+      "$ref": "#/$defs/commitId"
+    },
+    "resultCommit": {
+      "anyOf": [
+        { "$ref": "#/$defs/commitId" },
+        { "type": "null" }
+      ],
+      "description": "Atomic accepted checkpoint commit; null until phase commit succeeds."
+    },
+    "runIds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "planner",
+        "oracle",
+        "worker",
+        "reviewers",
+        "fixWorker",
+        "validator"
+      ],
+      "properties": {
+        "context": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "planner": { "$ref": "#/$defs/nullableRunId" },
+        "oracle": { "$ref": "#/$defs/nullableRunId" },
+        "worker": { "$ref": "#/$defs/nullableRunId" },
+        "reviewers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "fixWorker": { "$ref": "#/$defs/nullableRunId" },
+        "validator": { "$ref": "#/$defs/nullableRunId" }
+      }
+    },
+    "validationResults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "command", "exitCode", "verdict", "evidenceRef"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "command": { "type": "string", "minLength": 1 },
+          "exitCode": {
+            "anyOf": [
+              { "type": "integer", "minimum": 0 },
+              { "type": "null" }
+            ]
+          },
+          "verdict": {
+            "enum": ["pass", "fail", "blocked", "not_run"]
+          },
+          "evidenceRef": { "type": "string", "minLength": 1 }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "verdict": { "const": "pass" } },
+              "required": ["verdict"]
+            },
+            "then": {
+              "properties": { "exitCode": { "const": 0 } }
+            }
+          }
+        ]
+      }
+    },
+    "gateVerdicts": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/gateVerdict" },
+      "required": [
+        "implementation",
+        "validation",
+        "correctnessReview",
+        "riskReview",
+        "cleanupReview",
+        "parentAcceptance",
+        "cleanTree",
+        "checkpointCommit"
+      ],
+      "properties": {
+        "implementation": { "$ref": "#/$defs/gateVerdict" },
+        "validation": { "$ref": "#/$defs/gateVerdict" },
+        "correctnessReview": { "$ref": "#/$defs/gateVerdict" },
+        "riskReview": { "$ref": "#/$defs/gateVerdict" },
+        "cleanupReview": { "$ref": "#/$defs/gateVerdict" },
+        "parentAcceptance": { "$ref": "#/$defs/gateVerdict" },
+        "cleanTree": { "$ref": "#/$defs/gateVerdict" },
+        "checkpointCommit": { "$ref": "#/$defs/gateVerdict" }
+      }
+    },
+    "unresolvedDecisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "summary", "severity", "blocksProgression"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "severity": { "enum": ["critical", "major", "minor"] },
+          "blocksProgression": { "type": "boolean" }
+        }
+      }
+    },
+    "nextSliceId": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "context",
+        "awaiting_oracle",
+        "blocked",
+        "implementing",
+        "reviewing",
+        "fixing",
+        "validating",
+        "accepted",
+        "committed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": { "enum": ["accepted", "committed"] }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "runIds": {
+            "type": "object",
+            "properties": {
+              "context": { "type": "array", "minItems": 1 },
+              "planner": { "type": "string", "minLength": 1 },
+              "oracle": { "type": "string", "minLength": 1 },
+              "worker": { "type": "string", "minLength": 1 },
+              "reviewers": { "type": "array", "minItems": 2 },
+              "validator": { "type": "string", "minLength": 1 }
+            }
+          },
+          "validationResults": {
+            "type": "array",
+            "minItems": 1,
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "verdict": { "enum": ["fail", "blocked", "not_run"] }
+                },
+                "required": ["verdict"]
+              }
+            }
+          },
+          "unresolvedDecisions": {
+            "type": "array",
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "blocksProgression": { "const": true }
+                },
+                "required": ["blocksProgression"]
+              }
+            }
+          },
+          "gateVerdicts": {
+            "type": "object",
+            "properties": {
+              "implementation": {
+                "type": "object",
+                "properties": { "verdict": { "const": "pass" } }
+              },
+              "validation": {
+                "type": "object",
+                "properties": { "verdict": { "const": "pass" } }
+              },
+              "correctnessReview": {
+                "type": "object",
+                "properties": { "verdict": { "const": "pass" } }
+              },
+              "riskReview": {
+                "type": "object",
+                "properties": { "verdict": { "const": "pass" } }
+              },
+              "cleanupReview": {
+                "type": "object",
+                "properties": { "verdict": { "const": "pass" } }
+              },
+              "parentAcceptance": {
+                "type": "object",
+                "properties": { "verdict": { "const": "pass" } }
+              },
+              "cleanTree": {
+                "type": "object",
+                "properties": { "verdict": { "const": "pass" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "committed" }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "resultCommit": { "$ref": "#/$defs/commitId" },
+          "gateVerdicts": {
+            "type": "object",
+            "properties": {
+              "checkpointCommit": {
+                "type": "object",
+                "properties": { "verdict": { "const": "pass" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

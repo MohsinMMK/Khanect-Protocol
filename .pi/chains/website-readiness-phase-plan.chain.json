@@ -1,0 +1,73 @@
+{
+  "name": "website-readiness-phase-plan",
+  "description": "Read-only context, planning, and oracle stages for one approved Website Readiness milestone. Parent owns decision gates.",
+  "chain": [
+    {
+      "phase": "Context",
+      "label": "Read-only context fanout",
+      "parallel": [
+        {
+          "agent": "scout",
+          "as": "repoContext",
+          "output": "phase-plan/context/repo-context.md",
+          "outputMode": "file-only",
+          "progress": false,
+          "acceptance": {
+            "level": "none",
+            "reason": "Read-only artifact used by parent and later planning stages."
+          },
+          "task": "Build concise local codebase context for milestone: {task}. Inspect only relevant tracked files, tests, configuration, and current diff. Do not modify project/source files, stage, or commit. Identify exact integration points, current patterns, validation commands, and risks."
+        },
+        {
+          "agent": "researcher",
+          "as": "externalContext",
+          "output": "phase-plan/context/external-context.md",
+          "outputMode": "file-only",
+          "progress": false,
+          "acceptance": {
+            "level": "none",
+            "reason": "Read-only research artifact used by parent and later planning stages."
+          },
+          "task": "Research only primary/current external sources needed for milestone: {task}. Return source links, version/date, enforceable requirements, implementation limits, and uncertainties. Do not modify project/source files, stage, or commit."
+        },
+        {
+          "agent": "context-builder",
+          "as": "validationContext",
+          "output": "phase-plan/context/validation-context.md",
+          "outputMode": "file-only",
+          "progress": false,
+          "acceptance": {
+            "level": "none",
+            "reason": "Read-only validation artifact used by parent and later planning stages."
+          },
+          "task": "Define a read-only validation and risk handoff for milestone: {task}. Inspect existing tests, CI, docs, trust boundaries, and user journeys. State acceptance checks, negative cases, evidence, non-goals, and stop/escalation decisions. Do not modify project/source files, stage, or commit."
+        }
+      ],
+      "concurrency": 3
+    },
+    {
+      "agent": "planner",
+      "phase": "Planning",
+      "label": "Milestone implementation plan",
+      "as": "implementationPlan",
+      "output": "phase-plan/implementation-plan.md",
+      "acceptance": {
+        "level": "none",
+        "reason": "Read-only planning artifact; parent and oracle own approval gates."
+      },
+      "task": "Create a bounded implementation plan for milestone: {task}. Read the saved context artifacts referenced below. Define scope, non-goals, exact affected areas, contracts, validation contract, security/privacy constraints, rollback, 1-2 week slice size, and expected worker handoff. Do not edit project/source files, stage, or commit.\n\nRepository context: {outputs.repoContext}\n\nExternal context: {outputs.externalContext}\n\nValidation context: {outputs.validationContext}"
+    },
+    {
+      "agent": "oracle",
+      "phase": "Decision review",
+      "label": "Oracle plan gate",
+      "as": "oracleReview",
+      "output": "phase-plan/oracle-review.md",
+      "acceptance": {
+        "level": "none",
+        "reason": "Read-only oracle artifact; parent owns implementation approval."
+      },
+      "task": "Challenge this proposed milestone plan against approved Website Readiness architecture, source safety, current repository state, and validation contract. Identify blockers, unapproved decisions, scope drift, hidden assumptions, and the safest next move. Do not edit project/source files, stage, or commit. Parent decides whether implementation starts.\n\nPlan: {outputs.implementationPlan}"
+    }
+  ]
+}

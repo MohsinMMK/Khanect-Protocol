@@ -1,0 +1,46 @@
+{
+  "name": "website-readiness-phase-build",
+  "description": "Single-writer implementation then two independent read-only reviews. Parent synthesizes findings and owns all decisions.",
+  "chain": [
+    {
+      "agent": "worker",
+      "phase": "Implementation",
+      "label": "Single writer implementation",
+      "as": "implementation",
+      "output": "phase-build/worker-handoff.md",
+      "acceptance": "checked",
+      "task": "Implement only approved milestone scope: {task}. You are sole project/source writer. Read approved phase plan and oracle decision supplied by parent. Preserve unrelated dirty work. Run targeted validation. Do not stage, commit, push, merge, deploy, or change scope. Return changed files, commands with exit codes, validation evidence, residual risks, and decisions requiring parent approval."
+    },
+    {
+      "phase": "Independent review",
+      "label": "Fresh review fanout",
+      "parallel": [
+        {
+          "agent": "reviewer",
+          "as": "correctnessReview",
+          "output": "phase-build/reviews/correctness-regression.md",
+          "outputMode": "file-only",
+          "progress": false,
+          "acceptance": {
+            "level": "none",
+            "reason": "Read-only independent review artifact; parent synthesizes findings."
+          },
+          "task": "Review current post-worker diff for correctness, regression, contract compatibility, and required validation against milestone: {task}. Inspect changed files directly; do not rely on worker claims. Do not modify project/source files, stage, or commit. Report only evidence-backed blocker/major/minor findings with file references, or state no findings."
+        },
+        {
+          "agent": "reviewer",
+          "as": "riskReview",
+          "output": "phase-build/reviews/highest-risk.md",
+          "outputMode": "file-only",
+          "progress": false,
+          "acceptance": {
+            "level": "none",
+            "reason": "Read-only independent review artifact; parent synthesizes findings."
+          },
+          "task": "Review current post-worker diff for milestone highest-risk boundary: {task}. Derive risk from approved phase validation contract; prioritize security, privacy, data integrity, mutation safety, user flow, or operational failure as applicable. Inspect changed files directly. Do not modify project/source files, stage, or commit. Report only evidence-backed blocker/major/minor findings with file references, or state no findings."
+        }
+      ],
+      "concurrency": 2
+    }
+  ]
+}
