@@ -1,0 +1,144 @@
+{
+  "fixture_profile": "fixture-audit-v1",
+  "fixture_version": 1,
+  "cases": [
+    {
+      "id": "all-pass-score-100",
+      "operation": "report",
+      "input": "inputs/all-pass-score-100.json",
+      "expected_report": "expected/reports/all-pass-score-100.json"
+    },
+    {
+      "id": "score-100-policy-blocked",
+      "operation": "report",
+      "input": "inputs/score-100-policy-blocked.json",
+      "expected_report": "expected/reports/score-100-policy-blocked.json"
+    },
+    {
+      "id": "low-score-all-gates-pass",
+      "operation": "report",
+      "input": "inputs/low-score-all-gates-pass.json",
+      "expected_report": "expected/reports/low-score-all-gates-pass.json"
+    },
+    {
+      "id": "required-warning-unknown",
+      "operation": "report",
+      "input": "inputs/required-warning-unknown.json",
+      "expected_report": "expected/reports/required-warning-unknown.json"
+    },
+    {
+      "id": "missing-evidence-unknown",
+      "operation": "report",
+      "input": "inputs/missing-evidence-unknown.json",
+      "expected_report": "expected/reports/missing-evidence-unknown.json"
+    },
+    {
+      "id": "stale-evidence-unknown",
+      "operation": "report",
+      "input": "inputs/stale-evidence-unknown.json",
+      "expected_report": "expected/reports/stale-evidence-unknown.json"
+    },
+    {
+      "id": "future-evidence-unknown",
+      "operation": "report",
+      "input": "inputs/future-evidence-unknown.json",
+      "expected_report": "expected/reports/future-evidence-unknown.json"
+    },
+    {
+      "id": "invalid-timestamp-evidence-unknown",
+      "operation": "report",
+      "input": "inputs/invalid-timestamp-evidence-unknown.json",
+      "expected_report": "expected/reports/invalid-timestamp-evidence-unknown.json"
+    },
+    {
+      "id": "tool-error",
+      "operation": "report",
+      "input": "inputs/tool-error.json",
+      "expected_report": "expected/reports/tool-error.json"
+    },
+    {
+      "id": "confirmed-fail",
+      "operation": "report",
+      "input": "inputs/confirmed-fail.json",
+      "expected_report": "expected/reports/confirmed-fail.json"
+    },
+    {
+      "id": "valid-na",
+      "operation": "report",
+      "input": "inputs/valid-na.json",
+      "expected_report": "expected/reports/valid-na.json"
+    },
+    {
+      "id": "invalid-na-unknown",
+      "operation": "report",
+      "input": "inputs/invalid-na-unknown.json",
+      "expected_report": "expected/reports/invalid-na-unknown.json"
+    },
+    {
+      "id": "ordering-permutation-a",
+      "operation": "report",
+      "input": "inputs/ordering-permutation-a.json",
+      "expected_report": "expected/reports/ordering-permutation-a.json"
+    },
+    {
+      "id": "ordering-permutation-b",
+      "operation": "report",
+      "input": "inputs/ordering-permutation-b.json",
+      "expected_report": "expected/reports/ordering-permutation-b.json"
+    },
+    {
+      "id": "unsupported-schema-version",
+      "operation": "assessment_error",
+      "input": "inputs/unsupported-schema-version.json",
+      "expected_error": "expected/errors/unsupported-schema-version.json"
+    },
+    {
+      "id": "unsupported-profile",
+      "operation": "profile_error",
+      "input": "inputs/unsupported-profile.json",
+      "expected_error": "expected/errors/unsupported-profile.json"
+    },
+    {
+      "id": "unknown-enum",
+      "operation": "assessment_error",
+      "input": "inputs/unknown-enum.json",
+      "expected_error": "expected/errors/unknown-enum.json"
+    },
+    {
+      "id": "unknown-field",
+      "operation": "assessment_error",
+      "input": "inputs/unknown-field.json",
+      "expected_error": "expected/errors/unknown-field.json"
+    },
+    {
+      "id": "non-normalized-evaluated-at",
+      "operation": "assessment_error",
+      "input": "inputs/non-normalized-evaluated-at.json",
+      "expected_error": "expected/errors/non-normalized-evaluated-at.json"
+    },
+    {
+      "id": "duplicate-equal",
+      "operation": "raw_error",
+      "input": "inputs/duplicate-equal.raw.txt",
+      "expected_error": "expected/errors/duplicate-equal.json"
+    },
+    {
+      "id": "duplicate-different",
+      "operation": "raw_error",
+      "input": "inputs/duplicate-different.raw.txt",
+      "expected_error": "expected/errors/duplicate-different.json"
+    },
+    {
+      "id": "duplicate-nested",
+      "operation": "raw_error",
+      "input": "inputs/duplicate-nested.raw.txt",
+      "expected_error": "expected/errors/duplicate-nested.json"
+    },
+    {
+      "id": "duplicate-escaped",
+      "operation": "raw_error",
+      "input": "inputs/duplicate-escaped.raw.txt",
+      "expected_error": "expected/errors/duplicate-escaped.json"
+    }
+  ]
+}

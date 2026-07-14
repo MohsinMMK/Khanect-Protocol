@@ -22,5 +22,9 @@
   },
   "dependencies": {
     "canonicalize": "3.0.0"
+  },
+  "devDependencies": {
+    "fast-check": "4.9.0",
+    "pure-rand": "8.0.0"
   }
 }

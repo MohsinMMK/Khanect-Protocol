@@ -1,0 +1,202 @@
+{
+  "assessment_id": "golden-profile",
+  "evaluated_at": "2026-07-14T12:00:00.000Z",
+  "evidence": [
+    {
+      "check_id": "fixture.evidence_integrity.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-01",
+      "evidence_digest": "sha256:d1a01165872a914f6a024d8acc3329660faa6ce0ce2fde287ca2f3cdb4257218",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.scope_completeness.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-02",
+      "evidence_digest": "sha256:c2ec31cc62b3d0e9b31e0c297e9154b8a310f4432f12cbed74940cd912f24313",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.privacy_egress_safety.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-03",
+      "evidence_digest": "sha256:cc59f9f6e7890f1c884085e38e2641b2bdadd73c4a6f1d91f8fd581c8fb75058",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.security_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-04",
+      "evidence_digest": "sha256:0340bed9ff512cfcede91aacc39c134d27ecaf0bc6c4df9537d9341a38a16425",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.accessibility_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-05",
+      "evidence_digest": "sha256:acc15366bbbf6cc6a5f4df0aa2dc3c7315f2f5bff3c80021a17fb3ff8215cf3c",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.performance_budget.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-06",
+      "evidence_digest": "sha256:169403095774d4713211ddda4cab9845a318791f1d0fd6306bbda2f5f9d1b7e4",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.search_readiness_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-07",
+      "evidence_digest": "sha256:bc7aafc856ad9c50717b31b17bb122ff8f99cc873dd4a8437989b466cd6a880f",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.agent_readability_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-08",
+      "evidence_digest": "sha256:bd9d175aae6614d31c64322220a3fdef4e54ca1d829e3104140f6fea8192d2cd",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.remediation_safety.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-09",
+      "evidence_digest": "sha256:0813aae80b4b001694997dffcdae56edc813feb8eccc170f7d53abfd3ca67b48",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.performance_budget.optional_diagnostic",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-10",
+      "evidence_digest": "sha256:bf1f537c31c9de7734132acc09e7a631c35f926dfc0417bd28537415d24bda84",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.remediation_safety.applicability",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-unsupported-profile-11",
+      "evidence_digest": "sha256:f30a99174d16b3b9680f92509c52e20727972f48dc321e11fdba3a76feec5f7e",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    }
+  ],
+  "profile": {
+    "profile_id": "fixture-audit-v1",
+    "profile_version": 2,
+    "score_algorithm_id": "fixture-weighted-percent-v1",
+    "gates": [
+      "evidence_integrity",
+      "scope_completeness",
+      "privacy_egress_safety",
+      "security_baseline",
+      "accessibility_baseline",
+      "performance_budget",
+      "search_readiness_baseline",
+      "agent_readability_baseline",
+      "remediation_safety"
+    ],
+    "checks": [
+      {
+        "check_id": "fixture.evidence_integrity.required",
+        "gate_id": "evidence_integrity",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.scope_completeness.required",
+        "gate_id": "scope_completeness",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.privacy_egress_safety.required",
+        "gate_id": "privacy_egress_safety",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.security_baseline.required",
+        "gate_id": "security_baseline",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.accessibility_baseline.required",
+        "gate_id": "accessibility_baseline",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.performance_budget.required",
+        "gate_id": "performance_budget",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.search_readiness_baseline.required",
+        "gate_id": "search_readiness_baseline",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.agent_readability_baseline.required",
+        "gate_id": "agent_readability_baseline",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.remediation_safety.required",
+        "gate_id": "remediation_safety",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600,
+        "allows_not_applicable": true,
+        "applicability_check_id": "fixture.remediation_safety.applicability"
+      },
+      {
+        "check_id": "fixture.performance_budget.optional_diagnostic",
+        "gate_id": "performance_budget",
+        "required": false,
+        "weight": 91,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.remediation_safety.applicability",
+        "gate_id": "remediation_safety",
+        "required": false,
+        "weight": 0,
+        "ttl_seconds": 3600
+      }
+    ]
+  }
+}

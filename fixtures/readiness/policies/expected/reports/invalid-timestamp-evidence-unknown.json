@@ -1,0 +1,179 @@
+{
+  "report": {
+    "module_id": "website_readiness",
+    "schema_version": 1,
+    "assessment_id": "golden-invalid-time",
+    "profile_id": "fixture-audit-v1",
+    "profile_version": 1,
+    "evaluated_at": "2026-07-14T12:00:00.000Z",
+    "state": "completed",
+    "kernel_version": 1,
+    "profile_digest": "sha256:819a9a625346e2380b7337e0197052562bd7264229a39ebafb5974314e623f90",
+    "policy_version": 1,
+    "score_algorithm_id": "fixture-weighted-percent-v1",
+    "eligibility": "non-passing",
+    "diagnostic_score": {
+      "value": 99,
+      "reason": null
+    },
+    "checks": [
+      {
+        "check_id": "fixture.evidence_integrity.required",
+        "outcome": "unknown",
+        "freshness": "unavailable",
+        "reason_code": "evidence_unavailable",
+        "evidence_id": null,
+        "evidence_digest": null
+      },
+      {
+        "check_id": "fixture.scope_completeness.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-02",
+        "evidence_digest": "sha256:8d8caf37fdb1270cfbf96792e9569516d7d1830032762146b064cd209cb66492"
+      },
+      {
+        "check_id": "fixture.privacy_egress_safety.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-03",
+        "evidence_digest": "sha256:1207f6d2773f0e6108b77f031cc5590132d31101fa19cd05fca4fc0eb50b0563"
+      },
+      {
+        "check_id": "fixture.security_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-04",
+        "evidence_digest": "sha256:6e010e0924432391e9b2d6b1de9a32907e347b7af0d92c280d6c6f5364d41010"
+      },
+      {
+        "check_id": "fixture.accessibility_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-05",
+        "evidence_digest": "sha256:94431bb7bfcc2a8fe3e13127cd4bf5ddda643537fdab1bae7c3e2f4519633f3e"
+      },
+      {
+        "check_id": "fixture.performance_budget.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-06",
+        "evidence_digest": "sha256:1eaca40fec9e1eeca0fe6bc40671b38e8a9316b7ac8f26c93d96458d9e31f384"
+      },
+      {
+        "check_id": "fixture.search_readiness_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-07",
+        "evidence_digest": "sha256:9a4131d550e3f817a8220539d14f1defd3580e43e68e1e884831b7addd627723"
+      },
+      {
+        "check_id": "fixture.agent_readability_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-08",
+        "evidence_digest": "sha256:173f5a65e9a38e29be003614cdd1bc2626d535055219e7f6b5f16d73f441626c"
+      },
+      {
+        "check_id": "fixture.remediation_safety.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-09",
+        "evidence_digest": "sha256:42c7c19c886c582828965858e9003698e3711489112606db5e99acefcc02aade"
+      },
+      {
+        "check_id": "fixture.performance_budget.optional_diagnostic",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-10",
+        "evidence_digest": "sha256:6371a063cee697f9ca234b63cd2891daa721de389db449a15244f062c2ab3932"
+      },
+      {
+        "check_id": "fixture.remediation_safety.applicability",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-invalid-timestamp-evidence-unknown-11",
+        "evidence_digest": "sha256:af5e532d1d44f6841a00cc4a0b586abac490417e0f7fda2106c069a19b14fb6e"
+      }
+    ],
+    "gates": [
+      {
+        "gate_id": "evidence_integrity",
+        "verdict": "unknown",
+        "reason_code": "gate_unknown"
+      },
+      {
+        "gate_id": "scope_completeness",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "privacy_egress_safety",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "security_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "accessibility_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "performance_budget",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "search_readiness_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "agent_readability_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "remediation_safety",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "major",
+        "reason_code": "gate_unknown",
+        "gate_id": "evidence_integrity",
+        "check_id": null
+      }
+    ],
+    "limitations": [
+      "fixture_only",
+      "not_product_support",
+      "eligibility_non-passing",
+      "gate_evidence_integrity_gate_unknown"
+    ],
+    "next_actions": [
+      {
+        "priority": 1,
+        "action_code": "review_evidence_integrity"
+      }
+    ],
+    "lineage_digest": null
+  },
+  "report_digest": "sha256:8a88eee4e1bb7a9028b5351b8037bcf52616563fa8b6a7dc6a19adbac4aae56e"
+}

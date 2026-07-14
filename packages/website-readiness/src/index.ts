@@ -1,5 +1,16 @@
 import type { WebsiteReadinessReportEnvelope, WebsiteReadinessReportPayload } from "./domain.js";
 import { canonicalizeReportPayload, reportDigest } from "./internal/canonical.js";
+import { evaluateFixture, scoreFixture } from "./evaluate.js";
+import { canonicalFixtureReport, createFixtureReport } from "./report.js";
+import {
+  FIXTURE_GATE_IDS,
+  FIXTURE_PROFILE,
+  FIXTURE_PROFILE_DIGEST,
+  FIXTURE_PROFILE_ID,
+  FIXTURE_PROFILE_VERSION,
+  FIXTURE_SCORE_ALGORITHM_ID,
+  isBoundFixtureProfile,
+} from "./fixture-profile.js";
 import {
   validateWebsiteReadinessReportEnvelope,
   validateWebsiteReadinessReportPayload,
@@ -31,6 +42,30 @@ export {
   validateWebsiteReadinessReportEnvelope,
   validateWebsiteReadinessReportPayload,
 } from "./validation.js";
+
+export {
+  FIXTURE_GATE_IDS,
+  FIXTURE_PROFILE,
+  FIXTURE_PROFILE_DIGEST,
+  FIXTURE_PROFILE_ID,
+  FIXTURE_PROFILE_VERSION,
+  FIXTURE_SCORE_ALGORITHM_ID,
+  evaluateFixture,
+  isBoundFixtureProfile,
+  scoreFixture,
+  canonicalFixtureReport,
+  createFixtureReport,
+};
+export type { FixtureCheckDefinition, FixtureGateId, FixtureProfile } from "./fixture-profile.js";
+export type { FixtureReportEnvelope, FixtureReportPayload } from "./report.js";
+export type {
+  CheckEvidenceOutcome,
+  GateEvaluation,
+  FixtureEvaluation,
+  FixtureEvaluationInput,
+  FixtureEvidence,
+  FixtureGateEvaluation,
+} from "./evaluate.js";
 
 export const WEBSITE_READINESS_DESCRIPTOR = {
   name: "@khanect/website-readiness",

@@ -1,0 +1,100 @@
+{
+  "profile": {
+    "profile_id": "fixture-audit-v1",
+    "profile_version": 1,
+    "score_algorithm_id": "fixture-weighted-percent-v1",
+    "gates": [
+      "evidence_integrity",
+      "scope_completeness",
+      "privacy_egress_safety",
+      "security_baseline",
+      "accessibility_baseline",
+      "performance_budget",
+      "search_readiness_baseline",
+      "agent_readability_baseline",
+      "remediation_safety"
+    ],
+    "checks": [
+      {
+        "check_id": "fixture.evidence_integrity.required",
+        "gate_id": "evidence_integrity",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.scope_completeness.required",
+        "gate_id": "scope_completeness",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.privacy_egress_safety.required",
+        "gate_id": "privacy_egress_safety",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.security_baseline.required",
+        "gate_id": "security_baseline",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.accessibility_baseline.required",
+        "gate_id": "accessibility_baseline",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.performance_budget.required",
+        "gate_id": "performance_budget",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.search_readiness_baseline.required",
+        "gate_id": "search_readiness_baseline",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.agent_readability_baseline.required",
+        "gate_id": "agent_readability_baseline",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.remediation_safety.required",
+        "gate_id": "remediation_safety",
+        "required": true,
+        "weight": 1,
+        "ttl_seconds": 3600,
+        "allows_not_applicable": true,
+        "applicability_check_id": "fixture.remediation_safety.applicability"
+      },
+      {
+        "check_id": "fixture.performance_budget.optional_diagnostic",
+        "gate_id": "performance_budget",
+        "required": false,
+        "weight": 91,
+        "ttl_seconds": 3600
+      },
+      {
+        "check_id": "fixture.remediation_safety.applicability",
+        "gate_id": "remediation_safety",
+        "required": false,
+        "weight": 0,
+        "ttl_seconds": 3600
+      }
+    ]
+  },
+  "canonical_digest": "sha256:819a9a625346e2380b7337e0197052562bd7264229a39ebafb5974314e623f90"
+}

@@ -198,6 +198,96 @@ export function validateAssessmentInput(value: unknown): AssessmentInput {
   return safe("$", () => validateAssessmentInputUnsafe(value));
 }
 
+function digest(value: unknown, path: string): string {
+  if (typeof value !== "string" || !/^sha256:[a-f0-9]{64}$/.test(value))
+    fail("invalid_value", path);
+  return value;
+}
+function nullableAscii(value: unknown, path: string): string | null {
+  return value === null ? null : boundedAscii(value, path);
+}
+function reportCheck(value: unknown, path: string) {
+  const input = plainObject(value, path);
+  closed(
+    input,
+    ["check_id", "outcome", "freshness", "reason_code", "evidence_id", "evidence_digest"],
+    path,
+  );
+  const evidence_digest = field(input, "evidence_digest", path);
+  return {
+    check_id: boundedAscii(field(input, "check_id", path), `${path}.check_id`),
+    outcome: enumValue(field(input, "outcome", path), CHECK_OUTCOMES, `${path}.outcome`),
+    freshness: enumValue(
+      field(input, "freshness", path),
+      ["fresh", "unavailable"] as const,
+      `${path}.freshness`,
+    ),
+    reason_code: boundedAscii(
+      field(input, "reason_code", path),
+      `${path}.reason_code`,
+      LIMITS.code,
+    ),
+    evidence_id: nullableAscii(field(input, "evidence_id", path), `${path}.evidence_id`),
+    evidence_digest:
+      evidence_digest === null ? null : digest(evidence_digest, `${path}.evidence_digest`),
+  };
+}
+function reportGate(value: unknown, path: string) {
+  const input = plainObject(value, path);
+  closed(input, ["gate_id", "verdict", "reason_code"], path);
+  return {
+    gate_id: boundedAscii(field(input, "gate_id", path), `${path}.gate_id`),
+    verdict: enumValue(field(input, "verdict", path), GATE_VERDICTS, `${path}.verdict`),
+    reason_code: boundedAscii(
+      field(input, "reason_code", path),
+      `${path}.reason_code`,
+      LIMITS.code,
+    ),
+  };
+}
+function reportFinding(value: unknown, path: string) {
+  const input = plainObject(value, path);
+  closed(input, ["severity", "reason_code", "gate_id", "check_id"], path);
+  return {
+    severity: enumValue(
+      field(input, "severity", path),
+      ["critical", "major", "minor", "info"] as const,
+      `${path}.severity`,
+    ),
+    reason_code: boundedAscii(
+      field(input, "reason_code", path),
+      `${path}.reason_code`,
+      LIMITS.code,
+    ),
+    gate_id: nullableAscii(field(input, "gate_id", path), `${path}.gate_id`),
+    check_id: nullableAscii(field(input, "check_id", path), `${path}.check_id`),
+  };
+}
+function reportAction(value: unknown, path: string) {
+  const input = plainObject(value, path);
+  closed(input, ["priority", "action_code"], path);
+  return {
+    priority: integer(field(input, "priority", path), `${path}.priority`, Number.MAX_SAFE_INTEGER),
+    action_code: boundedAscii(
+      field(input, "action_code", path),
+      `${path}.action_code`,
+      LIMITS.code,
+    ),
+  };
+}
+function objectArray<T>(
+  value: unknown,
+  path: string,
+  maximum: number,
+  parser: (value: unknown, path: string) => T,
+): T[] {
+  const entries = assertDenseArray(value, path, maximum);
+  const length = entries.length?.value as number;
+  const result: T[] = [];
+  for (let index = 0; index < length; index++)
+    result.push(parser(entries[String(index)]?.value, `${path}[${index}]`));
+  return result;
+}
 export function validateWebsiteReadinessReportPayload(
   value: unknown,
 ): WebsiteReadinessReportPayload {
@@ -211,7 +301,18 @@ export function validateWebsiteReadinessReportPayload(
       "profile_version",
       "evaluated_at",
       "state",
+      "kernel_version",
+      "profile_digest",
+      "policy_version",
+      "score_algorithm_id",
+      "eligibility",
+      "diagnostic_score",
+      "checks",
+      "gates",
+      "findings",
       "limitations",
+      "next_actions",
+      "lineage_digest",
     ] as const;
     closed(input, keys, "$");
     const assessment = validateAssessmentInputUnsafe({
@@ -223,13 +324,57 @@ export function validateWebsiteReadinessReportPayload(
       evaluated_at: field(input, "evaluated_at", "$"),
       state: field(input, "state", "$"),
     });
+    if (field(input, "kernel_version", "$") !== 1) fail("unsupported_version", "$.kernel_version");
+    if (field(input, "policy_version", "$") !== 1) fail("unsupported_version", "$.policy_version");
+    if (field(input, "score_algorithm_id", "$") !== "fixture-weighted-percent-v1")
+      fail("invalid_value", "$.score_algorithm_id");
+    const score = plainObject(field(input, "diagnostic_score", "$"), "$.diagnostic_score");
+    closed(score, ["value", "reason"], "$.diagnostic_score");
+    const reason = field(score, "reason", "$.diagnostic_score");
+    const limitations = stringArray(
+      field(input, "limitations", "$"),
+      "$.limitations",
+      LIMITS.findingsActions,
+    );
     return {
       ...assessment,
-      limitations: stringArray(
-        field(input, "limitations", "$"),
-        "$.limitations",
-        LIMITS.findingsActions,
+      kernel_version: 1,
+      profile_digest: digest(field(input, "profile_digest", "$"), "$.profile_digest"),
+      policy_version: 1,
+      score_algorithm_id: "fixture-weighted-percent-v1",
+      eligibility: enumValue(
+        field(input, "eligibility", "$"),
+        ["pass", "non-passing"] as const,
+        "$.eligibility",
       ),
+      diagnostic_score: {
+        value: integer(
+          field(score, "value", "$.diagnostic_score"),
+          "$.diagnostic_score.value",
+          100,
+        ),
+        reason:
+          reason === null ? null : boundedAscii(reason, "$.diagnostic_score.reason", LIMITS.code),
+      },
+      checks: objectArray(field(input, "checks", "$"), "$.checks", LIMITS.checks, reportCheck),
+      gates: objectArray(field(input, "gates", "$"), "$.gates", LIMITS.gates, reportGate),
+      findings: objectArray(
+        field(input, "findings", "$"),
+        "$.findings",
+        LIMITS.findingsActions,
+        reportFinding,
+      ),
+      limitations,
+      next_actions: objectArray(
+        field(input, "next_actions", "$"),
+        "$.next_actions",
+        LIMITS.findingsActions,
+        reportAction,
+      ),
+      lineage_digest:
+        field(input, "lineage_digest", "$") === null
+          ? null
+          : fail("invalid_value", "$.lineage_digest"),
     };
   });
 }

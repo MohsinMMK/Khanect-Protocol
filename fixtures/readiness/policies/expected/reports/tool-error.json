@@ -1,0 +1,179 @@
+{
+  "report": {
+    "module_id": "website_readiness",
+    "schema_version": 1,
+    "assessment_id": "golden-tool-error",
+    "profile_id": "fixture-audit-v1",
+    "profile_version": 1,
+    "evaluated_at": "2026-07-14T12:00:00.000Z",
+    "state": "completed",
+    "kernel_version": 1,
+    "profile_digest": "sha256:819a9a625346e2380b7337e0197052562bd7264229a39ebafb5974314e623f90",
+    "policy_version": 1,
+    "score_algorithm_id": "fixture-weighted-percent-v1",
+    "eligibility": "non-passing",
+    "diagnostic_score": {
+      "value": 99,
+      "reason": null
+    },
+    "checks": [
+      {
+        "check_id": "fixture.evidence_integrity.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-01",
+        "evidence_digest": "sha256:f0f1dced054accfc280c7264b7347b06490143aefe2f2d6674ffb4ff756b1d91"
+      },
+      {
+        "check_id": "fixture.scope_completeness.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-02",
+        "evidence_digest": "sha256:f9dc361d26d054f4ee9a0010f1fe484cb5c82390c1c753370f07e1e7bcdd9b55"
+      },
+      {
+        "check_id": "fixture.privacy_egress_safety.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-03",
+        "evidence_digest": "sha256:48a112a7c08f3d44cd92cbf9c14a781a779de7c35bc0c9a3e678b2eca1786850"
+      },
+      {
+        "check_id": "fixture.security_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-04",
+        "evidence_digest": "sha256:d67bc408da34c841b8c1f6b566fb1e683f04bd0e9b6081279a38743f5ebed2b4"
+      },
+      {
+        "check_id": "fixture.accessibility_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-05",
+        "evidence_digest": "sha256:2c5b6d355279c3c2c253e9b054597ac9737e6fbe868fed25aeb1571681c6f43f"
+      },
+      {
+        "check_id": "fixture.performance_budget.required",
+        "outcome": "error",
+        "freshness": "fresh",
+        "reason_code": "check_error",
+        "evidence_id": "fixture-tool-error-06",
+        "evidence_digest": "sha256:7880007c7957813d2565accb5a0181ad0b4ad3abb5ee49ce5d89d32e38040d6e"
+      },
+      {
+        "check_id": "fixture.search_readiness_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-07",
+        "evidence_digest": "sha256:3a2e12cca10feba5071c15378cad6b87a306bbc14ea896a1578c7c538562d748"
+      },
+      {
+        "check_id": "fixture.agent_readability_baseline.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-08",
+        "evidence_digest": "sha256:46d3bf3af0427d03fc1001fb4dc43732882e697c55aaafa6a67f2ba751b1364e"
+      },
+      {
+        "check_id": "fixture.remediation_safety.required",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-09",
+        "evidence_digest": "sha256:2528f1ee78ed7837f76d1b82cdc4cad7c10d4de7252c74e96babaab40d891686"
+      },
+      {
+        "check_id": "fixture.performance_budget.optional_diagnostic",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-10",
+        "evidence_digest": "sha256:366290c68afe6e0adc25ac006c2caf25fcd8ef1167948fb5c4cd7cc7c80063c9"
+      },
+      {
+        "check_id": "fixture.remediation_safety.applicability",
+        "outcome": "pass",
+        "freshness": "fresh",
+        "reason_code": "check_pass",
+        "evidence_id": "fixture-tool-error-11",
+        "evidence_digest": "sha256:59c5b74829368f3f62672cb5c5a89b74e504a596fc356f1c80dc030b745fc40a"
+      }
+    ],
+    "gates": [
+      {
+        "gate_id": "evidence_integrity",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "scope_completeness",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "privacy_egress_safety",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "security_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "accessibility_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "performance_budget",
+        "verdict": "error",
+        "reason_code": "gate_error"
+      },
+      {
+        "gate_id": "search_readiness_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "agent_readability_baseline",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      },
+      {
+        "gate_id": "remediation_safety",
+        "verdict": "pass",
+        "reason_code": "gate_pass"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "critical",
+        "reason_code": "gate_error",
+        "gate_id": "performance_budget",
+        "check_id": null
+      }
+    ],
+    "limitations": [
+      "fixture_only",
+      "not_product_support",
+      "eligibility_non-passing",
+      "gate_performance_budget_gate_error"
+    ],
+    "next_actions": [
+      {
+        "priority": 1,
+        "action_code": "review_performance_budget"
+      }
+    ],
+    "lineage_digest": null
+  },
+  "report_digest": "sha256:3b0e17bb2fdc6b2762fdf0896f3a8c76fdb4dfd68683d31e82b85caa99becce1"
+}

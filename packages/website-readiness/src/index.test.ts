@@ -25,7 +25,18 @@ const report = {
   profile_version: 1,
   evaluated_at: "2026-07-14T12:34:56.789Z",
   state: "completed",
+  kernel_version: 1,
+  profile_digest: `sha256:${"a".repeat(64)}`,
+  policy_version: 1,
+  score_algorithm_id: "fixture-weighted-percent-v1",
+  eligibility: "pass",
+  diagnostic_score: { value: 100, reason: null },
+  checks: [],
+  gates: [],
+  findings: [],
   limitations: ["profile-scoped", "no ranking guarantee"],
+  next_actions: [],
+  lineage_digest: null,
 };
 
 function expectCode(
@@ -329,7 +340,7 @@ test("raw scanner enforces exact byte, string, depth, and token limits", () => {
 });
 
 test("schema-specific JCS vectors preserve canonical report bytes", () => {
-  const vectors = JSON.parse(
+  const vectors = parseUniqueJson(
     readFileSync(
       new URL("../../../fixtures/readiness/jcs/rfc8785-vectors.json", import.meta.url),
       "utf8",
@@ -338,7 +349,18 @@ test("schema-specific JCS vectors preserve canonical report bytes", () => {
   for (const vector of vectors)
     assert.equal(canonicalWebsiteReadinessReport(vector.payload), vector.expected);
   const reordered = {
+    lineage_digest: report.lineage_digest,
+    next_actions: report.next_actions,
     limitations: report.limitations,
+    findings: report.findings,
+    gates: report.gates,
+    checks: report.checks,
+    diagnostic_score: report.diagnostic_score,
+    eligibility: report.eligibility,
+    score_algorithm_id: report.score_algorithm_id,
+    policy_version: report.policy_version,
+    profile_digest: report.profile_digest,
+    kernel_version: report.kernel_version,
     state: report.state,
     evaluated_at: report.evaluated_at,
     profile_version: report.profile_version,
@@ -370,7 +392,7 @@ test("report digest has exact independent framing and excludes itself", () => {
   assert.equal(envelope.report_digest, expected);
   assert.equal(
     envelope.report_digest,
-    "sha256:0329ef2eefb2e881de1624c914eb7d34c2f53c0276225aca433673c62e4f7f39",
+    "sha256:6255231766e9c1ea1d152ca49ecb6a9cf1b9802ef1998b9a6dbda71e9b1cc5cf",
   );
   assert.equal(JSON.stringify(envelope.report).includes("report_digest"), false);
   assert.equal(verifyWebsiteReadinessReportEnvelope(envelope), true);

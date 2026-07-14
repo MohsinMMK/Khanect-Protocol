@@ -1,0 +1,105 @@
+{
+  "assessment_id": "golden-tool-error",
+  "evaluated_at": "2026-07-14T12:00:00.000Z",
+  "evidence": [
+    {
+      "check_id": "fixture.evidence_integrity.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-01",
+      "evidence_digest": "sha256:f0f1dced054accfc280c7264b7347b06490143aefe2f2d6674ffb4ff756b1d91",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.scope_completeness.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-02",
+      "evidence_digest": "sha256:f9dc361d26d054f4ee9a0010f1fe484cb5c82390c1c753370f07e1e7bcdd9b55",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.privacy_egress_safety.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-03",
+      "evidence_digest": "sha256:48a112a7c08f3d44cd92cbf9c14a781a779de7c35bc0c9a3e678b2eca1786850",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.security_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-04",
+      "evidence_digest": "sha256:d67bc408da34c841b8c1f6b566fb1e683f04bd0e9b6081279a38743f5ebed2b4",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.accessibility_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-05",
+      "evidence_digest": "sha256:2c5b6d355279c3c2c253e9b054597ac9737e6fbe868fed25aeb1571681c6f43f",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.performance_budget.required",
+      "outcome": "error",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-06",
+      "evidence_digest": "sha256:7880007c7957813d2565accb5a0181ad0b4ad3abb5ee49ce5d89d32e38040d6e",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.search_readiness_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-07",
+      "evidence_digest": "sha256:3a2e12cca10feba5071c15378cad6b87a306bbc14ea896a1578c7c538562d748",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.agent_readability_baseline.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-08",
+      "evidence_digest": "sha256:46d3bf3af0427d03fc1001fb4dc43732882e697c55aaafa6a67f2ba751b1364e",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.remediation_safety.required",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-09",
+      "evidence_digest": "sha256:2528f1ee78ed7837f76d1b82cdc4cad7c10d4de7252c74e96babaab40d891686",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.performance_budget.optional_diagnostic",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-10",
+      "evidence_digest": "sha256:366290c68afe6e0adc25ac006c2caf25fcd8ef1167948fb5c4cd7cc7c80063c9",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    },
+    {
+      "check_id": "fixture.remediation_safety.applicability",
+      "outcome": "pass",
+      "captured_at": "2026-07-14T12:00:00.000Z",
+      "evidence_id": "fixture-tool-error-11",
+      "evidence_digest": "sha256:59c5b74829368f3f62672cb5c5a89b74e504a596fc356f1c80dc030b745fc40a",
+      "producer_version": "fixture-producer-v1",
+      "config_version": "fixture-config-v1"
+    }
+  ]
+}

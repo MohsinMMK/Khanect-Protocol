@@ -43,11 +43,48 @@ export interface AssessmentInput {
   evaluated_at: string;
   state: AssessmentState;
 }
-
-export interface WebsiteReadinessReportPayload extends AssessmentInput {
-  limitations: string[];
+export interface WebsiteReadinessDiagnosticScore {
+  value: number;
+  reason: string | null;
+}
+export interface WebsiteReadinessReportCheck {
+  check_id: string;
+  outcome: CheckOutcome;
+  freshness: "fresh" | "unavailable";
+  reason_code: string;
+  evidence_id: string | null;
+  evidence_digest: string | null;
+}
+export interface WebsiteReadinessReportGate {
+  gate_id: string;
+  verdict: GateVerdict;
+  reason_code: string;
+}
+export interface WebsiteReadinessReportFinding {
+  severity: "critical" | "major" | "minor" | "info";
+  reason_code: string;
+  gate_id: string | null;
+  check_id: string | null;
+}
+export interface WebsiteReadinessReportAction {
+  priority: number;
+  action_code: string;
 }
 
+export interface WebsiteReadinessReportPayload extends AssessmentInput {
+  kernel_version: 1;
+  profile_digest: string;
+  policy_version: 1;
+  score_algorithm_id: "fixture-weighted-percent-v1";
+  eligibility: "pass" | "non-passing";
+  diagnostic_score: WebsiteReadinessDiagnosticScore;
+  checks: WebsiteReadinessReportCheck[];
+  gates: WebsiteReadinessReportGate[];
+  findings: WebsiteReadinessReportFinding[];
+  limitations: string[];
+  next_actions: WebsiteReadinessReportAction[];
+  lineage_digest: null;
+}
 export interface WebsiteReadinessReportEnvelope {
   report: WebsiteReadinessReportPayload;
   report_digest: string;
