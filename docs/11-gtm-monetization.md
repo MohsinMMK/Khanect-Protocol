@@ -374,3 +374,11 @@ Current mock implementation exposes activation analytics and funnel summaries fo
 - Describes funnel from website connect to hosted MCP usage analytics.
 - Uses security/compliance guardrails without claiming certifications.
 - Aligns monetization and launch readiness with roadmap phases and readiness statuses.
+
+## 17. Milestone 1 Website Readiness Claims Boundary
+
+Website Readiness is first **target** module. `public-web-v1` is contract-only target, not a public offer, shipped product, or production-ready service. SaaS Action Readiness remains separate/additive. All launch copy must trace normative capability claims to [capability matrix](website-readiness/capability-matrix.md) and follow [claims policy](website-readiness/claims-policy.md).
+
+Permitted target wording is bounded: local-first target assessment, diagnostic score plus mandatory gates, explicit strict-metadata upload request, and local branch/worktree plus reviewable patch. Copy must name profile/version, implementation evidence, evidence environment/freshness, limitation, and current support status.
+
+Do not claim crawling, authenticated browsing, browser support, hosted operation, production safety, automatic remediation/deployment, certification, security/compliance/WCAG conformance, ranking, indexing, traffic, citation, answer inclusion, universal agent/model/client behavior, or arbitrary-site/unqualified Lighthouse 100. Playwright three-engine and Lighthouse Chromium-only descriptions remain target contracts pending executable evidence. Repository Apache licensing remains inactive; do not market Apache-2.0 licensing. Full lifecycle launch proof controls any future public release claim.

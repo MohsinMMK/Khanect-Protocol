@@ -1,74 +1,67 @@
 # Khanect Protocol
 
-Khanect Protocol is a SaaS platform that turns authenticated SaaS applications into agent-ready systems. A founder or developer connects a live URL and a repository, guides Khanect toward one workflow at a time, and receives three production-oriented outputs:
+Khanect Protocol is mock-first TypeScript workspace for Khanect product contracts and local development scaffolds.
 
-- a validated OpenAPI specification,
-- a generated Model Context Protocol (MCP) server,
-- and an installable patch that can be applied through the Khanect CLI.
+## Product direction
 
-The beta is designed for SaaS founders who want their own application to become usable by ChatGPT, Claude, internal AI agents, and future IDE-agent integrations without hand-building every API, OAuth wrapper, MCP endpoint, and agent UI contract from scratch.
+**Website Readiness** is Khanect's first **target** module. It is a local-first contract for evaluating profile-applicable website properties with diagnostic score, mandatory gates, evidence, and reviewable local remediation proposals.
 
-## Product Direction
+`public-web-v1` is a normative contract-only target. It is not a shipped release, public offer, production-ready service, or implementation claim. `public-web-v1-local` is defined target profile; `public-web-v1-full` remains reserved until cloud/provider/pass-rule decisions exist.
 
-Khanect Protocol treats agent readiness as a full lifecycle:
+**SaaS Action Readiness** remains separate and additive. Existing website/workflow, Control API, CLI, MCP, and mock scaffolds describe current or planned SaaS Action Readiness/shared-platform work. They are not Website Readiness runtime or support evidence.
 
-1. Connect a website and repository.
-2. Describe one important authenticated workflow.
-3. Let Khanect analyze routes, forms, APIs, auth state, and UI behavior.
-4. Generate OpenAPI, MCP, and installable artifacts.
-5. Verify the workflow through non-destructive browser checks.
-6. Run the MCP server locally or publish it to Khanect-hosted infrastructure.
-7. Monitor agent traffic and business outcomes from the dashboard.
+Current repository remains mock-first. Vite dashboard, local resource bridge, and typed adapters support local development preview only; they do not establish crawler, browser, upload, privacy, hosted runtime, security/compliance, or Website Readiness assessment support.
 
-The first beta targets authenticated SaaS applications, using a generic CRM as the running example. Example workflows include listing contacts, creating leads, updating deal stages, viewing account history, and summarizing overdue tasks.
+## Website Readiness target contracts
 
-## Documentation Index
+- [Glossary](docs/website-readiness/glossary.md)
+- [Claims policy](docs/website-readiness/claims-policy.md)
+- [`public-web-v1` target](docs/website-readiness/public-web-v1.md)
+- [Capability matrix](docs/website-readiness/capability-matrix.md)
+- [Validation contract](docs/website-readiness/validation-contract.md)
 
-| File                                                        | Purpose                                                                                                               |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [Root Design Contract](DESIGN.md)                           | Google-compatible DESIGN.md file with shadcn preset `b7qSYDHIyh`, semantic tokens, exports, and implementation rules. |
-| [Product Requirements](docs/01-prd.md)                      | Personas, scope, journeys, requirements, metrics, acceptance criteria, and product risks.                             |
-| [Technical Requirements](docs/02-trd.md)                    | Frontend, backend, workers, infrastructure, runtime, observability, and delivery constraints.                         |
-| [Architecture](docs/03-architecture.md)                     | Split-plane architecture, ingestion, workflow scanning, generation pipeline, data flow, retries, and failure modes.   |
-| [CLI and Installation](docs/04-cli-and-installation.md)     | CLI-first onboarding, commands, artifact preview, patch application, local runtime, and hosted publish flow.          |
-| [API, Auth, and OpenAPI](docs/05-api-auth-openapi.md)       | REST resources, auth model, OAuth wrapper, generated OpenAPI lifecycle, scopes, and external access.                  |
-| [MCP and Generative UI](docs/06-mcp-generative-ui.md)       | MCP generation, tool contracts, runtime behavior, Generative UI payloads, CRM examples, and fallbacks.                |
-| [Design System](docs/07-design-system.md)                   | Spacious premium enterprise UI direction, tokens, layout, components, states, charts, and accessibility.              |
-| [Data Model](docs/08-data-model.md)                         | Core entities, relationships, lifecycle state, billing usage, audit logs, and future workspace support.               |
-| [Security and Compliance](docs/09-security-compliance.md)   | Tenant isolation, secrets, consent, safe crawling, rate limits, auditability, and beta security posture.              |
-| [Roadmap](docs/10-roadmap.md)                               | Phased delivery plan, launch gates, dependencies, hosted runtime expansion, and future IDE support.                   |
-| [GTM and Monetization](docs/11-gtm-monetization.md)         | Positioning, pricing, agent-traffic billing, acquisition channels, and expansion paths.                               |
-| [Implementation Backlog](docs/12-implementation-backlog.md) | Ordered epics, stories, acceptance criteria, dependencies, and suggested build sequence.                              |
+Claims must follow matrix status, implementation evidence, environment/freshness, profile, and limitation. No claim guarantees ranking, indexing, traffic, citation, answer inclusion, universal model/client behavior, security/compliance/WCAG conformance, production safety, automatic remediation/deployment, browser support, or arbitrary-site Lighthouse 100. Playwright three-engine and Chromium-only Lighthouse coverage remain target contracts pending executable evidence. Local remediation target ends at local branch/worktree plus reviewable patch; remote PR, merge, and deployment are deferred.
 
-## Core Principles
+Open-core architecture intent covers local CLI, local MCP, schemas, policy engine, evidence format, adapters, and generated skills. Repository/file Apache-2.0 licensing is inactive pending legal review and required artifacts; do not treat this repository as Apache-2.0 licensed. See [ADR-001](docs/adr/ADR-001-open-core-license-and-proprietary-boundary.md).
 
-- **Workflow first:** Khanect scans one meaningful workflow at a time, not an entire application blindly.
-- **URL and repo together:** live behavior and source structure are both treated as first-class signals.
-- **Mostly automatic, evidence backed:** generation should proceed automatically when confidence is high, but readiness requires validation evidence.
-- **Safe by default:** beta verification avoids mutating production data unless a later version adds explicit sandbox or staging permissions.
-- **Hybrid runtime:** local/self-hosted output is available for developers, while hosted MCP is a paid production path.
-- **CLI before IDE:** the first build focuses on a reliable CLI flow. IDE-agent integrations come after the core contracts are stable.
+## Canonical product documentation
 
-## Beta Stack
+| File                                                        | Purpose                                                                |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [Root Design Contract](DESIGN.md)                           | Design preset, tokens, exports, and implementation rules.              |
+| [Product Requirements](docs/01-prd.md)                      | Product scope, target overlay, journeys, requirements.                 |
+| [Technical Requirements](docs/02-trd.md)                    | Technical target boundaries and current mock-first constraints.        |
+| [Architecture](docs/03-architecture.md)                     | Current architecture history and target trust boundaries.              |
+| [CLI and Installation](docs/04-cli-and-installation.md)     | Current CLI scaffolds and target local-only remediation boundary.      |
+| [API, Auth, and OpenAPI](docs/05-api-auth-openapi.md)       | Current API material, generated OpenAPI separation, drift inventory.   |
+| [MCP and Generative UI](docs/06-mcp-generative-ui.md)       | SaaS Action MCP behavior and Website Readiness compatibility boundary. |
+| [Design System](docs/07-design-system.md)                   | UI state/copy rules.                                                   |
+| [Data Model](docs/08-data-model.md)                         | Current entities and conceptual Website Readiness boundary.            |
+| [Security and Compliance](docs/09-security-compliance.md)   | Current controls and target local-source/egress boundary.              |
+| [Roadmap](docs/10-roadmap.md)                               | Product-roadmap history plus Milestone 1 contract overlay.             |
+| [GTM and Monetization](docs/11-gtm-monetization.md)         | Claims-controlled target positioning.                                  |
+| [Implementation Backlog](docs/12-implementation-backlog.md) | Bounded future implementation follow-ups.                              |
 
-| Area                          | Selection                                                                                                                                                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend                      | React, TypeScript, TanStack Query, Vite+ (`vp`)                                                                                                                                                                                                                                             |
-| JavaScript/TypeScript tooling | Vite+ manages JS/TS create, install, dependency updates, env setup, upgrades, dev, check, test, build, preview, package scripts, hooks, staged checks, CI tasks, shadcn commands, and future npm-distributed CLI workflows. Vite remains the underlying web dev/build engine through Vite+. |
-| UI                            | Tailwind CSS v4, shadcn UI `base-luma`, Base UI primitives, olive preset `b7qSYDHIyh`, Hugeicons, Outfit, Instrument Sans                                                                                                                                                                   |
-| Backend                       | FastAPI and Python async workers with native Python tooling, not `vp`                                                                                                                                                                                                                       |
-| Data                          | Supabase/PostgreSQL with row-level security                                                                                                                                                                                                                                                 |
-| Crawl                         | Firecrawl for structured discovery and markdown extraction                                                                                                                                                                                                                                  |
-| Browser verification          | browser-use for guided non-destructive checks                                                                                                                                                                                                                                               |
-| Protocol runtime              | Python MCP SDK                                                                                                                                                                                                                                                                              |
-| API docs                      | OpenAPI 3.1 and Swagger UI                                                                                                                                                                                                                                                                  |
-| Billing                       | Stripe                                                                                                                                                                                                                                                                                      |
-| Product analytics             | PostHog or Mixpanel                                                                                                                                                                                                                                                                         |
-| Secrets                       | Supabase metadata with KMS/Vault-backed encrypted secret storage                                                                                                                                                                                                                            |
+## Architecture decision records
 
-## Local Development
+1. [ADR-001](docs/adr/ADR-001-open-core-license-and-proprietary-boundary.md)
+2. [ADR-002](docs/adr/ADR-002-module-namespace-and-action-readiness-compatibility.md)
+3. [ADR-003](docs/adr/ADR-003-score-and-mandatory-gate-semantics.md)
+4. [ADR-004](docs/adr/ADR-004-full-versus-local-readiness-profiles.md)
+5. [ADR-005](docs/adr/ADR-005-api-version-and-id-grammar-reconciliation.md)
+6. [ADR-006](docs/adr/ADR-006-source-and-deployment-revision-marker.md)
+7. [ADR-007](docs/adr/ADR-007-mixed-runtime-adapter-manifest-and-signing.md)
+8. [ADR-008](docs/adr/ADR-008-browser-adapter-reference-engine.md)
+9. [ADR-009](docs/adr/ADR-009-customer-persistence-proposal-boundary.md)
+10. [ADR-010](docs/adr/ADR-010-local-branch-patch-and-remote-pr-states.md)
+11. [ADR-011](docs/adr/ADR-011-provider-credential-locality-and-broker.md)
+12. [ADR-012](docs/adr/ADR-012-log-retention-and-redaction.md)
+13. [ADR-013](docs/adr/ADR-013-control-plane-storage-ports-and-decision-trigger.md)
+14. [ADR-014](docs/adr/ADR-014-agent-skill-adapter-support-matrix.md)
 
-Install Vite+ (`vp`) using the official Vite+ installer, then use Vite+ commands from the repository root:
+## Local development
+
+Install Vite+ with official installer, then run from repository root:
 
 ```bash
 vp install
@@ -79,26 +72,24 @@ vp build
 vp preview apps/web
 ```
 
-`vp dev apps/web` starts the Vite React dashboard from the official Vite+ app-root target form. `vp preview apps/web` previews the production build. The web app remains mock-safe and exposes Vite-supported plugin routes for local checks:
+`vp dev apps/web` starts Vite React dashboard. It serves mock-safe `/health` and `/dev-shell.json` through Vite plugin pipeline. Canonical local validation gates: `vp install`, `vp check`, `vp test`, `vp build`.
 
-| Surface        | Default URL         | Purpose                                                                    |
-| -------------- | ------------------- | -------------------------------------------------------------------------- |
-| Web dashboard  | Vite dev server URL | React dashboard using shadcn semantic tokens and the `b7qSYDHIyh` preset.  |
-| Web health     | `/health`           | Mock-safe JSON health response served through the Vite plugin pipeline.    |
-| Web shell JSON | `/dev-shell.json`   | Mock-safe dashboard preview model served through the Vite plugin pipeline. |
-
-`vp install`, `vp check`, `vp test`, and `vp build` are the canonical local validation gates. Backend mock surfaces remain package-specific until their owning implementation tasks migrate them.
+| Surface        | Default URL         | Purpose                            |
+| -------------- | ------------------- | ---------------------------------- |
+| Web dashboard  | Vite dev server URL | Mock-safe React dashboard preview. |
+| Web health     | `/health`           | Mock-safe JSON health response.    |
+| Web shell JSON | `/dev-shell.json`   | Mock-safe dashboard preview model. |
 
 ### Optional local website resource bridge
 
-For an explicit two-process, mock-only website CRUD preview, run these in separate terminals:
+For explicit two-process, mock-only website CRUD preview, run in separate terminals:
 
 ```bash
 pnpm dev:api
 vp dev apps/web
 ```
 
-The API binds only to `127.0.0.1:4310`; Vite must run at `http://localhost:5173` because local CORS permits that origin only. Create a mock project, then configure browser local storage and reload the web app:
+API binds only `127.0.0.1:4310`; Vite must run `http://localhost:5173` because local CORS permits that origin only. Create mock project, then configure browser local storage and reload web app:
 
 ```bash
 curl -X POST http://127.0.0.1:4310/api/resources/projects \
@@ -106,18 +97,10 @@ curl -X POST http://127.0.0.1:4310/api/resources/projects \
   -d '{"name":"Local preview"}'
 ```
 
-Set `khanect:api-resource-base-url` to `http://127.0.0.1:4310/api/resources` and `khanect:project-id` to returned project ID. After reload, Websites page can create, archive, view archived, restore, and open website detail through local bridge. API uses the Alice/default development fixture unless a caller supplies another mock fixture identity; records remain process-memory only and restart loss is expected. It is not production authentication, durable storage, external verification, or agent readiness. Workflow, scan, artifact, hosted-MCP, and admin adapters remain typed contract previews, not live browser integrations.
+Set `khanect:api-resource-base-url` to `http://127.0.0.1:4310/api/resources` and `khanect:project-id` to returned project ID. After reload, Websites page can create, archive, show archived, restore, and open website detail through local bridge. API uses Alice/default development fixture unless caller supplies another mock fixture identity; records are process-memory only and restart loss is expected.
 
-## Glossary
+It is not production authentication, durable storage, external verification, or agent readiness. Workflow, scan, artifact, hosted-MCP, and admin adapters remain typed contract previews, not live browser integrations.
 
-- **Website:** A connected SaaS application owned by a Khanect user.
-- **Workflow:** One user goal Khanect can expose to agents, such as "create a contact" or "summarize open deals."
-- **Scan:** A versioned analysis run for one workflow against a live URL and optional repository context.
-- **Artifact:** A generated output, such as an OpenAPI spec, MCP server bundle, CLI patch, report, or verification transcript.
-- **Readiness:** A workflow state indicating whether generated artifacts are schema-valid, confidence-scored, and browser-verified.
-- **OAuth wrapper:** Khanect's standardized agent-facing authorization layer over an existing target application session or auth mechanism.
-- **Generative UI payload:** A structured response that lets AI clients render cards, tables, forms, confirmations, charts, or fallback text.
+## Repository status
 
-## What This Repository Contains Today
-
-This repository currently contains the build-ready documentation foundation plus mock-first TypeScript workspace scaffolds, local dev servers, CLI/runtime contracts, and source-based tests. Production infrastructure, real external service integrations, and generated customer artifacts remain deferred to owning implementation tasks.
+Repository contains documentation foundation, mock-first TypeScript workspace scaffolds, local dev servers, CLI/runtime contracts, and source-based tests. Production infrastructure, external service integrations, customer artifacts, and Website Readiness executable enforcement remain deferred to owning implementation milestones.

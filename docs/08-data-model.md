@@ -1050,3 +1050,13 @@ Data model is beta-ready when:
 8. Should audit logs be immutable with database-level append-only enforcement?
 9. Which fields require full-text search, if any?
 10. How much target record data can be stored in verification transcripts after redaction?
+
+## 31. Milestone 1 Website Readiness Conceptual Boundary
+
+This is conceptual target model only. It does not add tables, fields, IDs, migrations, source changes, or Control API schemas. Existing resource IDs and status contracts remain canonical within current contracts; API/ID reconciliation is deferred under [ADR-005](adr/ADR-005-api-version-and-id-grammar-reconciliation.md).
+
+Future Website Readiness concepts are module/profile/version, assessment, check, evidence tier/freshness, per-gate verdict, binary assessment eligibility, remediation proposal/state, strict metadata upload request, and local rejection evidence. They use the separate namespace in [glossary](website-readiness/glossary.md), not website/workflow/readiness field reuse.
+
+Conceptual evidence boundary: analysis and source-derived evidence remain local by default. A user-triggered upload may contain only strict allowlisted metadata and its redaction report after fresh per-upload confirmation. Local rejection evidence records absent consent, unknown field, or redaction uncertainty without retaining prohibited payload. Host, path, query, fragment, URL, raw source, HTML, rendered text, snippets, screenshots, headers, cookies, tokens, secrets, and direct personal data are outside target upload payload.
+
+Retention, deletion, recipients, region, subprocessors, legal basis, re-identification controls, signing, persistence provider, and full-profile state remain deferred. See [ADR-012](adr/ADR-012-log-retention-and-redaction.md), [ADR-013](adr/ADR-013-control-plane-storage-ports-and-decision-trigger.md), and [public-web-v1](website-readiness/public-web-v1.md).

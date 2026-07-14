@@ -824,3 +824,37 @@ Khanect beta launch is ready when the product can repeatedly demonstrate this st
 > A SaaS founder connects a website, describes one workflow, receives evidence-backed OpenAPI/MCP/patch artifacts, applies and runs local MCP, verifies safe behavior, and optionally publishes hosted MCP with scopes, audit, and usage visibility.
 
 The launch should be judged by working artifacts, readiness evidence, local developer success, and safe hosted operation — not by the number of generated endpoints.
+
+## 21. Milestone 1 Website Readiness Target Overlay
+
+This section summarizes and links Website Readiness target contracts. Earlier workflow-first SaaS Action Readiness material records existing/planned product history; it must not be read as current Website Readiness implementation or public support.
+
+### Positioning and target scope
+
+Website Readiness is Khanect's first **target** module. It evaluates profile-applicable website properties with local-first analysis, evidence, diagnostic score, and mandatory gates. SaaS Action Readiness remains separate and additive: its workflow/OpenAPI/MCP roadmap and existing mock behavior are neither renamed nor used as Website Readiness proof.
+
+`public-web-v1` is a normative contract-only target, not a shipped release, public offer, production-ready feature, or incremental launch. `public-web-v1-local` is defined target profile; `public-web-v1-full` is reserved without provider, cloud, or pass rules. See [glossary](website-readiness/glossary.md), [public-web-v1](website-readiness/public-web-v1.md), and [ADR-004](adr/ADR-004-full-versus-local-readiness-profiles.md).
+
+### Target jobs and journey
+
+1. User selects website and bounded local assessment scope.
+2. Local process presents check evidence, freshness, diagnostic score, mandatory-gate verdicts, limitations, and unknown conditions.
+3. User reviews local remediation proposal; work ends at local branch/worktree plus reviewable patch.
+4. User may select visible **Upload metadata** action, inspect exact strict-metadata payload, and give fresh confirmation for that upload.
+5. Unknown fields, redaction uncertainty, or absent confirmation block upload and create local rejection evidence.
+
+No current target includes crawler operation, authenticated browsing, provider OAuth, remote PR creation, merge, deploy, database choice, hosted runtime, or automatic remediation.
+
+### Target requirements and success criteria
+
+- Every applicable mandatory gate must pass before aggregate assessment eligibility is `pass`; score never authorizes or rescues eligibility.
+- Missing, stale, unknown, blocked, or error evidence is non-passing. Profile-authorized `not_applicable` requires reason and evidence.
+- Local analysis/source-derived evidence stays local by default. Strict metadata upload is explicit and fail-closed; no raw-source fallback or background upload.
+- Claims must follow [claims policy](website-readiness/claims-policy.md) and [capability matrix](website-readiness/capability-matrix.md). No ranking, indexing, traffic, citation, answer inclusion, universal-client, security/compliance/WCAG, production-safety, automatic deployment, browser-support, or unqualified Lighthouse-100 claim.
+- Browser coverage is target-only: Playwright Chromium/Firefox/WebKit; Lighthouse Chromium-only. Exact Lighthouse 100 needs named pinned fixture plus pinned tool/browser/config/environment/date evidence.
+
+Target success is truthful contract coherence and later executable evidence, not a score, website connection, workflow status, or existing mock artifact. Normative fixtures in [validation contract](website-readiness/validation-contract.md) are design fixtures, not runtime proof.
+
+### Target non-goals
+
+No public launch claim, source/API migration, Control API change, generated customer OpenAPI change, repository licensing activation, remote mutation, or runtime support is created by this overlay. Open-core architecture intent remains inactive for repository licensing under [ADR-001](adr/ADR-001-open-core-license-and-proprietary-boundary.md).

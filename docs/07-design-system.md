@@ -1225,3 +1225,19 @@ Design system is beta-ready when:
 6. Should CLI screenshots/asciinema appear in product UI or docs only?
 7. What max table density is acceptable for audit/usage pages?
 8. Should status colors be strict WCAG-tested custom semantic tokens instead of utility variants?
+
+## 30. Milestone 1 Website Readiness Target Copy System
+
+This target overlay does not replace current Website, workflow, scan, or SaaS Action Readiness UI states. Website connection/setup uses `needs_setup`, `connected`, `scan_ready`, `blocked`, `disabled`; existing SaaS Action Readiness uses `needs_setup`, `blocked`, `partial`, `ready_local`, `ready_hosted`; Website Readiness target assessment uses separate `WebsiteReadiness` namespace from [glossary](website-readiness/glossary.md).
+
+| UI concept            | Target copy rule                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Assessment lifecycle  | Label `pending`, `running`, `completed`, `blocked`, `failed` as assessment state, never website connection or workflow state.                                      |
+| Diagnostic score      | Label **Diagnostic score**. It explains checks; it does not authorize eligibility.                                                                                 |
+| Mandatory gates       | Label each gate `pass`, `fail`, `blocked`, `unknown`, `error`, or profile-authorized `not_applicable`; no green aggregate when any applicable gate lacks `pass`.   |
+| Aggregate eligibility | Use only **Pass** or **Non-passing**. Do not serialize or imply richer aggregate precedence.                                                                       |
+| Freshness             | Show evidence timestamp/window when available; use **Unknown** or **Stale** rather than implying current evidence.                                                 |
+| Unsupported/target    | Use **Planned target**, **Not supported**, or **Contract-only**. Never use **verified**, **safe**, **production-ready**, or **supported** without matrix evidence. |
+| Metadata upload       | Button label: **Upload metadata**. Show exact payload summary and fresh confirmation; show local rejection reason without prohibited values.                       |
+
+Never use score/gate copy to promise ranking, indexing, traffic, citation, answer inclusion, universal model/client behavior, security/compliance/WCAG conformance, production safety, automatic deployment, browser support, or Lighthouse 100. Use [claims policy](website-readiness/claims-policy.md), [capability matrix](website-readiness/capability-matrix.md), and [validation contract](website-readiness/validation-contract.md) as authorities.

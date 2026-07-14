@@ -1717,3 +1717,33 @@ Implementation guardrails for this phase:
 - add route guards only after backend session semantics are approved;
 - preserve redaction, no-secret, and mock-safe claims in fixtures and tests;
 - treat `docs/openapi/khanect-control-api.yaml` as the source reference for future REST client generation.
+
+## 29. Milestone 1 Website Readiness API Boundary and Drift Inventory
+
+### Contract quarantine
+
+Website Readiness is contract-only target module. It does **not** add an endpoint, operation ID, ID grammar, serialized enum, Control API resource, or generated customer OpenAPI operation. Current Control API and generated customer OpenAPI remain separate from Website Readiness target contracts. Existing API examples above describe current or planned SaaS Action Readiness/control-plane material and are not evidence of Website Readiness runtime support.
+
+[ADR-005](adr/ADR-005-api-version-and-id-grammar-reconciliation.md) defers reconciliation. The [glossary](website-readiness/glossary.md) reserves Website Readiness namespaces without source/API migration.
+
+### Read-only pre-existing drift inventory
+
+This inventory records differences; it does not normalize or select a winner.
+
+| Area                  | Control OpenAPI YAML                                                                         | Shared/runtime/prose                                                                                                                                       | Disposition                                                   |
+| --------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Workspace/project IDs | YAML `WorkspaceId` path parameter pattern `workspace_[a-z0-9_]+`                             | shared/prose use `proj_...` project IDs                                                                                                                    | Deferred under ADR-005.                                       |
+| Workflow IDs          | YAML `WorkflowId` path parameter pattern `workflow_[a-z0-9_]+`                               | shared/prose use `wf_...`                                                                                                                                  | Deferred under ADR-005.                                       |
+| Artifact IDs          | YAML `ArtifactId` path parameter pattern `artifact_[a-z0-9_]+`                               | shared/prose use `art_...`                                                                                                                                 | Deferred under ADR-005.                                       |
+| ID body grammar       | YAML path parameter bodies permit lowercase letters, digits, underscores only (`[a-z0-9_]+`) | `packages/shared/src/ids.ts` accepts uppercase letters, digits, underscores, and hyphens after shared prefix                                               | Pre-existing grammar drift; no migration selected.            |
+| Workspace readiness   | YAML schema `Workspace` enum `needs_setup`, `ready_local`, `ready_hosted`                    | shared `READINESS_STATUSES` also includes `blocked`, `partial`                                                                                             | Pre-existing omission; no docs-only fix.                      |
+| Workflow status       | YAML enum `draft`, `ready_local`, `blocked`, `archived`                                      | shared `WORKFLOW_STATUSES`: `draft`, `scanning`, `active`, `blocked`, `archived`                                                                           | Pre-existing semantic/enum drift; no migration selected.      |
+| Scan status           | YAML enum `queued`, `running`, `blocked`, `completed`, `failed`                              | shared `SCAN_STATUSES`: `queued`, `running`, `completed`, `failed`, `cancelled`                                                                            | Pre-existing YAML-only `blocked` and shared-only `cancelled`. |
+| Artifact type         | YAML `Artifact.type`: `openapi`, `mcp_server`, `patch`, `report`                             | shared `ARTIFACT_TYPES`: `openapi_spec`, `mcp_bundle`, `cli_patch`, `verification_transcript`, `readiness_report`, `generative_ui_examples`, `logs_bundle` | Inventory/compatibility mapping deferred.                     |
+| Artifact status       | YAML `Artifact` has no status field/enum counterpart                                         | shared `ARTIFACT_STATUSES`: `available`, `expired`, `deleted`, `failed`                                                                                    | Pre-existing missing YAML counterpart; no docs-only fix.      |
+
+No YAML edit, endpoint addition, prefix change, enum normalization, generated customer API change, or compatibility claim is authorized. Future work must assign owner and approved migration before new Website Readiness API publication.
+
+### Target auth and claims boundary
+
+Target metadata upload is not an API operation today. If implemented later, it must follow strict allowlist, fresh per-upload consent, local fail-closed rejection, and deferred operational privacy controls in [ADR-012](adr/ADR-012-log-retention-and-redaction.md). Current mock auth/Control API behavior is not evidence of target privacy, hosted readiness, OAuth/provider, or compliance support.

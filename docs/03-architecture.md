@@ -1214,3 +1214,22 @@ Architecture is ready for implementation when:
 8. CLI can link repo, preview/apply patch, and run local MCP.
 9. Observability ties API, worker, artifacts, verification, and runtime calls together.
 10. One vertical slice can be built without committing to all future framework support.
+
+## 28. Milestone 1 Website Readiness Target Boundaries
+
+This is future target architecture, not a statement that existing mock-first services implement Website Readiness. Existing Control API/workflow/MCP architecture remains SaaS Action Readiness and shared-platform history unless separately evidenced.
+
+### Module and trust boundary
+
+Website Readiness is first target module; SaaS Action Readiness remains separate/additive. Future local assessment operates on bounded scope with local source-derived evidence. A user-triggered strict-metadata upload is only future target: it needs payload summary and fresh confirmation, rejects unknown/redaction-uncertain/consentless payloads locally, and has no raw-source fallback. Operational cloud/privacy controls remain deferred.
+
+Future remediation ends at local branch/worktree plus reviewable patch. No base-branch write, merge, deployment, production mutation, or remote PR occurs in current v1 target. Remote draft PR is future-deferred under [ADR-010](adr/ADR-010-local-branch-patch-and-remote-pr-states.md).
+
+### ADR-controlled target decisions
+
+- [ADR-001](adr/ADR-001-open-core-license-and-proprietary-boundary.md): local CLI, local MCP, schemas, policy engine, evidence format, adapters, and generated skills are open-core architecture intent; no repository/file license activation.
+- [ADR-002](adr/ADR-002-module-namespace-and-action-readiness-compatibility.md) and [ADR-003](adr/ADR-003-score-and-mandatory-gate-semantics.md): separate namespaces, gates over score, fail-closed evidence.
+- [ADR-004](adr/ADR-004-full-versus-local-readiness-profiles.md), [ADR-008](adr/ADR-008-browser-adapter-reference-engine.md), and [ADR-012](adr/ADR-012-log-retention-and-redaction.md): local/full profile, browser/tool, and strict-egress target boundaries.
+- [ADR-005](adr/ADR-005-api-version-and-id-grammar-reconciliation.md), [ADR-006](adr/ADR-006-source-and-deployment-revision-marker.md), [ADR-007](adr/ADR-007-mixed-runtime-adapter-manifest-and-signing.md), [ADR-011](adr/ADR-011-provider-credential-locality-and-broker.md), and [ADR-013](adr/ADR-013-control-plane-storage-ports-and-decision-trigger.md): deferred architecture decisions.
+
+No source migration, package ownership assignment, API change, provider/database choice, browser support activation, or runtime implementation is authorized by this section. This architecture overlay summarizes and links [Website Readiness contracts](website-readiness/glossary.md); it does not establish a competing authority.

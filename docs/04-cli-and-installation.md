@@ -1512,3 +1512,13 @@ CLI implementation is beta-ready when:
 10. Should CLI include command schema introspection for agent-native use?
 11. Which telemetry is allowed, if any?
 12. What commands are required before beta launch versus post-beta?
+
+## 28. Milestone 1 Website Readiness Target CLI Boundary
+
+This section is target-only. Existing CLI mock behavior and SaaS Action Readiness command plans remain current/history; examples above do not establish Website Readiness runtime, remote, hosted, or license support.
+
+Future local Website Readiness CLI/MCP may select a bounded local assessment profile, display evidence freshness, diagnostic score, mandatory gates, limitations, and local rejection evidence. It may prepare only local branch/worktree plus reviewable patch. Patch preview/apply remains explicit human review; no base-branch write, merge, deploy, production mutation, or remote PR creation belongs to current v1 target. Remote draft PR remains future-deferred under [ADR-010](adr/ADR-010-local-branch-patch-and-remote-pr-states.md).
+
+A future visible **Upload metadata** action may upload strict allowlisted metadata only after fresh per-upload confirmation and exact payload summary. It must fail closed on unknown fields, redaction uncertainty, or absent consent. It cannot send raw source, URL, path, HTML, snippets, screenshots, headers, cookies, tokens, secrets, or direct personal data. See [public-web-v1](website-readiness/public-web-v1.md) and [validation contract](website-readiness/validation-contract.md).
+
+No active Apache-2.0 repository license claim follows from local CLI/MCP target architecture. License activation remains deferred under [ADR-001](adr/ADR-001-open-core-license-and-proprietary-boundary.md). No universal client/model, browser support, security/compliance, production-safety, or outcome guarantee is allowed; [claims policy](website-readiness/claims-policy.md) controls public wording.

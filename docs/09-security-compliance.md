@@ -706,3 +706,13 @@ Security/compliance implementation is beta-ready when:
 10. What compliance scope is expected first: SOC2 Type I readiness, security questionnaire readiness, or internal controls only?
 11. Should audit logs be database-enforced append-only in beta?
 12. What admin/support tooling is allowed before formal RBAC/workspaces?
+
+## 30. Milestone 1 Website Readiness Target Trust Boundary
+
+This section is target architecture, not operational privacy/compliance evidence. Local analysis and source-derived evidence stay local by default. A future user must explicitly select visible **Upload metadata**, review exact strict-metadata payload summary, and give fresh confirmation for every upload. No default/background upload, remembered consent, organization bypass, or raw-source fallback is permitted.
+
+Allowed target metadata categories are versioned module/profile/assessment/check/gate IDs, normalized outcomes/verdicts, scores, timestamps/durations, tool/browser versions, coarse counts, salted tenant-scoped identifiers (pseudonymous and potentially identifying), evidence digests, and redaction report. Every allowlisted field/value must pass prohibited-value, direct-personal-data, secret, source-content, and re-identification checks. Prohibited fields are host, path, query, fragment, URL, raw source, HTML, rendered text, snippets, screenshots, headers, cookies, tokens, secrets, and direct personal data. Unknown fields, redaction uncertainty, or missing consent fail closed and create local rejection evidence without prohibited payload.
+
+Target remediation is non-destructive: local branch/worktree plus reviewable patch, with human review. No base-branch write, merge, deploy, production mutation, or remote PR occurs in current v1 target. Remote draft PR is future-deferred under [ADR-010](adr/ADR-010-local-branch-patch-and-remote-pr-states.md).
+
+Retention/deletion duration, recipients, region, subprocessors, legal basis, re-identification controls, and signing remain unresolved target-only details. Do not claim operational privacy controls, legal sufficiency, compliance, certification, full-profile support, or production security until approved and implemented. Authorities: [claims policy](website-readiness/claims-policy.md), [validation contract](website-readiness/validation-contract.md), and [ADR-012](adr/ADR-012-log-retention-and-redaction.md).
