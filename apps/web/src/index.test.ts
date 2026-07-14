@@ -27,13 +27,41 @@ import {
   type OnboardingProgressStorage,
 } from "./lib/onboarding-progress.js";
 import { createPreviewShell } from "./lib/preview-shell.js";
-import { createMemoryWebsitesAdapter, normalizeWebsiteUrl } from "./lib/websites-adapter.js";
+import {
+  createMemoryWebsitesAdapter,
+  createDefaultWebsitesAdapter,
+  createResourceWebsitesAdapter,
+  normalizeWebsiteUrl,
+} from "./lib/websites-adapter.js";
+import {
+  createResourceWorkflowsAdapter,
+  workflowInputFromIntakeDraft,
+} from "./lib/workflows-adapter.js";
+import {
+  createResourceScansAdapter,
+  createScanRunPayload,
+  summarizeMockWorkerRun,
+} from "./lib/scans-adapter.js";
+import {
+  artifactPreviewCardsFromResources,
+  createResourceArtifactsAdapter,
+} from "./lib/artifacts-adapter.js";
+import {
+  createHostedMcpResourceSummary,
+  createResourceMcpServersAdapter,
+} from "./lib/mcp-servers-adapter.js";
+import {
+  adminResourceDashboardFromResponses,
+  createResourceAdminAdapter,
+} from "./lib/admin-adapter.js";
 import { appRouteCatalog, topLevelRouteCatalog } from "./routes/catalog.js";
 import {
   createAdminSurfacesViewModel,
   createAnalyticsDashboardViewModel,
   createArtifactPreviewViewModel,
+  createArtifactMetadataRouteViewModel,
   createArtifactsViewModel,
+  createBackendReplacementSequence,
   createAuditLogReviewViewModel,
   createBetaLaunchChecklistViewModel,
   createBillingUsageDashboardViewModel,
@@ -434,6 +462,95 @@ test("web shell and preview shell expose mock-safe workflow intake payload", () 
   assert.match(preview.workflowIntake.mockSafeNotice, /does not call external services/);
 });
 
+test("workflow intake draft converts to resource API payload without raw text blobs", () => {
+  const draft = createWorkflowIntakeWizard().draftValues;
+  const input = workflowInputFromIntakeDraft(draft);
+
+  assert.equal(input.name, "Lead handoff to CRM");
+  assert.match(input.goal, /safe CRM handoff/);
+  assert.equal(input.start_url, "https://app.example.test/leads/new");
+  assert.deepEqual(input.entities, ["Lead", "account", "owner", "handoff note"]);
+  assert.equal(input.safe_inputs.description?.includes("Synthetic lead"), true);
+  assert.deepEqual(input.forbidden_actions, [
+    "Do not send real messages",
+    "charge cards",
+    "delete records",
+    "or change production customer data",
+  ]);
+  assert.equal(input.auth_hints.description?.includes("no raw credentials"), true);
+});
+
+test("resource workflows adapter maps intake CRUD to API resource bridge", async () => {
+  const calls: Array<{ method: string; url: string; body?: unknown }> = [];
+  const now = "2026-05-26T00:00:00.000Z";
+  const apiWorkflow = {
+    id: "wf_bridge",
+    project_id: "proj_bridge",
+    website_id: "web_bridge",
+    owner_user_id: "usr_alice",
+    name: "Lead handoff to CRM",
+    goal: "Create a safe handoff",
+    start_url: "https://bridge.example.test/leads/new",
+    entities: ["Lead"],
+    safe_inputs: { description: "Synthetic lead only." },
+    forbidden_actions: ["send_message"],
+    success_signals: ["mock request ID"],
+    auth_hints: { description: "demo session" },
+    status: "draft",
+    readiness: "needs_setup",
+    latest_scan_id: null,
+    metadata: { source: "test" },
+    archived_at: null,
+    created_at: now,
+    updated_at: now,
+  };
+  const adapter = createResourceWorkflowsAdapter({
+    baseUrl: "http://127.0.0.1:4310/api/resources",
+    websiteId: "web_bridge",
+    fetch: async (url, init = {}) => {
+      calls.push({
+        method: init.method ?? "GET",
+        url,
+        body: init.body ? JSON.parse(String(init.body)) : undefined,
+      });
+
+      if (init.method === "POST") {
+        return new Response(JSON.stringify({ data: apiWorkflow }), { status: 201 });
+      }
+      if (init.method === "PATCH") {
+        return new Response(JSON.stringify({ data: { ...apiWorkflow, status: "active" } }));
+      }
+      if (init.method === "DELETE") {
+        return new Response(JSON.stringify({ data: { ...apiWorkflow, status: "archived" } }));
+      }
+      return new Response(JSON.stringify({ data: [apiWorkflow] }));
+    },
+  });
+
+  const list = await adapter.listWorkflows();
+  const created = await adapter.createWorkflow(
+    workflowInputFromIntakeDraft(createWorkflowIntakeWizard().draftValues),
+  );
+  const updated = await adapter.updateWorkflow("wf_bridge", { ...created, status: "active" });
+  const archived = await adapter.archiveWorkflow("wf_bridge");
+
+  assert.equal(list[0]?.id, "wf_bridge");
+  assert.equal(created.website_id, "web_bridge");
+  assert.equal(updated.status, "active");
+  assert.equal(archived.status, "archived");
+  assert.equal(calls[0]?.url, "http://127.0.0.1:4310/api/resources/websites/web_bridge/workflows");
+  assert.equal(calls[1]?.method, "POST");
+  assert.ok(calls[1]);
+  assert.equal(
+    (calls[1].body as { safe_inputs: { description: string } }).safe_inputs.description.includes(
+      "Synthetic lead",
+    ),
+    true,
+  );
+  assert.equal(calls[2]?.url, "http://127.0.0.1:4310/api/resources/workflows/wf_bridge");
+  assert.equal(calls[3]?.method, "DELETE");
+});
+
 test("scan progress summary maps API scan/events to UI actions", () => {
   const running = createScanProgressSummary(
     {
@@ -466,6 +583,207 @@ test("scan progress summary maps API scan/events to UI actions", () => {
   assert.equal(running.events[0]?.message, "Mapping workflow");
   assert.equal(running.nextAction.href, "/scans/scan_one");
   assert.equal(completed.nextAction.href, "/scans/scan_done/report");
+});
+
+test("scan adapter creates scans and runs local mock worker through resource bridge", async () => {
+  const calls: Array<{ method: string; url: string; body?: unknown; headers?: unknown }> = [];
+  const now = "2026-05-26T00:00:00.000Z";
+  const scan = {
+    id: "scan_bridge",
+    project_id: "proj_bridge",
+    website_id: "web_bridge",
+    workflow_id: "wf_bridge",
+    owner_user_id: "usr_alice",
+    repository_id: null,
+    status: "queued",
+    stage: "queued",
+    readiness: "needs_setup",
+    mode: "quick",
+    priority: "high",
+    progress: { percent: 0, stage: "queued" },
+    failure: null,
+    retry_count: 0,
+    source_scan_id: null,
+    worker_id: null,
+    request_id: "req_test",
+    metadata: { source: "checks-page" },
+    started_at: null,
+    completed_at: null,
+    created_at: now,
+    updated_at: now,
+  };
+  const adapter = createResourceScansAdapter({
+    baseUrl: "http://127.0.0.1:4310/api/resources",
+    workflowId: "wf_bridge",
+    fetch: async (url, init = {}) => {
+      calls.push({
+        method: init.method ?? "GET",
+        url,
+        headers: init.headers,
+        body: init.body ? JSON.parse(String(init.body)) : undefined,
+      });
+
+      if (url.endsWith("/run")) {
+        return new Response(
+          JSON.stringify({
+            data: {
+              mode: "local_mock_only",
+              scan: {
+                ...scan,
+                status: "completed",
+                stage: "completed",
+                progress: { percent: 100 },
+              },
+              readiness: { status: "partial", score: 68 },
+              artifact_count: 5,
+              artifact_types: [
+                "cli_patch",
+                "generative_ui_examples",
+                "mcp_bundle",
+                "openapi_spec",
+                "readiness_report",
+              ],
+              artifact_ids: ["art_openapi"],
+            },
+          }),
+        );
+      }
+
+      if (init.method === "POST") {
+        return new Response(JSON.stringify({ data: scan }), { status: 201 });
+      }
+
+      return new Response(JSON.stringify({ data: [scan] }));
+    },
+  });
+
+  const payload = createScanRunPayload("checks-page", "high");
+  const created = await adapter.createScan(payload);
+  const run = await adapter.runLocalMockWorker(created.id);
+  const summary = summarizeMockWorkerRun(run);
+
+  assert.equal(created.id, "scan_bridge");
+  const createCall = calls[0];
+  assert.ok(createCall);
+  assert.equal(createCall.url, "http://127.0.0.1:4310/api/resources/workflows/wf_bridge/scans");
+  assert.equal((createCall.body as { priority: string }).priority, "high");
+  assert.equal(
+    calls[1]?.url,
+    "http://127.0.0.1:4310/api/resources/dev/mock-worker/scans/scan_bridge/run",
+  );
+  assert.match(JSON.stringify(calls[1]?.headers), /127\.0\.0\.1:5173/);
+  assert.equal(summary.artifactCountLabel, "5 artifacts");
+  assert.equal(summary.readinessLabel, "partial");
+  assert.equal(summary.openApiReady, true);
+});
+
+test("checks route source labels scan payload as a typed synthetic contract preview", () => {
+  const routeSource = readFileSync("apps/web/src/routes/pages.tsx", "utf8");
+
+  assert.match(routeSource, /createScanRunPayload/);
+  assert.match(routeSource, /Synthetic check payload/);
+  assert.match(routeSource, /no\s+runtime fetch, persistence, worker run, or mutation/);
+});
+
+test("artifact adapter reads persisted outputs and content endpoints through resource bridge", async () => {
+  const calls: Array<{ method: string; url: string }> = [];
+  const now = "2026-05-26T00:00:00.000Z";
+  const artifact = {
+    id: "art_openapi_scan_bridge",
+    project_id: "proj_bridge",
+    website_id: "web_bridge",
+    workflow_id: "wf_bridge",
+    scan_id: "scan_bridge",
+    owner_user_id: "usr_alice",
+    type: "openapi_spec",
+    version: "v1",
+    status: "available",
+    validation_status: "passed",
+    readiness: "ready_local",
+    storage_key: "artifacts/scan_bridge/openapi.json",
+    checksum: "sha256:test",
+    size_bytes: 2400,
+    content_type: "application/json",
+    schema_version: "2026-05-26",
+    source_artifact_id: null,
+    metadata: { source: "mock-worker" },
+    created_at: now,
+    deleted_at: null,
+    expires_at: null,
+  };
+  const preview = {
+    artifact_id: artifact.id,
+    type: artifact.type,
+    version: artifact.version,
+    content_type: "application/json",
+    size_bytes: 2400,
+    checksum: "sha256:test",
+    summary: { path_count: 3, operation_count: 5, title: "Lead handoff API" },
+  };
+  const download = {
+    artifact_id: artifact.id,
+    filename: "openapi.json",
+    content_type: "application/json",
+    size_bytes: 2400,
+    checksum: "sha256:test",
+    content: { openapi: "3.1.0", paths: {} },
+  };
+  const adapter = createResourceArtifactsAdapter({
+    baseUrl: "http://127.0.0.1:4310/api/resources",
+    scanId: "scan_bridge",
+    fetch: async (url, init = {}) => {
+      calls.push({ method: init.method ?? "GET", url });
+
+      if (url.endsWith("/preview")) {
+        return new Response(JSON.stringify({ data: preview }));
+      }
+      if (url.endsWith("/download")) {
+        return new Response(JSON.stringify({ data: download }));
+      }
+      if (url.endsWith("/openapi")) {
+        return new Response(JSON.stringify({ data: download.content }));
+      }
+      if (url.includes("/artifacts/")) {
+        return new Response(JSON.stringify({ data: artifact }));
+      }
+      return new Response(JSON.stringify({ data: [artifact] }));
+    },
+  });
+
+  const list = await adapter.listScanArtifacts();
+  const detail = await adapter.getArtifact(artifact.id);
+  const renderedPreviews = artifactPreviewCardsFromResources([
+    { artifact: detail, preview: await adapter.previewArtifact(artifact.id) },
+  ]);
+  const downloaded = await adapter.downloadArtifact(artifact.id);
+  const openApi = await adapter.getOpenApiArtifact(artifact.id);
+
+  assert.equal(list[0]?.id, artifact.id);
+  assert.equal(renderedPreviews[0]?.title, "OpenAPI v1");
+  assert.deepEqual(
+    renderedPreviews[0]?.summaryItems.map((item) => item.label),
+    ["path count", "operation count", "title"],
+  );
+  assert.equal(downloaded.filename, "openapi.json");
+  assert.equal((openApi as { openapi: string }).openapi, "3.1.0");
+  assert.deepEqual(
+    calls.map((call) => call.url),
+    [
+      "http://127.0.0.1:4310/api/resources/scans/scan_bridge/artifacts",
+      "http://127.0.0.1:4310/api/resources/artifacts/art_openapi_scan_bridge",
+      "http://127.0.0.1:4310/api/resources/artifacts/art_openapi_scan_bridge/preview",
+      "http://127.0.0.1:4310/api/resources/artifacts/art_openapi_scan_bridge/download",
+      "http://127.0.0.1:4310/api/resources/artifacts/art_openapi_scan_bridge/openapi",
+    ],
+  );
+});
+
+test("outputs route source exposes typed artifact contract preview", () => {
+  const routeSource = readFileSync("apps/web/src/routes/pages.tsx", "utf8");
+
+  assert.match(routeSource, /artifactPreviewCardsFromResources/);
+  assert.match(routeSource, /Typed contract preview — synthetic artifacts/);
+  assert.match(routeSource, /no runtime fetch, persistence/);
 });
 
 test("scans view model exposes history, timeline, redacted events, and safe recovery actions", () => {
@@ -597,6 +915,44 @@ test("artifacts view model keeps local MCP before hosted gates with metadata-onl
   assert.equal(serialized.includes("bearer"), false);
 });
 
+test("artifact metadata route view model resolves known outputs and safe fallback copy", () => {
+  const openApi = createArtifactMetadataRouteViewModel("art_openapi_scan_lead_handoff");
+  const missing = createArtifactMetadataRouteViewModel("art_missing");
+
+  assert.equal(openApi.artifact?.title, "OpenAPI v1");
+  assert.equal(openApi.artifact?.type, "openapi_spec");
+  assert.equal(openApi.backAction.href, "/artifacts");
+  assert.match(openApi.contextSummary, /Lead handoff to CRM/);
+  assert.match(openApi.safetyCopy, /metadata only/);
+  assert.equal(openApi.emptyState, undefined);
+
+  assert.equal(missing.artifact, undefined);
+  assert.equal(missing.emptyState?.title, "Artifact metadata unavailable");
+  assert.equal(missing.emptyState?.primaryAction.href, "/artifacts");
+});
+
+test("backend replacement sequence orders real integrations after mock-safe loop", () => {
+  const sequence = createBackendReplacementSequence();
+
+  assert.deepEqual(
+    sequence.map((step) => step.id),
+    [
+      "persist_intake",
+      "repo_analysis",
+      "browser_verification",
+      "artifact_generation",
+      "cli_local_mcp",
+      "hosted_runtime_gates",
+    ],
+  );
+  assert.equal(
+    sequence.every((step) => step.replacesMockSurface.length > 0),
+    true,
+  );
+  assert.match(sequence[0]?.successSignal ?? "", /draft survives reload/);
+  assert.match(sequence.at(-1)?.guardrail ?? "", /disabled until/);
+});
+
 test("readiness report view model renders score, blockers, actions, and artifact previews", () => {
   const report = createReadinessReportViewModel({
     scan_id: "scan_report",
@@ -662,6 +1018,115 @@ test("hosted MCP view model exposes publish, pause, status, and endpoint mock st
     draft.actions.find((action) => action.label === "Publish hosted mock")?.href,
     "/settings/hosted-mcp/mcp_demo/publish",
   );
+});
+
+test("MCP server adapter maps hosted runtime lifecycle to resource bridge", async () => {
+  const calls: Array<{ method: string; url: string; body?: unknown }> = [];
+  const now = "2026-05-26T00:00:00.000Z";
+  const draftServer = {
+    id: "mcp_bridge",
+    project_id: "proj_bridge",
+    website_id: "web_bridge",
+    workflow_id: "wf_bridge",
+    artifact_id: "art_mcp_bundle",
+    active_version: "v1",
+    endpoint_url: null,
+    status: "draft",
+    scopes: ["crm:read"],
+    readiness: "ready_hosted",
+    label: "CRM hosted bridge",
+    published_at: null,
+    paused_at: null,
+    created_at: now,
+    updated_at: now,
+  };
+  const adapter = createResourceMcpServersAdapter({
+    baseUrl: "http://127.0.0.1:4310/api/resources",
+    projectId: "proj_bridge",
+    fetch: async (url, init = {}) => {
+      calls.push({
+        method: init.method ?? "GET",
+        url,
+        body: init.body ? JSON.parse(String(init.body)) : undefined,
+      });
+
+      if (url.endsWith("/publish")) {
+        return new Response(
+          JSON.stringify({
+            data: {
+              ...draftServer,
+              status: "active",
+              endpoint_url: "https://mcp.khanect.mock/s/mcp_bridge",
+              published_at: now,
+            },
+          }),
+        );
+      }
+      if (url.endsWith("/pause")) {
+        return new Response(JSON.stringify({ data: { ...draftServer, status: "paused" } }));
+      }
+      if (url.endsWith("/usage")) {
+        return new Response(
+          JSON.stringify({
+            data: {
+              project_id: "proj_bridge",
+              plan_id: "pro",
+              calls_used: 2,
+              calls_limit: 100,
+              events: [{ id: "use_1", tool_name: "crm_lookup_contact" }],
+            },
+          }),
+        );
+      }
+      if (init.method === "POST") {
+        return new Response(JSON.stringify({ data: draftServer }), { status: 201 });
+      }
+      if (url.includes("/mcp-servers/")) {
+        return new Response(JSON.stringify({ data: draftServer }));
+      }
+      return new Response(JSON.stringify({ data: [draftServer] }));
+    },
+  });
+
+  const list = await adapter.listServers();
+  const created = await adapter.createServer({
+    artifact_id: "art_mcp_bundle",
+    label: "CRM hosted bridge",
+    scopes: ["crm:read"],
+  });
+  const published = await adapter.publishServer(created.id);
+  const paused = await adapter.pauseServer(created.id);
+  const usage = await adapter.getUsage(created.id);
+  const summary = createHostedMcpResourceSummary(published, usage);
+
+  assert.equal(list[0]?.id, "mcp_bridge");
+  assert.equal(created.artifact_id, "art_mcp_bundle");
+  assert.equal(published.status, "active");
+  assert.equal(paused.status, "paused");
+  assert.equal(summary.endpointReady, true);
+  assert.equal(summary.usageLabel, "2 hosted calls");
+  assert.deepEqual(
+    calls.map((call) => call.url),
+    [
+      "http://127.0.0.1:4310/api/resources/mcp-servers?project_id=proj_bridge",
+      "http://127.0.0.1:4310/api/resources/mcp-servers",
+      "http://127.0.0.1:4310/api/resources/mcp-servers/mcp_bridge/publish",
+      "http://127.0.0.1:4310/api/resources/mcp-servers/mcp_bridge/pause",
+      "http://127.0.0.1:4310/api/resources/mcp-servers/mcp_bridge/usage",
+    ],
+  );
+  assert.deepEqual(calls[1]?.body, {
+    artifact_id: "art_mcp_bundle",
+    label: "CRM hosted bridge",
+    scopes: ["crm:read"],
+  });
+});
+
+test("outputs route source exposes hosted MCP resource bridge contract", () => {
+  const routeSource = readFileSync("apps/web/src/routes/pages.tsx", "utf8");
+
+  assert.match(routeSource, /createHostedMcpResourceSummary/);
+  assert.match(routeSource, /Typed contract preview — hosted MCP/);
 });
 
 test("billing dashboard view model renders placeholder-only billing, servers, and recent usage", () => {
@@ -755,6 +1220,121 @@ test("analytics dashboard view model summarizes launch metrics, readiness, funne
   );
   assert.match(dashboard.supportCard.description ?? "", /req_one/);
   assert.equal(dashboard.funnelCards[0]?.tone, "warning");
+});
+
+test("admin adapter reads analytics, audit, usage, and billing resource endpoints", async () => {
+  const calls: Array<{ method: string; url: string }> = [];
+  const analytics = {
+    project_id: "proj_bridge",
+    generated_at: "2026-05-26T00:00:00.000Z",
+    metrics: [
+      {
+        label: "Connected websites",
+        value: 2,
+        status: "ready_local",
+        description: "Websites ready for workflow scan setup.",
+      },
+    ],
+    readiness_distribution: { ready_local: 1, partial: 1 },
+    hosted_usage: { billable_calls: 3 },
+    support_signals: {
+      failed_scans: 0,
+      policy_blocked_calls: 1,
+      request_ids: ["req_bridge"],
+    },
+  };
+  const funnel = {
+    project_id: "proj_bridge",
+    generated_at: "2026-05-26T00:00:00.000Z",
+    stages: [
+      {
+        id: "website_connect",
+        label: "Website connected",
+        count: 2,
+        dropoff_risk: "low",
+        next_action: "Run safe workflow scan",
+      },
+    ],
+  };
+  const auditEvents = [
+    {
+      id: "audit_bridge",
+      action: "mcp_server.published",
+      resource_type: "mcp_server",
+      severity: "info",
+      request_id: "req_bridge",
+      metadata: { redacted: true },
+      created_at: "2026-05-26T00:00:00.000Z",
+    },
+  ];
+  const usageSummary = {
+    billable_calls: 3,
+    blocked_calls: 1,
+    limit_status: "healthy",
+  };
+  const billing = {
+    plan: { name: "Pro" },
+    usage: { limit_status: "healthy" },
+    hosted_publish_entitled: true,
+    latest_invoice: { status: "placeholder" },
+  };
+  const adapter = createResourceAdminAdapter({
+    baseUrl: "http://127.0.0.1:4310/api/resources",
+    projectId: "proj_bridge",
+    fetch: async (url, init = {}) => {
+      calls.push({ method: init.method ?? "GET", url });
+
+      if (url.includes("/analytics/funnel")) return new Response(JSON.stringify({ data: funnel }));
+      if (url.includes("/analytics/activation")) {
+        return new Response(JSON.stringify({ data: analytics }));
+      }
+      if (url.includes("/audit/events")) {
+        return new Response(JSON.stringify({ data: auditEvents }));
+      }
+      if (url.includes("/usage/events")) {
+        return new Response(JSON.stringify({ data: [{ id: "use_bridge" }] }));
+      }
+      if (url.includes("/usage/summary")) {
+        return new Response(JSON.stringify({ data: usageSummary }));
+      }
+      return new Response(JSON.stringify({ data: billing }));
+    },
+  });
+
+  const responses = {
+    analytics: await adapter.getActivationAnalytics(),
+    funnel: await adapter.getActivationFunnel(),
+    auditEvents: await adapter.listAuditEvents(),
+    usageSummary: await adapter.getUsageSummary(),
+    usageEvents: await adapter.listUsageEvents(),
+    billing: await adapter.getBillingSubscription(),
+  };
+  const dashboard = adminResourceDashboardFromResponses(responses);
+
+  assert.equal(dashboard.analytics.metricCards[0]?.title, "Connected websites: 2");
+  assert.equal(dashboard.analytics.funnelCards[0]?.title, "Website connected: 2");
+  assert.equal(dashboard.audit.eventCards[0]?.requestIdLabel, "req_bridge");
+  assert.equal(dashboard.billingUsageLabel, "3 billable calls · 1 blocked");
+  assert.equal(dashboard.billingPlanLabel, "Pro");
+  assert.deepEqual(
+    calls.map((call) => call.url),
+    [
+      "http://127.0.0.1:4310/api/resources/analytics/activation?project_id=proj_bridge",
+      "http://127.0.0.1:4310/api/resources/analytics/funnel?project_id=proj_bridge",
+      "http://127.0.0.1:4310/api/resources/audit/events?project_id=proj_bridge",
+      "http://127.0.0.1:4310/api/resources/usage/summary?project_id=proj_bridge",
+      "http://127.0.0.1:4310/api/resources/usage/events?project_id=proj_bridge",
+      "http://127.0.0.1:4310/api/resources/billing/subscription?project_id=proj_bridge",
+    ],
+  );
+});
+
+test("admin routes source exposes resource bridge contracts", () => {
+  const routeSource = readFileSync("apps/web/src/routes/pages.tsx", "utf8");
+
+  assert.match(routeSource, /adminResourceDashboardFromResponses/);
+  assert.match(routeSource, /Typed contract preview — analytics/);
+  assert.match(routeSource, /Typed contract preview — billing/);
 });
 
 test("admin surfaces expose honest analytics, redacted audit, settings limits, and no route creep", () => {
@@ -947,6 +1527,160 @@ test("browser-safe websites adapter supports CRUD archive and bare-domain normal
   assert.equal((await adapter.listWebsites()).length, 1);
 });
 
+test("resource websites adapter scopes CRUD to configured local project", async () => {
+  const calls: Array<{ method: string; url: string; body?: unknown }> = [];
+  const archivedAt = "2026-05-26T00:00:00.000Z";
+  const apiWebsite = {
+    id: "web_bridge",
+    project_id: "proj_bridge",
+    owner_user_id: "usr_alice",
+    name: "Bridge CRM",
+    url: "https://bridge.example.test/",
+    normalized_host: "bridge.example.test",
+    status: "connected",
+    auth_required: false,
+    repo_linked: false,
+    latest_scan_id: null,
+    readiness: "needs_setup",
+    readiness_summary: {},
+    metadata: { source: "test" },
+    deleted_at: null,
+    created_at: archivedAt,
+    updated_at: archivedAt,
+  };
+  const adapter = createResourceWebsitesAdapter({
+    baseUrl: "http://127.0.0.1:4310/api/resources",
+    projectId: "proj_bridge",
+    fetch: async (url, init = {}) => {
+      calls.push({
+        method: init.method ?? "GET",
+        url,
+        body: init.body ? JSON.parse(String(init.body)) : undefined,
+      });
+      if (init.method === "POST" && url.endsWith("/websites"))
+        return new Response(JSON.stringify({ data: apiWebsite }), { status: 201 });
+      if (init.method === "PATCH") return new Response(JSON.stringify({ data: apiWebsite }));
+      if (init.method === "DELETE")
+        return new Response(JSON.stringify({ data: { ...apiWebsite, deleted_at: archivedAt } }));
+      if (init.method === "POST" && url.endsWith("/restore"))
+        return new Response(JSON.stringify({ data: apiWebsite }));
+      if (url.includes("/websites?") && url.includes("include_archived=true"))
+        return new Response(JSON.stringify({ data: [{ ...apiWebsite, deleted_at: archivedAt }] }));
+      if (url.includes("/websites/web_bridge"))
+        return new Response(JSON.stringify({ data: apiWebsite }));
+      return new Response(JSON.stringify({ data: [apiWebsite] }));
+    },
+  });
+
+  const list = await adapter.listWebsites({ include_archived: true });
+  const created = await adapter.createWebsite({
+    name: "Bridge CRM",
+    url: "bridge.example.test",
+    status: "connected",
+    auth_required: false,
+    repo_linked: false,
+    readiness: "needs_setup",
+    metadata: { source: "test" },
+  });
+  await adapter.getWebsite("web_bridge");
+  await adapter.updateWebsite("web_bridge", {
+    name: "Bridge CRM",
+    url: "bridge.example.test",
+    status: "connected",
+    auth_required: false,
+    repo_linked: false,
+    readiness: "needs_setup",
+    metadata: { source: "test" },
+  });
+  const archived = await adapter.archiveWebsite("web_bridge");
+  const restored = await adapter.restoreWebsite("web_bridge");
+
+  assert.equal(adapter.mode, "local-resource");
+  assert.equal(list[0]?.project_id, "proj_bridge");
+  assert.equal(list[0]?.deleted_at, archivedAt);
+  assert.equal(created.id, "web_bridge");
+  assert.equal(archived.deleted_at, archivedAt);
+  assert.equal(restored.deleted_at, null);
+  assert.equal(
+    calls[0]?.url,
+    "http://127.0.0.1:4310/api/resources/websites?project_id=proj_bridge&include_archived=true",
+  );
+  assert.equal((calls[1].body as { project_id: string }).project_id, "proj_bridge");
+  assert.equal(
+    calls.some((call) => call.url.endsWith("/websites/web_bridge")),
+    true,
+  );
+  assert.equal(
+    calls.some((call) => call.method === "PATCH"),
+    true,
+  );
+});
+
+test("resource websites adapter rejects cross-project records and invalid local bridge configuration", async () => {
+  const adapter = createResourceWebsitesAdapter({
+    baseUrl: "http://localhost:4310/api/resources",
+    projectId: "proj_one",
+    fetch: async () =>
+      new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: "web_other",
+              project_id: "proj_two",
+              name: "Other",
+              url: "https://other.test/",
+              normalized_host: "other.test",
+              status: "connected",
+              auth_required: false,
+              repo_linked: false,
+              readiness: "needs_setup",
+              metadata: {},
+              created_at: "2026-05-26T00:00:00.000Z",
+              updated_at: "2026-05-26T00:00:00.000Z",
+              deleted_at: null,
+            },
+          ],
+        }),
+      ),
+  });
+  await assert.rejects(() => adapter.listWebsites(), /outside configured project/);
+  assert.throws(
+    () =>
+      createResourceWebsitesAdapter({
+        baseUrl: "https://example.test/api/resources",
+        projectId: "proj_one",
+      }),
+    /Local resource bridge/,
+  );
+  assert.throws(
+    () =>
+      createResourceWebsitesAdapter({
+        baseUrl: "http://localhost:4310/api/resources?bad=1",
+        projectId: "proj_one",
+      }),
+    /Local resource bridge/,
+  );
+});
+
+test("default websites adapter exposes memory, local-resource, and invalid configuration modes", async () => {
+  const memory = createDefaultWebsitesAdapter({});
+  const resource = createDefaultWebsitesAdapter({
+    apiResourceBaseUrl: "http://127.0.0.1:4310/api/resources",
+    projectId: "proj_configured",
+    fetch: async () => new Response(JSON.stringify({ data: [] })),
+  });
+  const invalid = createDefaultWebsitesAdapter({
+    apiResourceBaseUrl: "https://example.test/api/resources",
+  });
+
+  assert.equal(memory.mode, "memory");
+  assert.equal((await memory.listWebsites()).length > 0, true);
+  assert.equal(resource.mode, "local-resource");
+  assert.deepEqual(await resource.listWebsites(), []);
+  assert.equal(invalid.mode, "invalid");
+  assert.match(invalid.configurationMessage, /incomplete|Local resource bridge/i);
+});
+
 test("web websites source avoids direct apps/api and Node fs imports", () => {
   const adapterSource = readFileSync("apps/web/src/lib/websites-adapter.ts", "utf8");
   const routeSource = readFileSync("apps/web/src/routes/pages.tsx", "utf8");
@@ -1025,6 +1759,11 @@ test("rendered route source exposes all eight route pages without route creep", 
   assert.match(appSource, /const RoutePage = lazy\(\(\) =>/);
   assert.match(appSource, /import\("\.\/routes\/pages"\)/);
   assert.match(appSource, /const GuidedWorkflowSamplePage = lazy\(\(\) =>/);
+  assert.match(appSource, /const WebsiteDetailRoutePage = lazy\(\(\) =>/);
+  assert.match(appSource, /component: WebsiteDetailRoute/);
+  assert.match(routeSource, /export function WebsiteDetailRoutePage/);
+  assert.match(routeSource, /websiteMetadataSummaryKeys/);
+  assert.match(routeSource, /websitesAdapter\.getWebsite/);
   assert.match(appSource, /<Suspense fallback=\{<LazyRouteFallback \/>\}>/);
   assert.match(appSource, /path: "workflows\/new"/);
   assert.match(appSource, /<GuidedWorkflowSamplePage \/>/);
@@ -1066,6 +1805,10 @@ test("rendered route source exposes all eight route pages without route creep", 
 
   assert.match(routeSource, /Four steps to first output/);
   assert.match(routeSource, /Sample workflow ready/);
+  assert.match(routeSource, /workflowInputFromIntakeDraft/);
+  assert.match(routeSource, /Typed contract preview — fixture data only/);
+  assert.match(routeSource, /data-websites-adapter-mode/);
+  assert.match(routeSource, /View details:/);
   assert.match(routeSource, /Activation checklist/);
   assert.match(routeSource, /Next best action/);
   assert.match(routeSource, /Reset demo/);
@@ -1074,7 +1817,9 @@ test("rendered route source exposes all eight route pages without route creep", 
   assert.match(routeSource, /useOnboardingProgress\("viewedOutputs"\)/);
   assert.match(routeSource, /Outputs ready/);
   assert.match(routeSource, /Build trusted outputs from website workflows/);
-  assert.doesNotMatch(`${appSource}\n${routeSource}`, /\/billing|\/mcp-servers/);
+  assert.match(routeSource, /Typed contract preview — hosted MCP/);
+  assert.match(routeSource, /Typed contract preview — billing/);
+  assert.doesNotMatch(appSource, /\/billing|\/mcp-servers/);
 });
 
 test("rendered shell source keeps final accessibility and responsive guardrails", () => {

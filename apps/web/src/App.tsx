@@ -39,6 +39,15 @@ const RoutePage = lazy(() =>
 const GuidedWorkflowSamplePage = lazy(() =>
   import("./routes/pages").then((module) => ({ default: module.GuidedWorkflowSamplePage })),
 );
+const WebsiteDetailRoutePage = lazy(() =>
+  import("./routes/pages").then((module) => ({ default: module.WebsiteDetailRoutePage })),
+);
+const ReadinessReportRoutePage = lazy(() =>
+  import("./routes/pages").then((module) => ({ default: module.ReadinessReportRoutePage })),
+);
+const ArtifactMetadataRoutePage = lazy(() =>
+  import("./routes/pages").then((module) => ({ default: module.ArtifactMetadataRoutePage })),
+);
 
 const shell = createPreviewShell();
 const queryClient = createControlQueryClient();
@@ -293,6 +302,45 @@ function PlaceholderRoutePage({
   );
 }
 
+function WebsiteDetailRoute() {
+  const location = useLocation();
+  const websiteId = location.pathname.split("/").filter(Boolean).at(-1) ?? "";
+
+  return (
+    <PageFrame>
+      <PageBreadcrumbs activeRoute="websites" currentLabel="Website detail" />
+      <Suspense fallback={<LazyRouteFallback />}>
+        <WebsiteDetailRoutePage websiteId={websiteId} />
+      </Suspense>
+    </PageFrame>
+  );
+}
+
+function ArtifactDetailRoute() {
+  const location = useLocation();
+  const artifactId = location.pathname.split("/").filter(Boolean).at(-1) ?? "";
+
+  return (
+    <PageFrame>
+      <PageBreadcrumbs activeRoute="artifacts" currentLabel="Artifact metadata" />
+      <Suspense fallback={<LazyRouteFallback />}>
+        <ArtifactMetadataRoutePage artifactId={artifactId} />
+      </Suspense>
+    </PageFrame>
+  );
+}
+
+function ReadinessReportRoute() {
+  return (
+    <PageFrame>
+      <PageBreadcrumbs activeRoute="scans" currentLabel="Readiness report" />
+      <Suspense fallback={<LazyRouteFallback />}>
+        <ReadinessReportRoutePage />
+      </Suspense>
+    </PageFrame>
+  );
+}
+
 const rootRoute = createRootRoute({ component: ShellLayout });
 
 const dashboardRoute = createRoute({
@@ -363,7 +411,7 @@ const placeholderRoutes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "websites/$websiteId",
-    component: () => <PlaceholderRoutePage activeRoute="websites" title="Website detail" />,
+    component: WebsiteDetailRoute,
   }),
   createRoute({
     getParentRoute: () => rootRoute,
@@ -405,7 +453,7 @@ const placeholderRoutes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "scans/$scanId/report",
-    component: () => <PlaceholderRoutePage activeRoute="scans" title="Readiness report" />,
+    component: ReadinessReportRoute,
   }),
   createRoute({
     getParentRoute: () => rootRoute,
@@ -415,7 +463,7 @@ const placeholderRoutes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "artifacts/$artifactId",
-    component: () => <PlaceholderRoutePage activeRoute="artifacts" title="Artifact detail" />,
+    component: ArtifactDetailRoute,
   }),
   createRoute({
     getParentRoute: () => rootRoute,

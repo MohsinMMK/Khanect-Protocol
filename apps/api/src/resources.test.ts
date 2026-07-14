@@ -152,6 +152,16 @@ test("resource API archives websites, normalizes bare domains, and persists dev 
     );
     assert.equal(archivedGet.status, 200);
 
+    const restored = await request(
+      api,
+      "POST",
+      `/websites/${data<{ id: string }>(website).id}/restore`,
+    );
+    assert.equal(restored.status, 200);
+    assert.equal(data<{ deleted_at: string | null }>(restored).deleted_at, null);
+
+    await request(api, "DELETE", `/websites/${data<{ id: string }>(website).id}`);
+
     const reloadedApi = createKhanectResourceApi({
       now: () => now,
       websiteStoragePath,
@@ -250,6 +260,28 @@ test("resource API enforces tenant isolation and parent-child authorization", as
     bob,
   );
   assert.equal(bobChildCreate.status, 404);
+
+  const bobRestore = await request(
+    api,
+    "POST",
+    `/websites/${data<{ id: string }>(website).id}/restore`,
+    undefined,
+    bob,
+  );
+  const missingRestore = await request(api, "POST", "/websites/web_missing/restore");
+  assert.equal(bobRestore.status, 404);
+  assert.equal(missingRestore.status, 404);
+  assert.equal((bobRestore.body as { error: { code: string } }).error.code, "NOT_FOUND");
+  assert.equal((missingRestore.body as { error: { code: string } }).error.code, "NOT_FOUND");
+  assert.deepEqual(bobRestore.body, missingRestore.body);
+
+  const activeRestore = await request(
+    api,
+    "POST",
+    `/websites/${data<{ id: string }>(website).id}/restore`,
+  );
+  assert.equal(activeRestore.status, 200);
+  assert.equal(data<{ deleted_at: string | null }>(activeRestore).deleted_at, null);
 
   const immutablePatch = await request(
     api,
