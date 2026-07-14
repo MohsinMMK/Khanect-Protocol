@@ -26,10 +26,7 @@
       "pattern": "^(?:[A-Fa-f0-9]{40}|[A-Fa-f0-9]{64})$"
     },
     "nullableRunId": {
-      "anyOf": [
-        { "type": "string", "minLength": 1 },
-        { "type": "null" }
-      ]
+      "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
     },
     "gateVerdict": {
       "type": "object",
@@ -70,24 +67,13 @@
       "$ref": "#/$defs/commitId"
     },
     "resultCommit": {
-      "anyOf": [
-        { "$ref": "#/$defs/commitId" },
-        { "type": "null" }
-      ],
+      "anyOf": [{ "$ref": "#/$defs/commitId" }, { "type": "null" }],
       "description": "Atomic accepted checkpoint commit; null until phase commit succeeds."
     },
     "runIds": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "context",
-        "planner",
-        "oracle",
-        "worker",
-        "reviewers",
-        "fixWorker",
-        "validator"
-      ],
+      "required": ["context", "planner", "oracle", "worker", "reviewers", "fixWorker", "validator"],
       "properties": {
         "context": {
           "type": "array",
@@ -114,10 +100,7 @@
           "id": { "type": "string", "minLength": 1 },
           "command": { "type": "string", "minLength": 1 },
           "exitCode": {
-            "anyOf": [
-              { "type": "integer", "minimum": 0 },
-              { "type": "null" }
-            ]
+            "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }]
           },
           "verdict": {
             "enum": ["pass", "fail", "blocked", "not_run"]
@@ -176,10 +159,7 @@
       }
     },
     "nextSliceId": {
-      "anyOf": [
-        { "type": "string", "minLength": 1 },
-        { "type": "null" }
-      ]
+      "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
     },
     "status": {
       "enum": [
