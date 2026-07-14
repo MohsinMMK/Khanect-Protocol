@@ -1212,3 +1212,27 @@ Engineering launch is ready when Khanect can repeatedly run the beta story in st
 > connect a SaaS website, link a repo, define one workflow, scan evidence, generate valid OpenAPI and MCP artifacts, preview/apply patch, run local MCP, verify safety, produce readiness report, and publish hosted MCP only when policy and readiness gates pass.
 
 The engineering bar is not number of supported frameworks. The bar is one trustworthy, evidence-backed, safe, observable, end-to-end workflow.
+
+## 36. Milestone 1 Website Readiness Target Overlay
+
+This section defines future Website Readiness target contract. Existing mock worker, Control API, workflow scoring, browser, hosted-runtime, provider, and storage text elsewhere remains current-state history or later SaaS Action Readiness planning unless separately evidenced.
+
+### Local target flow and profiles
+
+`public-web-v1-local` is local-first target profile; `public-web-v1-full` is reserved with no invented provider/cloud/pass rules. Local source-derived analysis stays local. Optional visible **Upload metadata** action must show exact payload summary and require fresh confirmation every upload. Allowed categories: versioned module/profile/assessment/check/gate IDs, normalized outcomes/verdicts, scores, timestamps/durations, tool/browser versions, coarse counts, salted tenant-scoped IDs (pseudonymous and potentially identifying), evidence digests, and redaction report. Every allowlisted field/value must pass prohibited-value, direct-personal-data, secret, source-content, and re-identification checks. Host, path, query, fragment, URL, raw source, HTML, rendered text, snippets, screenshots, headers, cookies, tokens, secrets, and direct personal data are prohibited. Unknown fields, missing consent, or redaction uncertainty fail closed with local rejection evidence; no background upload or raw-source fallback.
+
+Retention, recipients, region, subprocessors, legal basis, re-identification controls, signing, and full-profile support remain deferred under [ADR-012](adr/ADR-012-log-retention-and-redaction.md) and [ADR-004](adr/ADR-004-full-versus-local-readiness-profiles.md).
+
+### Target gates and evidence
+
+Website Readiness uses separate namespaced assessment/check/gate/remediation types; it does not replace shared website/workflow/readiness statuses. Mandatory local-profile gates are evidence integrity, scope completeness, privacy/egress safety, security baseline, accessibility baseline, performance budget, search-readiness baseline, agent-readability baseline, and remediation safety only when remediation is proposed/applied. Exact check composition and thresholds remain versioned profile details.
+
+Diagnostic score is explanatory only. Aggregate assessment eligibility is binary `pass` or `non-passing`; every applicable mandatory gate must pass. Missing, stale, `unknown`, `blocked`, or `error` evidence is non-passing. `not_applicable` needs explicit profile rule, reason, and evidence. No richer aggregate serialization is specified. See [validation contract](website-readiness/validation-contract.md) and [ADR-003](adr/ADR-003-score-and-mandatory-gate-semantics.md).
+
+### Target browser and proof limits
+
+Playwright Chromium, Firefox, and WebKit coverage is target contract, not current support. Lighthouse is Chromium-only target contract. Exact Lighthouse 100 language is permitted only for named pinned fixture with recorded Lighthouse/Chromium/configuration/environment/date evidence. Gate A normative fixtures are design evidence only; they do not prove runtime, browser, cloud, upload, or policy enforcement.
+
+### Technical non-goals
+
+No source migration, API/ID change, adapter signing implementation, credential broker, storage selection, provider OAuth, crawler, remote PR, merge, deploy, or hosted implementation follows from this target overlay. See [ADR register](adr/ADR-005-api-version-and-id-grammar-reconciliation.md) for deferred architecture decisions.

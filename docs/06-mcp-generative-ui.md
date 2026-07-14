@@ -1446,3 +1446,13 @@ MCP/generative UI implementation is beta-ready when:
 8. Should usage events store redacted input summaries or only tool metadata?
 9. What confidence threshold changes tool readiness from `partial` to `ready_local`?
 10. How should multi-step workflows map to one tool vs multiple tools?
+
+## 32. Milestone 1 Website Readiness Compatibility Boundary
+
+Website Readiness is a separate target module, not a replacement for SaaS Action Readiness MCP behavior. Existing generated MCP/Generative UI descriptions and mock runtime notes above remain SaaS Action Readiness/current-history material unless separately evidenced. This section adds no tool, endpoint, client support, or runtime implementation.
+
+Future Website Readiness may provide **evidence-only context** to a human or agent: profile/version, capability axes, evidence freshness, diagnostic score, mandatory-gate verdicts, limitations, and local rejection evidence. It must not represent gate status as permission to execute SaaS actions. Human review remains required for remediation proposals and local patch application.
+
+Mandatory gates govern Website Readiness assessment eligibility; diagnostic score never rescues failed/unavailable gate. Unknown, stale, blocked, or error mandatory evidence is non-passing. These are target design rules in [validation contract](website-readiness/validation-contract.md), not current MCP runtime proof.
+
+No universal model/client guarantee exists. Named client or generated-skill/adapter support requires executable capability-matrix evidence, freshness/environment, and release approval under [ADR-014](adr/ADR-014-agent-skill-adapter-support-matrix.md). Browser coverage remains target-only; no client, ranking, indexing, citation, security/compliance/WCAG, production-safety, automatic deployment, or unqualified Lighthouse-100 claim is permitted. [Claims policy](website-readiness/claims-policy.md) controls wording.

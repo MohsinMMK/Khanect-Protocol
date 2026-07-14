@@ -535,3 +535,36 @@ Post-beta work should be metric-driven and start only after beta data shows wher
 5. Which plan limits apply to scans, artifacts, hosted calls, retention, and support?
 6. Which side effects are fully blocked in beta even with confirmation?
 7. Which support contact and incident response path is public at beta launch?
+
+## 14. Milestone 1 — Website Readiness Contract Overlay
+
+**Naming disambiguation:** This **Milestone 1 / contract overlay** precedes implementation of Website Readiness. It is distinct from existing product-roadmap **Phase 1 / SaaS shell** history and does not relabel that work. `public-web-v1` is contract-only target, not public/shipped release. Full lifecycle launch gate remains controlling.
+
+### Deliverables and gate
+
+Before Website Readiness implementation, complete and review five target contracts:
+
+- [Glossary](website-readiness/glossary.md)
+- [Claims policy](website-readiness/claims-policy.md)
+- [Public web v1](website-readiness/public-web-v1.md)
+- [Capability matrix](website-readiness/capability-matrix.md)
+- [Validation contract](website-readiness/validation-contract.md)
+
+Then use these ADRs as decision authority:
+
+1. [ADR-001](adr/ADR-001-open-core-license-and-proprietary-boundary.md)
+2. [ADR-002](adr/ADR-002-module-namespace-and-action-readiness-compatibility.md)
+3. [ADR-003](adr/ADR-003-score-and-mandatory-gate-semantics.md)
+4. [ADR-004](adr/ADR-004-full-versus-local-readiness-profiles.md)
+5. [ADR-005](adr/ADR-005-api-version-and-id-grammar-reconciliation.md)
+6. [ADR-006](adr/ADR-006-source-and-deployment-revision-marker.md)
+7. [ADR-007](adr/ADR-007-mixed-runtime-adapter-manifest-and-signing.md)
+8. [ADR-008](adr/ADR-008-browser-adapter-reference-engine.md)
+9. [ADR-009](adr/ADR-009-customer-persistence-proposal-boundary.md)
+10. [ADR-010](adr/ADR-010-local-branch-patch-and-remote-pr-states.md)
+11. [ADR-011](adr/ADR-011-provider-credential-locality-and-broker.md)
+12. [ADR-012](adr/ADR-012-log-retention-and-redaction.md)
+13. [ADR-013](adr/ADR-013-control-plane-storage-ports-and-decision-trigger.md)
+14. [ADR-014](adr/ADR-014-agent-skill-adapter-support-matrix.md)
+
+Exit gate: no contradiction with current mock-first history; Website Readiness remains separate from SaaS Action Readiness; accepted boundaries and deferred decisions are explicit; no public/release claim without later full lifecycle proof. This overlay does not authorize crawler, database/provider selection, OAuth, source migration, remote PR, hosted action runtime, or deployment.
