@@ -19,5 +19,9 @@
     "lint": "tsc --noEmit -p tsconfig.json",
     "test": "cd ../.. && vp test run packages/analyzers",
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@khanect/source-analysis": "workspace:*",
+    "@khanect/tool-adapters": "workspace:*"
   }
 }

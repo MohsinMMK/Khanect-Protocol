@@ -27,6 +27,74 @@ test("@khanect/cli-core exposes ready mock-safe descriptor", () => {
   assert.equal(descriptor.readiness, "ready_local");
 });
 
+test("standalone readiness detect and analyze previews need no login or network", async () => {
+  const { cwd, env } = await tempWorkspace();
+  await mkdir(join(cwd, "src"));
+  await mkdir(join(cwd, "supabase"));
+  await writeFile(join(cwd, "src", "index.ts"), "export const title = 'Fixture';\n");
+  await writeFile(join(cwd, "supabase", "config.toml"), "project_id = 'fixture'\n");
+  await writeFile(join(cwd, ".env.production"), "API_TOKEN=raw-secret-canary\n");
+
+  const detected = await runKhanectCli({ argv: ["readiness", "detect", "--json"], cwd, env });
+  assert.equal(detected.exitCode, 0);
+  assert.equal(detected.stderr, "");
+  assert.match(detected.stdout, /source_detect/);
+  assert.doesNotMatch(detected.stdout, /raw-secret-canary|\.env\.production/);
+  assert.equal(detected.stdout.includes(cwd), false);
+
+  const analyzed = await runKhanectCli({
+    argv: ["readiness", "analyze", "--provider", "supabase", "--json"],
+    cwd,
+    env,
+  });
+  assert.equal(analyzed.exitCode, 0);
+  assert.match(analyzed.stdout, /readiness_persistence_proposal/);
+  assert.match(analyzed.stdout, /"automatic_apply": false/);
+  assert.match(analyzed.stdout, /"support_status": "not_supported"/);
+  assert.doesNotMatch(analyzed.stdout, /raw-secret-canary|access_token|Bearer/);
+  assert.equal(analyzed.stdout.includes(cwd), false);
+
+  const human = await runKhanectCli({ argv: ["readiness", "analyze"], cwd, env });
+  assert.equal(human.exitCode, 0);
+  assert.match(human.stdout, /private, not_supported/);
+});
+
+test("readiness preview rejects invalid roots, providers, extra args, and unknown flags safely", async () => {
+  const { cwd, env } = await tempWorkspace();
+  const invalidRoot = await runKhanectCli({
+    argv: ["readiness", "detect", "--root", join(cwd, "missing-secret-canary"), "--json"],
+    cwd,
+    env,
+  });
+  assert.equal(invalidRoot.exitCode, 2);
+  assert.match(invalidRoot.stderr, /READINESS_INVALID_ROOT/);
+  assert.doesNotMatch(invalidRoot.stderr, /missing-secret-canary/);
+
+  const invalidProvider = await runKhanectCli({
+    argv: ["readiness", "analyze", "--provider", "mysql", "--json"],
+    cwd,
+    env,
+  });
+  assert.equal(invalidProvider.exitCode, 2);
+  assert.match(invalidProvider.stderr, /INVALID_PROVIDER/);
+
+  const extra = await runKhanectCli({
+    argv: ["readiness", "detect", "extra", "--json"],
+    cwd,
+    env,
+  });
+  assert.equal(extra.exitCode, 2);
+  assert.match(extra.stderr, /INVALID_ARGS/);
+
+  const unknown = await runKhanectCli({
+    argv: ["readiness", "detect", "--raw-secret-canary", "--json"],
+    cwd,
+    env,
+  });
+  assert.equal(unknown.exitCode, 2);
+  assert.doesNotMatch(unknown.stderr, /raw-secret-canary/);
+});
+
 test("version supports stable JSON output", async () => {
   const { cwd, env } = await tempWorkspace();
   const result = await runKhanectCli({ argv: ["version", "--json"], cwd, env });

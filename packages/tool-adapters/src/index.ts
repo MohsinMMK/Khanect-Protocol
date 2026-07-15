@@ -17,7 +17,7 @@ export {
   classifyUnsignedAdapter,
   evaluateAdapterTrust,
 } from "./registry.js";
-export { executeTrustedAdapter } from "./runtime.js";
+export { executeTrustedAdapter, verifyAdapterExecutionResult } from "./runtime.js";
 export {
   ADAPTER_CONFORMANCE_CHECK_IDS,
   runAdapterConformance,

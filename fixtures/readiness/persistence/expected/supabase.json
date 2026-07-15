@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "readiness_persistence_proposal",
+  "provider": "supabase",
+  "namespace": "khanect_readiness",
+  "source_analysis_digest": "sha256:186369b7dca587065a0f59caf060a2c1e70e57b9bbeff0b1e27f23d98bf5633e",
+  "detected_providers": ["supabase"],
+  "automatic_apply": false,
+  "requires_human_review": true,
+  "files": [
+    {
+      "path": "supabase/migrations/0001_khanect_readiness.sql",
+      "content": "CREATE SCHEMA IF NOT EXISTS khanect_readiness;\nCREATE TABLE IF NOT EXISTS khanect_readiness.evidence (\n  evidence_id text PRIMARY KEY,\n  assessment_id text NOT NULL,\n  evidence_digest text NOT NULL,\n  recorded_at timestamptz NOT NULL\n);\nALTER TABLE khanect_readiness.evidence ENABLE ROW LEVEL SECURITY;\n",
+      "operation": "create",
+      "content_digest": "sha256:c46f622969d7a9166f425ff8ae7b0f88426036c7c1cabc451bce9c65e7ea936d"
+    },
+    {
+      "path": "supabase/migrations/0001_khanect_readiness_rollback.sql",
+      "content": "DROP SCHEMA IF EXISTS khanect_readiness CASCADE;\n",
+      "operation": "create",
+      "content_digest": "sha256:b4de2d3d872febf8b60a023a96563816446401fe7b6da792d6413fc9bbbd8cd7"
+    }
+  ],
+  "findings": [],
+  "rollback_guidance": [
+    "review_generated_patch",
+    "apply_only_in_customer_change_process",
+    "rollback_by_reverting_namespaced_objects",
+    "no_automatic_apply_available"
+  ],
+  "proposal_digest": "sha256:b446e502b77384f1c76240e8f103e4f5d3109c73d5772e76447eba8f82d7b72b"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "readiness_persistence_proposal",
+  "provider": "postgres",
+  "namespace": "khanect_readiness",
+  "source_analysis_digest": "sha256:ecd260f8ad9627412a30a56a47be9605acaef2a5fd24556de89754662169b223",
+  "detected_providers": ["postgres"],
+  "automatic_apply": false,
+  "requires_human_review": true,
+  "files": [
+    {
+      "path": "khanect_readiness/migrations/0001_init.sql",
+      "content": "CREATE SCHEMA IF NOT EXISTS khanect_readiness;\nCREATE TABLE IF NOT EXISTS khanect_readiness.evidence (\n  evidence_id text PRIMARY KEY,\n  assessment_id text NOT NULL,\n  evidence_digest text NOT NULL,\n  recorded_at timestamptz NOT NULL\n);\n",
+      "operation": "create",
+      "content_digest": "sha256:125e1a8062fb8b7e7c2922e0a72c167d9e853473bf72e7030edab285664c604c"
+    },
+    {
+      "path": "khanect_readiness/migrations/0001_rollback.sql",
+      "content": "DROP SCHEMA IF EXISTS khanect_readiness CASCADE;\n",
+      "operation": "create",
+      "content_digest": "sha256:b4de2d3d872febf8b60a023a96563816446401fe7b6da792d6413fc9bbbd8cd7"
+    }
+  ],
+  "findings": [],
+  "rollback_guidance": [
+    "review_generated_patch",
+    "apply_only_in_customer_change_process",
+    "rollback_by_reverting_namespaced_objects",
+    "no_automatic_apply_available"
+  ],
+  "proposal_digest": "sha256:facf91d7d70b6e84f2780651b2f00b2a6923882db2b034b9df25c550a7f91ccd"
+}

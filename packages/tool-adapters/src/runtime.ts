@@ -116,6 +116,77 @@ export async function executeTrustedAdapter(
   );
 }
 
+export function verifyAdapterExecutionResult(value: unknown): value is AdapterExecutionResult {
+  try {
+    assertData(value, 0, { nodes: 0 });
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const record = value as Record<string, unknown>;
+    if (
+      !exactKeys(record, [
+        "status",
+        "reason_code",
+        "trust",
+        "output",
+        "output_digest",
+        "stderr_digest",
+      ]) ||
+      !["completed", "blocked", "failed"].includes(record.status as string) ||
+      typeof record.reason_code !== "string" ||
+      !/^[a-z][a-z0-9_.-]{0,127}$/.test(record.reason_code) ||
+      !record.trust ||
+      typeof record.trust !== "object" ||
+      Array.isArray(record.trust)
+    )
+      return false;
+    const trust = record.trust as Record<string, unknown>;
+    if (
+      !exactKeys(trust, ["status", "adapter_id", "version", "manifest_digest", "reason_code"]) ||
+      ![
+        "approved",
+        "unsigned_advisory",
+        "invalid_signature",
+        "signed_unapproved",
+        "revoked",
+        "unsupported_runtime",
+        "permission_blocked",
+        "registry_invalid",
+      ].includes(trust.status as string) ||
+      typeof trust.adapter_id !== "string" ||
+      !/^[a-z][a-z0-9.-]{0,127}$/.test(trust.adapter_id) ||
+      typeof trust.version !== "string" ||
+      !/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/.test(trust.version) ||
+      typeof trust.manifest_digest !== "string" ||
+      !/^sha256:[a-f0-9]{64}$/.test(trust.manifest_digest) ||
+      typeof trust.reason_code !== "string" ||
+      !/^[a-z][a-z0-9_.-]{0,127}$/.test(trust.reason_code)
+    )
+      return false;
+    if (
+      record.stderr_digest !== null &&
+      (typeof record.stderr_digest !== "string" ||
+        !/^sha256:[a-f0-9]{64}$/.test(record.stderr_digest))
+    )
+      return false;
+    if (record.status === "completed") {
+      if (
+        record.reason_code !== "adapter_completed" ||
+        !record.output ||
+        typeof record.output !== "object"
+      )
+        return false;
+      const output = validateAdapterOutput(record.output as Record<string, unknown>);
+      return (
+        output !== null &&
+        typeof record.output_digest === "string" &&
+        digestValue("khanect.adapter-output.v1", output) === record.output_digest
+      );
+    }
+    return record.output === null && record.output_digest === null;
+  } catch {
+    return false;
+  }
+}
+
 function validateAdapterOutput(value: Record<string, unknown>): AdapterOutputEnvelope | null {
   try {
     if (

@@ -20,6 +20,7 @@ import {
   runAdapterConformance,
   validateAdapterManifest,
   validateAdapterRegistry,
+  verifyAdapterExecutionResult,
   type AdapterCapability,
   type AdapterManifest,
   type AdapterRegistryDocument,
@@ -308,6 +309,11 @@ test("approved Node and Python adapters run only through injected deny-by-defaul
       });
       assert.equal(result.status, "completed");
       assert.equal(result.reason_code, "adapter_completed");
+      assert.equal(verifyAdapterExecutionResult(result), true);
+      assert.equal(
+        verifyAdapterExecutionResult({ ...result, output_digest: `sha256:${"0".repeat(64)}` }),
+        false,
+      );
       assert.match(result.output_digest!, /^sha256:[a-f0-9]{64}$/);
       assert.equal(captured?.runtime, runtime);
       assert.equal(captured?.project_root, root);

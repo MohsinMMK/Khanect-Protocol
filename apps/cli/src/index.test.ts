@@ -132,6 +132,22 @@ test("built CLI entrypoint runs when repo path contains spaces", async () => {
       recursive: true,
       force: true,
     }),
+    rm(join(REPO_ROOT, "packages", "redaction", "dist"), {
+      recursive: true,
+      force: true,
+    }),
+    rm(join(REPO_ROOT, "packages", "security", "dist"), {
+      recursive: true,
+      force: true,
+    }),
+    rm(join(REPO_ROOT, "packages", "source-analysis", "dist"), {
+      recursive: true,
+      force: true,
+    }),
+    rm(join(REPO_ROOT, "packages", "persistence-adapters", "dist"), {
+      recursive: true,
+      force: true,
+    }),
   ]);
   await execFileAsync("pnpm", ["--filter", "@khanect/cli-core", "build"], {
     cwd: REPO_ROOT,
@@ -142,6 +158,14 @@ test("built CLI entrypoint runs when repo path contains spaces", async () => {
   const { stdout } = await execFileAsync(process.execPath, ["dist/index.js", "version"], {
     cwd: CLI_ROOT,
   });
+  const fixtureRoot = join(REPO_ROOT, "fixtures", "readiness", "sites", "vite");
+  const detected = await execFileAsync(
+    process.execPath,
+    ["dist/index.js", "readiness", "detect", "--root", fixtureRoot, "--json"],
+    { cwd: CLI_ROOT },
+  );
 
   assert.match(stdout, /Khanect CLI 0.1.0-beta/);
-}, 15_000);
+  assert.match(detected.stdout, /source_detect/);
+  assert.doesNotMatch(detected.stdout, /fixtures\/readiness\/sites\/vite/);
+}, 20_000);

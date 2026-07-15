@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
+import { realpathSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "vite-plus/test";
-import { analyzeRepositoryFixture, describeWorkspace, extractUrlEvidence } from "./index.js";
+import {
+  analyzeLocalSourceRepository,
+  analyzeRepositoryFixture,
+  LocalSourceAnalysisError,
+  describeWorkspace,
+  extractUrlEvidence,
+} from "./index.js";
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 test("@khanect/analyzers exposes ready-local mock-safe workspace descriptor", () => {
   const descriptor = describeWorkspace();
@@ -96,6 +107,30 @@ test("extractUrlEvidence blocks private and invalid start URLs for SSRF safety",
   assert.equal(ipv4Mapped.safetyBlocks[0]?.code, "start_url_private_host");
   assert.equal(invalid.safetyBlocks[0]?.code, "start_url_invalid_scheme");
   assert.equal(metadata.evidence.length, 0);
+});
+
+test("local source bridge preserves compatibility shape without changing fixture analyzer", () => {
+  const root = realpathSync(join(REPO_ROOT, "fixtures", "readiness", "sites", "nextjs"));
+  const result = analyzeLocalSourceRepository({ root });
+  assert.equal(result.detect.framework, "nextjs");
+  assert.equal(result.analysis.framework, "nextjs");
+  assert.equal(result.compatibility.framework, "nextjs");
+  assert.ok(result.compatibility.routes.some((route) => route.route === "/"));
+  assert.ok(result.compatibility.evidence.some((item) => item.kind === "source.syntax"));
+  assert.equal(
+    result.compatibility.warnings.some((item) => item.code === "no_source_execution"),
+    true,
+  );
+  assert.equal(JSON.stringify(result).includes(root), false);
+  assert.equal(Object.isFrozen(result), true);
+  assert.throws(
+    () => analyzeLocalSourceRepository({ root, adapter_result: { status: "completed" } as never }),
+    LocalSourceAnalysisError,
+  );
+  assert.throws(
+    () => analyzeLocalSourceRepository(new Proxy({ root }, {}) as never),
+    LocalSourceAnalysisError,
+  );
 });
 
 test("analyzeRepositoryFixture emits deterministic evidence and skips ignored/forbidden paths", () => {

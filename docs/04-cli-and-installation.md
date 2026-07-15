@@ -1522,3 +1522,16 @@ Future local Website Readiness CLI/MCP may select a bounded local assessment pro
 A future visible **Upload metadata** action may upload strict allowlisted metadata only after fresh per-upload confirmation and exact payload summary. It must fail closed on unknown fields, redaction uncertainty, or absent consent. It cannot send raw source, URL, path, HTML, snippets, screenshots, headers, cookies, tokens, secrets, or direct personal data. See [public-web-v1](website-readiness/public-web-v1.md) and [validation contract](website-readiness/validation-contract.md).
 
 No active Apache-2.0 repository license claim follows from local CLI/MCP target architecture. License activation remains deferred under [ADR-001](adr/ADR-001-open-core-license-and-proprietary-boundary.md). No universal client/model, browser support, security/compliance, production-safety, or outcome guarantee is allowed; [claims policy](website-readiness/claims-policy.md) controls public wording.
+
+## 29. Milestone 3 Internal Readiness Preview
+
+Private implementation exposes two standalone local preview commands:
+
+```sh
+khanect readiness detect [--root <path>] [--json]
+khanect readiness analyze [--root <path>] [--provider postgres|supabase|convex] [--json]
+```
+
+These commands require no login, linked project, API, or network. Root defaults to command cwd and is resolved to a trusted canonical local directory. `detect` emits bounded repository capability and unsupported-enrichment evidence. `analyze` emits syntax-only evidence and may include a deterministic static persistence proposal. Human output and closed JSON both say `not_supported`; normalized relative paths only are emitted.
+
+Commands do not install dependencies, load project plugins/configuration, evaluate source, resolve imports, execute scripts/hooks, launch adapters, connect to databases, write proposal files, apply migrations, or mutate project state. Exit code `2` covers invalid arguments/root/provider; safety/limit refusal uses `4`; sanitized internal failure uses `1`. This preview is implementation evidence, not release or support approval.

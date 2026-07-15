@@ -181,7 +181,14 @@ importers:
         specifier: workspace:*
         version: link:../../packages/shared
 
-  packages/analyzers: {}
+  packages/analyzers:
+    dependencies:
+      '@khanect/source-analysis':
+        specifier: workspace:*
+        version: link:../source-analysis
+      '@khanect/tool-adapters':
+        specifier: workspace:*
+        version: link:../tool-adapters
 
   packages/artifacts:
     dependencies:
@@ -212,9 +219,15 @@ importers:
       '@khanect/patches':
         specifier: workspace:*
         version: link:../patches
+      '@khanect/persistence-adapters':
+        specifier: workspace:*
+        version: link:../persistence-adapters
       '@khanect/readiness':
         specifier: workspace:*
         version: link:../readiness
+      '@khanect/source-analysis':
+        specifier: workspace:*
+        version: link:../source-analysis
 
   packages/generative-ui:
     dependencies:
@@ -242,6 +255,22 @@ importers:
   packages/observability: {}
 
   packages/patches: {}
+
+  packages/persistence-adapters:
+    dependencies:
+      '@khanect/source-analysis':
+        specifier: workspace:*
+        version: link:../source-analysis
+      canonicalize:
+        specifier: 3.0.0
+        version: 3.0.0
+    devDependencies:
+      fast-check:
+        specifier: 4.9.0
+        version: 4.9.0
+      pure-rand:
+        specifier: 8.0.0
+        version: 8.0.0
 
   packages/readiness:
     dependencies:

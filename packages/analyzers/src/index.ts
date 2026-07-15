@@ -1,3 +1,12 @@
+import { types } from "node:util";
+import {
+  analyzeSourceRepository,
+  detectSourceRepository,
+  type SourceAnalysisResult,
+  type SourceDetectResult,
+} from "@khanect/source-analysis";
+import { verifyAdapterExecutionResult, type AdapterExecutionResult } from "@khanect/tool-adapters";
+
 export const ANALYZERS_DESCRIPTOR = {
   name: "@khanect/analyzers",
   summary: "safe fixture-only URL and repository analyzer adapters",
@@ -109,6 +118,153 @@ export interface RepoMapping {
 export interface SkippedPath {
   path: string;
   reason: string;
+}
+
+export interface LocalSourceAnalysisOptions {
+  root: string;
+  adapter_result?: AdapterExecutionResult;
+}
+
+export class LocalSourceAnalysisError extends Error {
+  readonly code = "invalid_input" as const;
+  readonly path: string;
+
+  constructor(path: string) {
+    super(`invalid_input:${path}`);
+    Object.defineProperties(this, {
+      name: { value: "LocalSourceAnalysisError", enumerable: false },
+      stack: { value: undefined, enumerable: false },
+      toJSON: { value: undefined, enumerable: false },
+    });
+    this.path = path;
+  }
+}
+
+export interface LocalSourceBridgeResult {
+  detect: SourceDetectResult;
+  analysis: SourceAnalysisResult;
+  compatibility: RepositoryAnalysisResult;
+}
+
+export function analyzeLocalSourceRepository(
+  options: LocalSourceAnalysisOptions,
+): LocalSourceBridgeResult {
+  const input = validateLocalSourceOptions(options);
+  const detect = detectSourceRepository({ root: input.root });
+  const analysis = analyzeSourceRepository({ root: input.root });
+  const routes = analysis.routes
+    .filter((route) => route.kind === "page")
+    .map((route) => ({
+      kind: "route",
+      path: route.path,
+      route: route.route,
+      confidence: route.confidence,
+    }));
+  const apiHandlers = analysis.routes
+    .filter((route) => route.kind === "api")
+    .map((route) => ({
+      kind: "api_handler",
+      path: route.path,
+      route: route.route,
+      confidence: route.confidence,
+    }));
+  const evidence: AnalyzerEvidenceRef[] = analysis.evidence.map((item) => ({
+    kind: `source.${item.kind}`,
+    source: item.path,
+    ...(item.symbol === null ? {} : { selector: item.symbol }),
+    confidence: item.confidence,
+    detail: item.detail_code,
+  }));
+  if (input.adapter_result?.status === "completed" && input.adapter_result.output)
+    for (const item of input.adapter_result.output.result.evidence)
+      evidence.push({
+        kind: `adapter.${item.kind}`,
+        source: item.path ?? `adapter:${input.adapter_result.trust.adapter_id}`,
+        confidence: item.confidence,
+        detail: item.evidence_id,
+      });
+  evidence.sort((left, right) =>
+    left.source < right.source
+      ? -1
+      : left.source > right.source
+        ? 1
+        : left.kind < right.kind
+          ? -1
+          : left.kind > right.kind
+            ? 1
+            : 0,
+  );
+  const skippedPaths = analysis.blocked.map((item) => ({
+    path: item.path,
+    reason: item.reason,
+  }));
+  const warnings: SafetyBlock[] = [
+    ...analysis.limitations.map((limitation) => ({
+      code: limitation,
+      message: "Local syntax evidence limitation.",
+    })),
+    ...(input.adapter_result && input.adapter_result.status !== "completed"
+      ? [
+          {
+            code: input.adapter_result.reason_code,
+            message: "Adapter enrichment was not accepted as evidence.",
+          },
+        ]
+      : []),
+  ];
+  const compatibility: RepositoryAnalysisResult = {
+    framework: detect.framework,
+    packageManager: detect.package_manager,
+    fingerprint: {
+      fileCount: detect.fingerprint.observed_entries,
+      analyzedFileCount: detect.fingerprint.analyzed_files,
+      skippedFileCount: detect.fingerprint.blocked_entries,
+    },
+    routes,
+    apiHandlers,
+    schemas: [],
+    authGuards: [],
+    forms: [],
+    openApiClues: analysis.evidence
+      .filter((item) => /openapi/i.test(item.path))
+      .map((item) => ({
+        kind: "openapi_clue",
+        path: item.path,
+        confidence: item.confidence,
+      })),
+    evidence,
+    skippedPaths,
+    warnings,
+    confidence: evidence.length > 0 ? "high" : "low",
+  };
+  return deepFreezeBridge({ detect, analysis, compatibility });
+}
+
+function validateLocalSourceOptions(value: unknown): LocalSourceAnalysisOptions {
+  if (types.isProxy(value) || !value || typeof value !== "object" || Array.isArray(value))
+    throw new LocalSourceAnalysisError("$");
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  const keys = Reflect.ownKeys(descriptors);
+  if (
+    keys.some((key) => typeof key !== "string") ||
+    !keys.includes("root") ||
+    keys.some((key) => key !== "root" && key !== "adapter_result") ||
+    Object.values(descriptors).some((descriptor) => !("value" in descriptor))
+  )
+    throw new LocalSourceAnalysisError("$");
+  const input = value as LocalSourceAnalysisOptions;
+  if (typeof input.root !== "string") throw new LocalSourceAnalysisError("$.root");
+  if (input.adapter_result !== undefined && !verifyAdapterExecutionResult(input.adapter_result))
+    throw new LocalSourceAnalysisError("$.adapter_result");
+  return input;
+}
+
+function deepFreezeBridge<T>(value: T): T {
+  if (value && typeof value === "object") {
+    Object.freeze(value);
+    for (const child of Object.values(value)) deepFreezeBridge(child);
+  }
+  return value;
 }
 
 const SECRET_KEY_RE =
