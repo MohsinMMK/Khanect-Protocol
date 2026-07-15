@@ -53,6 +53,7 @@ function manifest(
           ? "adapter/main.mjs"
           : "adapter/bin",
     artifact_digest: `sha256:${"a".repeat(64)}`,
+    sbom_digest: `sha256:${"b".repeat(64)}`,
     capabilities,
     input_schema_id: "khanect.source-analysis.v1",
     output_schema_id: "khanect.adapter-output.v1",
@@ -64,6 +65,7 @@ function manifest(
       max_output_bytes: 16_384,
     },
     sandbox_mode: "injected",
+    update_policy: "pinned_only",
     tool: {
       name: "fixture-tool",
       version: "2.3.4",
@@ -316,6 +318,7 @@ test("approved Node and Python adapters run only through injected deny-by-defaul
       );
       assert.match(result.output_digest!, /^sha256:[a-f0-9]{64}$/);
       assert.equal(captured?.runtime, runtime);
+      assert.equal(captured?.sbom_digest, state.signedManifest.manifest.sbom_digest);
       assert.equal(captured?.project_root, root);
       assert.equal(captured?.network, false);
       assert.deepEqual(captured?.writable_paths, []);

@@ -31,7 +31,7 @@ Repository contains no private signing material. Current embedded public key is 
 
 ## Manifest authoring
 
-Manifest binds adapter ID/version/runtime, relative entrypoint, artifact SHA-256, declared capabilities, input/output/evidence schema IDs, resource budgets, injected sandbox mode, tool version/license, source URL, and source revision. Arrays are sorted and unique. Canonical bytes use RFC 8785; signatures use a domain-separated frame.
+Manifest binds adapter ID/version/runtime, relative entrypoint, artifact and SBOM SHA-256 digests, declared capabilities, input/output/evidence schema IDs, resource budgets, injected sandbox mode, pinned-only update policy, tool version/license, source URL, and source revision. Arrays are sorted and unique. Canonical bytes use RFC 8785; signatures use a domain-separated frame.
 
 Milestone 3 recognizes `node`, `python`, `native`, and `oci`. Only approved Node/Python manifests using `khanect.source-analysis.v1`, `khanect.adapter-output.v1`, and `khanect.adapter-evidence.v1` can execute.
 

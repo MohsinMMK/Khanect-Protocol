@@ -168,6 +168,7 @@ test("source text is parsed but never evaluated", () => {
       `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(marker)}, 'bad'); export const title='safe';`,
     );
     const result = analyzeSourceRepository({ root: dir });
+    assert.equal(result.framework, "generic_js");
     assert.equal(
       result.evidence.some((item) => item.kind === "syntax"),
       true,

@@ -31,12 +31,14 @@ export function validateAdapterManifest(value: unknown): AdapterManifest {
       "runtime",
       "entrypoint",
       "artifact_digest",
+      "sbom_digest",
       "capabilities",
       "input_schema_id",
       "output_schema_id",
       "evidence_schema_id",
       "budgets",
       "sandbox_mode",
+      "update_policy",
       "tool",
     ]);
     if (manifest.schema_version !== 1) invalid("$.schema_version");
@@ -45,6 +47,7 @@ export function validateAdapterManifest(value: unknown): AdapterManifest {
     member(manifest.runtime, ADAPTER_RUNTIMES, "$.runtime");
     relativeEntrypoint(manifest.entrypoint, manifest.runtime);
     match(manifest.artifact_digest, SHA, "$.artifact_digest");
+    match(manifest.sbom_digest, SHA, "$.sbom_digest");
     capabilities(manifest.capabilities, "$.capabilities");
     match(manifest.input_schema_id, SCHEMA_ID, "$.input_schema_id");
     match(manifest.output_schema_id, SCHEMA_ID, "$.output_schema_id");
@@ -56,6 +59,7 @@ export function validateAdapterManifest(value: unknown): AdapterManifest {
     integer(budgets.max_stderr_bytes, 0, 262_144, "$.budgets.max_stderr_bytes");
     integer(budgets.max_output_bytes, 1, 1_048_576, "$.budgets.max_output_bytes");
     if (manifest.sandbox_mode !== "injected") invalid("$.sandbox_mode");
+    if (manifest.update_policy !== "pinned_only") invalid("$.update_policy");
     const tool = object(manifest.tool, "$.tool");
     exact(tool, ["name", "version", "license", "source_url", "source_revision"]);
     bounded(tool.name, 1, 128, "$.tool.name");
