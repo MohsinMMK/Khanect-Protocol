@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { chmodSync } from "node:fs";
+import { chmodSync, realpathSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { homedir, platform, release } from "node:os";
 import { createHash } from "node:crypto";
@@ -18,6 +18,17 @@ import {
   type FinalReleaseAuditSummary,
   type ReleaseAuditValidationEvidence,
 } from "@khanect/readiness";
+import {
+  PersistenceAdapterError,
+  PERSISTENCE_PROVIDERS,
+  generatePersistenceProposal,
+  type PersistenceProvider,
+} from "@khanect/persistence-adapters";
+import {
+  SourceAnalysisError,
+  analyzeSourceRepository,
+  detectSourceRepository,
+} from "@khanect/source-analysis";
 
 export const CLI_CORE_DESCRIPTOR = {
   name: "@khanect/cli-core",
@@ -192,6 +203,8 @@ const COMMANDS: Record<string, CommandHandler> = {
       : mcpRunServerOutcome(parsed, context),
   "patch preview": patchPreviewOutcome,
   "patch apply": patchApplyOutcome,
+  "readiness detect": readinessDetectOutcome,
+  "readiness analyze": readinessAnalyzeOutcome,
   "audit run": auditRunOutcome,
 };
 
@@ -223,6 +236,8 @@ function helpOutcome(): CommandOutcome {
     "mcp tools",
     "mcp call",
     "mcp run",
+    "readiness detect",
+    "readiness analyze",
     "audit run",
   ];
   return {
@@ -403,6 +418,40 @@ function buildOpenCliDescription(): JsonObject {
                 'khanect mcp run crm_lookup_contact --bundle ./mock-mcp-bundle.json --input \'{"email":"a@example.com"}\'',
               ],
             }),
+          ],
+        }),
+        command("readiness", "Run private local Website Readiness source previews.", {
+          commands: [
+            command("detect", "Detect local repository source capabilities without execution.", {
+              options: [
+                option("root", "Canonical local repository root; defaults to command cwd.", {
+                  argument: "path",
+                }),
+              ],
+              examples: ["khanect readiness detect --json"],
+            }),
+            command(
+              "analyze",
+              "Analyze local JS/TS syntax and optionally generate a persistence proposal.",
+              {
+                options: [
+                  option("root", "Canonical local repository root; defaults to command cwd.", {
+                    argument: "path",
+                  }),
+                  option(
+                    "provider",
+                    "Generate static proposal for postgres, supabase, or convex.",
+                    {
+                      argument: "provider",
+                    },
+                  ),
+                ],
+                examples: [
+                  "khanect readiness analyze --json",
+                  "khanect readiness analyze --provider supabase --json",
+                ],
+              },
+            ),
           ],
         }),
         command("audit", "Run the release-readiness audit against the workspace.", {
@@ -790,6 +839,117 @@ function readPatchArtifactId(parsed: ParsedArgs): string {
     );
   }
   return artifactId;
+}
+
+function readinessDetectOutcome(parsed: ParsedArgs, context: CliContext): CommandOutcome {
+  assertReadinessCommandShape(parsed, false);
+  try {
+    const root = readinessRoot(parsed, context);
+    const detection = detectSourceRepository({ root });
+    return {
+      message: "Private local Website Readiness detection preview",
+      data: detection as unknown as JsonValue,
+      lines: [
+        "Website Readiness detect preview (private, not_supported)",
+        `Framework: ${detection.framework}`,
+        `Package manager: ${detection.package_manager}`,
+        `Analyzed files: ${detection.fingerprint.analyzed_files}`,
+        `Blocked entries: ${detection.fingerprint.blocked_entries}`,
+        `Digest: ${detection.result_digest}`,
+      ],
+    };
+  } catch (error) {
+    throw mapReadinessError(error);
+  }
+}
+
+function readinessAnalyzeOutcome(parsed: ParsedArgs, context: CliContext): CommandOutcome {
+  assertReadinessCommandShape(parsed, true);
+  try {
+    const root = readinessRoot(parsed, context);
+    const analysis = analyzeSourceRepository({ root });
+    const providerValue = optionalFlag(parsed, "provider");
+    let proposal = null;
+    if (providerValue !== undefined) {
+      if (!PERSISTENCE_PROVIDERS.includes(providerValue as PersistenceProvider))
+        throw new CliError("INVALID_PROVIDER", "invalid_input:$.provider", 2);
+      proposal = generatePersistenceProposal({
+        provider: providerValue as PersistenceProvider,
+        source_analysis: analysis,
+      });
+    }
+    return {
+      message: "Private local Website Readiness analysis preview",
+      data: {
+        support_status: "not_supported",
+        analysis: analysis as unknown as JsonValue,
+        proposal: proposal as unknown as JsonValue,
+      },
+      lines: [
+        "Website Readiness analyze preview (private, not_supported)",
+        `Framework: ${analysis.framework}`,
+        `Routes: ${analysis.routes.length}`,
+        `Evidence: ${analysis.evidence.length}`,
+        `Diagnostics: ${analysis.diagnostics.length}`,
+        `Blocked entries: ${analysis.blocked.length}`,
+        `Digest: ${analysis.result_digest}`,
+        ...(proposal
+          ? [
+              `Persistence proposal: ${proposal.provider}`,
+              `Proposal files: ${proposal.files.length}`,
+              `Proposal digest: ${proposal.proposal_digest}`,
+              "Automatic apply: disabled",
+            ]
+          : []),
+      ],
+    };
+  } catch (error) {
+    throw mapReadinessError(error);
+  }
+}
+
+function readinessRoot(parsed: ParsedArgs, context: CliContext): string {
+  const requested = optionalFlag(parsed, "root") ?? context.cwd;
+  try {
+    return realpathSync(resolve(context.cwd, requested));
+  } catch {
+    throw new CliError("READINESS_INVALID_ROOT", "invalid_root:$.root", 2);
+  }
+}
+
+function optionalFlag(parsed: ParsedArgs, key: string): string | undefined {
+  const value = parsed.flags.get(key);
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || value.length === 0)
+    throw new CliError("INVALID_ARGS", `invalid_value:$.flags.${key}`, 2);
+  return value;
+}
+
+function assertReadinessCommandShape(parsed: ParsedArgs, allowProvider: boolean): void {
+  if (parsed.command.length !== 2) throw new CliError("INVALID_ARGS", "invalid_value:$.command", 2);
+  const allowed = new Set(["json", "root", ...(allowProvider ? ["provider"] : [])]);
+  for (const key of parsed.flags.keys())
+    if (!allowed.has(key)) throw new CliError("INVALID_ARGS", "unknown_field:$.flags", 2);
+}
+
+function mapReadinessError(error: unknown): CliError {
+  if (error instanceof CliError) return error;
+  if (error instanceof SourceAnalysisError) {
+    const exitCode =
+      error.code === "limit_exceeded" || error.code === "unsafe_root"
+        ? 4
+        : error.code === "filesystem_error" || error.code === "invalid_state"
+          ? 1
+          : 2;
+    return new CliError(`READINESS_${error.code.toUpperCase()}`, error.message, exitCode);
+  }
+  if (error instanceof PersistenceAdapterError)
+    return new CliError(
+      `READINESS_${error.code.toUpperCase()}`,
+      error.message,
+      error.code === "invalid_state" ? 1 : 2,
+    );
+  return new CliError("READINESS_INTERNAL_ERROR", "invalid_state:$", 1);
 }
 
 async function auditRunOutcome(

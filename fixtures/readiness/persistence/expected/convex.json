@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "readiness_persistence_proposal",
+  "provider": "convex",
+  "namespace": "khanect_readiness",
+  "source_analysis_digest": "sha256:264ab78b603208556d8bad843bc6e87800f733f3d886b9e98b4a107cad87e901",
+  "detected_providers": ["convex"],
+  "automatic_apply": false,
+  "requires_human_review": true,
+  "files": [
+    {
+      "path": "convex/khanect_readiness/schema.ts",
+      "content": "import { defineTable } from \"convex/server\";\nimport { v } from \"convex/values\";\n\nexport const khanect_readiness = defineTable({\n  evidence_id: v.string(),\n  assessment_id: v.string(),\n  evidence_digest: v.string(),\n  recorded_at: v.string(),\n}).index(\"by_evidence_id\", [\"evidence_id\"]);\n",
+      "operation": "create",
+      "content_digest": "sha256:711753cdf6985ede1d6a33a8f80ae329707548bdfe499b0c91fc4938dd1c9985"
+    },
+    {
+      "path": "convex/khanect_readiness/ROLLBACK.md",
+      "content": "Remove the khanect_readiness table export only after customer review and retention approval.\n",
+      "operation": "create",
+      "content_digest": "sha256:7957e9ba55481d755c959ab08109a345caabb51985a47261e3039ecb3b731757"
+    }
+  ],
+  "findings": [],
+  "rollback_guidance": [
+    "review_generated_patch",
+    "apply_only_in_customer_change_process",
+    "rollback_by_reverting_namespaced_objects",
+    "no_automatic_apply_available"
+  ],
+  "proposal_digest": "sha256:5e37b49f85e854ec82d04e13d4d94c907a31e64090a264dd21b653dfc7a73b7d"
+}

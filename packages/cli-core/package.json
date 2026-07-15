@@ -20,15 +20,17 @@
     }
   },
   "scripts": {
-    "build": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/mcp-server build && pnpm --filter @khanect/patches build && tsc -p tsconfig.json",
-    "lint": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/mcp-server build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json",
+    "build": "pnpm --filter @khanect/redaction build && pnpm --filter @khanect/security build && pnpm --filter @khanect/source-analysis build && pnpm --filter @khanect/persistence-adapters build && pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/mcp-server build && pnpm --filter @khanect/patches build && tsc -p tsconfig.json",
+    "lint": "pnpm --filter @khanect/redaction build && pnpm --filter @khanect/security build && pnpm --filter @khanect/source-analysis build && pnpm --filter @khanect/persistence-adapters build && pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/mcp-server build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json",
     "test": "cd ../.. && vp test run packages/cli-core",
-    "typecheck": "pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/mcp-server build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json"
+    "typecheck": "pnpm --filter @khanect/redaction build && pnpm --filter @khanect/security build && pnpm --filter @khanect/source-analysis build && pnpm --filter @khanect/persistence-adapters build && pnpm --filter @khanect/mcp-runtime build && pnpm --filter @khanect/mcp-server build && pnpm --filter @khanect/patches build && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@khanect/mcp-runtime": "workspace:*",
     "@khanect/mcp-server": "workspace:*",
     "@khanect/patches": "workspace:*",
-    "@khanect/readiness": "workspace:*"
+    "@khanect/persistence-adapters": "workspace:*",
+    "@khanect/readiness": "workspace:*",
+    "@khanect/source-analysis": "workspace:*"
   }
 }
