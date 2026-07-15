@@ -341,3 +341,99 @@ export class UrlSafetyError extends Error {
     this.name = "UrlSafetyError";
   }
 }
+
+export const SOURCE_SCAN_LIMITS = Object.freeze({
+  maxAnalyzedEntries: 10_000,
+  maxObservedEntries: 20_000,
+  maxFileBytes: 1_048_576,
+  maxTotalBytes: 67_108_864,
+  maxDepth: 40,
+  maxPathBytes: 512,
+  maxDiagnostics: 1_000,
+  maxEvidence: 10_000,
+});
+
+export type SourcePathBlockReason =
+  | "dependency_tree"
+  | "build_output"
+  | "version_control"
+  | "credential_path"
+  | "lockfile_content"
+  | "archive_content"
+  | "invalid_path"
+  | "path_limit";
+
+export interface SourcePathDecision {
+  path: string;
+  allowed: boolean;
+  reason?: SourcePathBlockReason;
+}
+
+const SOURCE_DENIED_DIRECTORY_NAMES = new Set([
+  ".git",
+  ".hg",
+  ".svn",
+  "node_modules",
+  "bower_components",
+  "vendor",
+  "dist",
+  "build",
+  "coverage",
+  ".next",
+  ".nuxt",
+  ".output",
+  ".svelte-kit",
+  ".astro",
+  ".turbo",
+  ".cache",
+  ".vite",
+]);
+const SOURCE_LOCKFILE_NAMES = new Set([
+  "package-lock.json",
+  "pnpm-lock.yaml",
+  "yarn.lock",
+  "bun.lock",
+  "bun.lockb",
+]);
+const SOURCE_CREDENTIAL_NAME =
+  /^(?:\.env(?:\..*)?|\.npmrc|\.pypirc|credentials?|secrets?|.*\.(?:pem|key|p12|pfx))$/i;
+const SOURCE_ARCHIVE_NAME = /\.(?:7z|bz2|gz|rar|tar|tgz|xz|zip)$/i;
+
+/** Pure lexical policy. Callers still must use lstat/realpath and no-follow filesystem access. */
+export function classifySourceRelativePath(value: unknown): SourcePathDecision {
+  if (typeof value !== "string" || value.length === 0 || value.includes("\0"))
+    return { path: "[REDACTED]", allowed: false, reason: "invalid_path" };
+  const normalized = value.replaceAll("\\", "/").replace(/^\.\//, "");
+  const segments = normalized.split("/");
+  if (
+    normalized.startsWith("/") ||
+    /^[A-Za-z]:\//.test(normalized) ||
+    segments.some((segment) => segment === "" || segment === "." || segment === "..")
+  )
+    return { path: "[REDACTED]", allowed: false, reason: "invalid_path" };
+  if (
+    Buffer.byteLength(normalized, "utf8") > SOURCE_SCAN_LIMITS.maxPathBytes ||
+    segments.length > SOURCE_SCAN_LIMITS.maxDepth
+  )
+    return { path: "[REDACTED]", allowed: false, reason: "path_limit" };
+  const lower = segments.map((segment) => segment.toLowerCase());
+  if (lower.some((segment) => [".git", ".hg", ".svn"].includes(segment)))
+    return { path: normalized, allowed: false, reason: "version_control" };
+  if (lower.some((segment) => SOURCE_DENIED_DIRECTORY_NAMES.has(segment))) {
+    const dependency = lower.some((segment) =>
+      ["node_modules", "bower_components", "vendor"].includes(segment),
+    );
+    return {
+      path: normalized,
+      allowed: false,
+      reason: dependency ? "dependency_tree" : "build_output",
+    };
+  }
+  if (segments.some((segment) => SOURCE_CREDENTIAL_NAME.test(segment)))
+    return { path: "[REDACTED]", allowed: false, reason: "credential_path" };
+  if (SOURCE_LOCKFILE_NAMES.has(lower.at(-1) ?? ""))
+    return { path: normalized, allowed: false, reason: "lockfile_content" };
+  if (SOURCE_ARCHIVE_NAME.test(lower.at(-1) ?? ""))
+    return { path: normalized, allowed: false, reason: "archive_content" };
+  return { path: normalized, allowed: true };
+}

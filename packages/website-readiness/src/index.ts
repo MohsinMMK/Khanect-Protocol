@@ -66,6 +66,24 @@ export type {
   FixtureEvidence,
   FixtureGateEvaluation,
 } from "./evaluate.js";
+export {
+  SOURCE_REPORT_PROFILE_DIGEST,
+  SOURCE_REPORT_PROFILE_ID,
+  SOURCE_REPORT_PROFILE_VERSION,
+  SOURCE_REPORT_RECORD_KIND,
+  SOURCE_REPORT_SCHEMA_VERSION,
+  canonicalSourceAnalysisReport,
+  createSourceAnalysisReport,
+  sourceReportDigest,
+  validateSourceAnalysisReportEnvelope,
+  validateSourceAnalysisReportPayload,
+  verifySourceAnalysisReportEnvelope,
+  type CreateSourceAnalysisReportInput,
+  type SourceAnalysisReportEnvelope,
+  type SourceAnalysisReportPayload,
+  type SourceReportAction,
+  type SourceReportFinding,
+} from "./source-report.js";
 
 export const WEBSITE_READINESS_DESCRIPTOR = {
   name: "@khanect/website-readiness",

@@ -259,6 +259,28 @@ importers:
 
   packages/shared: {}
 
+  packages/source-analysis:
+    dependencies:
+      '@khanect/redaction':
+        specifier: workspace:*
+        version: link:../redaction
+      '@khanect/security':
+        specifier: workspace:*
+        version: link:../security
+      canonicalize:
+        specifier: 3.0.0
+        version: 3.0.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+    devDependencies:
+      fast-check:
+        specifier: 4.9.0
+        version: 4.9.0
+      pure-rand:
+        specifier: 8.0.0
+        version: 8.0.0
+
   packages/storage:
     dependencies:
       '@khanect/shared':
@@ -352,6 +374,9 @@ importers:
 
   packages/website-readiness:
     dependencies:
+      '@khanect/source-analysis':
+        specifier: workspace:*
+        version: link:../source-analysis
       canonicalize:
         specifier: 3.0.0
         version: 3.0.0
