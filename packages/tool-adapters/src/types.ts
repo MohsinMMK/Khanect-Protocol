@@ -35,12 +35,14 @@ export interface AdapterManifest {
   runtime: AdapterRuntime;
   entrypoint: string;
   artifact_digest: string;
+  sbom_digest: string;
   capabilities: readonly AdapterCapability[];
   input_schema_id: string;
   output_schema_id: string;
   evidence_schema_id: string;
   budgets: AdapterResourceBudgets;
   sandbox_mode: "injected";
+  update_policy: "pinned_only";
   tool: AdapterToolMetadata;
 }
 
@@ -104,6 +106,7 @@ export interface SandboxRunRequest {
   adapter_id: string;
   version: string;
   artifact_digest: string;
+  sbom_digest: string;
   runtime: "node" | "python";
   entrypoint: string;
   project_root: string;

@@ -42,6 +42,7 @@ export async function executeTrustedAdapter(
       adapter_id: manifest.adapter_id,
       version: manifest.version,
       artifact_digest: manifest.artifact_digest,
+      sbom_digest: manifest.sbom_digest,
       runtime: manifest.runtime as "node" | "python",
       entrypoint: manifest.entrypoint,
       project_root: projectRoot,
