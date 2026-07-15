@@ -318,6 +318,9 @@ importers:
 
   packages/tool-adapters:
     dependencies:
+      '@khanect/security':
+        specifier: workspace:*
+        version: link:../security
       '@khanect/source-analysis':
         specifier: workspace:*
         version: link:../source-analysis

@@ -3,7 +3,7 @@
   "kind": "readiness_persistence_proposal",
   "provider": "convex",
   "namespace": "khanect_readiness",
-  "source_analysis_digest": "sha256:264ab78b603208556d8bad843bc6e87800f733f3d886b9e98b4a107cad87e901",
+  "source_analysis_digest": "sha256:9cf1f25d242f1ac0e19cde7d3c3f271e18d6bd43ce29f1d7a8c907f05582f279",
   "detected_providers": ["convex"],
   "automatic_apply": false,
   "requires_human_review": true,
@@ -28,5 +28,5 @@
     "rollback_by_reverting_namespaced_objects",
     "no_automatic_apply_available"
   ],
-  "proposal_digest": "sha256:5e37b49f85e854ec82d04e13d4d94c907a31e64090a264dd21b653dfc7a73b7d"
+  "proposal_digest": "sha256:a6a98407eae0111b5251234a90959f3559a302f3274e25e885c303431316f2ee"
 }

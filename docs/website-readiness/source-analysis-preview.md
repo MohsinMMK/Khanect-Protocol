@@ -2,7 +2,7 @@
 
 Status: private Milestone 3 fixture/local evidence; non-product; `not_supported`.
 
-`@khanect/source-analysis` reads a trusted caller-supplied absolute canonical local root with bounded no-follow traversal. It excludes version-control metadata, dependencies, build/cache outputs, credentials, lockfile content, and archives. Unsafe links, file types, modes, owners, sizes, encodings, paths, depth, counts, and aggregate bytes are blocked or fail closed. It never installs packages, loads project configuration/plugins, resolves imports, evaluates source, invokes scripts/hooks, launches processes, or uses network.
+`@khanect/source-analysis` reads a trusted caller-supplied absolute canonical non-volume local root with bounded traversal. It excludes version-control metadata, dependencies, build/cache outputs, credential/secret-like paths and known credential stores (`.docker`, `.ssh`, `.aws`, `.netrc`, `.envrc`), lockfile content, and archives. Final-component file opens use no-follow where platform supports it; directory identity, owner, mode, and canonical-path checks run before and after traversal. Unsafe links, file types, modes, owners, sizes, encodings, paths, depth, counts, and aggregate bytes are blocked or fail closed. Hostile concurrent directory replacement remains outside single-reader snapshot guarantees; detected identity changes fail closed. It never installs packages, loads project configuration/plugins, resolves imports, evaluates source, invokes scripts/hooks, launches processes, or uses network.
 
 ## Fixture capability table
 
@@ -22,7 +22,7 @@ Fixtures are tiny offline source snapshots, not installed framework projects. De
 
 ## Bounds
 
-After denied trees are excluded: maximum 10,000 analyzed entries, 1 MiB per file, 64 MiB total source bytes, plus fixed observed-entry, depth, path, diagnostic, evidence, and DTO limits. Results contain normalized relative paths and domain-separated byte-change digests only. No absolute root or raw denied content is emitted.
+After denied trees are excluded: maximum 10,000 analyzed entries, 1 MiB per file, 64 MiB total source bytes, plus fixed observed-entry, depth, path, diagnostic, evidence, and DTO limits. Results contain normalized relative paths and domain-separated byte-change digests only. DTO lists are deterministically bounded and carry truncation limitations; blocked-entry totals remain in fingerprint evidence. No absolute root or raw denied content is emitted.
 
 ## Related private previews
 

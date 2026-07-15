@@ -10,7 +10,7 @@ import {
   realpathSync,
 } from "node:fs";
 import { platform } from "node:os";
-import { basename, extname, isAbsolute, join, normalize, resolve } from "node:path";
+import { basename, extname, isAbsolute, join, normalize, parse, resolve } from "node:path";
 import { TextDecoder } from "node:util";
 import { redactSourcePath } from "@khanect/redaction";
 import {
@@ -71,6 +71,8 @@ const TEXT_EXTENSIONS = new Set([
   ".mjs",
   ".mts",
   ".svelte",
+  ".sql",
+  ".toml",
   ".ts",
   ".tsx",
   ".vue",
@@ -90,6 +92,7 @@ const METADATA_KEYS = new Set([
 const ROUTE_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
 const UTF8 = new TextDecoder("utf-8", { fatal: true });
 const NOFOLLOW = constants.O_NOFOLLOW;
+const DTO_ITEM_LIMIT = 1_000;
 
 export function detectSourceRepository(input: SourceAnalysisInput): SourceDetectResult {
   const state = scanInput(input);
@@ -102,11 +105,12 @@ export function analyzeSourceRepository(input: SourceAnalysisInput): SourceAnaly
   const routes: SourceRoute[] = [];
   const metadata: SourceMetadataSignal[] = [];
   const evidence: SourceEvidence[] = [];
+  const evidenceState = { dropped: false };
   const diagnostics: SourceDiagnostic[] = [];
 
   for (const file of state.files) {
     const extension = extname(file.path).toLowerCase();
-    addPathEvidence(file, detect.framework, routes, metadata, evidence);
+    addPathEvidence(file, detect.framework, routes, metadata, evidence, evidenceState);
     if (!SCRIPT_EXTENSIONS.has(extension)) continue;
     const source = ts.createSourceFile(
       file.path,
@@ -130,33 +134,46 @@ export function analyzeSourceRepository(input: SourceAnalysisInput): SourceAnaly
         character: location.character + 1,
       });
     }
-    walkSyntax(source, file, routes, metadata, evidence);
-    addEvidence(evidence, file, "syntax", null, "syntax_parsed", "high");
+    walkSyntax(source, file, routes, metadata, evidence, evidenceState);
+    addEvidence(evidence, file, "syntax", null, "syntax_parsed", "high", evidenceState);
   }
 
   routes.sort(routeOrder);
   metadata.sort(metadataOrder);
   evidence.sort(evidenceOrder);
   diagnostics.sort(diagnosticOrder);
+  const boundedRoutes = unique(routes, (item) => `${item.path}\0${item.route}\0${item.kind}`);
+  const boundedMetadata = unique(metadata, (item) => `${item.path}\0${item.key}`);
+  const boundedEvidence = unique(evidence, (item) => item.evidence_id);
+  const limitations = [
+    "local_source_only",
+    "syntax_only",
+    "no_source_execution",
+    "no_import_resolution",
+    "no_runtime_verification",
+    "not_product_support",
+    ...(boundedRoutes.length > DTO_ITEM_LIMIT ? ["routes_truncated"] : []),
+    ...(boundedMetadata.length > DTO_ITEM_LIMIT ? ["metadata_truncated"] : []),
+    ...(evidenceState.dropped ? ["evidence_truncated"] : []),
+    ...(diagnostics.length > DTO_ITEM_LIMIT ||
+    diagnostics.length >= SOURCE_SCAN_LIMITS.maxDiagnostics
+      ? ["diagnostics_truncated"]
+      : []),
+    ...(state.blockedCount > state.blocked.length ? ["blocked_entries_truncated"] : []),
+  ];
   const withoutDigest = {
     schema_version: SOURCE_ANALYSIS_SCHEMA_VERSION,
     kind: SOURCE_ANALYSIS_KIND,
     detect_digest: detect.result_digest,
     framework: detect.framework,
     package_manager: detect.package_manager,
-    routes: unique(routes, (item) => `${item.path}\0${item.route}\0${item.kind}`),
-    metadata: unique(metadata, (item) => `${item.path}\0${item.key}`),
-    evidence: unique(evidence, (item) => item.evidence_id).slice(0, SOURCE_SCAN_LIMITS.maxEvidence),
-    diagnostics,
+    analyzed_files: state.files.map((file) => file.path),
+    routes: boundedRoutes.slice(0, DTO_ITEM_LIMIT),
+    metadata: boundedMetadata.slice(0, DTO_ITEM_LIMIT),
+    evidence: boundedEvidence.slice(0, DTO_ITEM_LIMIT),
+    diagnostics: diagnostics.slice(0, DTO_ITEM_LIMIT),
     blocked: detect.blocked,
-    limitations: [
-      "local_source_only",
-      "syntax_only",
-      "no_source_execution",
-      "no_import_resolution",
-      "no_runtime_verification",
-      "not_product_support",
-    ],
+    limitations,
   } satisfies Omit<SourceAnalysisResult, "result_digest">;
   return deepFreeze({
     ...withoutDigest,
@@ -202,6 +219,7 @@ function validateRoot(value: unknown): string {
     value.length === 0 ||
     value.includes("\0") ||
     !isAbsolute(value) ||
+    parse(value).root === value ||
     normalize(value) !== value ||
     resolve(value) !== value
   )
@@ -219,6 +237,7 @@ function validateRoot(value: unknown): string {
 
 function visit(root: string, relativeDirectory: string, state: ScanState): void {
   const directory = relativeDirectory ? join(root, ...relativeDirectory.split("/")) : root;
+  const directoryIdentity = stableDirectory(directory);
   const names = safe("$.root", () => readdirSync(directory)).sort(ascii);
   for (const name of names) {
     state.observed += 1;
@@ -290,6 +309,27 @@ function visit(root: string, relativeDirectory: string, state: ScanState): void 
       digest: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
     });
   }
+  stableDirectory(directory, directoryIdentity);
+}
+
+function stableDirectory(path: string, expected?: Stats): Stats {
+  return safe("$.root", () => {
+    const stat = lstatSync(path);
+    if (
+      !stat.isDirectory() ||
+      stat.isSymbolicLink() ||
+      realpathSync(path) !== path ||
+      (typeof process.getuid === "function" && stat.uid !== process.getuid()) ||
+      (platform() !== "win32" && (stat.mode & 0o022) !== 0) ||
+      (expected !== undefined &&
+        (stat.ino !== expected.ino ||
+          stat.dev !== expected.dev ||
+          stat.uid !== expected.uid ||
+          stat.mode !== expected.mode))
+    )
+      fail("unsafe_root", "$.root");
+    return stat;
+  });
 }
 
 function readRegularFile(path: string, expected: Stats): Buffer {
@@ -369,7 +409,7 @@ function buildDetect(state: ScanState): SourceDetectResult {
       blocked_entries: state.blockedCount,
       repository_digest: repositoryDigest,
     },
-    blocked: state.blocked.slice(0, SOURCE_SCAN_LIMITS.maxEvidence),
+    blocked: state.blocked.slice(0, DTO_ITEM_LIMIT),
   } satisfies Omit<SourceDetectResult, "result_digest">;
   return {
     ...withoutDigest,
@@ -425,11 +465,12 @@ function walkSyntax(
   routes: SourceRoute[],
   metadata: SourceMetadataSignal[],
   evidence: SourceEvidence[],
+  evidenceState: { dropped: boolean },
 ): void {
   const visitNode = (node: ts.Node): void => {
     const symbol = declarationName(node);
     if (symbol && hasExportModifier(node)) {
-      addEvidence(evidence, file, "export", symbol, "exported_symbol", "high");
+      addEvidence(evidence, file, "export", symbol, "exported_symbol", "high", evidenceState);
       if (ROUTE_METHODS.has(symbol) && isRouteFile(file.path))
         routes.push({
           path: file.path,
@@ -439,14 +480,14 @@ function walkSyntax(
         });
       if (METADATA_KEYS.has(symbol)) {
         metadata.push({ path: file.path, key: symbol, confidence: "high" });
-        addEvidence(evidence, file, "metadata", symbol, "exported_metadata", "high");
+        addEvidence(evidence, file, "metadata", symbol, "exported_metadata", "high", evidenceState);
       }
     }
     if (ts.isPropertyAssignment(node) || ts.isPropertySignature(node)) {
       const key = propertyName(node.name);
       if (key && METADATA_KEYS.has(key)) {
         metadata.push({ path: file.path, key, confidence: "medium" });
-        addEvidence(evidence, file, "metadata", key, "metadata_property", "medium");
+        addEvidence(evidence, file, "metadata", key, "metadata_property", "medium", evidenceState);
       }
     }
     ts.forEachChild(node, visitNode);
@@ -460,22 +501,31 @@ function addPathEvidence(
   routes: SourceRoute[],
   metadata: SourceMetadataSignal[],
   evidence: SourceEvidence[],
+  evidenceState: { dropped: boolean },
 ): void {
   if (file.path === "package.json")
-    addEvidence(evidence, file, "package_manifest", null, "package_manifest", "high");
+    addEvidence(
+      evidence,
+      file,
+      "package_manifest",
+      null,
+      "package_manifest",
+      "high",
+      evidenceState,
+    );
   if (isFrameworkConfig(file.path))
-    addEvidence(evidence, file, "config", null, `${framework}_config`, "high");
+    addEvidence(evidence, file, "config", null, `${framework}_config`, "high", evidenceState);
   if (file.path.endsWith(".html"))
-    addEvidence(evidence, file, "html_entry", null, "html_entry", "high");
+    addEvidence(evidence, file, "html_entry", null, "html_entry", "high", evidenceState);
   if (isRouteFile(file.path)) {
     const kind = isApiRoute(file.path) ? "api" : "page";
     routes.push({ path: file.path, route: routeFromPath(file.path), kind, confidence: "medium" });
-    addEvidence(evidence, file, "route", null, `${kind}_path`, "medium");
+    addEvidence(evidence, file, "route", null, `${kind}_path`, "medium", evidenceState);
   }
   for (const key of ["robots", "sitemap"] as const) {
     if (new RegExp(`(^|/)${key}(\\.|/)`, "i").test(file.path)) {
       metadata.push({ path: file.path, key, confidence: "high" });
-      addEvidence(evidence, file, "metadata", key, `${key}_path`, "high");
+      addEvidence(evidence, file, "metadata", key, `${key}_path`, "high", evidenceState);
     }
   }
 }
@@ -487,8 +537,12 @@ function addEvidence(
   symbol: string | null,
   detailCode: string,
   confidence: SourceEvidence["confidence"],
+  evidenceState: { dropped: boolean },
 ): void {
-  if (evidence.length >= SOURCE_SCAN_LIMITS.maxEvidence) return;
+  if (evidence.length >= DTO_ITEM_LIMIT) {
+    evidenceState.dropped = true;
+    return;
+  }
   const identity = {
     kind,
     path: file.path,
@@ -512,7 +566,7 @@ function addEvidence(
 
 function block(state: ScanState, path: string, reason: SourceBlockedEntry["reason"]): void {
   state.blockedCount += 1;
-  if (state.blocked.length < SOURCE_SCAN_LIMITS.maxEvidence) state.blocked.push({ path, reason });
+  if (state.blocked.length < DTO_ITEM_LIMIT) state.blocked.push({ path, reason });
 }
 
 function mapPathReason(reason: SourcePathBlockReason | undefined): SourceBlockedEntry["reason"] {

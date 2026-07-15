@@ -848,7 +848,10 @@ function readinessDetectOutcome(parsed: ParsedArgs, context: CliContext): Comman
     const detection = detectSourceRepository({ root });
     return {
       message: "Private local Website Readiness detection preview",
-      data: detection as unknown as JsonValue,
+      data: {
+        support_status: "not_supported",
+        detection: detection as unknown as JsonValue,
+      },
       lines: [
         "Website Readiness detect preview (private, not_supported)",
         `Framework: ${detection.framework}`,

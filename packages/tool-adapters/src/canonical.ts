@@ -29,8 +29,11 @@ export function assertData(value: unknown, depth: number, state: { nodes: number
     if (!Number.isFinite(value)) fail("invalid_input", "$");
     return;
   }
-  if (!value || typeof value !== "object" || "toJSON" in value) fail("invalid_input", "$");
+  if (!value || typeof value !== "object") fail("invalid_input", "$");
+  const prototype = Object.getPrototypeOf(value);
   if (Array.isArray(value)) {
+    if (prototype !== Array.prototype) fail("invalid_input", "$");
+    if ("toJSON" in value) fail("invalid_input", "$");
     if (value.length > 10_000 || Reflect.ownKeys(value).length !== value.length + 1)
       fail("limit_exceeded", "$");
     for (let index = 0; index < value.length; index += 1) {
@@ -40,8 +43,8 @@ export function assertData(value: unknown, depth: number, state: { nodes: number
     }
     return;
   }
-  const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) fail("invalid_input", "$");
+  if ("toJSON" in value) fail("invalid_input", "$");
   const descriptors = Object.getOwnPropertyDescriptors(value);
   if (Reflect.ownKeys(descriptors).length > 128) fail("limit_exceeded", "$");
   for (const descriptor of Object.values(descriptors)) {

@@ -139,6 +139,7 @@ function validateAnalysis(value: unknown): asserts value is SourceAnalysisResult
     "detect_digest",
     "framework",
     "package_manager",
+    "analyzed_files",
     "routes",
     "metadata",
     "evidence",
@@ -155,6 +156,13 @@ function validateAnalysis(value: unknown): asserts value is SourceAnalysisResult
   digest(record.detect_digest);
   member(record.framework, SOURCE_FRAMEWORKS);
   member(record.package_manager, SOURCE_PACKAGE_MANAGERS);
+  const analyzedFiles = array(record.analyzed_files, SOURCE_SCAN_LIMITS.maxAnalyzedEntries);
+  let previousPath = "";
+  for (const item of analyzedFiles) {
+    path(item);
+    if (previousPath && previousPath >= item) invalid();
+    previousPath = item;
+  }
   for (const item of array(record.routes, SOURCE_SCAN_LIMITS.maxEvidence)) {
     const route = object(item, "$.routes");
     exact(route, ["path", "route", "kind", "confidence"]);
@@ -229,8 +237,10 @@ function assertData(value: unknown, depth: number, state: { nodes: number }): vo
     return;
   }
   if (!value || typeof value !== "object") invalid();
-  if ("toJSON" in value) invalid();
+  const prototype = Object.getPrototypeOf(value);
   if (Array.isArray(value)) {
+    if (prototype !== Array.prototype) invalid();
+    if ("toJSON" in value) invalid();
     if (
       value.length > SOURCE_SCAN_LIMITS.maxObservedEntries ||
       Reflect.ownKeys(value).length !== value.length + 1
@@ -243,8 +253,8 @@ function assertData(value: unknown, depth: number, state: { nodes: number }): vo
     }
     return;
   }
-  const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) invalid();
+  if ("toJSON" in value) invalid();
   const descriptors = Object.getOwnPropertyDescriptors(value);
   if (Reflect.ownKeys(descriptors).length > 64) invalid();
   for (const descriptor of Object.values(descriptors)) {

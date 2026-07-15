@@ -26,9 +26,9 @@ import {
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const GOLDEN_DIGESTS = {
-  postgres: "sha256:facf91d7d70b6e84f2780651b2f00b2a6923882db2b034b9df25c550a7f91ccd",
-  supabase: "sha256:b446e502b77384f1c76240e8f103e4f5d3109c73d5772e76447eba8f82d7b72b",
-  convex: "sha256:5e37b49f85e854ec82d04e13d4d94c907a31e64090a264dd21b653dfc7a73b7d",
+  postgres: "sha256:05b03a6651303248c2f1baa6b88c06d17a30bd19442b68dba58f735658de2cbd",
+  supabase: "sha256:256966b2d8f66ff9c4d45af56aaea72e6e9508912922713200aecdd75278fc86",
+  convex: "sha256:a6a98407eae0111b5251234a90959f3559a302f3274e25e885c303431316f2ee",
 } as const;
 
 function root(): string {
@@ -71,6 +71,59 @@ test("provider detection consumes only validated source evidence", () => {
       assert.equal(JSON.stringify(detection).includes(dir), false);
     } finally {
       remove(dir);
+    }
+  }
+});
+
+test("blocked path truncation fails persistence collision checking closed", () => {
+  const dir = root();
+  try {
+    for (let index = 0; index < 1_001; index += 1)
+      writeFileSync(join(dir, `aaa-secret-${String(index).padStart(4, "0")}.ts`), "ignored");
+    mkdirSync(join(dir, "khanect_readiness", "migrations"), { recursive: true });
+    writeFileSync(join(dir, "khanect_readiness", "migrations", "0001_init.sql"), "existing");
+    const analysis = analyzeSourceRepository({ root: dir });
+    assert.equal(analysis.limitations.includes("blocked_entries_truncated"), true);
+    const proposal = generatePersistenceProposal({
+      provider: "postgres",
+      source_analysis: analysis,
+    });
+    assert.ok(proposal.findings.some((finding) => finding.code === "collision_check_incomplete"));
+  } finally {
+    remove(dir);
+  }
+}, 30_000);
+
+test("complete analyzed-file inventory catches every provider proposal target collision", () => {
+  const targets: Record<PersistenceProvider, readonly string[]> = {
+    postgres: [
+      "khanect_readiness/migrations/0001_init.sql",
+      "khanect_readiness/migrations/0001_rollback.sql",
+    ],
+    supabase: [
+      "supabase/migrations/0001_khanect_readiness.sql",
+      "supabase/migrations/0001_khanect_readiness_rollback.sql",
+    ],
+    convex: ["convex/khanect_readiness/schema.ts", "convex/khanect_readiness/ROLLBACK.md"],
+  };
+  for (const provider of ["postgres", "supabase", "convex"] as const) {
+    for (const target of targets[provider]) {
+      const dir = fixture(provider);
+      try {
+        mkdirSync(join(dir, ...target.split("/").slice(0, -1)), { recursive: true });
+        writeFileSync(join(dir, target), "existing target");
+        const proposal = generatePersistenceProposal({
+          provider,
+          source_analysis: analyzeSourceRepository({ root: dir }),
+        });
+        assert.ok(
+          proposal.findings.some(
+            (finding) => finding.code === "target_path_collision" && finding.path === target,
+          ),
+        );
+      } finally {
+        remove(dir);
+      }
     }
   }
 });

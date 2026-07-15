@@ -34,6 +34,7 @@
       "detect_digest": "sha256:85aeb65d26c114309956dd627eb4639ae9187ef4c786d42efad3802e1250aeae",
       "framework": "vite",
       "package_manager": "unknown",
+      "analyzed_files": ["package.json", "src/main.ts", "vite.config.ts"],
       "routes": [],
       "metadata": [
         {
@@ -108,8 +109,8 @@
         "no_runtime_verification",
         "not_product_support"
       ],
-      "result_digest": "sha256:2effe1372c9327d05a446496d43456e93b5911822b69f2aeb020a1877fb630fb"
+      "result_digest": "sha256:b62183ab7cc3b2024659c90846e4c70117308d4a371afbebb03ef27bbb6698a7"
     }
   },
-  "report_digest": "sha256:8512505c937f2e230321b0b330fda8f9df9fef599d36bcee5e332eab97e4cf26"
+  "report_digest": "sha256:749655e650e4cf8d3bb64d33e51565910f2a55b3e1f99f62d2de062b5790d95f"
 }

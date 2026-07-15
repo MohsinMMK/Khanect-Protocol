@@ -3,7 +3,9 @@ import { lstatSync, realpathSync } from "node:fs";
 import { isAbsolute, normalize, resolve } from "node:path";
 import { platform } from "node:os";
 import { types } from "node:util";
+import { classifySourceRelativePath } from "@khanect/security";
 import {
+  analyzeSourceRepository,
   canonicalSourceAnalysisResult,
   verifySourceAnalysisResult,
 } from "@khanect/source-analysis";
@@ -11,6 +13,19 @@ import { assertData, canonicalBytes, digestValue } from "./canonical.js";
 import { AdapterError, fail, guarded } from "./errors.js";
 import { parseUniqueJson } from "./raw-json.js";
 import { evaluateAdapterTrust } from "./registry.js";
+const EXECUTION_RECEIPTS = new WeakSet<object>();
+const EXECUTION_CONTEXT = new WeakMap<
+  object,
+  { source_analysis_digest: string; project_root_digest: string }
+>();
+const ADAPTER_EVIDENCE_KINDS = new Set(["framework_signal", "route_signal", "metadata_signal"]);
+const ADAPTER_FINDING_CODES = new Set([
+  "framework_detected",
+  "route_detected",
+  "metadata_detected",
+]);
+const ADAPTER_LIMITATIONS = new Set(["fixture_only", "syntax_only", "no_runtime_verification"]);
+
 import type {
   AdapterExecutionResult,
   AdapterOutputEnvelope,
@@ -24,7 +39,8 @@ export async function executeTrustedAdapter(
   const request = validateExecuteInput(value);
   const trust = evaluateAdapterTrust({
     signed_manifest: request.signed_manifest,
-    registry: request.registry,
+    updates: request.updates,
+    minimum_sequence: request.minimum_sequence,
     now: request.now,
   });
   if (trust.status !== "approved")
@@ -33,9 +49,21 @@ export async function executeTrustedAdapter(
     return result("blocked", "adapter_sandbox_runner_required", trust, null, null, null);
   const projectRoot = validateProjectRoot(request.project_root);
   if (!verifySourceAnalysisResult(request.input)) fail("invalid_input", "$.input");
+  if (analyzeSourceRepository({ root: projectRoot }).result_digest !== request.input.result_digest)
+    fail("execution_blocked", "$.input");
   const inputJson = guarded(() => canonicalSourceAnalysisResult(request.input));
   if (Buffer.byteLength(inputJson, "utf8") > 1_048_576) fail("limit_exceeded", "$.input");
   const manifest = request.signed_manifest.manifest;
+  const sourceAnalysisDigest = request.input.result_digest;
+  const projectRootDigest = digestValue("khanect.adapter-project-root.v1", projectRoot);
+  const requestDigest = digestValue("khanect.adapter-request.v1", {
+    manifest_digest: trust.manifest_digest,
+    artifact_digest: manifest.artifact_digest,
+    sbom_digest: manifest.sbom_digest,
+    source_analysis_digest: sourceAnalysisDigest,
+    project_root_digest: projectRootDigest,
+    budgets: manifest.budgets,
+  });
   let raw: SandboxRunResult;
   try {
     raw = await request.runner.run({
@@ -47,6 +75,7 @@ export async function executeTrustedAdapter(
       entrypoint: manifest.entrypoint,
       project_root: projectRoot,
       input_json: inputJson,
+      request_digest: requestDigest,
       timeout_ms: manifest.budgets.timeout_ms,
       max_stdout_bytes: manifest.budgets.max_stdout_bytes,
       max_stderr_bytes: manifest.budgets.max_stderr_bytes,
@@ -71,6 +100,7 @@ export async function executeTrustedAdapter(
       manifest.artifact_digest,
       manifest.budgets.max_stdout_bytes,
       manifest.budgets.max_stderr_bytes,
+      requestDigest,
     );
   } catch {
     return result("failed", "adapter_runner_contract_invalid", trust, null, null, null);
@@ -107,14 +137,41 @@ export async function executeTrustedAdapter(
   if (Buffer.byteLength(outputBytes, "utf8") > manifest.budgets.max_output_bytes)
     return result("failed", "adapter_output_limit_exceeded", trust, null, null, stderrDigest);
   const cloned = JSON.parse(outputBytes) as AdapterOutputEnvelope;
-  return result(
+  const execution = result(
     "completed",
     "adapter_completed",
     trust,
     cloned,
     digestValue("khanect.adapter-output.v1", cloned),
     stderrDigest,
+    sourceAnalysisDigest,
+    requestDigest,
   );
+  EXECUTION_CONTEXT.set(execution, {
+    source_analysis_digest: sourceAnalysisDigest,
+    project_root_digest: projectRootDigest,
+  });
+  return execution;
+}
+
+/** Verifies private in-memory receipt context without exposing its canonical root. */
+export function verifyAdapterExecutionContext(
+  value: unknown,
+  sourceAnalysisDigest: string,
+  projectRoot: string,
+): boolean {
+  try {
+    if (!verifyAdapterExecutionResult(value) || typeof sourceAnalysisDigest !== "string")
+      return false;
+    const context = EXECUTION_CONTEXT.get(value);
+    return (
+      context?.source_analysis_digest === sourceAnalysisDigest &&
+      context.project_root_digest ===
+        digestValue("khanect.adapter-project-root.v1", validateProjectRoot(projectRoot))
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function verifyAdapterExecutionResult(value: unknown): value is AdapterExecutionResult {
@@ -130,6 +187,8 @@ export function verifyAdapterExecutionResult(value: unknown): value is AdapterEx
         "output",
         "output_digest",
         "stderr_digest",
+        "source_analysis_digest",
+        "request_digest",
       ]) ||
       !["completed", "blocked", "failed"].includes(record.status as string) ||
       typeof record.reason_code !== "string" ||
@@ -163,6 +222,18 @@ export function verifyAdapterExecutionResult(value: unknown): value is AdapterEx
     )
       return false;
     if (
+      record.source_analysis_digest !== null &&
+      (typeof record.source_analysis_digest !== "string" ||
+        !/^sha256:[a-f0-9]{64}$/.test(record.source_analysis_digest))
+    )
+      return false;
+    if (
+      record.request_digest !== null &&
+      (typeof record.request_digest !== "string" ||
+        !/^sha256:[a-f0-9]{64}$/.test(record.request_digest))
+    )
+      return false;
+    if (
       record.stderr_digest !== null &&
       (typeof record.stderr_digest !== "string" ||
         !/^sha256:[a-f0-9]{64}$/.test(record.stderr_digest))
@@ -170,7 +241,12 @@ export function verifyAdapterExecutionResult(value: unknown): value is AdapterEx
       return false;
     if (record.status === "completed") {
       if (
+        !EXECUTION_RECEIPTS.has(value as object) ||
         record.reason_code !== "adapter_completed" ||
+        trust.status !== "approved" ||
+        trust.reason_code !== "adapter_approved" ||
+        typeof record.source_analysis_digest !== "string" ||
+        typeof record.request_digest !== "string" ||
         !record.output ||
         typeof record.output !== "object"
       )
@@ -213,7 +289,7 @@ function validateAdapterOutput(value: Record<string, unknown>): AdapterOutputEnv
         (lastEvidence && lastEvidence >= record.evidence_id) ||
         evidenceIds.has(record.evidence_id) ||
         typeof record.kind !== "string" ||
-        !/^[a-z][a-z0-9_.-]{0,127}$/.test(record.kind) ||
+        !ADAPTER_EVIDENCE_KINDS.has(record.kind) ||
         (record.path !== null && !safeRelativeEvidencePath(record.path)) ||
         typeof record.evidence_digest !== "string" ||
         !/^sha256:[a-f0-9]{64}$/.test(record.evidence_digest) ||
@@ -231,7 +307,7 @@ function validateAdapterOutput(value: Record<string, unknown>): AdapterOutputEnv
       if (
         !exactKeys(record, ["code", "severity", "evidence_id"]) ||
         typeof record.code !== "string" ||
-        !/^[a-z][a-z0-9_.-]{0,127}$/.test(record.code) ||
+        !ADAPTER_FINDING_CODES.has(record.code) ||
         !["major", "minor", "info"].includes(record.severity as string) ||
         (record.evidence_id !== null &&
           (typeof record.evidence_id !== "string" || !evidenceIds.has(record.evidence_id)))
@@ -246,7 +322,7 @@ function validateAdapterOutput(value: Record<string, unknown>): AdapterOutputEnv
     for (const item of payload.limitations) {
       if (
         typeof item !== "string" ||
-        !/^[a-z][a-z0-9_.-]{0,127}$/.test(item) ||
+        !ADAPTER_LIMITATIONS.has(item) ||
         (lastLimitation && lastLimitation >= item)
       )
         return null;
@@ -260,17 +336,7 @@ function validateAdapterOutput(value: Record<string, unknown>): AdapterOutputEnv
 
 function safeRelativeEvidencePath(value: unknown): value is string {
   if (typeof value !== "string" || value.length === 0 || value.length > 512) return false;
-  if (
-    value.includes("\\") ||
-    value.includes("\0") ||
-    value.startsWith("/") ||
-    /^[A-Za-z]:\//.test(value) ||
-    value.split("/").some((segment) => !segment || segment === "." || segment === "..")
-  )
-    return false;
-  return !/(^|\/)(?:\.env(?:\.[^/]*)?|credentials?|secrets?|tokens?|node_modules|\.git)(\/|$)/i.test(
-    value,
-  );
+  return classifySourceRelativePath(value).allowed;
 }
 
 function exactKeys(value: Record<string, unknown>, expected: readonly string[]): boolean {
@@ -285,7 +351,14 @@ function validateExecuteInput(value: unknown): ExecuteAdapterInput {
       fail("invalid_input", "$");
     const descriptors = Object.getOwnPropertyDescriptors(value);
     const keys = Reflect.ownKeys(descriptors);
-    const required = ["signed_manifest", "registry", "project_root", "input", "now"];
+    const required = [
+      "signed_manifest",
+      "updates",
+      "minimum_sequence",
+      "project_root",
+      "input",
+      "now",
+    ];
     if (
       keys.some((key) => typeof key !== "string") ||
       required.some((key) => !keys.includes(key)) ||
@@ -332,6 +405,7 @@ function validateRunResult(
   expectedArtifactDigest: string,
   maxStdout: number,
   maxStderr: number,
+  expectedRequestDigest: string,
 ): SandboxRunResult {
   return guarded(() => {
     if (types.isProxy(value) || !value || typeof value !== "object" || Array.isArray(value))
@@ -341,9 +415,9 @@ function validateRunResult(
     const descriptors = Object.getOwnPropertyDescriptors(value);
     const keys = Reflect.ownKeys(descriptors);
     if (
-      keys.length !== 5 ||
-      !["artifact_digest", "exit_code", "timed_out", "stdout", "stderr"].every((key) =>
-        keys.includes(key),
+      keys.length !== 6 ||
+      !["artifact_digest", "request_digest", "exit_code", "timed_out", "stdout", "stderr"].every(
+        (key) => keys.includes(key),
       ) ||
       Object.values(descriptors).some((descriptor) => !("value" in descriptor))
     )
@@ -351,6 +425,8 @@ function validateRunResult(
     const record = value as Record<string, unknown>;
     if (record.artifact_digest !== expectedArtifactDigest)
       fail("execution_failed", "$.runner.artifact_digest");
+    if (record.request_digest !== expectedRequestDigest)
+      fail("execution_failed", "$.runner.request_digest");
     if (
       record.exit_code !== null &&
       (!Number.isSafeInteger(record.exit_code) ||
@@ -365,6 +441,7 @@ function validateRunResult(
       fail("limit_exceeded", "$.runner");
     return {
       artifact_digest: record.artifact_digest as string,
+      request_digest: record.request_digest as string,
       exit_code: record.exit_code as number | null,
       timed_out: record.timed_out,
       stdout: Uint8Array.from(record.stdout),
@@ -385,8 +462,21 @@ function result(
   output: AdapterOutputEnvelope | null,
   output_digest: string | null,
   stderr_digest: string | null,
+  source_analysis_digest: string | null = null,
+  request_digest: string | null = null,
 ): AdapterExecutionResult {
-  return deepFreeze({ status, reason_code, trust, output, output_digest, stderr_digest });
+  const receipt = deepFreeze({
+    status,
+    reason_code,
+    trust,
+    source_analysis_digest,
+    request_digest,
+    output,
+    output_digest,
+    stderr_digest,
+  });
+  EXECUTION_RECEIPTS.add(receipt);
+  return receipt;
 }
 
 function deepFreeze<T>(value: T): T {
