@@ -1,0 +1,115 @@
+{
+  "report": {
+    "module_id": "website_readiness",
+    "schema_version": 2,
+    "record_kind": "website_readiness_source_analysis_report",
+    "assessment_id": "assessment:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "profile_id": "source-analysis-preview-v1",
+    "profile_version": 1,
+    "profile_digest": "sha256:d9c9009b0e0beda64d9b8395a5fe9b6b53dded4f857129ebb630e3f35c9563bb",
+    "evaluated_at": "2026-07-15T00:00:00.000Z",
+    "state": "completed",
+    "kernel_version": 1,
+    "source_contract_version": 1,
+    "eligibility": "not_evaluated",
+    "diagnostic_score": {
+      "value": null,
+      "reason": "source_analysis_preview_not_scored"
+    },
+    "checks": [],
+    "gates": [],
+    "findings": [],
+    "limitations": [
+      "local_source_only",
+      "syntax_only",
+      "no_runtime_verification",
+      "not_scored",
+      "not_product_support"
+    ],
+    "next_actions": [],
+    "lineage_digest": null,
+    "source_analysis": {
+      "schema_version": 1,
+      "kind": "source_analysis",
+      "detect_digest": "sha256:85aeb65d26c114309956dd627eb4639ae9187ef4c786d42efad3802e1250aeae",
+      "framework": "vite",
+      "package_manager": "unknown",
+      "routes": [],
+      "metadata": [
+        {
+          "path": "src/main.ts",
+          "key": "title",
+          "confidence": "high"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "evidence:sha256:5a8cd599c1797ae0235473e49a96e42bbfce25372d6836cbe0bf4c23adb8d670",
+          "kind": "package_manifest",
+          "path": "package.json",
+          "symbol": null,
+          "detail_code": "package_manifest",
+          "content_digest": "sha256:147e4b8b83b74471421c92458a4e8d60e8b35a2940fcbc2193be8466fad72175",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "evidence:sha256:74a862023288c33c3d1e09761b101d85d436a8cc0412c220c264c439d21c7cb3",
+          "kind": "export",
+          "path": "src/main.ts",
+          "symbol": "title",
+          "detail_code": "exported_symbol",
+          "content_digest": "sha256:748b3b4f2a3c1719b93694ef302c71802b5692ab31534eb27d4506bbdd60f012",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "evidence:sha256:4736b35c5c4b692d413f23a6a3d8cc698a825844b5d3ed969f42cbbbd7fb57ea",
+          "kind": "metadata",
+          "path": "src/main.ts",
+          "symbol": "title",
+          "detail_code": "exported_metadata",
+          "content_digest": "sha256:748b3b4f2a3c1719b93694ef302c71802b5692ab31534eb27d4506bbdd60f012",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "evidence:sha256:28a8ac0fc2874c9da6f143f7db2c92276ba8a46d0b9922c43305544cd53ece18",
+          "kind": "syntax",
+          "path": "src/main.ts",
+          "symbol": null,
+          "detail_code": "syntax_parsed",
+          "content_digest": "sha256:748b3b4f2a3c1719b93694ef302c71802b5692ab31534eb27d4506bbdd60f012",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "evidence:sha256:8f7fda05fe7004b7f2f1f9a407d1e2839eea696cbf35f5a3bf37ce49ce02b3c7",
+          "kind": "config",
+          "path": "vite.config.ts",
+          "symbol": null,
+          "detail_code": "vite_config",
+          "content_digest": "sha256:4e8c1f0e8bccd7172b2b1e4583f0cff4ddc57b7ab106c801e129a659cde4bfdd",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "evidence:sha256:ea93852df4442d246aac5fd739f8f294b135d61a327772aa1423988e8ca2f311",
+          "kind": "syntax",
+          "path": "vite.config.ts",
+          "symbol": null,
+          "detail_code": "syntax_parsed",
+          "content_digest": "sha256:4e8c1f0e8bccd7172b2b1e4583f0cff4ddc57b7ab106c801e129a659cde4bfdd",
+          "confidence": "high"
+        }
+      ],
+      "diagnostics": [],
+      "blocked": [],
+      "limitations": [
+        "local_source_only",
+        "syntax_only",
+        "no_source_execution",
+        "no_import_resolution",
+        "no_runtime_verification",
+        "not_product_support"
+      ],
+      "result_digest": "sha256:2effe1372c9327d05a446496d43456e93b5911822b69f2aeb020a1877fb630fb"
+    }
+  },
+  "report_digest": "sha256:8512505c937f2e230321b0b330fda8f9df9fef599d36bcee5e332eab97e4cf26"
+}

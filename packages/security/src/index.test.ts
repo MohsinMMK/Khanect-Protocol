@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import {
   assertSafeUrl,
+  classifySourceRelativePath,
   describeWorkspace,
+  SOURCE_SCAN_LIMITS,
   UrlSafetyError,
   validateAddresses,
   validateResolvedAddress,
@@ -171,4 +173,32 @@ test("assertSafeUrl throws UrlSafetyError with code and message", () => {
 
 test("assertSafeUrl passes for public URLs with public resolved addresses", () => {
   assert.doesNotThrow(() => assertSafeUrl("https://example.com/", ["93.184.216.34"]));
+});
+
+test("source path policy normalizes separators and blocks traversal and denied trees", () => {
+  assert.deepEqual(classifySourceRelativePath("src\\app\\page.tsx"), {
+    path: "src/app/page.tsx",
+    allowed: true,
+  });
+  assert.equal(classifySourceRelativePath("../secret.ts").reason, "invalid_path");
+  assert.equal(classifySourceRelativePath("src/../../secret.ts").reason, "invalid_path");
+  assert.equal(classifySourceRelativePath("node_modules/pkg/index.js").reason, "dependency_tree");
+  assert.equal(classifySourceRelativePath(".git/config").reason, "version_control");
+  assert.equal(classifySourceRelativePath("dist/app.js").reason, "build_output");
+  assert.equal(classifySourceRelativePath("pnpm-lock.yaml").reason, "lockfile_content");
+  assert.equal(classifySourceRelativePath("fixtures/site.zip").reason, "archive_content");
+});
+
+test("source path policy redacts credential paths and enforces fixed bounds", () => {
+  const credential = classifySourceRelativePath("config/.env.secret-canary");
+  assert.equal(credential.reason, "credential_path");
+  assert.equal(credential.path, "[REDACTED]");
+  assert.equal(classifySourceRelativePath("/absolute/file.ts").path, "[REDACTED]");
+  assert.equal(
+    classifySourceRelativePath(`src/${"x".repeat(SOURCE_SCAN_LIMITS.maxPathBytes)}.ts`).reason,
+    "path_limit",
+  );
+  assert.equal(SOURCE_SCAN_LIMITS.maxAnalyzedEntries, 10_000);
+  assert.equal(SOURCE_SCAN_LIMITS.maxFileBytes, 1_048_576);
+  assert.equal(SOURCE_SCAN_LIMITS.maxTotalBytes, 67_108_864);
 });
