@@ -6,10 +6,10 @@ import { join } from "node:path";
 import { analyzeSourceRepository } from "@khanect/source-analysis";
 import fc from "fast-check";
 import { test } from "vite-plus/test";
+import { SIGNED_REGISTRY_CHAIN_FIXTURE } from "./fixtures/signed-registry-chain.js";
 import {
   AdapterError,
   adapterManifestDigest,
-  adapterManifestSigningBytes,
   adapterRegistrySigningBytes,
   applySignedRegistryUpdate,
   classifyUnsignedAdapter,
@@ -20,6 +20,7 @@ import {
   runAdapterConformance,
   validateAdapterManifest,
   validateAdapterRegistry,
+  verifyAdapterExecutionContext,
   verifyAdapterExecutionResult,
   type AdapterCapability,
   type AdapterManifest,
@@ -76,67 +77,19 @@ function manifest(
   };
 }
 
-function approved(
-  runtime: AdapterManifest["runtime"] = "node",
-  capabilities: readonly AdapterCapability[] = ["project_read"],
-) {
-  const root = keyPair();
-  const adapter = keyPair();
-  const value = manifest(runtime, capabilities);
-  const base: AdapterRegistryDocument = {
-    schema_version: 1,
-    sequence: 0,
-    issued_at: "2026-01-01T00:00:00.000Z",
-    expires_at: "2030-01-01T00:00:00.000Z",
-    keys: [
-      {
-        key_id: "root-key",
-        public_key_pem: pem(root.publicKey),
-        not_before: "2026-01-01T00:00:00.000Z",
-        not_after: "2030-01-01T00:00:00.000Z",
-        revoked: false,
-      },
-    ],
-    approvals: [],
+function approved(runtime: "node" | "python" = "node") {
+  const updates = [
+    SIGNED_REGISTRY_CHAIN_FIXTURE.updates.approved,
+  ] as unknown as SignedAdapterRegistry[];
+  const registry = applySignedRegistryUpdate({ updates, minimum_sequence: 0, now: NOW });
+  return {
+    updates,
+    registry,
+    signedUpdate: updates[0]!,
+    signedManifest: SIGNED_REGISTRY_CHAIN_FIXTURE.manifests[
+      runtime
+    ] as unknown as SignedAdapterManifest,
   };
-  const update: AdapterRegistryDocument = {
-    schema_version: 1,
-    sequence: 1,
-    issued_at: "2026-07-15T00:00:00.000Z",
-    expires_at: "2027-07-15T00:00:00.000Z",
-    keys: [
-      base.keys[0]!,
-      {
-        key_id: "signer-key",
-        public_key_pem: pem(adapter.publicKey),
-        not_before: "2026-01-01T00:00:00.000Z",
-        not_after: "2030-01-01T00:00:00.000Z",
-        revoked: false,
-      },
-    ],
-    approvals: [
-      {
-        adapter_id: value.adapter_id,
-        version: value.version,
-        manifest_digest: adapterManifestDigest(value),
-        artifact_digest: value.artifact_digest,
-        allowed_capabilities: capabilities,
-        status: "approved",
-      },
-    ],
-  };
-  const signedUpdate: SignedAdapterRegistry = {
-    registry: update,
-    key_id: "root-key",
-    signature: signature(adapterRegistrySigningBytes(update), root.privateKey),
-  };
-  const registry = applySignedRegistryUpdate({ current: base, update: signedUpdate, now: NOW });
-  const signedManifest: SignedAdapterManifest = {
-    manifest: value,
-    key_id: "signer-key",
-    signature: signature(adapterManifestSigningBytes(value), adapter.privateKey),
-  };
-  return { root, adapter, base, update, signedUpdate, registry, signedManifest };
 }
 
 function tempRoot(): string {
@@ -176,20 +129,15 @@ test("closed manifest validation canonicalizes and rejects expanded permissions 
   assert.throws(() => validateAdapterManifest(accessor), AdapterError);
 });
 
-test("signed registry update enforces key, time, sequence, signature, and rollback", () => {
+test("rooted signed update chain enforces signature, strict sequence, expiry, rollback, and rejects self-authored roots", () => {
   const state = approved();
   assert.equal(state.registry.sequence, 1);
-  assert.equal(validateAdapterRegistry(state.registry).approvals.length, 1);
-  assert.throws(
-    () =>
-      applySignedRegistryUpdate({ current: state.registry, update: state.signedUpdate, now: NOW }),
-    AdapterError,
-  );
+  assert.equal(validateAdapterRegistry(state.registry).approvals.length, 2);
   assert.throws(
     () =>
       applySignedRegistryUpdate({
-        current: state.base,
-        update: { ...state.signedUpdate, signature: "A".repeat(86) },
+        updates: [state.signedUpdate, state.signedUpdate],
+        minimum_sequence: 0,
         now: NOW,
       }),
     AdapterError,
@@ -197,20 +145,55 @@ test("signed registry update enforces key, time, sequence, signature, and rollba
   assert.throws(
     () =>
       applySignedRegistryUpdate({
-        current: state.base,
-        update: state.signedUpdate,
+        updates: [{ ...state.signedUpdate, signature: "A".repeat(86) }],
+        minimum_sequence: 0,
+        now: NOW,
+      }),
+    AdapterError,
+  );
+  assert.throws(
+    () =>
+      applySignedRegistryUpdate({
+        updates: state.updates,
+        minimum_sequence: 0,
         now: "2031-01-01T00:00:00.000Z",
       }),
     AdapterError,
   );
+  const attacker = keyPair();
+  const selfAuth: AdapterRegistryDocument = {
+    ...state.signedUpdate.registry,
+    sequence: 1,
+    keys: [
+      {
+        ...state.signedUpdate.registry.keys[0]!,
+        key_id: "attacker-key",
+        public_key_pem: pem(attacker.publicKey),
+      },
+    ],
+  };
+  const selfSigned = {
+    registry: selfAuth,
+    key_id: "attacker-key",
+    signature: signature(adapterRegistrySigningBytes(selfAuth), attacker.privateKey),
+  };
+  assert.throws(
+    () => applySignedRegistryUpdate({ updates: [selfSigned], minimum_sequence: 0, now: NOW }),
+    AdapterError,
+  );
+  assert.throws(
+    () => applySignedRegistryUpdate({ updates: state.updates, minimum_sequence: 2, now: NOW }),
+    AdapterError,
+  );
 });
 
-test("trust decisions bind signature, registry approval, runtime, revocation, and permission ceiling", () => {
+test("trust decisions use rooted chain approval, signature, empty deny-all, and revocation", () => {
   const state = approved();
   assert.equal(
     evaluateAdapterTrust({
       signed_manifest: state.signedManifest,
-      registry: state.registry,
+      updates: state.updates,
+      minimum_sequence: 0,
       now: NOW,
     }).status,
     "approved",
@@ -218,7 +201,8 @@ test("trust decisions bind signature, registry approval, runtime, revocation, an
   assert.equal(
     evaluateAdapterTrust({
       signed_manifest: { ...state.signedManifest, signature: "A".repeat(86) },
-      registry: state.registry,
+      updates: state.updates,
+      minimum_sequence: 0,
       now: NOW,
     }).status,
     "invalid_signature",
@@ -226,37 +210,67 @@ test("trust decisions bind signature, registry approval, runtime, revocation, an
   assert.equal(
     evaluateAdapterTrust({
       signed_manifest: state.signedManifest,
-      registry: { ...state.registry, approvals: [] },
+      updates: [],
+      minimum_sequence: 0,
       now: NOW,
     }).status,
-    "signed_unapproved",
+    "invalid_signature",
   );
-  const native = approved("native");
+  const revoked = [
+    state.signedUpdate,
+    SIGNED_REGISTRY_CHAIN_FIXTURE.updates.revoked_node,
+  ] as unknown as SignedAdapterRegistry[];
   assert.equal(
     evaluateAdapterTrust({
-      signed_manifest: native.signedManifest,
-      registry: native.registry,
-      now: NOW,
+      signed_manifest: state.signedManifest,
+      updates: revoked,
+      minimum_sequence: 0,
+      now: "2026-07-16T12:00:00.000Z",
     }).status,
-    "unsupported_runtime",
-  );
-  const broad = approved("python", ["network", "project_read"]);
-  assert.equal(
-    evaluateAdapterTrust({
-      signed_manifest: broad.signedManifest,
-      registry: broad.registry,
-      now: NOW,
-    }).status,
-    "permission_blocked",
-  );
-  const revoked = {
-    ...state.registry,
-    approvals: state.registry.approvals.map((item) => ({ ...item, status: "revoked" as const })),
-  };
-  assert.equal(
-    evaluateAdapterTrust({ signed_manifest: state.signedManifest, registry: revoked, now: NOW })
-      .status,
     "revoked",
+  );
+});
+
+test("registry option wrappers reject accessors and proxies before getter execution", () => {
+  const state = approved();
+  let hits = 0;
+  const updateOptions = { now: NOW } as Record<string, unknown>;
+  Object.defineProperty(updateOptions, "updates", {
+    enumerable: true,
+    get: () => {
+      hits += 1;
+      return state.updates;
+    },
+  });
+  assert.throws(() => applySignedRegistryUpdate(updateOptions as never), AdapterError);
+  assert.equal(hits, 0);
+  const trustOptions = { signed_manifest: state.signedManifest, updates: state.updates } as Record<
+    string,
+    unknown
+  >;
+  Object.defineProperty(trustOptions, "now", {
+    enumerable: true,
+    get: () => {
+      hits += 1;
+      return NOW;
+    },
+  });
+  assert.throws(() => evaluateAdapterTrust(trustOptions as never), AdapterError);
+  assert.equal(hits, 0);
+  assert.throws(
+    () =>
+      evaluateAdapterTrust(
+        new Proxy(
+          {
+            signed_manifest: state.signedManifest,
+            updates: state.updates,
+            minimum_sequence: 0,
+            now: NOW,
+          },
+          {},
+        ) as never,
+      ),
+    AdapterError,
   );
 });
 
@@ -268,7 +282,8 @@ test("approved Node and Python adapters run only through injected deny-by-defaul
     try {
       const result = await executeTrustedAdapter({
         signed_manifest: state.signedManifest,
-        registry: state.registry,
+        updates: state.updates,
+        minimum_sequence: 0,
         project_root: root,
         input: analyzeSourceRepository({ root }),
         now: NOW,
@@ -277,6 +292,7 @@ test("approved Node and Python adapters run only through injected deny-by-defaul
             captured = request;
             return Promise.resolve({
               artifact_digest: state.signedManifest.manifest.artifact_digest,
+              request_digest: request.request_digest,
               exit_code: 0,
               timed_out: false,
               stdout: Buffer.from(
@@ -316,8 +332,37 @@ test("approved Node and Python adapters run only through injected deny-by-defaul
         verifyAdapterExecutionResult({ ...result, output_digest: `sha256:${"0".repeat(64)}` }),
         false,
       );
+      for (const status of ["revoked", "signed_unapproved", "registry_invalid"] as const)
+        assert.equal(
+          verifyAdapterExecutionResult({ ...result, trust: { ...result.trust, status } }),
+          false,
+        );
       assert.match(result.output_digest!, /^sha256:[a-f0-9]{64}$/);
       assert.equal(captured?.runtime, runtime);
+      assert.match(captured?.request_digest ?? "", /^sha256:[a-f0-9]{64}$/);
+      assert.equal(result.source_analysis_digest, analyzeSourceRepository({ root }).result_digest);
+      const sameBytesOtherRoot = tempRoot();
+      try {
+        assert.equal(
+          verifyAdapterExecutionContext(
+            result,
+            analyzeSourceRepository({ root }).result_digest,
+            root,
+          ),
+          true,
+        );
+        assert.equal(
+          verifyAdapterExecutionContext(
+            result,
+            analyzeSourceRepository({ root: sameBytesOtherRoot }).result_digest,
+            sameBytesOtherRoot,
+          ),
+          false,
+        );
+      } finally {
+        remove(sameBytesOtherRoot);
+      }
+      assert.equal(JSON.stringify(result).includes(root), false);
       assert.equal(captured?.sbom_digest, state.signedManifest.manifest.sbom_digest);
       assert.equal(captured?.project_root, root);
       assert.equal(captured?.network, false);
@@ -337,14 +382,16 @@ test("conformance kit requires approved deterministic repeat execution", async (
   try {
     const result = await runAdapterConformance({
       signed_manifest: state.signedManifest,
-      registry: state.registry,
+      updates: state.updates,
+      minimum_sequence: 0,
       project_root: root,
       input: analyzeSourceRepository({ root }),
       now: NOW,
       runner: {
-        run: () =>
+        run: (request) =>
           Promise.resolve({
             artifact_digest: state.signedManifest.manifest.artifact_digest,
+            request_digest: request.request_digest,
             exit_code: 0,
             timed_out: false,
             stdout: Buffer.from(
@@ -368,7 +415,8 @@ test("runtime fails closed without sandbox and handles crash, timeout, exit, dup
   const invoke = (run?: (request: SandboxRunRequest) => Promise<SandboxRunResult>) =>
     executeTrustedAdapter({
       signed_manifest: state.signedManifest,
-      registry: state.registry,
+      updates: state.updates,
+      minimum_sequence: 0,
       project_root: root,
       input: analyzeSourceRepository({ root }),
       now: NOW,
@@ -382,9 +430,10 @@ test("runtime fails closed without sandbox and handles crash, timeout, exit, dup
     );
     assert.equal(
       (
-        await invoke(() =>
+        await invoke((request) =>
           Promise.resolve({
             artifact_digest: state.signedManifest.manifest.artifact_digest,
+            request_digest: request.request_digest,
             exit_code: null,
             timed_out: true,
             stdout: new Uint8Array(),
@@ -396,9 +445,10 @@ test("runtime fails closed without sandbox and handles crash, timeout, exit, dup
     );
     assert.equal(
       (
-        await invoke(() =>
+        await invoke((request) =>
           Promise.resolve({
             artifact_digest: `sha256:${"0".repeat(64)}`,
+            request_digest: request.request_digest,
             exit_code: 0,
             timed_out: false,
             stdout: new Uint8Array(),
@@ -410,9 +460,10 @@ test("runtime fails closed without sandbox and handles crash, timeout, exit, dup
     );
     assert.equal(
       (
-        await invoke(() =>
+        await invoke((request) =>
           Promise.resolve({
             artifact_digest: state.signedManifest.manifest.artifact_digest,
+            request_digest: request.request_digest,
             exit_code: 7,
             timed_out: false,
             stdout: new Uint8Array(),
@@ -424,9 +475,10 @@ test("runtime fails closed without sandbox and handles crash, timeout, exit, dup
     );
     assert.equal(
       (
-        await invoke(() =>
+        await invoke((request) =>
           Promise.resolve({
             artifact_digest: state.signedManifest.manifest.artifact_digest,
+            request_digest: request.request_digest,
             exit_code: 0,
             timed_out: false,
             stdout: Buffer.from(
@@ -440,9 +492,10 @@ test("runtime fails closed without sandbox and handles crash, timeout, exit, dup
     );
     assert.equal(
       (
-        await invoke(() =>
+        await invoke((request) =>
           Promise.resolve({
             artifact_digest: state.signedManifest.manifest.artifact_digest,
+            request_digest: request.request_digest,
             exit_code: 0,
             timed_out: false,
             stdout: Buffer.from(
@@ -454,9 +507,10 @@ test("runtime fails closed without sandbox and handles crash, timeout, exit, dup
       ).reason_code,
       "adapter_output_invalid_schema",
     );
-    const secretOutput = await invoke(() =>
+    const secretOutput = await invoke((request) =>
       Promise.resolve({
         artifact_digest: state.signedManifest.manifest.artifact_digest,
+        request_digest: request.request_digest,
         exit_code: 0,
         timed_out: false,
         stdout: Buffer.from(

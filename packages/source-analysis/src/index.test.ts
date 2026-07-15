@@ -100,6 +100,8 @@ test("syntax analysis emits sorted route, metadata, evidence, and closed diagnos
   assert.ok(result.routes.some((route) => route.path === "app/page.tsx" && route.route === "/"));
   assert.ok(result.metadata.some((item) => item.key === "metadata"));
   assert.ok(result.evidence.some((item) => item.kind === "syntax"));
+  assert.deepEqual(result.analyzed_files, [...result.analyzed_files].sort());
+  assert.ok(result.analyzed_files.includes("app/page.tsx"));
   assert.deepEqual(
     result.evidence.map((item) => item.path),
     result.evidence.map((item) => item.path).sort(),
@@ -125,6 +127,21 @@ test("closed result validation rejects tamper, unknown fields, accessors, proxie
     false,
   );
   assert.equal(verifySourceAnalysisResult(new Proxy(analysis, {})), false);
+  let hasHits = 0;
+  const inheritedTrap = Object.create(
+    new Proxy(
+      {},
+      {
+        has: () => {
+          hasHits += 1;
+          return false;
+        },
+      },
+    ),
+  );
+  Object.assign(inheritedTrap, analysis);
+  assert.equal(verifySourceAnalysisResult(inheritedTrap), false);
+  assert.equal(hasHits, 0);
   const accessor = { ...analysis } as Record<string, unknown>;
   Object.defineProperty(accessor, "framework", { get: () => "vite", enumerable: true });
   assert.equal(verifySourceAnalysisResult(accessor), false);
@@ -154,6 +171,78 @@ test("denied credential and dependency content never enters output", () => {
     assert.doesNotMatch(serialized, /\.env\.production/);
     assert.ok(result.blocked.some((item) => item.reason === "credential_path"));
     assert.ok(result.blocked.some((item) => item.reason === "dependency_tree"));
+  } finally {
+    remove(dir);
+  }
+});
+
+test("sensitive credential and canary path variants are denied before read and digest ignores content", () => {
+  const dir = root();
+  try {
+    mkdirSync(join(dir, ".aws"));
+    mkdirSync(join(dir, "nested"));
+    writeFileSync(join(dir, "credentials.json"), "first-secret");
+    writeFileSync(join(dir, "nested", "secrets.json"), "second-secret");
+    writeFileSync(join(dir, ".aws", "credentials"), "third-secret");
+    writeFileSync(join(dir, "raw-secret-canary.ts"), "export const token='fourth-secret';");
+    writeFileSync(join(dir, "safe.ts"), "export const safe=true;");
+    const first = analyzeSourceRepository({ root: dir });
+    writeFileSync(join(dir, "credentials.json"), "changed-secret-value");
+    const second = analyzeSourceRepository({ root: dir });
+    const serialized = JSON.stringify([first, second]);
+    assert.doesNotMatch(
+      serialized,
+      /credentials\.json|secrets\.json|raw-secret-canary|first-secret|changed-secret-value/,
+    );
+    assert.equal(first.detect_digest, second.detect_digest);
+    assert.equal(first.result_digest, second.result_digest);
+    assert.equal(first.blocked.filter((item) => item.reason === "credential_path").length, 4);
+  } finally {
+    remove(dir);
+  }
+});
+
+test("bounded output truncates valid source repositories deterministically", () => {
+  const dir = root();
+  try {
+    for (let index = 0; index < 1_500; index += 1)
+      writeFileSync(
+        join(dir, `${String(index).padStart(4, "0")}.ts`),
+        "export const metadata = {};\n",
+      );
+    const result = analyzeSourceRepository({ root: dir });
+    assert.equal(verifySourceAnalysisResult(result), true);
+    assert.equal(result.metadata.length, 1_000);
+    assert.equal(result.limitations.includes("metadata_truncated"), true);
+    assert.equal(result.limitations.includes("evidence_truncated"), true);
+  } finally {
+    remove(dir);
+  }
+}, 30_000);
+
+test("exact evidence bound does not claim truncation without a dropped attempt", () => {
+  const dir = root();
+  try {
+    for (let index = 0; index < 1_000; index += 1)
+      writeFileSync(join(dir, `${String(index).padStart(4, "0")}.ts`), "const value = true;\n");
+    const result = analyzeSourceRepository({ root: dir });
+    assert.equal(result.evidence.length, 1_000);
+    assert.equal(result.limitations.includes("evidence_truncated"), false);
+  } finally {
+    remove(dir);
+  }
+}, 30_000);
+
+test("duplicate evidence attempts cannot hide later unique evidence truncation", () => {
+  const dir = root();
+  try {
+    writeFileSync(
+      join(dir, "signals.ts"),
+      `${Array.from({ length: 1_100 }, () => "const x = { title: 'same' };\n").join("")}export const finalSignal = true;\n`,
+    );
+    const result = analyzeSourceRepository({ root: dir });
+    assert.equal(result.limitations.includes("evidence_truncated"), true);
+    assert.equal(result.evidence.length < 1_000, true);
   } finally {
     remove(dir);
   }
@@ -222,7 +311,8 @@ test("oversize, invalid UTF-8, and NUL files are bounded and excluded", () => {
   }
 });
 
-test("root boundary rejects hostile input, relative, noncanonical, symlinked, and writable roots", () => {
+test("root boundary rejects hostile input, filesystem volume roots, relative, noncanonical, symlinked, and writable roots", () => {
+  safeError(() => detectSourceRepository({ root: "/" }));
   safeError(() => detectSourceRepository({ root: "." }));
   safeError(() => detectSourceRepository({ root: "/tmp", extra: true } as never));
   safeError(() => detectSourceRepository(new Proxy({ root: "/tmp" }, {}) as never));

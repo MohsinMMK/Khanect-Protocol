@@ -5,7 +5,11 @@ import {
   type SourceAnalysisResult,
   type SourceDetectResult,
 } from "@khanect/source-analysis";
-import { verifyAdapterExecutionResult, type AdapterExecutionResult } from "@khanect/tool-adapters";
+import {
+  verifyAdapterExecutionContext,
+  verifyAdapterExecutionResult,
+  type AdapterExecutionResult,
+} from "@khanect/tool-adapters";
 
 export const ANALYZERS_DESCRIPTOR = {
   name: "@khanect/analyzers",
@@ -175,7 +179,11 @@ export function analyzeLocalSourceRepository(
     confidence: item.confidence,
     detail: item.detail_code,
   }));
-  if (input.adapter_result?.status === "completed" && input.adapter_result.output)
+  if (
+    input.adapter_result?.status === "completed" &&
+    input.adapter_result.output &&
+    verifyAdapterExecutionContext(input.adapter_result, analysis.result_digest, input.root)
+  )
     for (const item of input.adapter_result.output.result.evidence)
       evidence.push({
         kind: `adapter.${item.kind}`,
@@ -203,10 +211,15 @@ export function analyzeLocalSourceRepository(
       code: limitation,
       message: "Local syntax evidence limitation.",
     })),
-    ...(input.adapter_result && input.adapter_result.status !== "completed"
+    ...(input.adapter_result &&
+    (input.adapter_result.status !== "completed" ||
+      !verifyAdapterExecutionContext(input.adapter_result, analysis.result_digest, input.root))
       ? [
           {
-            code: input.adapter_result.reason_code,
+            code:
+              input.adapter_result.status === "completed"
+                ? "adapter_source_analysis_mismatch"
+                : input.adapter_result.reason_code,
             message: "Adapter enrichment was not accepted as evidence.",
           },
         ]

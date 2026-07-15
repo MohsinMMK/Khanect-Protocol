@@ -46,7 +46,7 @@ export interface PersistenceProposalFile {
 }
 
 export interface PersistenceProposalFinding {
-  code: "provider_not_detected" | "target_path_collision";
+  code: "provider_not_detected" | "target_path_collision" | "collision_check_incomplete";
   path: string | null;
 }
 
@@ -117,6 +117,8 @@ export function generatePersistenceProposal(value: unknown): PersistenceProposal
   const findings: PersistenceProposalFinding[] = [];
   if (!detection.providers.includes(provider as PersistenceProvider))
     findings.push({ code: "provider_not_detected", path: null });
+  if (analysis.limitations.includes("blocked_entries_truncated"))
+    findings.push({ code: "collision_check_incomplete", path: null });
   for (const file of files)
     if (paths.has(file.path)) findings.push({ code: "target_path_collision", path: file.path });
   findings.sort(
@@ -255,6 +257,7 @@ function templates(provider: PersistenceProvider): Array<{ path: string; content
 
 function collectPaths(analysis: SourceAnalysisResult): Set<string> {
   return new Set([
+    ...analysis.analyzed_files,
     ...analysis.evidence.map((item) => item.path),
     ...analysis.blocked.map((item) => item.path),
     ...analysis.routes.map((item) => item.path),
@@ -297,7 +300,11 @@ function validateFindings(value: unknown): void {
   for (const item of value) {
     const finding = object(item, "$.findings");
     exact(finding, ["code", "path"]);
-    if (finding.code !== "provider_not_detected" && finding.code !== "target_path_collision")
+    if (
+      finding.code !== "provider_not_detected" &&
+      finding.code !== "target_path_collision" &&
+      finding.code !== "collision_check_incomplete"
+    )
       fail("invalid_input", "$.findings");
     if (finding.path !== null && !safePath(finding.path)) fail("invalid_input", "$.findings");
     const identity = `${finding.code}\0${finding.path ?? ""}`;
@@ -345,8 +352,11 @@ function assertData(value: unknown, depth: number, state: { nodes: number }): vo
     if (!Number.isFinite(value)) fail("invalid_input", "$");
     return;
   }
-  if (!value || typeof value !== "object" || "toJSON" in value) fail("invalid_input", "$");
+  if (!value || typeof value !== "object") fail("invalid_input", "$");
+  const prototype = Object.getPrototypeOf(value);
   if (Array.isArray(value)) {
+    if (prototype !== Array.prototype) fail("invalid_input", "$");
+    if ("toJSON" in value) fail("invalid_input", "$");
     if (value.length > 10_000 || Reflect.ownKeys(value).length !== value.length + 1)
       fail("limit_exceeded", "$");
     for (let index = 0; index < value.length; index += 1) {
@@ -356,8 +366,8 @@ function assertData(value: unknown, depth: number, state: { nodes: number }): vo
     }
     return;
   }
-  const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) fail("invalid_input", "$");
+  if ("toJSON" in value) fail("invalid_input", "$");
   for (const descriptor of Object.values(Object.getOwnPropertyDescriptors(value))) {
     if (!("value" in descriptor)) fail("invalid_input", "$");
     assertData(descriptor.value, depth + 1, state);

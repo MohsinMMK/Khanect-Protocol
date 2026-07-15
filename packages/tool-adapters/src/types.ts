@@ -111,6 +111,7 @@ export interface SandboxRunRequest {
   entrypoint: string;
   project_root: string;
   input_json: string;
+  request_digest: string;
   timeout_ms: number;
   max_stdout_bytes: number;
   max_stderr_bytes: number;
@@ -122,6 +123,7 @@ export interface SandboxRunRequest {
 
 export interface SandboxRunResult {
   artifact_digest: string;
+  request_digest: string;
   exit_code: number | null;
   timed_out: boolean;
   stdout: Uint8Array;
@@ -134,7 +136,8 @@ export interface SandboxRunner {
 
 export interface ExecuteAdapterInput {
   signed_manifest: SignedAdapterManifest;
-  registry: AdapterRegistryDocument;
+  updates: readonly SignedAdapterRegistry[];
+  minimum_sequence: number;
   runner?: SandboxRunner;
   project_root: string;
   input: unknown;
@@ -169,6 +172,8 @@ export interface AdapterExecutionResult {
   status: "completed" | "blocked" | "failed";
   reason_code: string;
   trust: AdapterTrustDecision;
+  source_analysis_digest: string | null;
+  request_digest: string | null;
   output: AdapterOutputEnvelope | null;
   output_digest: string | null;
   stderr_digest: string | null;

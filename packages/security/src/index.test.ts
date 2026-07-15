@@ -193,6 +193,18 @@ test("source path policy redacts credential paths and enforces fixed bounds", ()
   const credential = classifySourceRelativePath("config/.env.secret-canary");
   assert.equal(credential.reason, "credential_path");
   assert.equal(credential.path, "[REDACTED]");
+  for (const path of [
+    ".docker/config.json",
+    ".netrc",
+    ".envrc",
+    ".ssh/id_ed25519",
+    ".aws/credentials",
+  ])
+    assert.deepEqual(classifySourceRelativePath(path), {
+      path: "[REDACTED]",
+      allowed: false,
+      reason: "credential_path",
+    });
   assert.equal(classifySourceRelativePath("/absolute/file.ts").path, "[REDACTED]");
   assert.equal(
     classifySourceRelativePath(`src/${"x".repeat(SOURCE_SCAN_LIMITS.maxPathBytes)}.ts`).reason,

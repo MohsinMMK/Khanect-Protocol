@@ -128,6 +128,7 @@ export interface SourceAnalysisResult {
   detect_digest: string;
   framework: SourceFramework;
   package_manager: SourcePackageManager;
+  analyzed_files: readonly string[];
   routes: readonly SourceRoute[];
   metadata: readonly SourceMetadataSignal[];
   evidence: readonly SourceEvidence[];

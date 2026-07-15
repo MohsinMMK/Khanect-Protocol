@@ -167,5 +167,10 @@ test("built CLI entrypoint runs when repo path contains spaces", async () => {
 
   assert.match(stdout, /Khanect CLI 0.1.0-beta/);
   assert.match(detected.stdout, /source_detect/);
+  const detectedJson = JSON.parse(detected.stdout) as {
+    data: { support_status: string; detection: { kind: string } };
+  };
+  assert.equal(detectedJson.data.support_status, "not_supported");
+  assert.equal(detectedJson.data.detection.kind, "source_detect");
   assert.doesNotMatch(detected.stdout, /fixtures\/readiness\/sites\/vite/);
 }, 20_000);

@@ -310,8 +310,11 @@ function assertData(value: unknown, depth: number, state: { nodes: number }): vo
     if (!Number.isFinite(value)) fail("invalid_value", "$");
     return;
   }
-  if (!value || typeof value !== "object" || "toJSON" in value) fail("invalid_type", "$");
+  if (!value || typeof value !== "object") fail("invalid_type", "$");
+  const prototype = Object.getPrototypeOf(value);
   if (Array.isArray(value)) {
+    if (prototype !== Array.prototype) fail("invalid_type", "$");
+    if ("toJSON" in value) fail("invalid_type", "$");
     if (Reflect.ownKeys(value).length !== value.length + 1) fail("invalid_type", "$");
     for (let index = 0; index < value.length; index += 1) {
       const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
@@ -320,8 +323,8 @@ function assertData(value: unknown, depth: number, state: { nodes: number }): vo
     }
     return;
   }
-  const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) fail("invalid_type", "$");
+  if ("toJSON" in value) fail("invalid_type", "$");
   for (const descriptor of Object.values(Object.getOwnPropertyDescriptors(value))) {
     if (!("value" in descriptor)) fail("invalid_type", "$");
     assertData(descriptor.value, depth + 1, state);

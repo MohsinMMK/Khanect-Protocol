@@ -3,7 +3,7 @@
   "kind": "readiness_persistence_proposal",
   "provider": "postgres",
   "namespace": "khanect_readiness",
-  "source_analysis_digest": "sha256:ecd260f8ad9627412a30a56a47be9605acaef2a5fd24556de89754662169b223",
+  "source_analysis_digest": "sha256:300d885e1e2cb956f03c566abdebc7aa343def62197e1bd40b1356eb9431e9c0",
   "detected_providers": ["postgres"],
   "automatic_apply": false,
   "requires_human_review": true,
@@ -28,5 +28,5 @@
     "rollback_by_reverting_namespaced_objects",
     "no_automatic_apply_available"
   ],
-  "proposal_digest": "sha256:facf91d7d70b6e84f2780651b2f00b2a6923882db2b034b9df25c550a7f91ccd"
+  "proposal_digest": "sha256:05b03a6651303248c2f1baa6b88c06d17a30bd19442b68dba58f735658de2cbd"
 }

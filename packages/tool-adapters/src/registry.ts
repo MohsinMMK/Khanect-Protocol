@@ -1,4 +1,5 @@
 import { createPublicKey, verify } from "node:crypto";
+import { types } from "node:util";
 import { canonicalBytes } from "./canonical.js";
 import { fail, guarded } from "./errors.js";
 import type {
@@ -17,7 +18,7 @@ import {
 } from "./validation.js";
 
 const BOOTSTRAP_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEA3YdYCjqYvbHy+Z7yZmWduVHxakuWPo055MGxJIkKmuM=
+MCowBQYDK2VwAyEASwh6O6tdjj7zcJXt2pVz0q02upCGCHkbvqpU0X6f034=
 -----END PUBLIC KEY-----
 `;
 
@@ -49,25 +50,36 @@ export function adapterRegistrySigningBytes(value: unknown): Uint8Array {
   return Buffer.from(`khanect.adapter-registry.signature.v1\0${canonicalBytes(registry)}`, "utf8");
 }
 
-export function applySignedRegistryUpdate(options: {
-  current?: AdapterRegistryDocument;
-  update: SignedAdapterRegistry;
+/** Resolves serializable signed updates from immutable deny-all bootstrap only. */
+export function resolveSignedRegistryChain(options: {
+  updates: readonly SignedAdapterRegistry[];
+  minimum_sequence: number;
   now: string;
 }): AdapterRegistryDocument {
   return guarded(() => {
-    const current = validateAdapterRegistry(options.current ?? EMBEDDED_ADAPTER_REGISTRY);
-    const update = validateSignedAdapterRegistry(options.update);
-    normalizedNow(options.now);
-    if (!activeRegistry(current, options.now)) fail("registry_invalid", "$.current");
-    if (update.registry.sequence <= current.sequence)
-      fail("registry_invalid", "$.registry.sequence");
-    if (!activeRegistry(update.registry, options.now)) fail("registry_invalid", "$.registry");
-    const signer = current.keys.find((key) => key.key_id === update.key_id);
-    if (!signer || !activeKey(signer, options.now)) fail("invalid_signature", "$.key_id");
-    if (!verifyBytes(signer, adapterRegistrySigningBytes(update.registry), update.signature))
-      fail("invalid_signature", "$.signature");
-    return update.registry;
+    const input = closedOptions(options, ["updates", "minimum_sequence", "now"]);
+    if (!("updates" in input) || !("minimum_sequence" in input) || !("now" in input))
+      fail("invalid_input", "$");
+    normalizedNow(input.now);
+    if (!Number.isSafeInteger(input.minimum_sequence) || (input.minimum_sequence as number) < 0)
+      fail("invalid_input", "$.minimum_sequence");
+    const updates = closedUpdateArray(input.updates);
+    let current = EMBEDDED_ADAPTER_REGISTRY;
+    if (!activeRegistry(current, input.now)) fail("registry_invalid", "$.bootstrap");
+    for (const update of updates) current = applyUpdate(current, update, input.now);
+    if (current.sequence < (input.minimum_sequence as number))
+      fail("registry_invalid", "$.minimum_sequence");
+    return current;
   }, "registry_invalid");
+}
+
+/** Compatibility name for resolving an explicitly supplied rooted update chain. */
+export function applySignedRegistryUpdate(options: {
+  updates: readonly SignedAdapterRegistry[];
+  minimum_sequence: number;
+  now: string;
+}): AdapterRegistryDocument {
+  return resolveSignedRegistryChain(options);
 }
 
 export function classifyUnsignedAdapter(value: unknown): AdapterTrustDecision {
@@ -83,13 +95,21 @@ export function classifyUnsignedAdapter(value: unknown): AdapterTrustDecision {
 
 export function evaluateAdapterTrust(options: {
   signed_manifest: SignedAdapterManifest;
-  registry: AdapterRegistryDocument;
+  updates: readonly SignedAdapterRegistry[];
+  minimum_sequence: number;
   now: string;
 }): AdapterTrustDecision {
   return guarded(() => {
-    normalizedNow(options.now);
-    const signed = validateSignedAdapterManifest(options.signed_manifest);
-    const registry = validateAdapterRegistry(options.registry);
+    const input = closedOptions(options, ["signed_manifest", "updates", "minimum_sequence", "now"]);
+    if (
+      !("signed_manifest" in input) ||
+      !("updates" in input) ||
+      !("minimum_sequence" in input) ||
+      !("now" in input)
+    )
+      fail("invalid_input", "$");
+    normalizedNow(input.now);
+    const signed = validateSignedAdapterManifest(input.signed_manifest);
     const manifest = signed.manifest;
     const manifestDigest = adapterManifestDigest(manifest);
     const decision = (status: AdapterTrustDecision["status"], reason_code: string) =>
@@ -100,12 +120,20 @@ export function evaluateAdapterTrust(options: {
         manifest_digest: manifestDigest,
         reason_code,
       });
-    if (!activeRegistry(registry, options.now))
-      return decision("registry_invalid", "adapter_registry_inactive");
+    let registry: AdapterRegistryDocument;
+    try {
+      registry = resolveSignedRegistryChain({
+        updates: input.updates as SignedAdapterRegistry[],
+        minimum_sequence: input.minimum_sequence as number,
+        now: input.now,
+      });
+    } catch {
+      return decision("registry_invalid", "adapter_registry_chain_invalid");
+    }
     const key = registry.keys.find((item) => item.key_id === signed.key_id);
     if (!key) return decision("invalid_signature", "adapter_signing_key_unknown");
     if (key.revoked) return decision("revoked", "adapter_signing_key_revoked");
-    if (!activeKey(key, options.now))
+    if (!activeKey(key, input.now))
       return decision("invalid_signature", "adapter_signing_key_inactive");
     if (!verifyBytes(key, adapterManifestSigningBytes(manifest), signed.signature))
       return decision("invalid_signature", "adapter_signature_invalid");
@@ -137,6 +165,60 @@ export function evaluateAdapterTrust(options: {
       return decision("signed_unapproved", "adapter_schema_not_supported");
     return decision("approved", "adapter_approved");
   });
+}
+
+function applyUpdate(
+  current: AdapterRegistryDocument,
+  signedUpdate: SignedAdapterRegistry,
+  now: string,
+): AdapterRegistryDocument {
+  const update = validateSignedAdapterRegistry(signedUpdate);
+  if (!activeRegistry(current, now)) fail("registry_invalid", "$.current");
+  if (update.registry.sequence !== current.sequence + 1)
+    fail("registry_invalid", "$.registry.sequence");
+  if (!activeRegistry(update.registry, now)) fail("registry_invalid", "$.registry");
+  const signer = current.keys.find((key) => key.key_id === update.key_id);
+  if (!signer || !activeKey(signer, now)) fail("invalid_signature", "$.key_id");
+  if (!verifyBytes(signer, adapterRegistrySigningBytes(update.registry), update.signature))
+    fail("invalid_signature", "$.signature");
+  return update.registry;
+}
+
+function closedOptions(value: unknown, allowed: readonly string[]): Record<string, unknown> {
+  if (types.isProxy(value) || !value || typeof value !== "object" || Array.isArray(value))
+    fail("invalid_input", "$");
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) fail("invalid_input", "$");
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  const keys = Reflect.ownKeys(descriptors);
+  if (
+    keys.some((key) => typeof key !== "string" || !allowed.includes(key)) ||
+    Object.values(descriptors).some((descriptor) => !("value" in descriptor))
+  )
+    fail("invalid_input", "$");
+  return Object.fromEntries(
+    Object.entries(descriptors).map(([key, descriptor]) => [key, descriptor.value]),
+  );
+}
+
+function closedUpdateArray(value: unknown): SignedAdapterRegistry[] {
+  if (!Array.isArray(value) || types.isProxy(value) || value.length > 128)
+    fail("invalid_input", "$.updates");
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  if (
+    Object.values(descriptors).some((descriptor) => !("value" in descriptor)) ||
+    Reflect.ownKeys(descriptors).some(
+      (key) => key !== "length" && (typeof key !== "string" || !/^(?:0|[1-9]\d*)$/.test(key)),
+    )
+  )
+    fail("invalid_input", "$.updates");
+  const updates: SignedAdapterRegistry[] = [];
+  for (let index = 0; index < value.length; index += 1) {
+    const descriptor = descriptors[String(index)];
+    if (!descriptor || !("value" in descriptor)) fail("invalid_input", "$.updates");
+    updates.push(validateSignedAdapterRegistry(descriptor.value));
+  }
+  return updates;
 }
 
 function verifyBytes(key: RegistryKey, bytes: Uint8Array, signature: string): boolean {

@@ -31,15 +31,30 @@ test("standalone readiness detect and analyze previews need no login or network"
   const { cwd, env } = await tempWorkspace();
   await mkdir(join(cwd, "src"));
   await mkdir(join(cwd, "supabase"));
+  await mkdir(join(cwd, ".docker"));
+  await mkdir(join(cwd, ".ssh"));
   await writeFile(join(cwd, "src", "index.ts"), "export const title = 'Fixture';\n");
   await writeFile(join(cwd, "supabase", "config.toml"), "project_id = 'fixture'\n");
   await writeFile(join(cwd, ".env.production"), "API_TOKEN=raw-secret-canary\n");
+  await writeFile(join(cwd, "credentials.json"), '{"token":"raw-secret-canary"}\n');
+  await writeFile(join(cwd, "raw-secret-canary.ts"), "export const token='raw-secret-canary';\n");
+  await writeFile(join(cwd, ".docker", "config.json"), '{"auth":"raw-secret-canary"}\n');
+  await writeFile(join(cwd, ".ssh", "id_ed25519"), "raw-secret-canary\n");
+  await writeFile(join(cwd, ".netrc"), "machine example login raw-secret-canary\n");
 
   const detected = await runKhanectCli({ argv: ["readiness", "detect", "--json"], cwd, env });
   assert.equal(detected.exitCode, 0);
   assert.equal(detected.stderr, "");
   assert.match(detected.stdout, /source_detect/);
-  assert.doesNotMatch(detected.stdout, /raw-secret-canary|\.env\.production/);
+  const detectedJson = JSON.parse(detected.stdout) as {
+    data: { support_status: string; detection: { kind: string } };
+  };
+  assert.equal(detectedJson.data.support_status, "not_supported");
+  assert.equal(detectedJson.data.detection.kind, "source_detect");
+  assert.doesNotMatch(
+    detected.stdout,
+    /raw-secret-canary|\.env\.production|credentials\.json|\.docker|\.ssh|\.netrc/,
+  );
   assert.equal(detected.stdout.includes(cwd), false);
 
   const analyzed = await runKhanectCli({

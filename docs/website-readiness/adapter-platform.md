@@ -17,17 +17,18 @@ No adapter becomes trusted from agent output, repository contents, live document
 
 ## Signed registry updates
 
-Embedded bootstrap registry is immutable and deny-all. Explicit local updates require:
+Embedded bootstrap registry is immutable and deny-all. Runtime receives an explicit serializable ordered signed-update chain, starts only from bootstrap, and rejects a bare registry document or self-authored first link. Every local update link requires:
 
 - closed canonical registry document;
-- monotonically increasing sequence;
+- exactly next sequence value in chain;
 - normalized issue/expiry times;
-- one valid detached Ed25519 signature from current non-revoked pinned key set;
+- one valid detached Ed25519 signature from prior current non-revoked pinned key set;
 - exact key IDs and validity windows;
 - sorted unique keys and adapter approvals;
+- required caller-supplied persisted minimum sequence/high-water mark; chains below it reject, including replayed sequence-1 after sequence-2 was accepted.
 - caller persistence of last accepted sequence to prevent rollback across restarts.
 
-Repository contains no private signing material. Current embedded public key is contract scaffolding, not an operational release key.
+Repository contains no private signing material. Signed fixture keys/signatures are synthetic test material with unattainable placeholder artifact digests, not an operational release key.
 
 ## Manifest authoring
 
@@ -53,6 +54,6 @@ Runner returns observed artifact digest, exit/timeout state, and bounded bytes. 
 
 ## Conformance
 
-`runAdapterConformance` requires approved trust, two completed executions, identical output digests, and no raw stderr surface. Package adversarial tests additionally cover bad signatures, unknown/revoked/expired keys, stale registry sequence, checksum mismatch, broad permissions, unsupported runtimes, missing sandbox, crash, timeout, nonzero exit, malformed/duplicate/oversized output, schema mismatch, secret paths, and artifact mismatch.
+`runAdapterConformance` requires approved trust, two completed executions, identical output digests, and no raw stderr surface. Package adversarial tests cover bad signatures, stale registry sequence, approval revocation, registry expiry, checksum mismatch, broad permissions, unsupported runtimes, missing sandbox, crash, timeout, nonzero exit, malformed/duplicate/oversized output, schema mismatch, secret paths, and artifact mismatch. Implementation validates revoked/inactive signing keys during trust evaluation; synthetic fixtures do not claim operational key lifecycle coverage.
 
-Conformance demonstrates behavior against pinned fixtures only. It does not prove signer identity, sandbox implementation quality, absence of supply-chain compromise, production safety, durability, or public support.
+Conformance demonstrates behavior against synthetic public-only fixtures with placeholder digests only. It does not prove signer identity, sandbox implementation quality, artifact availability, absence of supply-chain compromise, production safety, durability, or public support.

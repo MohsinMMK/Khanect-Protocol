@@ -53,7 +53,7 @@ test("source report v2 static golden and digest remain pinned", () => {
   assert.deepEqual(actual, expected);
   assert.equal(
     actual.report_digest,
-    "sha256:8512505c937f2e230321b0b330fda8f9df9fef599d36bcee5e332eab97e4cf26",
+    "sha256:749655e650e4cf8d3bb64d33e51565910f2a55b3e1f99f62d2de062b5790d95f",
   );
 });
 

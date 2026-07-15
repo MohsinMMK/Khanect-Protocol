@@ -395,8 +395,11 @@ const SOURCE_LOCKFILE_NAMES = new Set([
   "bun.lock",
   "bun.lockb",
 ]);
+const SOURCE_SENSITIVE_SEGMENT =
+  /(?:credential|secret|canary|token|api[_-]?key|password|passwd|authorization|cookie)/i;
 const SOURCE_CREDENTIAL_NAME =
-  /^(?:\.env(?:\..*)?|\.npmrc|\.pypirc|credentials?|secrets?|.*\.(?:pem|key|p12|pfx))$/i;
+  /^(?:\.env(?:\..*)?|\.envrc|\.netrc|\.npmrc|\.pypirc|id_(?:rsa|dsa|ecdsa|ed25519)|.*\.(?:pem|key|p12|pfx))$/i;
+const SOURCE_CREDENTIAL_DIRECTORIES = new Set([".aws", ".docker", ".gnupg", ".kube", ".ssh"]);
 const SOURCE_ARCHIVE_NAME = /\.(?:7z|bz2|gz|rar|tar|tgz|xz|zip)$/i;
 
 /** Pure lexical policy. Callers still must use lstat/realpath and no-follow filesystem access. */
@@ -429,7 +432,12 @@ export function classifySourceRelativePath(value: unknown): SourcePathDecision {
       reason: dependency ? "dependency_tree" : "build_output",
     };
   }
-  if (segments.some((segment) => SOURCE_CREDENTIAL_NAME.test(segment)))
+  if (
+    lower.some((segment) => SOURCE_CREDENTIAL_DIRECTORIES.has(segment)) ||
+    segments.some(
+      (segment) => SOURCE_CREDENTIAL_NAME.test(segment) || SOURCE_SENSITIVE_SEGMENT.test(segment),
+    )
+  )
     return { path: "[REDACTED]", allowed: false, reason: "credential_path" };
   if (SOURCE_LOCKFILE_NAMES.has(lower.at(-1) ?? ""))
     return { path: normalized, allowed: false, reason: "lockfile_content" };

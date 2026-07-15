@@ -14,10 +14,15 @@ export {
   adapterManifestSigningBytes,
   adapterRegistrySigningBytes,
   applySignedRegistryUpdate,
+  resolveSignedRegistryChain,
   classifyUnsignedAdapter,
   evaluateAdapterTrust,
 } from "./registry.js";
-export { executeTrustedAdapter, verifyAdapterExecutionResult } from "./runtime.js";
+export {
+  executeTrustedAdapter,
+  verifyAdapterExecutionContext,
+  verifyAdapterExecutionResult,
+} from "./runtime.js";
 export {
   ADAPTER_CONFORMANCE_CHECK_IDS,
   runAdapterConformance,
