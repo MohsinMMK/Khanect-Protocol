@@ -287,6 +287,22 @@ importers:
         specifier: workspace:*
         version: link:../shared
 
+  packages/tool-adapters:
+    dependencies:
+      '@khanect/source-analysis':
+        specifier: workspace:*
+        version: link:../source-analysis
+      canonicalize:
+        specifier: 3.0.0
+        version: 3.0.0
+    devDependencies:
+      fast-check:
+        specifier: 4.9.0
+        version: 4.9.0
+      pure-rand:
+        specifier: 8.0.0
+        version: 8.0.0
+
   packages/ui:
     dependencies:
       '@base-ui/react':
