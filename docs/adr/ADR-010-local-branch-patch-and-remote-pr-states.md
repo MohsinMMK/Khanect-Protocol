@@ -4,6 +4,8 @@
 
 Accepted current-v1 boundary; remote PR deferred
 
+**Supersession note:** [ADR-015](ADR-015-website-readiness-diagnosis-only-customer-agent-handoff.md) supersedes this ADR's local branch/patch semantics for future Website Readiness only. This ADR remains current/history material for separate SaaS Action Readiness behavior.
+
 ## Date
 
 2026-07-14

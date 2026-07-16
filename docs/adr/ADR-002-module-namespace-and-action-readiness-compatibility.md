@@ -18,7 +18,7 @@ Website Readiness must become first target module without relabeling existing Sa
 
 ## Decision
 
-Website Readiness is first target module. SaaS Action Readiness remains separate/additive. `WebsiteReadiness` target namespace owns `AssessmentState`, `CheckOutcome`, `EvidenceTier`, `GateVerdict`, and `RemediationState` exactly as Gate A defines them.
+Website Readiness is first target module. SaaS Action Readiness remains separate/additive. `WebsiteReadiness` target namespace owns `AssessmentState`, `CheckOutcome`, `EvidenceTier`, `GateVerdict`, and future conceptual `CustomerAgentHandoffState`. [ADR-015](ADR-015-website-readiness-diagnosis-only-customer-agent-handoff.md) supersedes prior Website Readiness proposal/patch/remediation semantics with diagnosis-only customer-agent handoff semantics; existing SaaS Action Readiness behavior remains unchanged. [ADR-018](ADR-018-m4-1-private-handoff-record-boundary.md) defines no M4.1 `CustomerAgentHandoffState` enum, values, or wire state; future representation remains deferred.
 
 ## Scope
 

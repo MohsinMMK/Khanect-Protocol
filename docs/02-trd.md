@@ -1225,13 +1225,13 @@ Retention, recipients, region, subprocessors, legal basis, re-identification con
 
 ### Target gates and evidence
 
-Website Readiness uses separate namespaced assessment/check/gate/remediation types; it does not replace shared website/workflow/readiness statuses. Mandatory local-profile gates are evidence integrity, scope completeness, privacy/egress safety, security baseline, accessibility baseline, performance budget, search-readiness baseline, agent-readability baseline, and remediation safety only when remediation is proposed/applied. Exact check composition and thresholds remain versioned profile details.
+Website Readiness uses separate namespaced assessment/check/gate and future conceptual `CustomerAgentHandoffState` types; it does not replace shared website/workflow/readiness statuses. [ADR-018](adr/ADR-018-m4-1-private-handoff-record-boundary.md) defines no M4.1 `CustomerAgentHandoffState` enum, values, or wire state; artifact/rejection presence has only local emitted/withheld/absent meaning. Mandatory local-profile gates are evidence integrity, scope completeness, privacy/egress safety, security baseline, accessibility baseline, performance budget, search-readiness baseline, agent-readability baseline, and customer-agent handoff safety only when a handoff is proposed/emitted. Under ADR-015, handoff is bounded diagnosis and never Khanect repository mutation. Exact check composition and thresholds remain versioned profile details.
 
 Diagnostic score is explanatory only. Aggregate assessment eligibility is binary `pass` or `non-passing`; every applicable mandatory gate must pass. Missing, stale, `unknown`, `blocked`, or `error` evidence is non-passing. `not_applicable` needs explicit profile rule, reason, and evidence. No richer aggregate serialization is specified. See [validation contract](website-readiness/validation-contract.md) and [ADR-003](adr/ADR-003-score-and-mandatory-gate-semantics.md).
 
 ### Target browser and proof limits
 
-Playwright Chromium, Firefox, and WebKit coverage is target contract, not current support. Lighthouse is Chromium-only target contract. Exact Lighthouse 100 language is permitted only for named pinned fixture with recorded Lighthouse/Chromium/configuration/environment/date evidence. Gate A normative fixtures are design evidence only; they do not prove runtime, browser, cloud, upload, or policy enforcement.
+Playwright Chromium, Firefox, and WebKit coverage is target contract, not current support. Chromium-only evidence is partial and leaves affected three-engine browser gates `unknown`/non-passing. Lighthouse is Chromium-only target contract. Exact Lighthouse 100 language is permitted only for named pinned fixture with recorded Lighthouse/Chromium/configuration/environment/date evidence. Gate A normative fixtures are design evidence only; they do not prove runtime, browser, cloud, upload, or policy enforcement.
 
 ### Technical non-goals
 
