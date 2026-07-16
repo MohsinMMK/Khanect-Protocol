@@ -4,6 +4,8 @@
 
 Accepted boundary
 
+**Supersession note:** [ADR-015](ADR-015-website-readiness-diagnosis-only-customer-agent-handoff.md) supersedes this ADR's Website Readiness local proposal/branch/patch semantics. This ADR remains historical boundary context for separate SaaS Action Readiness and persistence decisions.
+
 ## Date
 
 2026-07-14
@@ -18,7 +20,7 @@ Target remediation and metadata evidence need non-mutating boundary before persi
 
 ## Decision
 
-Current remediation authority ends at local proposal, local branch/worktree, and reviewable patch only. Customer persistence design remains deferred pending the trigger in this ADR.
+For future Website Readiness, diagnosis-only customer-agent handoff under ADR-015 replaces Khanect-local proposal/branch/patch semantics. Customer persistence design remains deferred pending the trigger in this ADR. Existing separate SaaS Action Readiness behavior is unchanged.
 
 ## Scope
 
@@ -38,7 +40,7 @@ Accepted-boundary provenance: product owner role approval dated 2026-07-14. Evid
 
 ## Claims impact
 
-Claims may describe reviewable local proposal only.
+Website Readiness claims follow ADR-015 diagnosis-only handoff wording. This ADR does not authorize persistence, mutation, or repository changes.
 
 ## Validation
 

@@ -839,9 +839,10 @@ Website Readiness is Khanect's first **target** module. It evaluates profile-app
 
 1. User selects website and bounded local assessment scope.
 2. Local process presents check evidence, freshness, diagnostic score, mandatory-gate verdicts, limitations, and unknown conditions.
-3. User reviews local remediation proposal; work ends at local branch/worktree plus reviewable patch.
-4. User may select visible **Upload metadata** action, inspect exact strict-metadata payload, and give fresh confirmation for that upload.
-5. Unknown fields, redaction uncertainty, or absent confirmation block upload and create local rejection evidence.
+3. Khanect emits bounded human and machine-readable diagnosis for a customer-controlled AI agent: observed evidence, likely impact, limitations, unknown source location where unavailable, discovery instructions, desired end state, and rerun verification criteria.
+4. Customer-controlled AI agent owns any repository change; Website Readiness does not generate/apply patches, execute remediation, merge, or deploy.
+5. User may select visible **Upload metadata** action, inspect exact strict-metadata payload, and give fresh confirmation for that upload.
+6. Unknown fields, redaction uncertainty, or absent confirmation block upload and create local rejection evidence.
 
 No current target includes crawler operation, authenticated browsing, provider OAuth, remote PR creation, merge, deploy, database choice, hosted runtime, or automatic remediation.
 
