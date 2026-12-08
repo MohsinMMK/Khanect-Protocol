@@ -10,3 +10,8 @@ allowBuilds:
   msw: true
 minimumReleaseAgeExclude:
   - shadcn@4.8.1
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+overrides:
+  vite@*: "catalog:"

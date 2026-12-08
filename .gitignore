@@ -17,3 +17,4 @@ validation/
 plans/
 .pi-subagents/
 .pi/khanect-roadmap-state.json
+.vitest/

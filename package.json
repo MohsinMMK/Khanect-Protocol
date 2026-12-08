@@ -24,7 +24,7 @@
     "tsx": "^4.21.0",
     "turbo": "^2.8.17",
     "typescript": "^5.9.3",
-    "vite-plus": "^0.1.22"
+    "vite-plus": "catalog:"
   },
   "engines": {
     "node": ">=24.0.0",
