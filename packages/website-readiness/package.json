@@ -22,7 +22,8 @@
   },
   "dependencies": {
     "@khanect/source-analysis": "workspace:*",
-    "canonicalize": "3.0.0"
+    "canonicalize": "3.0.0",
+    "parse5": "8.0.1"
   },
   "devDependencies": {
     "fast-check": "4.9.0",

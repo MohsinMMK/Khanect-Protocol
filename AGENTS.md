@@ -189,3 +189,80 @@ Task bad/missing deps → fix PROMPT deps/file scope before run. Worker failed t
 ## Repo Policy
 
 Create Taskplane tasks only when user wants autonomous queued execution. Do not use Taskplane for tiny direct edits. Task packets must be self-contained because workers start fresh. Concrete deliverables prevent empty completions: name files/functions/tests to create or modify; include at least one new/changed test for implementation tasks; never rely on conversation memory.
+
+# Current Website Readiness Handoff — 2026-07-16
+
+## Repository checkpoint
+
+- Base commit: `b6a700d49725dd9bd8d0e29cf390b0349ce1a553` (`feat(readiness): add M4 diagnostic contract foundation`).
+- Working tree intentionally contains uncommitted M4.2 ADR, Phase A, and partial Phase B1 work. Zero staged files. Nothing pushed or deployed.
+- Do not commit, push, deploy, populate runtime profiles, or promote capability status without separate approval.
+- Current session exhausted its fresh-subagent spawn budget and reached the three-round B1 review cap. Continue in a fresh Pi session.
+
+## Accepted authority
+
+- `docs/adr/ADR-020-m4-2-static-verifier-security-profile.md` is accepted and narrowly supersedes ADR-016 for M4.2 selected-target static verifier implementation and adversarial validation.
+- ADR-016 remains deferred for browser/Lighthouse, hosted execution, secure temporary files, and future verifier expansion. ADR-017 still blocks crawler work; ADR-006 still blocks revision correlation.
+- M4.2 remains private static evidence only. M4.5 owns qualified findings, M4.6 customer-agent handoff, and M4.7 CLI/MCP/skills and rerun UX.
+- Product boundary remains diagnosis-only: Khanect never writes customer repositories, emits patches/shell remediation, invokes external agents, merges, or deploys.
+
+## Completed M4.2 work
+
+- Phase A is implemented and approved by Sol security and compatibility reviews:
+  - closed policy/types/hostile-input validation;
+  - one-shot five-minute URL-bound authorization and opaque selected-target handles;
+  - immutable empty production `validated_runtime_profiles` with pre-DNS rejection;
+  - opaque fixture-only runtime capability using injected fake adapters;
+  - HTTPS/443 URL admission;
+  - vendored/checksummed IANA IPv4/IPv6 registries and generated longest-prefix policy;
+  - canonical IP identity, peer checks, all-answer A/AAAA policy, bounded CNAME resolver primitives;
+  - exact `parse5@8.0.1` and `entities@8.0.0` dependency integrity/license notices;
+  - compatibility tests preserving M1–M4.1 records, digests, goldens, exports, and bytes.
+- Production remains deny-all before DNS. Capability remains `absent` / `not_supported`.
+- Phase B1 partial foundation exists: immutable Node request option construction, host/pin binding, exact identity/header handling, `Set-Cookie` discard, closed body-kind caps, ambient recheck, common raw-error sanitization, and clock-regression rejection.
+
+## Remaining Phase B1 blockers
+
+Treat B1 as incomplete. Read both latest Sol artifacts before editing:
+
+- `.pi-subagents/artifacts/11c1a5e6_reviewer_output.md`
+- `.pi-subagents/artifacts/cb6c0682_reviewer_output.md`
+
+Required fixes:
+
+1. Add operative monotonic TCP, TLS, post-flush header, body-idle, body-complete, total, and rate-acquisition timers. Expire at `elapsed >= deadline`.
+2. Bound pending promises/iterators; centralize idempotent abort; destroy request/socket/response/agent; require close within the approved 500 ms termination deadline; sanitize every synchronous/asynchronous Node/TLS failure.
+3. Use a one-request, non-keepalive HTTPS agent/connector with TLS session caching disabled and deterministic cleanup.
+4. Finish async process-local rate policy: exact-origin and global token buckets, per-origin/global semaphores, two-second bounded wait, cancellation, monotonic-clock rejection, and cleanup on success/error/timeout.
+5. Split fixture and production transport interfaces. Production accepts opaque admitted request/pin/body kind only. Fixture request factory/scheduler requires opaque test capability.
+6. Add exact executable evidence for immutable headers, method/path, pinned lookup, SNI/TLS/CA/cert options, peer/port checks, one connection, no reuse, abort, and agent destruction.
+7. Add truthful N-1/N/N+1 matrices for every deadline, header count/name/value/total, content encoding/length, HTML/robots body cap, stalled body, rate/refill/concurrency, termination, and cleanup. Rename any test title that exceeds its body.
+8. Keep README and `docs/website-readiness/m4-2-phase-a-acceptance.md` truthful: inactive B1 source foundation exists, production remains deny-all, and lifecycle proof is incomplete.
+
+## Work after B1 approval
+
+- Phase B2: same-origin manual redirects plus cooperative fail-closed bounded robots behavior. No crawler or sitemap traversal.
+- Phase B3: worker-thread `parse5` inert metadata extraction, bounded RFC 8288 Link parsing, redacted closed evidence/rejection records, and selected-target orchestration.
+- Then fresh Sol security/tests reviews, accepted-fix loop, full validation, and exact runtime-profile evidence. Only after executable proof may implementation truth change to `implemented`; public support remains `not_supported` through M4.2.
+- M4.3–M4.9 still remain after M4.2: browser egress, Chromium tools, diagnostic catalog, customer-agent handoff, free CLI/MCP/skills, conditional crawler/revision branches, and final release validation.
+
+## Fresh-session execution contract
+
+- Use Terra as sole writer and Sol as read-only security/tests reviewers, per `.pi/settings.json`.
+- Start from current dirty worktree. Do not discard approved ADR/Phase A changes.
+- Continue only remaining B1 items above; do not begin B2/B3 until both Sol reviewers approve B1.
+- Preserve `packages/website-readiness/src/index.ts`, package exports, M1–M4.1 bytes/digest domains/goldens, and capability status.
+- Validation after each accepted slice:
+  - `. "$HOME/.vite-plus/env" && vp install`
+  - `vp test run packages/website-readiness/src/m4/static-verifier`
+  - `pnpm --dir packages/website-readiness test`
+  - `pnpm --dir packages/website-readiness typecheck`
+  - `pnpm --dir packages/website-readiness build`
+  - `vp check`
+  - `vp test`
+  - `vp build`
+  - Markdown-link check, `git diff --check`, staged/protected-file audit.
+
+Suggested fresh-session prompt:
+
+> Continue M4.2 Task #35 using the pi-subagents workflow. Use Terra as the sole writer and Sol for reviews. Read ADR-020, current dirty diff, this AGENTS.md handoff, and review artifacts `11c1a5e6` and `cb6c0682`. Complete only remaining Phase B1 timers, termination, zero-session-cache agent lifecycle, async rate/semaphore integration, universal abort/redaction, and exact lifecycle tests. Preserve Phase A, production deny-all, no Phase B2, no capability promotion, no commit/push/deploy.

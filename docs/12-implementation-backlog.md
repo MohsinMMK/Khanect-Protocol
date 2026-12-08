@@ -729,11 +729,11 @@ Milestone 3 Slice A adds private `@khanect/source-analysis`, eight minimal offli
 
 ## Milestone 4 diagnosis program
 
-M4 keeps complete free diagnosis outcome inside one gated program: future bounded live-site evidence only after ADR-016 acceptance, broad SEO/AEO/LLM/framework/e-commerce diagnostics, human and customer-agent handoff, and repeatable CLI/MCP/skills. [ADR-015](adr/ADR-015-website-readiness-diagnosis-only-customer-agent-handoff.md) controls boundary: Khanect emits diagnosis; customer-controlled AI agent owns every repository change. Future paid dashboard/monitoring is separate later work, not M4 proof.
+M4 keeps complete free diagnosis outcome inside one gated program: selected-target static evidence only after ADR-020 under ADR-016, broad SEO/AEO/LLM/framework/e-commerce diagnostics, human and customer-agent handoff, and repeatable CLI/MCP/skills. [ADR-015](adr/ADR-015-website-readiness-diagnosis-only-customer-agent-handoff.md) controls boundary: Khanect emits diagnosis; customer-controlled AI agent owns every repository change. Future paid dashboard/monitoring is separate later work, not M4 proof.
 
 1. **M4.0 — Contract alignment:** diagnosis-only contracts, roadmap, and ADR provenance. Documentation only.
 2. **M4.1 — Closed evidence contracts:** M4.1b private in-memory machine-record, opaque-reference, rejection, redaction, canonical-digest, and adversarial-test evidence exists. M4.1c adds private internal English-only six-template `human_summary` projection-preview evidence under [ADR-019](adr/ADR-019-m4-1c-trusted-template-projection.md), not complete handoff wording, root exports, or consumer distribution. No handoff enum, arbitrary text/raw target, filesystem temp/export, upload, external-agent call, or live network. M4.1 itself does not persist/manage retention; downstream retention/deletion is outside M4.1.
-3. **M4.2 — Static verifier:** only after ADR-016 acceptance; static public target transport/TLS/DNS/redirect/robots/sitemap/canonical/header/HTML evidence with deterministic local fixtures.
+3. **M4.2 — Static verifier:** selected-target static HTTPS transport/TLS/DNS/redirect/robots/header/HTML metadata and closed evidence under [ADR-020](adr/ADR-020-m4-2-static-verifier-security-profile.md). Exact immutable `validated_runtime_profiles` evidence is required before DNS. No crawler, browser, hosted execution, secure-temp guarantee, arbitrary CI internet, or revision correlation.
 4. **M4.3 — Browser-egress proof:** named-platform, browser-wide and Lighthouse-wide deny-by-default evidence. Playwright routing alone does not pass.
 5. **M4.4 — Chromium tools:** isolated Chromium, pinned axe-core, and only conditionally Lighthouse. Chromium-only evidence remains partial/non-passing under existing three-engine target.
 6. **M4.5 — Diagnostic catalog:** qualified SEO/search, AEO/LLM readability, accessibility, performance, TLS/security-header, framework/platform, and e-commerce observations. No causal outcome or exact-source-file claim.
@@ -742,4 +742,4 @@ M4 keeps complete free diagnosis outcome inside one gated program: future bounde
 9. **M4.8 — Conditional branches:** crawler remains blocked by proposed/deferred ADR-017; revision correlation remains blocked by deferred ADR-006. Candidate crawler limit of 25 pages/depth 2 is not authority.
 10. **M4.9 — Final validation:** adversarial, package, CLI/MCP/skill, and root validation; capability docs remain `not_supported` until later release proof.
 
-M4 implementation gates cannot waive unresolved security constants in ADR-016, dependency review, redaction/cleanup evidence, browser/Lighthouse egress proof, crawler ADR acceptance, or ADR-006 revision-marker acceptance.
+M4 implementation gates cannot waive ADR-020 runtime-profile evidence and parser dependency review, unresolved ADR-016 secure-temp/browser/Lighthouse/hosted proof, crawler ADR acceptance, or ADR-006 revision-marker acceptance.
