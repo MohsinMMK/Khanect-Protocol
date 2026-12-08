@@ -26,7 +26,7 @@ A separate accepted decision must define target authorization/attestation, suppo
 
 ## Scope
 
-Future crawler operation only. It does not change current exact selected-page target scope, verifier security proposal, browser target, revision correlation, diagnosis-only handoff, CLI/MCP/skills, or paid monitoring decisions.
+Future crawler operation only. It does not change current exact selected-page target scope, M4.2 static verifier security profile, browser target, revision correlation, diagnosis-only handoff, CLI/MCP/skills, or paid monitoring decisions.
 
 ## Consequences
 
@@ -54,4 +54,4 @@ Before any crawler implementation, crawler CLI/MCP exposure, or crawler-related 
 
 ## Related contracts
 
-[ADR-015](ADR-015-website-readiness-diagnosis-only-customer-agent-handoff.md), [ADR-016](ADR-016-bounded-public-deployment-verifier-security.md), [Public web v1](../website-readiness/public-web-v1.md), [Validation contract](../website-readiness/validation-contract.md), [Claims policy](../website-readiness/claims-policy.md).
+[ADR-015](ADR-015-website-readiness-diagnosis-only-customer-agent-handoff.md), [ADR-016](ADR-016-bounded-public-deployment-verifier-security.md), [ADR-020](ADR-020-m4-2-static-verifier-security-profile.md), [Public web v1](../website-readiness/public-web-v1.md), [Validation contract](../website-readiness/validation-contract.md), [Claims policy](../website-readiness/claims-policy.md).

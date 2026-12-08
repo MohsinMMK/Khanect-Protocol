@@ -40,7 +40,7 @@ M4.1c now supplies private executable trusted-template, compatibility, determini
 
 M4.1 code may use only fresh typed projections of admitted metadata/code fields. Raw or arbitrary values cannot be admitted by redaction, hashing, or later filtering. A future delivery lifecycle requires separate evidence and approval after a real local distribution workflow exists.
 
-Secure temporary evidence, platform-specific cleanup, and residual-data claims remain deferred to later accepted security work. [ADR-016](ADR-016-bounded-public-deployment-verifier-security.md) remains deferred and continues to control live verifier evidence-lifecycle decisions. [ADR-006](ADR-006-source-and-deployment-revision-marker.md) and [ADR-017](ADR-017-bounded-public-crawl-scope.md) remain deferred.
+Secure temporary evidence, platform-specific cleanup, and residual-data claims remain deferred to later accepted security work. [ADR-020](ADR-020-m4-2-static-verifier-security-profile.md) supersedes [ADR-016](ADR-016-bounded-public-deployment-verifier-security.md) only for M4.2 selected-target bounded-memory static evidence lifecycle; ADR-016 remaining secure-temp, browser/Lighthouse, hosted, and expansion scope stays deferred. [ADR-006](ADR-006-source-and-deployment-revision-marker.md) and [ADR-017](ADR-017-bounded-public-crawl-scope.md) remain deferred.
 
 ## Rejected or deferred alternatives
 
