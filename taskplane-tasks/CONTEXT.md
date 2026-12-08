@@ -8,7 +8,7 @@
 
 ## Current State
 
-This is the default task area for khanect Protocol. Tasks that don't belong
+This is the default task area for Khanect Protocol. Tasks that don't belong
 to a specific domain area are created here.
 
 Taskplane is configured and ready for task execution. Use `/orch all` for
