@@ -68,7 +68,7 @@ function ipv6Canonical(numeric: bigint): string {
     groups.push(Number((numeric >> shift) & 0xffffn));
   let bestStart = -1;
   let bestLength = 0;
-  for (let index = 0; index < groups.length; ) {
+  for (let index = 0; index < groups.length;) {
     if (groups[index] !== 0) {
       index++;
       continue;
